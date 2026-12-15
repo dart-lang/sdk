@@ -344,11 +344,21 @@ intptr_t DeoptContext::MaterializeDeferredObjects() {
   // can references each other.
   FillDeferredSlots(this, &deferred_slots_);
 
-  // Compute total number of artificial arguments used during deoptimization.
+  // Fill external typed data objects first because TypedDataView objects
+  // recompute their data pointer from the backing store during Fill().
   intptr_t deopt_arg_count = 0;
   for (intptr_t i = 0; i < DeferredObjectsCount(); i++) {
-    GetDeferredObject(i)->Fill();
-    deopt_arg_count += GetDeferredObject(i)->ArgumentCount();
+    DeferredObject* obj = GetDeferredObject(i);
+    if (obj->IsExternalTypedData()) {
+      obj->Fill();
+    }
+    deopt_arg_count += obj->ArgumentCount();
+  }
+  for (intptr_t i = 0; i < DeferredObjectsCount(); i++) {
+    DeferredObject* obj = GetDeferredObject(i);
+    if (!obj->IsExternalTypedData()) {
+      obj->Fill();
+    }
   }
 
   // Since this is the only step where GC can occur during deoptimization,

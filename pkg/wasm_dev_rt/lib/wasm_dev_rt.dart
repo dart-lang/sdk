@@ -13,9 +13,27 @@ import 'dart:_wasm';
 int staticId(String label) {
   final existing = staticIds[label];
   if (existing != null) return existing;
+  return staticIds[label] = _addStatic(label);
+}
+
+/// Returns the static ID of class [classId]'s instance member
+/// [instanceMemberId] with shape [shapeId] or assigns it one.
+///
+/// Used to call an instance member directly (such as in forwarders).
+int instanceMemberStaticId(int classId, int instanceMemberId, int shapeId) {
+  final cls = classes[classId];
+  final staticIdsByShape = cls.memberStaticIds[instanceMemberId] ??= {};
+  final existing = staticIdsByShape[shapeId];
+  if (existing != null) return existing;
+  return staticIdsByShape[shapeId] = _addStatic(
+    '${cls.label}#${memberLabel(instanceMemberId, shapeId)}',
+  );
+}
+
+/// Adds a static with [label] and returns its ID.
+int _addStatic(String label) {
   final id = statics.length;
   statics.add(StaticInfo(label));
-  staticIds[label] = id;
   final size = staticFunctionsTable.size;
   if (id == size) {
     staticFunctionsTable.grow(size == 0 ? 16 : size, null);
@@ -108,11 +126,25 @@ void startInstanceMemberDefinitions(int id) => classes[id].changeState(
 );
 
 /// Defines [function] as class [classId]'s instance member [instanceMemberId]
-/// with shape [shapeId].
+/// with shape [shapeId] and returns its static ID.
 ///
 /// Members are defined once per shape, between [startInstanceMemberDefinitions]
 /// and [endInstanceMemberDefinitions].
-void defineInstanceMember(
+int defineInstanceMember(
+  int classId,
+  int instanceMemberId,
+  int shapeId,
+  WasmFuncRef function,
+) {
+  classes[classId].defineInstanceMember(instanceMemberId, shapeId, function);
+  final id = instanceMemberStaticId(classId, instanceMemberId, shapeId);
+  defineStatic(id, function);
+  return id;
+}
+
+/// Defines [function] as class [classId]'s forwarder for calls to instance
+/// member [instanceMemberId] with shape [shapeId].
+void defineForwarder(
   int classId,
   int instanceMemberId,
   int shapeId,
@@ -131,13 +163,8 @@ WasmFuncRef findTarget(int classId, int instanceMemberId, int shapeId) {
   int id = classId;
   while (id != -1) {
     final cls = classes[id]..expectState(ClassState.initialized);
-    final shapes = cls.members[instanceMemberId];
-    if (shapes != null) {
-      // TODO(dart2wasm): Add forwarders for overrides that change the shape.
-      final member = shapes[shapeId];
-      if (member == null) break;
-      return member.ref;
-    }
+    final member = cls.members[instanceMemberId]?[shapeId];
+    if (member != null) return member.ref;
     id = cls.superclassId;
   }
   throw StateError(
@@ -186,6 +213,9 @@ final class ClassInfo {
 
   /// Maps member IDs to their functions by shape ID.
   final Map<int, Map<int, FunctionInfo>> members = {};
+
+  /// Maps member IDs to their static IDs by shape ID.
+  final Map<int, Map<int, int>> memberStaticIds = {};
 
   ClassInfo(this.label);
 

@@ -150,4 +150,7 @@ Once you have recorded a log file:
 
 1. Attach the file to your Dart SDK or IDE extension issue report.
 2. SDK contributors can normalize, replay, and profile the log using the tools
-   in [`pkg/analysis_server/tool/log_player`](../tool/log_player/README.md).
+   in [`pkg/analysis_server/tool/log_player`](../../tool/log_player/README.md).
+3. If you have a Dart SDK checkout and want to diagnose and fix a performance
+   issue locally using a coding agent and the log player, see
+   [Diagnosing and fixing performance issues](diagnosing_performance.md).

@@ -356,6 +356,46 @@ void f(int a) {
 ''');
   }
 
+  Future<void> test_if_elseIf_ifKeyword() async {
+    await resolveTestCode('''
+void f(int a) {
+  if (a == 0) {
+    print(0);
+  } else ^if (a == 1)
+    print(1);
+}
+''');
+    await assertHasAssist('''
+void f(int a) {
+  if (a == 0) {
+    print(0);
+  } else if (a == 1) {
+    print(1);
+  }
+}
+''');
+  }
+
+  Future<void> test_if_elseIf_then() async {
+    await resolveTestCode('''
+void f(int a) {
+  if (a == 0) {
+    print(0);
+  } else if (a == 1)
+    ^print(1);
+}
+''');
+    await assertHasAssist('''
+void f(int a) {
+  if (a == 0) {
+    print(0);
+  } else if (a == 1) {
+    print(1);
+  }
+}
+''');
+  }
+
   Future<void> test_if_keyword_blockBoth() async {
     await resolveTestCode('''
 void f(int a) {

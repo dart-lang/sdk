@@ -24,6 +24,7 @@ import '../cfg/passes/lower_irreducible_control_flow.dart';
 import '../target.dart';
 import '../util.dart';
 import 'cfg/to_wasm.dart';
+import 'forwarders.dart';
 import 'names.dart';
 import 'runtime.dart';
 
@@ -166,6 +167,13 @@ class ModuleCompiler {
   /// Maps a shape's label to the global holding its ID.
   final Map<String, w.Global> _shapeIds = {};
 
+  /// Maps an instance member's label to the global holding its static ID.
+  final Map<String, w.Global> _instanceMemberStaticIds = {};
+
+  late final Forwarders _forwarders = Forwarders(
+    GlobalContext.instance.typeEnvironment.hierarchy,
+  );
+
   ModuleCompiler(this.module, this.runtime);
 
   w.InstructionsBuilder get _start => module.startFunction.body;
@@ -184,6 +192,9 @@ class ModuleCompiler {
         if (procedure.isAbstract) continue; // Not needed at runtime.
         _compileProcedure(procedure, isMain: false);
       }
+      for (final forwarder in _forwarders.forwardersOf(cls)) {
+        _compileForwarder(forwarder);
+      }
       endInstanceMemberDefinitions(cls);
     }
   }
@@ -197,7 +208,12 @@ class ModuleCompiler {
       (b) => DevCfgToWasm(this, graph, b).generate(),
     );
     if (procedure.isInstanceMember) {
-      defineInstanceMember(procedure, function);
+      defineInstanceMember(
+        procedure.enclosingClass!,
+        instanceMemberName(procedure),
+        shapeLabel(procedure.function),
+        function,
+      );
     } else {
       if (isMain) _exportMain(function);
       defineStatic(memberLabel(procedure), function);
@@ -222,6 +238,31 @@ class ModuleCompiler {
       (b) => DevCfgToWasm(this, graph, b).generate(),
     );
     defineStatic(memberLabel(constructor), function);
+  }
+
+  /// Compiles [forwarder], filling omitted parameters with
+  /// [defaultValueSentinel].
+  void _compileForwarder(Forwarder forwarder) {
+    final Forwarder(:cls, :callerShape, :target) = forwarder;
+    final targetFunction = functionRegistry.getFunction(target);
+    final targetType = functionTypeFor(targetFunction);
+    final name = instanceMemberName(target);
+    final function = _buildWasmFunction(
+      forwarder.functionName,
+      _functionType(callerShape.parameterCount, hasReceiver: true),
+      (b) {
+        // TODO(dart2wasm): Forward type arguments.
+        final arguments = ArgumentsShape(
+          0,
+          1 + callerShape.positional,
+          callerShape.named,
+        );
+        pushArguments(b, targetFunction, targetType, arguments, b.locals);
+        callInstanceMemberStatic(b, target, targetType);
+        b.end();
+      },
+    );
+    defineForwarder(cls, name, callerShape.label, function);
   }
 
   /// Builds [cFunction]'s CFG representation.
@@ -264,14 +305,24 @@ class ModuleCompiler {
     final parameterCount =
         functionNode.positionalParameters.length +
         functionNode.namedParameters.length;
-    return module.types.defineFunction(
-      [
-        if (cFunction.hasReceiverParameter) receiverType,
-        for (var i = 0; i < parameterCount; i++) topType,
-      ],
-      [topType],
+    return _functionType(
+      parameterCount,
+      hasReceiver: cFunction.hasReceiverParameter,
     );
   }
+
+  /// Returns the Wasm type for a function with [parameterCount] parameters,
+  /// including the receiver if it has one.
+  w.FunctionType _functionType(
+    int parameterCount, {
+    required bool hasReceiver,
+  }) => module.types.defineFunction(
+    [
+      if (hasReceiver) receiverType,
+      for (var i = 0; i < parameterCount; i++) topType,
+    ],
+    [topType],
+  );
 
   /// Returns the Wasm parameter index of [cFunction]'s [index]th parameter.
   ///
@@ -283,14 +334,57 @@ class ModuleCompiler {
         (cFunction.hasReceiverParameter ? 1 : 0) +
         functionNode.positionalParameters.length;
     if (index < namedStart) return index;
-    final parameter = functionNode.namedParameters[index - namedStart];
-    return namedStart + sortedNamedParameters(functionNode).indexOf(parameter);
+    final name = functionNode.namedParameters[index - namedStart].parameterName;
+    return namedStart + sortedNamedParameterNames(functionNode).indexOf(name);
   }
 
-  /// Returns [function]'s named parameters sorted by name.
-  List<ast.NamedParameter> sortedNamedParameters(ast.FunctionNode function) =>
-      function.namedParameters.toList()
-        ..sort((a, b) => a.parameterName.compareTo(b.parameterName));
+  /// Pushes [arguments], ordered by [shape], as [target]'s parameters with
+  /// [signature].
+  ///
+  /// Pushes the receiver (if any), positional parameters (in order), then named
+  /// parameters (sorted). Parameters without an argument get
+  /// [defaultValueSentinel].
+  void pushArguments(
+    w.InstructionsBuilder b,
+    CFunction target,
+    w.FunctionType signature,
+    ArgumentsShape shape,
+    List<w.Local> arguments,
+  ) {
+    final functionNode = target.functionNode!;
+    final positionalEnd =
+        (target.hasReceiverParameter ? 1 : 0) +
+        functionNode.positionalParameters.length;
+    final sortedNames = sortedNamedParameterNames(functionNode);
+    assert(signature.inputs.length == positionalEnd + sortedNames.length);
+    // Push the receiver (if any) and positionals.
+    for (var index = 0; index < positionalEnd; index++) {
+      if (index < shape.positional) {
+        _pushLocal(b, arguments[index], signature.inputs[index]);
+      } else {
+        b.global_get(defaultValueSentinel);
+      }
+    }
+    // Push named parameters.
+    final namedIndices = {
+      for (var i = 0; i < shape.named.length; i++)
+        shape.named[i]: shape.positional + i,
+    };
+    for (var i = 0; i < sortedNames.length; i++) {
+      final index = namedIndices[sortedNames[i]];
+      if (index == null) {
+        b.global_get(defaultValueSentinel);
+      } else {
+        _pushLocal(b, arguments[index], signature.inputs[positionalEnd + i]);
+      }
+    }
+  }
+
+  /// Pushes [local] as [type].
+  void _pushLocal(w.InstructionsBuilder b, w.Local local, w.ValueType type) {
+    b.local_get(local);
+    convertType(b, local.type, type);
+  }
 
   /// Converts the value on the stack from [from] to [to].
   ///
@@ -360,16 +454,58 @@ class ModuleCompiler {
     _start.call(runtime.endInstanceMemberDefinitions);
   }
 
-  /// Defines instance [member] as [function] in the runtime.
-  void defineInstanceMember(ast.Member member, w.BaseFunction function) {
-    final classId = _classId(classLabel(member.enclosingClass!));
-    final instanceMemberId = _instanceMemberId(instanceMemberName(member));
-    final shapeId = _shapeId(shapeLabel(member.function!));
-    _start.global_get(classId);
-    _start.global_get(instanceMemberId);
-    _start.global_get(shapeId);
+  /// Defines [function] as [cls]'s instance member [name] with [shape], and as
+  /// a static, in the runtime.
+  void defineInstanceMember(
+    ast.Class cls,
+    String name,
+    String shape,
+    w.BaseFunction function,
+  ) {
+    _pushInstanceMemberIds(cls, name, shape);
     _start.ref_func(function);
     _start.call(runtime.defineInstanceMember);
+    // Keep the returned static ID for [callInstanceMemberStatic].
+    final label = instanceMemberLabel(cls, name, shape);
+    final staticId = _instanceMemberStaticIds[label] ??= _defineIdGlobal(label);
+    _start.global_set(staticId);
+  }
+
+  /// Defines [function] as [cls]'s forwarder for calls to instance member
+  /// [name] with [shape] in the runtime.
+  void defineForwarder(
+    ast.Class cls,
+    String name,
+    String shape,
+    w.BaseFunction function,
+  ) {
+    _pushInstanceMemberIds(cls, name, shape);
+    _start.ref_func(function);
+    _start.call(runtime.defineForwarder);
+  }
+
+  /// Pushes the IDs of [cls], instance member [name], and [shape].
+  void _pushInstanceMemberIds(ast.Class cls, String name, String shape) {
+    _start.global_get(_classId(classLabel(cls)));
+    _start.global_get(_instanceMemberId(name));
+    _start.global_get(_shapeId(shape));
+  }
+
+  /// Emits a call to instance [member] with [type] as a static.
+  ///
+  /// Expects the arguments on the stack (including the receiver).
+  void callInstanceMemberStatic(
+    w.InstructionsBuilder b,
+    ast.Procedure member,
+    w.FunctionType type,
+  ) {
+    final staticId = _instanceMemberStaticId(
+      member.enclosingClass!,
+      instanceMemberName(member),
+      shapeLabel(member.function),
+    );
+    b.global_get(staticId);
+    b.call_indirect(type, runtime.staticFunctionsTable);
   }
 
   /// Pushes a new instance of [cls].
@@ -449,6 +585,21 @@ class ModuleCompiler {
   /// Returns the global holding shape [label]'s ID.
   w.Global _shapeId(String label) => _id(_shapeIds, label, runtime.shapeId);
 
+  /// Returns the global holding the static ID of [cls]'s instance member
+  /// [name] with [shape].
+  ///
+  /// Asks the runtime for the ID on first access.
+  w.Global _instanceMemberStaticId(ast.Class cls, String name, String shape) {
+    final label = instanceMemberLabel(cls, name, shape);
+    return _instanceMemberStaticIds.putIfAbsent(label, () {
+      final global = _defineIdGlobal(label);
+      _pushInstanceMemberIds(cls, name, shape);
+      _start.call(runtime.instanceMemberStaticId);
+      _start.global_set(global);
+      return global;
+    });
+  }
+
   /// Returns the global in [ids[label]].
   ///
   /// Initializes the ID with [idFunction] on first access.
@@ -457,20 +608,25 @@ class ModuleCompiler {
     String label,
     w.BaseFunction idFunction,
   ) => ids.putIfAbsent(label, () {
-    // Emit a global variable to hold [label]'s ID.
+    final global = _defineIdGlobal(label);
+    pushString(_start, label);
+    _start.call(idFunction);
+    _start.global_set(global);
+    return global;
+  });
+
+  /// Defines a global to hold [label]'s ID, which the start function sets.
+  w.Global _defineIdGlobal(String label) {
     final globalBuilder = module.globals.define(
       w.GlobalType(w.NumType.i32, mutable: true),
       label,
     );
-    // We use 0 as a placeholder but override it below.
+    // 0 is a placeholder until the start function sets the ID.
     globalBuilder.initializer
       ..i32_const(0)
       ..end();
-    pushString(_start, label);
-    _start.call(idFunction);
-    _start.global_set(globalBuilder.global);
     return globalBuilder.build();
-  });
+  }
 }
 
 /// Pushes [value] as a JS string.

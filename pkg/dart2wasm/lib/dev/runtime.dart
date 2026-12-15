@@ -70,7 +70,19 @@ class DevRuntime {
   late final w.BaseFunction defineInstanceMember = _import(
     'defineInstanceMember',
     [w.NumType.i32, w.NumType.i32, w.NumType.i32, _funcRef],
+    [w.NumType.i32],
   );
+  late final w.BaseFunction instanceMemberStaticId = _import(
+    'instanceMemberStaticId',
+    [w.NumType.i32, w.NumType.i32, w.NumType.i32],
+    [w.NumType.i32],
+  );
+  late final w.BaseFunction defineForwarder = _import('defineForwarder', [
+    w.NumType.i32,
+    w.NumType.i32,
+    w.NumType.i32,
+    _funcRef,
+  ]);
   late final w.BaseFunction endInstanceMemberDefinitions = _import(
     'endInstanceMemberDefinitions',
     [w.NumType.i32],

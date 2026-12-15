@@ -17,6 +17,7 @@ export 'src/function.dart'
 export 'src/handle_stream.dart'
     show DebugInfoHandleReader, DebugInfoHandleWriter;
 export 'src/handles.dart' show DebugInfo, Scope, Variable;
+export 'src/module.dart' show AssociatedDebugInfoModule, DebugInfoModuleBuilder;
 export 'src/program.dart'
     show DebugInfoProgram, OriginalSource, OriginalSourceInfo, ScopeBuilder;
 export 'src/source_maps/source_map.dart'

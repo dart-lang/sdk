@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:debug_info/debug_info.dart';
@@ -21,6 +22,7 @@ void main() {
   testHasPosition();
   testUnmappedIsLeaf();
   testFunctionBuilderAndOffsetMapper();
+  testAssociation();
 }
 
 /// The `sourceInfoForUri` callback provides the content and ignored flag once
@@ -516,6 +518,59 @@ void testFunctionBuilderAndOffsetMapper() {
     (20, 5, null),
     (30, -1, null),
   ], _decodeEntries(program, mapped.function.records, mapped.mappedHandles));
+}
+
+void testAssociation() {
+  final program = DebugInfoProgram();
+  final builder = DebugInfoFunctionBuilder(program);
+
+  final rootContext = builder.rootContext;
+  final source1 = program.sourceFor(Uri.parse('file1.dart'));
+
+  final scope1 =
+      (program.scopeBuilder(source1)
+            ..setName('main')
+            ..setKind('Function')
+            ..setIsStackFrame(true)
+            ..setPositions(10, 0, 30, 0))
+          .build();
+
+  final scopeContext = rootContext.inScope(scope1);
+  // Offsets 0 through 2 are unmapped.
+  builder.setContext(3, scopeContext.atPosition(12, 4));
+  // Offsets 3 through 7 are at 12:4.
+  builder.setContext(8, scopeContext.atPosition(20, 4));
+  // Overwrite offset 8 with unmapped.
+  builder.setContext(8, scopeContext.unmapped());
+  // Offsets 8 through 12 are unmapped.
+  builder.setContext(13, scopeContext.atPosition(22, 8, 'hello'));
+  // Offsets 13 through 19 are at 22:8.
+  builder.setContext(20, scopeContext.atPosition(25, 0));
+  // Offsets 20 through 29 are at 25:0.
+  builder.setContext(30, rootContext);
+
+  final fn = builder.build()!.remapOffsets((offset) => offset * 3);
+  final moduleBuilder = DebugInfoModuleBuilder(program);
+  for (int base in [1024, 4096, 1024 * 1024]) {
+    moduleBuilder.addFunction(base, fn);
+  }
+
+  final associated = moduleBuilder.build();
+  final map = associated.toSourceMapJson();
+  final sink = StringBuffer();
+  associated.emitSourceMapJson(sink);
+  Expect.equals(jsonEncode(map), sink.toString());
+  Expect.equals(3, map['version']);
+  Expect.listEquals(['file1.dart'], map['sources'] as List);
+  Expect.listEquals(['hello', 'main', 'Function'], map['names'] as List);
+  Expect.equals(
+    'ygCAYI,e,eAUIA,qBAGR,8B,+6FAbI,e,eAUIA,qBAGR,8B,+63/BAbI,e,eAUIA,qBAGR,8B',
+    map['mappings'],
+  );
+  Expect.listEquals(['BHKACE,CUA'], map['scopes'] as List);
+  Expect.listEquals([
+    'EGpgBAA,FxC,EGv9CAA,FxC,EGv97fAA,FxC',
+  ], map['ranges'] as List);
 }
 
 void _expectPosition(

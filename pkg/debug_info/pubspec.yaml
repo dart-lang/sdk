@@ -13,3 +13,4 @@ dev_dependencies:
   args: any
   expect: any
   lints: any
+  source_maps: any

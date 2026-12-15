@@ -180,7 +180,17 @@ final class DevWasmInstructionLowerer
     }
     final signature = gen.moduleCompiler.functionTypeFor(target);
     _pushArguments(instr, target, signature);
-    gen.moduleCompiler.callStatic(b, memberLabel(member), signature);
+    if (member.isInstanceMember) {
+      // TODO(dart2wasm): Super calls may be stale if an override is added in
+      // the class hierarchy during hot reload. Resolve them at runtime instead.
+      gen.moduleCompiler.callInstanceMemberStatic(
+        b,
+        member as ast.Procedure,
+        signature,
+      );
+    } else {
+      gen.moduleCompiler.callStatic(b, memberLabel(member), signature);
+    }
     if (signature.outputs.isNotEmpty) {
       storeResult(instr, signature.outputs.single);
     }
@@ -218,52 +228,18 @@ final class DevWasmInstructionLowerer
   }
 
   /// Pushes [instr]'s arguments for a call to [target] with [signature].
-  ///
-  /// Pushes the receiver (if any), positional arguments (in order), then named
-  /// arguments (sorted). Omitted arguments push
-  /// [ModuleCompiler.defaultValueSentinel].
   void _pushArguments(
     CallInstruction instr,
     CFunction target,
     w.FunctionType signature,
-  ) {
-    final sentinel = gen.moduleCompiler.defaultValueSentinel;
-    final shape = instr.argumentsShape;
-    final functionNode = target.functionNode!;
-    final positionalEnd =
-        (target.hasReceiverParameter ? 1 : 0) +
-        functionNode.positionalParameters.length;
-    final namedParameters = gen.moduleCompiler.sortedNamedParameters(
-      functionNode,
-    );
-    assert(signature.inputs.length == positionalEnd + namedParameters.length);
-    // Push the receiver (if any) and positionals.
-    for (var index = 0; index < positionalEnd; index++) {
-      if (index < shape.positional) {
-        _pushArgument(instr, index, signature.inputs[index]);
-      } else {
-        b.global_get(sentinel);
-      }
-    }
-    // Push named parameters.
-    final namedIndices = {
-      for (var i = 0; i < shape.named.length; i++)
-        shape.named[i]: shape.positional + i,
-    };
-    for (var i = 0; i < namedParameters.length; i++) {
-      final index = namedIndices[namedParameters[i].parameterName];
-      if (index == null) {
-        b.global_get(sentinel);
-      } else {
-        _pushArgument(instr, index, signature.inputs[positionalEnd + i]);
-      }
-    }
-  }
-
-  /// Pushes [instr]'s [index]th argument as [type].
-  void _pushArgument(CallInstruction instr, int index, w.ValueType type) {
-    final argLocal = gen.getLocal(instr.inputDefAt(index));
-    b.local_get(argLocal);
-    gen.convertType(argLocal.type, type);
-  }
+  ) => gen.moduleCompiler.pushArguments(
+    b,
+    target,
+    signature,
+    instr.argumentsShape,
+    [
+      for (var i = 0; i < instr.inputCount; i++)
+        gen.getLocal(instr.inputDefAt(i)),
+    ],
+  );
 }

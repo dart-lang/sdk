@@ -55,19 +55,26 @@ inspect, and summarize session logs automatically:
 
 ```bash
 dart <sdk-root>/pkg/analysis_server/.agents/skills/improve-performance-with-session-log/scripts/analyze_session_log.dart \
-  [--method=<name>] [--min-ms=<ms>] [--warm-only] [--summary] <path_to_session_log>
+  [--method=<name>] [--min-ms=<ms>] [--warm-only] [--summary] [--top=<n>] [--errors] <path_to_session_log>
 ```
 
-Key capabilities:
+Key capabilities and what to note from the report:
 
 * **Measures Client & Server Durations**: Displays client-perceived duration
   (`response.time - request.clientRequestTime`) and server processing duration
   (`response.time - request.time`).
-* **Detects Cold-Start Queueing**: Identifies whether requests occurred during
-  initial background analysis (`$/progress` `"Analyzing..."`) or against a warm
-  server.
-* **Extracts Errors & Crashes**: Automatically parses and surfaces server
-  exceptions (e.g. `Bad state: SimpleIdentifierImpl is not in the V2 AST view`).
+* **Detects Cold-Start Queueing (`COLD` vs. `WARM`)**: Identifies whether
+  requests occurred during initial background analysis (`$/progress`
+  `"Analyzing..."`) or against a warm server. Large `COLD` durations reflect
+  queue wait time, while large `WARM` durations reflect handler computation
+  time.
+* **Isolates Target Requests**: Note the exact JSON-RPC `id`, `method`, and
+  target file URI of the slowest representative request. Use `--top=0` (`-n 0`)
+  to inspect all matching entries or `--errors` (`-e`) to filter to error
+  responses.
+* **Extracts Errors & Crashes**: Automatically parses and surfaces `window/logMessage`
+  exceptions (e.g. `Bad state: SimpleIdentifierImpl is not in the V2 AST view`),
+  which sometimes accompany pathological slowdowns.
 
 Example of inspecting 'textDocument/documentColor' requests in a session:
 
@@ -152,6 +159,28 @@ dart <sdk-root>/pkg/analysis_server/tool/log_player/server_driver_main.dart /pat
 **Note** that this tool can absolutely change the timing of the operations in
 the log, which can potentially change the **behavior** of the server.
 
+### Custom replay harnesses and limitations
+
+If `measure_request_latency.dart` does not fit the scenario—for example, when
+investigating cold-start analysis, a rapid burst of `textDocument/didChange` or
+save-triggered edits, multiple workspace folders, or logs containing normalized
+`{{dartSdkRoot}}` / `{{context-0:package-root:...}}` URIs—write a small custom
+Dart driver using `Log`, `LogNormalizer`, `ServerDriver`, or `LogPlayer` in
+`pkg/analysis_server/tool/log_player/` (see
+`pkg/analysis_server/tool/performance/scenarios/scenario.dart` for an example of
+denormalizing SDK and package roots).
+
+Keep these `ServerDriver` caveats in mind:
+
+* `ServerDriver` currently stubs out `sendMessageFromFileWatcher` and
+  `sendMessageFromPluginIsolate`, and `connectToDtd` throws
+  `UnimplementedError`. If the issue depends on external file watching,
+  analyzer plugins, or DTD, simulate edits via LSP messages or verify directly
+  in the IDE.
+* If log player scripts fail to compile against `third_party/` packages after
+  updating or switching branches in `<sdk-root>`, run `gclient sync` and rebuild
+  the SDK.
+
 ## Step 4: Investigate code and implement optimizations
 
 1. Identify the handler or computer responsible for the request method:
@@ -161,9 +190,12 @@ the log, which can potentially change the **behavior** of the server.
    * Method `textDocument/completion` $\to$
      `pkg/analysis_server/lib/src/lsp/handlers/handler_completion.dart` and
      `pkg/analysis_server/lib/src/services/completion/`.
-   * Method `textDocument/codeAction` $\to$
+   * Method `textDocument/codeAction` (including save-time code actions) $\to$
      `pkg/analysis_server/lib/src/lsp/handlers/handler_code_actions.dart`.
-2. Inspect profiling data or trace execution paths for common bottlenecks:
+2. Instrument rather than guess: Add temporary `Stopwatch` timings or counters
+   around suspected phases, rebuild the SDK, and re-run the replay script to
+   confirm where time is actually spent.
+3. Inspect profiling data or trace execution paths for common bottlenecks:
    * **Unnecessary AST traversals**: Are visitors walking AST subtrees that
      cannot contain relevant nodes?
    * **Excessive element resolution or type evaluation**: Can lightweight
@@ -171,11 +203,12 @@ the log, which can potentially change the **behavior** of the server.
      constant values?
    * **Repeated allocations or computations**: Can maps/sets be reused, or early
      exits added?
-3. Apply optimizations in `pkg/analysis_server` or `pkg/analyzer`.
+4. Apply optimizations in `pkg/analysis_server` or `pkg/analyzer`.
 
 ## Step 5: Recompile the Dart SDK
 
-Recompile the analysis server snapshot and SDK binaries:
+Recompile the analysis server snapshot and SDK binaries (incremental
+`create_sdk` rebuilds after the initial build are typically much faster):
 
 ```bash
 (cd <sdk-root> && python3 tools/build.py -mrelease create_sdk)
@@ -184,7 +217,7 @@ Recompile the analysis server snapshot and SDK binaries:
 The compiled SDK binaries will be located at:
 
 * **macOS**: `xcodebuild/ReleaseARM64/dart-sdk/bin/dart` (or
-  `xcodebuild/ReleaseX64/...`)
+  `xcodebuild/ReleaseX64/dart-sdk/bin/dart` on Intel)
 * **Linux / Windows**: `out/ReleaseX64/dart-sdk/bin/dart`
 
 ## Step 6: Replay with the freshly built SDK
@@ -227,11 +260,15 @@ the package config:
 - [ ] Confirm no unhandled exceptions or error responses are produced in the
       server output stream.
 
-## Step 7: Run unit and integration tests
+## Step 7: Finalize and run unit and integration tests
 
-Run relevant existing tests with the compiled Dart binary:
+Remove any temporary instrumentation (such as `Stopwatch` prints or debug
+logging) added during investigation, then run static analysis, formatting, and
+relevant existing tests with the compiled Dart binary:
 
 ```bash
+<built-sdk-dart> analyze pkg/analysis_server
+<built-sdk-dart> format --output=none --set-exit-if-changed <modified_files>
 <built-sdk-dart> test <sdk-root>/pkg/analysis_server/test/src/...
 ```
 

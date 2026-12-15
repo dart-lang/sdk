@@ -154,3 +154,24 @@ rt.findTarget(g.classId, greetId, greetShapeId)(
     g, box('Jekyll'), sentinel, null);
 rt.staticFunctionsTable[staticGreetId](box('Jekyll'), sentinel, null);
 ```
+
+## Shape forwarders
+
+Overrides may add optional parameters, so a call can use a narrower shape than
+the implementation it resolves to. To handle those calls, each class defines a
+shape forwarder for every narrower shape declared in its supertypes.
+
+A forwarder fills the extra parameters with a sentinel. A subclass that
+overrides a method defines a forwarder (even if the shape is unchanged).
+
+```dart
+class Greeter {
+  String greet(String name) => name;
+}
+
+class HonorificGreeter extends Greeter {
+  // Defined under shape `1,honorific`, plus a forwarder under shape `1`.
+  @override
+  String greet(String name, {String honorific = 'Dr.'}) => honorific;
+}
+```
