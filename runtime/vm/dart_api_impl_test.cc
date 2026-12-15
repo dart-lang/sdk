@@ -11315,7 +11315,7 @@ UNIT_TEST_CASE(DartAPI_TimelineEvents_NullFlowIdsHandledGracefully) {
 }
 #endif  // !defined(PRODUCT)
 
-static intptr_t EchoInt(double x) {
+static intptr_t EchoInt(intptr_t x) {
   return x;
 }
 
@@ -11384,9 +11384,9 @@ static void* FfiNativeResolver(const char* name, uintptr_t args_n) {
 TEST_CASE(Dart_SetFfiNativeResolver) {
   const char* kScriptChars = R"(
     import 'dart:ffi';
-    @Native<IntPtr Function(Double)>(symbol: 'EchoInt', isLeaf:true)
-    external int echoInt(double x);
-    main() => echoInt(7.0);
+    @Native<IntPtr Function(IntPtr)>(symbol: 'EchoInt', isLeaf:true)
+    external int echoInt(int x);
+    main() => echoInt(7);
     )";
   Dart_Handle lib = TestCase::LoadTestScript(kScriptChars, nullptr);
   EXPECT_VALID(lib);
@@ -11406,9 +11406,9 @@ TEST_CASE(Dart_SetFfiNativeResolver) {
 TEST_CASE(Dart_SetFfiNativeResolver_MissingResolver) {
   const char* kScriptChars = R"(
     import 'dart:ffi';
-    @Native<IntPtr Function(Double)>(symbol: 'EchoInt', isLeaf:true)
-    external int echoInt(double x);
-    main() => echoInt(7.0);
+    @Native<IntPtr Function(IntPtr)>(symbol: 'EchoInt', isLeaf:true)
+    external int echoInt(int x);
+    main() => echoInt(7);
     )";
   Dart_Handle lib = TestCase::LoadTestScript(kScriptChars, nullptr);
   EXPECT_VALID(lib);
@@ -11488,13 +11488,13 @@ TEST_CASE(Dart_NativeAssetsLoadErrorDoesNotFallBackForNative) {
 TEST_CASE(Dart_NativeAssetsNullHandleSucceedsForNative) {
   const char* kScriptChars = R"(
     import 'dart:ffi';
-    @Native<IntPtr Function(Double)>(
+    @Native<IntPtr Function(IntPtr)>(
       assetId: 'test_asset',
       symbol: 'EchoInt',
       isLeaf: true,
     )
-    external int echoInt(double x);
-    main() => echoInt(7.0);
+    external int echoInt(int x);
+    main() => echoInt(7);
     )";
   Dart_Handle lib = TestCase::LoadTestScript(kScriptChars, nullptr);
   EXPECT_VALID(lib);
@@ -11536,8 +11536,8 @@ TEST_CASE(Dart_NativeAssetsNullHandleSucceedsForCodeAsset) {
     main() {
       final library = DynamicLibrary.codeAsset('test_asset');
       final echoInt = library.lookupFunction<
-          IntPtr Function(Double), int Function(double)>('EchoInt');
-      return echoInt(7.0);
+          IntPtr Function(IntPtr), int Function(int)>('EchoInt');
+      return echoInt(7);
     }
     )";
   Dart_Handle lib = TestCase::LoadTestScript(kScriptChars, nullptr);

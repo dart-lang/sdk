@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 //
 // Tests that SIGPIPE won't terminate websocket client dart app.
+// OtherResources=socket_sigpipe_test_server.dart
 
 import 'dart:async';
 import 'dart:convert';

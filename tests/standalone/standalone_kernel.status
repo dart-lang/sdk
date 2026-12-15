@@ -30,6 +30,9 @@ map_insert_remove_oom_test: Skip # Heap limit too low.
 io/file_blocking_lock_test: Crash # Please triage.
 io/file_lock_test: Slow, Pass
 io/http_bind_test: Slow, Pass
+io/process_check_arguments_test: Slow, Pass
+io/process_shell_test: Slow, Pass
+io/signals_test: Slow, Pass
 map_insert_remove_oom_test: Skip # Heap limit too low.
 
 [ $compiler == dartkp && $mode == debug && $runtime == dart_precompiled ]

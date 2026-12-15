@@ -120,6 +120,11 @@ class TestCase {
     if (configuration.compiler == Compiler.dart2analyzer && hasStaticWarning) {
       return Expectation.staticWarning;
     }
+    if (configuration.runtime != Runtime.none &&
+        configuration.system != System.fuchsia &&
+        expectedOutcomes.contains(Expectation.nonUtf8Error)) {
+      return Expectation.nonUtf8Error;
+    }
     return Expectation.pass;
   }
 
