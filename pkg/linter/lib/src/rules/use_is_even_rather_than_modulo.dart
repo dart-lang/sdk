@@ -8,6 +8,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -69,14 +70,26 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     var parentAssertInitializer = node
         .thisOrAncestorOfType<AssertInitializer>();
     if (parentAssertInitializer != null) {
-      var constructor = parentAssertInitializer.parent;
       // `isEven` is not allowed in a const constructor assert initializer.
-      if (constructor is ConstructorDeclaration &&
-          constructor.constKeyword != null) {
-        return;
-      }
+      var constructor = _constructorOf(parentAssertInitializer);
+      if (constructor != null && constructor.isConst) return;
     }
 
     rule.reportAtNode(node, arguments: [value == 0 ? 'isEven' : 'isOdd']);
+  }
+
+  /// The constructor whose initializers contain [node].
+  ///
+  /// Uses the element, and not the `const` keyword, because generative enum
+  /// constructors are const without it.
+  static ConstructorElement? _constructorOf(AssertInitializer node) {
+    var parent = node.parent;
+    if (parent is ConstructorDeclaration) {
+      return parent.declaredFragment?.element;
+    }
+    if (parent is PrimaryConstructorBody) {
+      return parent.declaration?.declaredFragment?.element;
+    }
+    return null;
   }
 }
