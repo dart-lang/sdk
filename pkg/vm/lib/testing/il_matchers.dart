@@ -254,6 +254,15 @@ class PrettyPrinter {
         ..write(' <- ');
     }
     _formatInternal(buffer, instr);
+    if (instr['R'] != null) {
+      final range = instr['R'] as List;
+      buffer
+        ..write(' [')
+        ..write(range[0])
+        ..write(', ')
+        ..write(range[1])
+        ..write(']');
+    }
     if (instr['T'] != null) {
       final ct = instr['T'];
       final attrs = [
@@ -837,6 +846,35 @@ class _CompileTypeMatcher implements Matcher {
   }
 }
 
+const int minInt64 = -0x8000000000000000;
+const int maxInt64 = 0x7fffffffffffffff;
+
+class _RangeMatcher implements Matcher {
+  final Matcher min;
+  final Matcher max;
+
+  _RangeMatcher(this.min, this.max);
+
+  @override
+  MatchStatus match(Env e, dynamic v) {
+    if (v is! List || v.length != 2) {
+      return MatchStatus.fail('expected range [min, max] got $v');
+    }
+    final minResult = min.match(e, v[0]);
+    if (minResult.isFail) {
+      return MatchStatus.fail('range min mismatch: ${minResult.message}');
+    }
+    final maxResult = max.match(e, v[1]);
+    if (maxResult.isFail) {
+      return MatchStatus.fail('range max mismatch: ${maxResult.message}');
+    }
+    return MatchStatus.matched;
+  }
+
+  @override
+  String toString() => 'Range[$min, $max]';
+}
+
 /// Sequence of matchers which should be matched one after another without
 /// inserting implicit wildcard `seq(any)` matchers in between.
 class _TightMatcherSequence {
@@ -911,6 +949,12 @@ class Matchers {
     canBeNull: canBeNull,
   );
 
+  // ignore: non_constant_identifier_names
+  Matcher Range({dynamic min, dynamic max}) => _RangeMatcher(
+    min != null ? _toAttributeMatcher(min) : any,
+    max != null ? _toAttributeMatcher(max) : any,
+  );
+
   @override
   Object? noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #block) {
@@ -939,7 +983,7 @@ class Matchers {
       );
     }
 
-    const specialAttrs = {#T};
+    const specialAttrs = {#T, #range};
 
     final data = {
       for (var e in invocation.namedArguments.entries)
@@ -954,12 +998,16 @@ class Matchers {
     final compileTimeMatcher = invocation.namedArguments.containsKey(#T)
         ? invocation.namedArguments[#T] as _CompileTypeMatcher
         : null;
+    final rangeMatcher = invocation.namedArguments.containsKey(#range)
+        ? invocation.namedArguments[#range] as _RangeMatcher
+        : null;
     return InstructionMatcher._(
       op: op,
       matchers: {
         if (data.isNotEmpty) 'd': _AttributesMatcher(op, data),
         if (inputs.isNotEmpty) 'i': _ListMatcher(inputs),
         if (compileTimeMatcher != null) 'T': compileTimeMatcher,
+        if (rangeMatcher != null) 'R': rangeMatcher,
       },
     );
   }
