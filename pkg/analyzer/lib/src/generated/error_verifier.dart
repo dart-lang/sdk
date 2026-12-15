@@ -5206,7 +5206,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForExtensionDeclaresInstanceField(FieldsDeclarationImpl node) {
-    if (node.parent2?.parent2 is! ExtensionDeclaration2) {
+    if (node.enclosingDeclaration is! ExtensionDeclaration2) {
       return;
     }
 
@@ -7768,7 +7768,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     var constructor = parameter.parentFormalParameterList2.parent2;
     if (constructor is PrimaryConstructorDeclaration &&
-        constructor.parent2 is ExtensionTypeDeclaration2) {
+        constructor.enclosingDeclaration is ExtensionTypeDeclaration2) {
       return;
     }
     if (constructor is! InBodyConstructorDeclaration &&

@@ -271,7 +271,7 @@ extension AstNodeExtension on AstNode {
 }
 
 extension AstNodeNullableExtension on AstNode? {
-  @V1Ast('The V2 counterpart is classMembers2.')
+  @V1Ast('The V2 counterpart is InstanceDeclaration.body.members.')
   List<ClassMember> get classMembers {
     var self = this;
     return switch (self) {
@@ -282,20 +282,6 @@ extension AstNodeNullableExtension on AstNode? {
       ExtensionDeclaration() => self.body.members,
       ExtensionTypeDeclarationImpl() => self.body.members,
       MixinDeclaration() => self.body.members,
-      _ => throw UnimplementedError('(${self.runtimeType}) $self'),
-    };
-  }
-
-  List<AnnotatedNode> get classMembers2 {
-    var self = this;
-    return switch (self) {
-      BlockEnumDeclarationBody() => self.members,
-      BlockInstanceDeclarationBody() => self.members,
-      ClassDeclaration2Impl() => self.body.members,
-      EnumDeclaration2() => self.body.members,
-      ExtensionDeclaration2() => self.body.members,
-      ExtensionTypeDeclaration2Impl() => self.body.members,
-      MixinDeclaration2() => self.body.members,
       _ => throw UnimplementedError('(${self.runtimeType}) $self'),
     };
   }
