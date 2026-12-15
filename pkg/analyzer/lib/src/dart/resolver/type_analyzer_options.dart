@@ -26,4 +26,7 @@ TypeAnalyzerOptions computeTypeAnalyzerOptions(FeatureSet featureSet) =>
       closureCreationOrderEnabled: featureSet.isEnabled(
         Feature.closure_creation_order,
       ),
+      closurePromotionSoundnessEnabled: featureSet.isEnabled(
+        Feature.closure_promotion_soundness,
+      ),
     );

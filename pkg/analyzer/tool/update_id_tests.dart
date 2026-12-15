@@ -11,6 +11,7 @@ void main() async {
 const List<String> idTests = <String>[
   'pkg/analyzer/test/id_tests/flow_analysis_pre_pass_test.dart',
   'pkg/analyzer/test/id_tests/closure_creation_order_test.dart',
+  'pkg/analyzer/test/id_tests/closure_promotion_soundness_test.dart',
   'pkg/analyzer/test/id_tests/constant_test.dart',
   'pkg/analyzer/test/id_tests/definite_assignment_test.dart',
   'pkg/analyzer/test/id_tests/definite_unassignment_test.dart',

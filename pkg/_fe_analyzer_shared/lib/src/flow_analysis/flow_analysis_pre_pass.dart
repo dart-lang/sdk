@@ -701,8 +701,12 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     // updaters), except for closures in the updaters, since those capture the
     // copy for the next iteration. (The variables of a for-in loop don't need
     // this, since clients declare them inside the loop node; for a pattern
-    // for-in loop, only when the "closure-creation-order" feature is enabled,
-    // since otherwise `writtenAfter` isn't used.)
+    // for-in loop, only when the "closure-creation-order" feature is enabled.
+    // Without that feature, a pattern's variables are declared outside the
+    // loop node, so a write to one of them in the loop body counts as being
+    // after a closure in the body. That makes the "closure-promotion-soundness"
+    // feature imprecise, but still sound, when it's enabled without
+    // "closure-creation-order".)
     for (
       FlowAnalysisPrePassNodeInfo? ancestor = info._parent;
       ancestor != null;

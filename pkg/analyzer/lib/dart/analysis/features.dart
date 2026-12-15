@@ -25,6 +25,11 @@ abstract class Feature {
   static final closure_creation_order =
       ExperimentalFeatures.closure_creation_order;
 
+  /// Feature information for closure promotion soundness.
+  @experimental
+  static final closure_promotion_soundness =
+      ExperimentalFeatures.closure_promotion_soundness;
+
   /// Feature information for number literal digit separators.
   static final digit_separators = ExperimentalFeatures.digit_separators;
 

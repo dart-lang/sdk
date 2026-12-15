@@ -666,9 +666,9 @@ abstract class FlowAnalysis<
   /// This narrows the set of variables considered to be written after the
   /// function literal (and any closures nested within it) is created; see
   /// [FlowAnalysisPrePass.confirmDeferredFunctionLiteralArgument]. That set
-  /// only affects flow analysis if the `closure-creation-order` experiment is
-  /// enabled, but it's narrowed regardless, so that it can be checked either
-  /// way.
+  /// only affects flow analysis if the `closure-creation-order` or
+  /// `closure-promotion-soundness` experiment is enabled, but it's narrowed
+  /// regardless, so that it can be checked either way.
   void deferredFunctionLiteralArgument(Node node);
 
   /// Call this method before visiting the body of a "do-while" statement.
@@ -9249,11 +9249,32 @@ class _FlowAnalysisImpl<
     //   https://github.com/dart-lang/language/issues/4778, which proposes to
     //   fix both problems by treating every non-final variable written
     //   anywhere as write captured.
+    //
+    // The `closure-promotion-soundness` experiment fixes these problems by
+    // additionally marking as write captured (inside the function expression)
+    // every non-final variable that might be written after the function
+    // expression is created.
+    Iterable<PromotionKey> writeCaptured =
+        _flowAnalysisPrePass.anywhere.captured;
+    if (typeAnalyzerOptions.closurePromotionSoundnessEnabled) {
+      Set<PromotionKey> writtenAfter = _flowAnalysisPrePass.writtenAfter(info);
+      if (writtenAfter.isNotEmpty) {
+        // Note: [isFinal] isn't used here, because it's gated on the
+        // `inference-update-4` feature.
+        writeCaptured = {
+          ...writeCaptured,
+          for (PromotionKey variableKey in writtenAfter)
+            if (promotionKeyStore.variableForKey(variableKey) case var variable?
+                when !operations.isFinal(variable))
+              variableKey,
+        };
+      }
+    }
     _setCurrent(
       current.conservativeJoin(
         this,
         _variablesWrittenAfterCreation(info),
-        _flowAnalysisPrePass.anywhere.captured,
+        writeCaptured,
       ),
       offset: offset,
     );

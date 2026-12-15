@@ -177,6 +177,9 @@ features:
   closure-creation-order:
     help: "Only demote variables on closure entry if they might be written after the closure is created (https://github.com/dart-lang/language/issues/1536)"
 
+  closure-promotion-soundness:
+    help: "Inside a closure, do not promote variables that might be written after the closure is created (https://github.com/dart-lang/language/issues/4778)"
+
 # Experiment flag only used for testing.
   test-experiment:
     help: >-

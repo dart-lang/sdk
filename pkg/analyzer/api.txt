@@ -1130,6 +1130,7 @@ package:analyzer/dart/analysis/features.dart:
     augmentations (static getter: ExperimentalFeature)
     class_modifiers (static getter: ExperimentalFeature)
     closure_creation_order (static getter: ExperimentalFeature, experimental)
+    closure_promotion_soundness (static getter: ExperimentalFeature, experimental)
     constant_update_2018 (static getter: ExperimentalFeature)
     constructor_tearoffs (static getter: ExperimentalFeature)
     control_flow_collections (static getter: ExperimentalFeature)
