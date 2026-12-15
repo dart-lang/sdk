@@ -747,8 +747,17 @@ class StatementCompletionProcessor {
         if (error != null) {
           return error.offset - 1;
         }
+        return node.end - eol.length;
       }
-      return node.end - eol.length;
+      // The body is missing, so the end of the declaration might be the
+      // offset of the following token, which can be on a later line. Insert
+      // after the last token that was actually written instead.
+      // https://github.com/dart-lang/sdk/issues/36228
+      var token = node.endToken;
+      while (token.isSynthetic && token != node.beginToken) {
+        token = token.previous!;
+      }
+      return token.end;
     }
 
     int paramListEnd;
