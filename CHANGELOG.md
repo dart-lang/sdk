@@ -330,6 +330,20 @@ of 3.15 or greater. For more details, see
 
 #### Pub
 
+- Deprecated `dart pub global` and its subcommands ahead of planned removal in
+  Dart 4.0 ([dart-lang/pub#4964][]). Use `dart install`, `dart installed`,
+  `dart uninstall`, or `dart run <package>[:<executable>]@` instead. See
+  https://dart.dev/go/pub-global-migration for details.
+- `dart pub global activate` now warns when a package or its dependencies use
+  hooks (`hook/build.dart` or `hook/link.dart`), since `pub global activate`
+  does not run hooks ([dart-lang/pub#4979][]).
+- `dart pub` no longer extracts symlinks or hardlinks from `.tar.gz` package
+  archives, and tightens archive path validation ([dart-lang/pub#4880][]).
+  pub.dev does not allow uploading packages with symlinks.
+- With `--offline`, `dart pub` no longer clones or runs `git fetch` for git
+  dependencies; it uses cached clones as is and reports missing repositories,
+  refs, or locked revisions with a hint to retry without `--offline`
+  ([dart-lang/pub#4956][]).
 - `dart pub deps [<package>...]` now accepts target package names to explain why
   those packages are included in the dependency graph (as an inverted bottom-up
   tree by default, or a top-down pruned tree with `--from-root`)
@@ -352,14 +366,18 @@ of 3.15 or greater. For more details, see
   and `remove` ([dart-lang/pub#4910][]). `dart run` and `dart test` now cache
   precompiled executables directly in `.dart_tool/dartdev/bin/`.
 
+[dart-lang/pub#4880]: https://github.com/dart-lang/pub/pull/4880
 [dart-lang/pub#4885]: https://github.com/dart-lang/pub/pull/4885
 [dart-lang/pub#4910]: https://github.com/dart-lang/pub/pull/4910
 [dart-lang/pub#4941]: https://github.com/dart-lang/pub/pull/4941
 [dart-lang/pub#4945]: https://github.com/dart-lang/pub/pull/4945
 [dart-lang/pub#4949]: https://github.com/dart-lang/pub/pull/4949
 [dart-lang/pub#4951]: https://github.com/dart-lang/pub/pull/4951
+[dart-lang/pub#4956]: https://github.com/dart-lang/pub/pull/4956
+[dart-lang/pub#4964]: https://github.com/dart-lang/pub/pull/4964
 [dart-lang/pub#4968]: https://github.com/dart-lang/pub/pull/4968
 [dart-lang/pub#4972]: https://github.com/dart-lang/pub/pull/4972
+[dart-lang/pub#4979]: https://github.com/dart-lang/pub/pull/4979
 
 ## 3.14.0
 
