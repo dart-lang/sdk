@@ -25,9 +25,6 @@
 #include <mach/mach_init.h>
 #include <mach/vm_map.h>
 #include <sys/sysctl.h>
-#if defined(DART_HOST_OS_IOS)
-#include <os/proc.h>
-#endif
 #endif
 
 #if defined(DART_ENABLE_RX_WORKAROUNDS)
@@ -210,15 +207,9 @@ static size_t CGroupLimit() {
 size_t VirtualMemory::QueryJobMemoryLimit() {
 #if defined(DART_HOST_OS_MACOS)
   // Mac has no analogue of a job.
-#if defined(DART_HOST_OS_IOS)
-  // os_proc_available_memory is only available from iOS 13.
-  if (__builtin_available(iOS 13.0, *)) {
-    size_t available = os_proc_available_memory();
-    if (available != 0) {
-      return available;
-    }
-  }
-#endif
+  // On iOS, os_proc_available_memory returns the memory that is still
+  // available at the time of the call, which changes during the lifetime of
+  // the app, so it can't be used for a limit computed once at startup.
   int name[2] = {CTL_HW, HW_MEMSIZE};
   uint64_t memsize = 0;
   size_t len = sizeof(memsize);
