@@ -82,9 +82,9 @@ abstract class AbstractNotificationManager {
   /// The object used to merge results.
   final ResultMerger merger = ResultMerger();
 
-  /// Whether the plugin isolate is currently analyzing, as per its last status
-  /// notification.
-  bool pluginStatusAnalyzing = false;
+  /// The IDs of plugin isolates that are currently analyzing, as per their
+  /// last status notifications.
+  final Set<String> _analyzingPlugins = {};
 
   /// The controller that is notified when analysis status changes.
   final StreamController<bool> _analysisStatusChangesController =
@@ -103,24 +103,46 @@ abstract class AbstractNotificationManager {
 
   /// The Stream of analysis statuses from the plugin isolate.
   ///
-  /// Each value emitted represents whether the plugin isolate is analyzing or
-  /// not, as per each status notification.
+  /// Each value emitted represents whether any plugin isolate is currently
+  /// analyzing or not.
   Stream<bool> get pluginAnalysisStatusChanges =>
       _analysisStatusChangesController.stream;
 
   /// The Stream of messages printed from the plugin isolate.
   Stream<PluginPrint> get pluginPrints => _pluginPrintController.stream;
 
+  /// Whether any plugin isolate is currently analyzing, as per their last
+  /// status notifications.
+  bool get pluginStatusAnalyzing => _analyzingPlugins.isNotEmpty;
+
+  /// Clears the analyzing status for the plugin with [pluginId].
+  ///
+  /// If no plugins remain analyzing, emits `false` on
+  /// [pluginAnalysisStatusChanges].
+  void clearPluginStatus(String pluginId) {
+    var wasAnyAnalyzing = pluginStatusAnalyzing;
+    _analyzingPlugins.remove(pluginId);
+    if (wasAnyAnalyzing && !pluginStatusAnalyzing) {
+      _analysisStatusChangesController.add(false);
+    }
+  }
+
   /// Handles a plugin error.
   ///
-  /// This amounts to notifying the client, and setting the 'is analyzing'
-  /// status to `false`.
+  /// This amounts to notifying the client, and clearing the 'is analyzing'
+  /// status for [pluginId] (or all plugins if [pluginId] is omitted).
   ///
   /// The caller is responsible for logging the error with the instrumentation
   /// service.
-  void handlePluginError(String message) {
-    _analysisStatusChangesController.add(false /* isAnalyzing */);
-    pluginStatusAnalyzing = false;
+  void handlePluginError(String message, {String? pluginId}) {
+    if (pluginId != null) {
+      _analyzingPlugins.remove(pluginId);
+    } else {
+      _analyzingPlugins.clear();
+    }
+    if (!pluginStatusAnalyzing) {
+      _analysisStatusChangesController.add(false /* isAnalyzing */);
+    }
 
     sendPluginError(message);
   }
@@ -167,7 +189,7 @@ abstract class AbstractNotificationManager {
       case plugin.PLUGIN_NOTIFICATION_ERROR:
         sendPluginErrorNotification(notification);
       case plugin.PLUGIN_NOTIFICATION_STATUS:
-        _setPluginStatus(notification);
+        _setPluginStatus(pluginId, notification);
       case plugin.PLUGIN_NOTIFICATION_PRINT:
         _recordPrint(notification);
     }
@@ -382,16 +404,23 @@ abstract class AbstractNotificationManager {
     _pluginPrintController.add(params.pluginPrint);
   }
 
-  /// Records a status notification from the analyzer plugin.
-  void _setPluginStatus(plugin.Notification notification) {
+  /// Records a status notification from the analyzer plugin with [pluginId].
+  void _setPluginStatus(String pluginId, plugin.Notification notification) {
     var params = plugin.PluginStatusParams.fromNotification(notification);
     var analysis = params.analysis;
     if (analysis == null) {
       return;
     }
-    var isAnalyzing = analysis.isAnalyzing;
-    _analysisStatusChangesController.add(isAnalyzing);
-    pluginStatusAnalyzing = isAnalyzing;
+    var wasAnyAnalyzing = pluginStatusAnalyzing;
+    if (analysis.isAnalyzing) {
+      _analyzingPlugins.add(pluginId);
+    } else {
+      _analyzingPlugins.remove(pluginId);
+    }
+    var isAnyAnalyzing = pluginStatusAnalyzing;
+    if (isAnyAnalyzing != wasAnyAnalyzing) {
+      _analysisStatusChangesController.add(isAnyAnalyzing);
+    }
   }
 }
 

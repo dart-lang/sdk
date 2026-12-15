@@ -254,6 +254,7 @@ class PluginManager {
               _pluginMap.remove(path);
               _notifyPluginsChanged();
             }
+            _notificationManager.clearPluginStatus(pluginIsolate!.pluginId);
           }),
         );
       } catch (exception, stackTrace) {
@@ -528,6 +529,7 @@ class PluginManager {
         unawaited(
           session?.onDone.then((_) {
             _pluginMap.remove(path);
+            _notificationManager.clearPluginStatus(plugin.pluginId);
           }),
         );
         //

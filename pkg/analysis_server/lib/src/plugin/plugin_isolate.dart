@@ -182,7 +182,7 @@ class PluginIsolate {
         // exception is.
         '${exception.message ?? exception.exception}\n'
         '${exception.stackTrace}';
-    _notificationManager.handlePluginError(message);
+    _notificationManager.handlePluginError(message, pluginId: pluginId);
   }
 
   /// Requests plugin details from the plugin isolate.
@@ -238,6 +238,7 @@ class PluginIsolate {
 
   /// Requests that the plugin shut down.
   Future<void> stop() {
+    _notificationManager.clearPluginStatus(pluginId);
     if (currentSession == null) {
       if (_exception != null) {
         // Plugin crashed, nothing to do.
