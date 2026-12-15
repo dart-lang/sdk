@@ -265,6 +265,9 @@ of 3.15 or greater. For more details, see
 - `SecurityContext` now enables RFC 8701 GREASE and `ClientHello` extension
   permutation (which randomizes JA3 fingerprints), and TLS 1.2 no longer offers
   `ECDHE-ECDSA-AES128-SHA` or `ECDHE-ECDSA-AES256-SHA`.
+- `InternetAddress.isLinkLocal` now covers the whole IPv6 link-local
+  range. `fe90::` through `febf::` are part of `fe80::/10` and are now
+  reported as link-local, and `fec0::` through `fecf::` no longer are.
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#63916]: https://github.com/dart-lang/sdk/issues/63916

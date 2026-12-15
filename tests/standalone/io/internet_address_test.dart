@@ -139,6 +139,29 @@ void testTryParse() {
   Expect.isNull(InternetAddress.tryParse("::FFFF::1"));
 }
 
+void testLinkLocal() {
+  // IPv6 link-local unicast is fe80::/10 (RFC 4291, section 2.5.6), so every
+  // address from fe80:: through febf:: is link-local, and fec0:: is not.
+  Expect.isTrue(new InternetAddress("fe80::1").isLinkLocal);
+  Expect.isTrue(new InternetAddress("fe8f::1").isLinkLocal);
+  Expect.isTrue(new InternetAddress("fe90::1").isLinkLocal);
+  Expect.isTrue(new InternetAddress("fea0::1").isLinkLocal);
+  Expect.isTrue(new InternetAddress("feb0::1").isLinkLocal);
+  Expect.isTrue(new InternetAddress("febf::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("fe7f::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("fec0::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("fecf::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("fed0::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("feff::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("2001:db8::1").isLinkLocal);
+  Expect.isFalse(new InternetAddress("::1").isLinkLocal);
+
+  // IPv4 link-local is 169.254.0.0/16.
+  Expect.isTrue(new InternetAddress("169.254.1.2").isLinkLocal);
+  Expect.isFalse(new InternetAddress("169.253.1.2").isLinkLocal);
+  Expect.isFalse(new InternetAddress("127.0.0.1").isLinkLocal);
+}
+
 void testEquality() {
   Expect.equals(
     new InternetAddress("127.0.0.1"),
@@ -265,6 +288,7 @@ void main() {
   testDefaultAddresses();
   testConstructor();
   testTryParse();
+  testLinkLocal();
   testEquality();
   testLookup();
   testReverseLookup();

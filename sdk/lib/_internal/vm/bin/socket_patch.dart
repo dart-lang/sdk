@@ -201,7 +201,7 @@ class _InternetAddress implements InternetAddress {
 
       case InternetAddressType.IPv6:
         // Checking for fe80::/10.
-        return _in_addr[0] == 0xFE && (_in_addr[1] & 0xB0) == 0x80;
+        return _in_addr[0] == 0xFE && (_in_addr[1] & 0xC0) == 0x80;
 
       case InternetAddressType.unix:
         return false;
