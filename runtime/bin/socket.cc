@@ -420,12 +420,16 @@ void FUNCTION_NAME(Socket_CreateUnixDomainBindConnect)(
   RawAddr addr;
   Dart_Handle address = Dart_GetNativeArgument(args, 1);
   if (Dart_IsNull(address)) {
-    Dart_SetReturnValue(args, DartUtils::NewDartArgumentError(
-                                  "expect address to be of type String"));
+    return Dart_SetReturnValue(
+        args,
+        DartUtils::NewDartArgumentError("expect address to be of type String"));
+  }
+  const char* path = DartUtils::GetPathStringValue(address);
+  if (path == nullptr) {
+    return Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
   }
   Dart_Handle result = SocketAddress::GetUnixDomainSockAddr(
-      DartUtils::GetStringValue(address), Namespace::GetNamespace(args, 3),
-      &addr);
+      path, Namespace::GetNamespace(args, 3), &addr);
   if (!Dart_IsNull(result)) {
     return Dart_SetReturnValue(args, result);
   }
@@ -437,9 +441,12 @@ void FUNCTION_NAME(Socket_CreateUnixDomainBindConnect)(
         args,
         DartUtils::NewDartArgumentError("expect address to be of type String"));
   }
+  const char* source_path = DartUtils::GetPathStringValue(address);
+  if (source_path == nullptr) {
+    return Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+  }
   result = SocketAddress::GetUnixDomainSockAddr(
-      DartUtils::GetStringValue(address), Namespace::GetNamespace(args, 3),
-      &sourceAddr);
+      source_path, Namespace::GetNamespace(args, 3), &sourceAddr);
   if (!Dart_IsNull(result)) {
     return Dart_SetReturnValue(args, result);
   }
@@ -469,9 +476,12 @@ void FUNCTION_NAME(Socket_CreateUnixDomainConnect)(Dart_NativeArguments args) {
         args,
         DartUtils::NewDartArgumentError("expect address to be of type String"));
   }
+  const char* path = DartUtils::GetPathStringValue(address);
+  if (path == nullptr) {
+    return Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+  }
   Dart_Handle result = SocketAddress::GetUnixDomainSockAddr(
-      DartUtils::GetStringValue(address), Namespace::GetNamespace(args, 2),
-      &addr);
+      path, Namespace::GetNamespace(args, 2), &addr);
   if (!Dart_IsNull(result)) {
     return Dart_SetReturnValue(args, result);
   }
@@ -1026,10 +1036,14 @@ void FUNCTION_NAME(ServerSocket_CreateUnixDomainBindListen)(
 #else
   Dart_Handle address = Dart_GetNativeArgument(args, 1);
   if (Dart_IsNull(address)) {
-    Dart_SetReturnValue(args, DartUtils::NewDartArgumentError(
-                                  "expect address to be of type String"));
+    return Dart_SetReturnValue(
+        args,
+        DartUtils::NewDartArgumentError("expect address to be of type String"));
   }
-  const char* path = DartUtils::GetStringValue(address);
+  const char* path = DartUtils::GetPathStringValue(address);
+  if (path == nullptr) {
+    return Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+  }
   int64_t backlog = DartUtils::GetInt64ValueCheckRange(
       Dart_GetNativeArgument(args, 2), 0, 65535);
   bool shared = DartUtils::GetBooleanValue(Dart_GetNativeArgument(args, 3));

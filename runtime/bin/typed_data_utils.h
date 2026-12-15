@@ -22,6 +22,9 @@ class TypedDataScope {
     return reinterpret_cast<const char*>(data_);
   }
 
+  // Returns a Dart_ScopeAllocate'd copy of the null-terminated C string in
+  // this buffer, or nullptr if the buffer is empty, lacks a trailing null
+  // byte, or contains an interior null byte.
   const char* GetScopedCString() const;
 
   void* data() const { return data_; }

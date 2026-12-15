@@ -247,6 +247,17 @@ class _Link extends FileSystemEntity implements Link {
   Link get absolute => isAbsolute ? this : _Link(_absolutePath);
 
   Future<Link> create(String target, {bool recursive = false}) {
+    if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates both paths directly in native code.
+      if (_nullByteError(
+            "Cannot create link to target '$target'",
+            otherPath: target,
+          )
+          case final error?) {
+        return Future.error(error);
+      }
+    }
     var result = recursive
         ? parent.create(recursive: true)
         : new Future.value(null);
@@ -255,7 +266,7 @@ class _Link extends FileSystemEntity implements Link {
           (_) => _File._dispatchWithNamespace(_IOService.fileCreateLink, [
             null,
             _rawPath,
-            target,
+            FileSystemEntity._toUtf8Array(target),
           ]),
         )
         .then((response) {
@@ -270,13 +281,23 @@ class _Link extends FileSystemEntity implements Link {
 
   void createSync(String target, {bool recursive = false}) {
     if (recursive) {
+      // Reject null bytes before creating parent directories on disk;
+      // non-recursive creation validates both paths directly in native code.
+      _throwIfNullByte(
+        "Cannot create link to target '$target'",
+        otherPath: target,
+      );
       parent.createSync(recursive: true);
     }
     var result = _File._createLink(_Namespace._namespace, _rawPath, target);
-    throwIfError(result, "Cannot create link", path);
+    throwIfError(result, "Cannot create link to target '$target'", path);
   }
 
   void updateSync(String target) {
+    _throwIfNullByte(
+      "Cannot create link to target '$target'",
+      otherPath: target,
+    );
     // TODO(12414): Replace with atomic update, where supported by platform.
     // Atomically changing a link can be done by creating the new link, with
     // a different name, and using the rename() posix call to move it to
@@ -286,6 +307,13 @@ class _Link extends FileSystemEntity implements Link {
   }
 
   Future<Link> update(String target) {
+    if (_nullByteError(
+          "Cannot create link to target '$target'",
+          otherPath: target,
+        )
+        case final error?) {
+      return Future.error(error);
+    }
     // TODO(12414): Replace with atomic update, where supported by platform.
     // Atomically changing a link can be done by creating the new link, with
     // a different name, and using the rename() posix call to move it to
@@ -320,7 +348,7 @@ class _Link extends FileSystemEntity implements Link {
     return _File._dispatchWithNamespace(_IOService.fileRenameLink, [
       null,
       _rawPath,
-      newPath,
+      FileSystemEntity._toUtf8Array(newPath),
     ]).then((response) {
       _checkForErrorResponse(
         response,

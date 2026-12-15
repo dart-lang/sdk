@@ -313,6 +313,8 @@ intptr_t FileSystemWatcher::Init() {
   return 0;
 }
 
+void FileSystemWatcher::Close(intptr_t id) {}
+
 intptr_t FileSystemWatcher::WatchPath(intptr_t id,
                                       Namespace* namespc,
                                       const char* path,
@@ -374,6 +376,8 @@ void FileSystemWatcher::Cleanup() {}
 intptr_t FileSystemWatcher::Init() {
   return -1;
 }
+
+void FileSystemWatcher::Close(intptr_t id) {}
 
 intptr_t FileSystemWatcher::WatchPath(intptr_t id,
                                       Namespace* namespc,

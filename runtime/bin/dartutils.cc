@@ -123,6 +123,29 @@ const char* DartUtils::GetStringValue(Dart_Handle str_obj) {
   return cstring;
 }
 
+const char* DartUtils::GetPathStringValue(Dart_Handle str_obj) {
+  intptr_t len = 0;
+  Dart_Handle result = Dart_StringUTF8Length(str_obj, &len);
+  if (Dart_IsError(result)) {
+    Dart_PropagateError(result);
+  }
+  uint8_t* utf8 = Dart_ScopeAllocate(len + 1);
+  if (utf8 == nullptr) {
+    Dart_PropagateError(Dart_NewApiError("Unable to allocate memory"));
+  }
+  if (len > 0) {
+    result = Dart_CopyUTF8EncodingOfString(str_obj, utf8, len);
+    if (Dart_IsError(result)) {
+      Dart_PropagateError(result);
+    }
+    if (memchr(utf8, '\0', len) != nullptr) {
+      return nullptr;
+    }
+  }
+  utf8[len] = '\0';
+  return reinterpret_cast<const char*>(utf8);
+}
+
 bool DartUtils::GetBooleanValue(Dart_Handle bool_obj) {
   bool value = false;
   Dart_Handle result = Dart_BooleanValue(bool_obj, &value);
@@ -161,24 +184,13 @@ intptr_t DartUtils::GetNativeIntptrArgument(Dart_NativeArguments args,
   return static_cast<intptr_t>(value);
 }
 
-const char* DartUtils::GetNativeStringArgument(Dart_NativeArguments args,
-                                               intptr_t index) {
-  char* tmp = nullptr;
-  Dart_Handle result =
-      Dart_GetNativeStringArgument(args, index, reinterpret_cast<void**>(&tmp));
-  if (Dart_IsError(result)) {
-    Dart_PropagateError(result);
+const char* DartUtils::GetNativePathStringArgument(Dart_NativeArguments args,
+                                                   intptr_t index) {
+  Dart_Handle handle = Dart_GetNativeArgument(args, index);
+  if (Dart_IsError(handle)) {
+    Dart_PropagateError(handle);
   }
-  if (tmp != nullptr) {
-    return tmp;
-  }
-  const char* cstring = nullptr;
-  result = Dart_StringToCString(result, &cstring);
-  if (Dart_IsError(result)) {
-    Dart_PropagateError(result);
-  }
-  ASSERT(cstring != nullptr);
-  return cstring;
+  return GetPathStringValue(handle);
 }
 
 const char* DartUtils::GetNativeTypedDataArgument(Dart_NativeArguments args,
@@ -648,6 +660,11 @@ Dart_Handle DartUtils::NewDartOSError(OSError* os_error) {
   return Dart_New(type, Dart_Null(), 2, args);
 }
 
+Dart_Handle DartUtils::NewDartNullBytePathError() {
+  OSError os_error(-1, kNullBytePathErrorMessage, OSError::kUnknown);
+  return NewDartOSError(&os_error);
+}
+
 Dart_Handle DartUtils::NewDartExceptionWithOSError(const char* library_url,
                                                    const char* exception_name,
                                                    const char* message,
@@ -944,6 +961,11 @@ CObject* CObject::NewOSError(OSError* os_error) {
   result->SetAt(1, new CObjectInt32(CObject::NewInt32(os_error->code())));
   result->SetAt(2, error_message);
   return result;
+}
+
+CObject* CObject::NewNullBytePathError() {
+  OSError os_error(-1, DartUtils::kNullBytePathErrorMessage, OSError::kUnknown);
+  return NewOSError(&os_error);
 }
 
 }  // namespace bin

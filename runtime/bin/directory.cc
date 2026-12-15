@@ -35,6 +35,10 @@ void FUNCTION_NAME(Directory_Current)(Dart_NativeArguments args) {
 void FUNCTION_NAME(Directory_SetCurrent)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = Directory::SetCurrent(namespc, name);
   if (result) {
     Dart_SetBooleanReturnValue(args, true);
@@ -48,6 +52,10 @@ void FUNCTION_NAME(Directory_Exists)(Dart_NativeArguments args) {
   const int kDoesNotExist = 0;
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetIntegerReturnValue(args, kDoesNotExist);
+    return;
+  }
   Directory::ExistsResult result = Directory::Exists(namespc, name);
   if (result == Directory::EXISTS) {
     Dart_SetIntegerReturnValue(args, kExists);
@@ -61,6 +69,10 @@ void FUNCTION_NAME(Directory_Exists)(Dart_NativeArguments args) {
 void FUNCTION_NAME(Directory_Create)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = Directory::Create(namespc, name);
   if (result) {
     Dart_SetBooleanReturnValue(args, true);
@@ -79,6 +91,10 @@ void FUNCTION_NAME(Directory_SystemTemp)(Dart_NativeArguments args) {
 void FUNCTION_NAME(Directory_CreateTemp)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   const char* result = Directory::CreateTemp(namespc, name);
   if (result != nullptr) {
     Dart_Handle str = ThrowIfError(DartUtils::NewString(result));
@@ -91,6 +107,10 @@ void FUNCTION_NAME(Directory_CreateTemp)(Dart_NativeArguments args) {
 void FUNCTION_NAME(Directory_Delete)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = Directory::Delete(namespc, name,
                                   DartUtils::GetNativeBooleanArgument(args, 2));
   if (result) {
@@ -103,8 +123,12 @@ void FUNCTION_NAME(Directory_Delete)(Dart_NativeArguments args) {
 void FUNCTION_NAME(Directory_Rename)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
-  bool result = Directory::Rename(namespc, name,
-                                  DartUtils::GetNativeStringArgument(args, 2));
+  const char* new_name = DartUtils::GetNativePathStringArgument(args, 2);
+  if (name == nullptr || new_name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
+  bool result = Directory::Rename(namespc, name, new_name);
   if (result) {
     Dart_SetBooleanReturnValue(args, true);
   } else {
@@ -127,6 +151,9 @@ void FUNCTION_NAME(Directory_FillWithDirectoryListing)(
     // since it allocates objects which require us to not be holding typed data
     // that has been acquired.
     name = data.GetScopedCString();
+  }
+  if (name == nullptr) {
+    Dart_ThrowException(DartUtils::NewDartNullBytePathError());
   }
   {
     // Pass the list that should hold the directory listing to the
@@ -209,10 +236,12 @@ CObject* Directory::CreateRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
-  return Directory::Create(namespc,
-                           reinterpret_cast<const char*>(path.Buffer()))
-             ? CObject::True()
-             : CObject::NewOSError();
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return Directory::Create(namespc, cpath) ? CObject::True()
+                                           : CObject::NewOSError();
 }
 
 CObject* Directory::DeleteRequest(const CObjectArray& request) {
@@ -226,10 +255,12 @@ CObject* Directory::DeleteRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   CObjectBool recursive(request[2]);
-  return Directory::Delete(namespc,
-                           reinterpret_cast<const char*>(path.Buffer()),
-                           recursive.Value())
+  return Directory::Delete(namespc, cpath, recursive.Value())
              ? CObject::True()
              : CObject::NewOSError();
 }
@@ -246,8 +277,11 @@ CObject* Directory::ExistsRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
-  Directory::ExistsResult result =
-      Directory::Exists(namespc, reinterpret_cast<const char*>(path.Buffer()));
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return new CObjectInt32(CObject::NewInt32(kDoesNotExist));
+  }
+  Directory::ExistsResult result = Directory::Exists(namespc, cpath);
   if (result == Directory::EXISTS) {
     return new CObjectInt32(CObject::NewInt32(kExists));
   } else if (result == Directory::DOES_NOT_EXIST) {
@@ -267,22 +301,29 @@ CObject* Directory::CreateTempRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
-  const char* result = Directory::CreateTemp(
-      namespc, reinterpret_cast<const char*>(path.Buffer()));
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const char* result = Directory::CreateTemp(namespc, cpath);
   if (result == nullptr) {
     return CObject::NewOSError();
   }
   return new CObjectString(CObject::NewString(result));
 }
 
-static CObject* CreateIllegalArgumentError() {
-  // Respond with an illegal argument list error message.
+static CObject* CreateListError(CObject* path, CObject* err) {
   CObjectArray* error = new CObjectArray(CObject::NewArray(3));
   error->SetAt(0, new CObjectInt32(
                       CObject::NewInt32(AsyncDirectoryListing::kListError)));
-  error->SetAt(1, CObject::Null());
-  error->SetAt(2, CObject::IllegalArgumentError());
+  error->SetAt(1, path);
+  error->SetAt(2, err);
   return error;
+}
+
+static CObject* CreateIllegalArgumentError() {
+  // Respond with an illegal argument list error message.
+  return CreateListError(CObject::Null(), CObject::IllegalArgumentError());
 }
 
 CObject* Directory::ListStartRequest(const CObjectArray& request) {
@@ -296,21 +337,19 @@ CObject* Directory::ListStartRequest(const CObjectArray& request) {
     return CreateIllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return CreateListError(request[1], CObject::NewNullBytePathError());
+  }
   CObjectBool recursive(request[2]);
   CObjectBool follow_links(request[3]);
   AsyncDirectoryListing* dir_listing = new AsyncDirectoryListing(
-      namespc, reinterpret_cast<const char*>(path.Buffer()), recursive.Value(),
-      follow_links.Value());
+      namespc, cpath, recursive.Value(), follow_links.Value());
   if (dir_listing->error()) {
     // Report error now, so we capture the correct OSError.
     CObject* err = CObject::NewOSError();
     dir_listing->Release();
-    CObjectArray* error = new CObjectArray(CObject::NewArray(3));
-    error->SetAt(0, new CObjectInt32(
-                        CObject::NewInt32(AsyncDirectoryListing::kListError)));
-    error->SetAt(1, request[1]);
-    error->SetAt(2, err);
-    return error;
+    return CreateListError(request[1], err);
   }
   // TODO(ajohnsen): Consider returning the first few results.
   return new CObjectNativePointer(
@@ -365,16 +404,18 @@ CObject* Directory::RenameRequest(const CObjectArray& request) {
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
   if ((request.Length() != 3) || !request[1]->IsUint8Array() ||
-      !request[2]->IsString()) {
+      !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
-  CObjectString new_path(request[2]);
-  return Directory::Rename(namespc,
-                           reinterpret_cast<const char*>(path.Buffer()),
-                           new_path.CString())
-             ? CObject::True()
-             : CObject::NewOSError();
+  CObjectUint8Array new_path(request[2]);
+  const char* cpath = path.AsValidPath();
+  const char* new_cpath = new_path.AsValidPath();
+  if (cpath == nullptr || new_cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return Directory::Rename(namespc, cpath, new_cpath) ? CObject::True()
+                                                      : CObject::NewOSError();
 }
 
 bool AsyncDirectoryListing::AddFileSystemEntityToResponse(Response type,

@@ -89,6 +89,10 @@ void FUNCTION_NAME(File_SetPointer)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_Open)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* filename = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (filename == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   int64_t mode = DartUtils::GetNativeIntegerArgument(args, 2);
   File::DartFileOpenMode dart_file_mode =
       static_cast<File::DartFileOpenMode>(mode);
@@ -108,6 +112,10 @@ void FUNCTION_NAME(File_Open)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_Exists)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* filename = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (filename == nullptr) {
+    Dart_SetBooleanReturnValue(args, false);
+    return;
+  }
   bool exists = File::Exists(namespc, filename);
   Dart_SetBooleanReturnValue(args, exists);
 }
@@ -379,6 +387,10 @@ void FUNCTION_NAME(File_Length)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_LengthFromPath)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* path = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   int64_t return_value = File::LengthFromPath(namespc, path);
   if (return_value >= 0) {
     Dart_SetIntegerReturnValue(args, return_value);
@@ -390,6 +402,10 @@ void FUNCTION_NAME(File_LengthFromPath)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_LastModified)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* raw_name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (raw_name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   int64_t return_value = File::LastModified(namespc, raw_name);
   if (return_value >= 0) {
     Dart_SetIntegerReturnValue(args, return_value);
@@ -406,6 +422,10 @@ void FUNCTION_NAME(File_SetLastModified)(Dart_NativeArguments args) {
         "The second argument must be a 64-bit int."));
   }
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::SetLastModified(namespc, name, micros);
   if (!result) {
     Dart_SetReturnValue(args, DartUtils::NewDartOSError());
@@ -415,6 +435,10 @@ void FUNCTION_NAME(File_SetLastModified)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_LastAccessed)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   int64_t return_value = File::LastAccessed(namespc, name);
   if (return_value >= 0) {
     Dart_SetIntegerReturnValue(args, return_value);
@@ -431,6 +455,10 @@ void FUNCTION_NAME(File_SetLastAccessed)(Dart_NativeArguments args) {
         "The second argument must be a 64-bit int."));
   }
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::SetLastAccessed(namespc, name, micros);
   if (!result) {
     Dart_SetReturnValue(args, DartUtils::NewDartOSError());
@@ -474,6 +502,10 @@ void FUNCTION_NAME(File_Create)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   Dart_Handle exclusive_handle = Dart_GetNativeArgument(args, 2);
   const char* path = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool exclusive = DartUtils::GetBooleanValue(exclusive_handle);
   bool result = File::Create(namespc, path, exclusive);
   if (result) {
@@ -486,7 +518,11 @@ void FUNCTION_NAME(File_Create)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_CreateLink)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
-  const char* target = DartUtils::GetNativeStringArgument(args, 2);
+  const char* target = DartUtils::GetNativePathStringArgument(args, 2);
+  if (name == nullptr || target == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::CreateLink(namespc, name, target);
   if (!result) {
     Dart_SetReturnValue(args, DartUtils::NewDartOSError());
@@ -515,6 +551,10 @@ void FUNCTION_NAME(File_CreatePipe)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_LinkTarget)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* name = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (name == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   const char* target = File::LinkTarget(namespc, name);
   if (target == nullptr) {
     Dart_SetReturnValue(args, DartUtils::NewDartOSError());
@@ -527,6 +567,10 @@ void FUNCTION_NAME(File_LinkTarget)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_Delete)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* path = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::Delete(namespc, path);
   if (result) {
     Dart_SetBooleanReturnValue(args, result);
@@ -538,6 +582,10 @@ void FUNCTION_NAME(File_Delete)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_DeleteLink)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* path = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::DeleteLink(namespc, path);
   if (result) {
     Dart_SetBooleanReturnValue(args, result);
@@ -549,7 +597,11 @@ void FUNCTION_NAME(File_DeleteLink)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_Rename)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* old_path = DartUtils::GetNativeTypedDataArgument(args, 1);
-  const char* new_path = DartUtils::GetNativeStringArgument(args, 2);
+  const char* new_path = DartUtils::GetNativePathStringArgument(args, 2);
+  if (old_path == nullptr || new_path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::Rename(namespc, old_path, new_path);
   if (result) {
     Dart_SetBooleanReturnValue(args, result);
@@ -561,7 +613,11 @@ void FUNCTION_NAME(File_Rename)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_RenameLink)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* old_path = DartUtils::GetNativeTypedDataArgument(args, 1);
-  const char* new_path = DartUtils::GetNativeStringArgument(args, 2);
+  const char* new_path = DartUtils::GetNativePathStringArgument(args, 2);
+  if (old_path == nullptr || new_path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::RenameLink(namespc, old_path, new_path);
   if (result) {
     Dart_SetBooleanReturnValue(args, result);
@@ -573,7 +629,11 @@ void FUNCTION_NAME(File_RenameLink)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_Copy)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* old_path = DartUtils::GetNativeTypedDataArgument(args, 1);
-  const char* new_path = DartUtils::GetNativeStringArgument(args, 2);
+  const char* new_path = DartUtils::GetNativePathStringArgument(args, 2);
+  if (old_path == nullptr || new_path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   bool result = File::Copy(namespc, old_path, new_path);
   if (result) {
     Dart_SetBooleanReturnValue(args, result);
@@ -586,6 +646,10 @@ void FUNCTION_NAME(File_ResolveSymbolicLinks)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* path = nullptr;
   const char* str = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (str == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   path = File::GetCanonicalPath(namespc, str);
   if (path != nullptr) {
     Dart_Handle str = ThrowIfError(DartUtils::NewString(path));
@@ -616,6 +680,10 @@ void FUNCTION_NAME(File_GetStdioHandleType)(Dart_NativeArguments args) {
 void FUNCTION_NAME(File_GetType)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
   const char* path = DartUtils::GetNativeTypedDataArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetIntegerReturnValue(args, static_cast<int>(File::kDoesNotExist));
+    return;
+  }
   bool follow_links = DartUtils::GetNativeBooleanArgument(args, 2);
   File::Type type = File::GetType(namespc, path, follow_links);
   Dart_SetIntegerReturnValue(args, static_cast<int>(type));
@@ -623,7 +691,11 @@ void FUNCTION_NAME(File_GetType)(Dart_NativeArguments args) {
 
 void FUNCTION_NAME(File_Stat)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
-  const char* path = DartUtils::GetNativeStringArgument(args, 1);
+  const char* path = DartUtils::GetNativePathStringArgument(args, 1);
+  if (path == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
 
   int64_t stat_data[File::kStatSize];
   File::Stat(namespc, path, stat_data);
@@ -648,8 +720,12 @@ void FUNCTION_NAME(File_Stat)(Dart_NativeArguments args) {
 
 void FUNCTION_NAME(File_AreIdentical)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 0);
-  const char* path_1 = DartUtils::GetNativeStringArgument(args, 1);
-  const char* path_2 = DartUtils::GetNativeStringArgument(args, 2);
+  const char* path_1 = DartUtils::GetNativePathStringArgument(args, 1);
+  const char* path_2 = DartUtils::GetNativePathStringArgument(args, 2);
+  if (path_1 == nullptr || path_2 == nullptr) {
+    Dart_SetReturnValue(args, DartUtils::NewDartNullBytePathError());
+    return;
+  }
   File::Identical result = File::AreIdentical(namespc, path_1, namespc, path_2);
   if (result == File::kError) {
     Dart_SetReturnValue(args, DartUtils::NewDartOSError());
@@ -773,8 +849,11 @@ CObject* File::ExistsRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filename(request[1]);
-  return CObject::Bool(
-      File::Exists(namespc, reinterpret_cast<const char*>(filename.Buffer())));
+  const char* path = filename.AsValidPath();
+  if (path == nullptr) {
+    return CObject::False();
+  }
+  return CObject::Bool(File::Exists(namespc, path));
 }
 
 CObject* File::CreateRequest(const CObjectArray& request) {
@@ -788,11 +867,13 @@ CObject* File::CreateRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filename(request[1]);
+  const char* path = filename.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   CObjectBool exclusive(request[2]);
-  return File::Create(namespc, reinterpret_cast<const char*>(filename.Buffer()),
-                      exclusive.Value())
-             ? CObject::True()
-             : CObject::NewOSError();
+  return File::Create(namespc, path, exclusive.Value()) ? CObject::True()
+                                                        : CObject::NewOSError();
 }
 
 CObject* File::CreatePipeRequest(const CObjectArray& request) {
@@ -831,12 +912,15 @@ CObject* File::OpenRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filename(request[1]);
+  const char* path = filename.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   CObjectInt32 mode(request[2]);
   File::DartFileOpenMode dart_file_mode =
       static_cast<File::DartFileOpenMode>(mode.Value());
   File::FileOpenMode file_mode = File::DartModeToFileMode(dart_file_mode);
-  File* file = File::Open(
-      namespc, reinterpret_cast<const char*>(filename.Buffer()), file_mode);
+  File* file = File::Open(namespc, path, file_mode);
   if (file == nullptr) {
     return CObject::NewOSError();
   }
@@ -854,9 +938,11 @@ CObject* File::DeleteRequest(const CObjectArray& request) {
     return CObject::False();
   }
   CObjectUint8Array filename(request[1]);
-  return File::Delete(namespc, reinterpret_cast<const char*>(filename.Buffer()))
-             ? CObject::True()
-             : CObject::NewOSError();
+  const char* path = filename.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::Delete(namespc, path) ? CObject::True() : CObject::NewOSError();
 }
 
 CObject* File::RenameRequest(const CObjectArray& request) {
@@ -866,15 +952,18 @@ CObject* File::RenameRequest(const CObjectArray& request) {
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
   if ((request.Length() != 3) || !request[1]->IsUint8Array() ||
-      !request[2]->IsString()) {
+      !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array old_path(request[1]);
-  CObjectString new_path(request[2]);
-  return File::Rename(namespc, reinterpret_cast<const char*>(old_path.Buffer()),
-                      new_path.CString())
-             ? CObject::True()
-             : CObject::NewOSError();
+  CObjectUint8Array new_path(request[2]);
+  const char* old_cpath = old_path.AsValidPath();
+  const char* new_cpath = new_path.AsValidPath();
+  if (old_cpath == nullptr || new_cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::Rename(namespc, old_cpath, new_cpath) ? CObject::True()
+                                                     : CObject::NewOSError();
 }
 
 CObject* File::CopyRequest(const CObjectArray& request) {
@@ -884,15 +973,18 @@ CObject* File::CopyRequest(const CObjectArray& request) {
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
   if ((request.Length() != 3) || !request[1]->IsUint8Array() ||
-      !request[2]->IsString()) {
+      !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array old_path(request[1]);
-  CObjectString new_path(request[2]);
-  return File::Copy(namespc, reinterpret_cast<const char*>(old_path.Buffer()),
-                    new_path.CString())
-             ? CObject::True()
-             : CObject::NewOSError();
+  CObjectUint8Array new_path(request[2]);
+  const char* old_cpath = old_path.AsValidPath();
+  const char* new_cpath = new_path.AsValidPath();
+  if (old_cpath == nullptr || new_cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::Copy(namespc, old_cpath, new_cpath) ? CObject::True()
+                                                   : CObject::NewOSError();
 }
 
 CObject* File::ResolveSymbolicLinksRequest(const CObjectArray& request) {
@@ -905,8 +997,11 @@ CObject* File::ResolveSymbolicLinksRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filename(request[1]);
-  const char* result = File::GetCanonicalPath(
-      namespc, reinterpret_cast<const char*>(filename.Buffer()));
+  const char* path = filename.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const char* result = File::GetCanonicalPath(namespc, path);
   if (result == nullptr) {
     return CObject::NewOSError();
   }
@@ -1007,8 +1102,11 @@ CObject* File::LengthFromPathRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filepath(request[1]);
-  const int64_t return_value = File::LengthFromPath(
-      namespc, reinterpret_cast<const char*>(filepath.Buffer()));
+  const char* path = filepath.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const int64_t return_value = File::LengthFromPath(namespc, path);
   if (return_value < 0) {
     return CObject::NewOSError();
   }
@@ -1025,8 +1123,11 @@ CObject* File::LastAccessedRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filepath(request[1]);
-  const int64_t return_value = File::LastAccessed(
-      namespc, reinterpret_cast<const char*>(filepath.Buffer()));
+  const char* path = filepath.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const int64_t return_value = File::LastAccessed(namespc, path);
   if (return_value < 0) {
     return CObject::NewOSError();
   }
@@ -1044,11 +1145,13 @@ CObject* File::SetLastAccessedRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filepath(request[1]);
+  const char* path = filepath.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   const int64_t micros = CObjectInt32OrInt64ToInt64(request[2]);
-  return File::SetLastAccessed(
-             namespc, reinterpret_cast<const char*>(filepath.Buffer()), micros)
-             ? CObject::Null()
-             : CObject::NewOSError();
+  return File::SetLastAccessed(namespc, path, micros) ? CObject::Null()
+                                                      : CObject::NewOSError();
 }
 
 CObject* File::LastModifiedRequest(const CObjectArray& request) {
@@ -1061,8 +1164,11 @@ CObject* File::LastModifiedRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filepath(request[1]);
-  const int64_t return_value = File::LastModified(
-      namespc, reinterpret_cast<const char*>(filepath.Buffer()));
+  const char* path = filepath.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const int64_t return_value = File::LastModified(namespc, path);
   if (return_value < 0) {
     return CObject::NewOSError();
   }
@@ -1080,11 +1186,13 @@ CObject* File::SetLastModifiedRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array filepath(request[1]);
+  const char* path = filepath.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   const int64_t micros = CObjectInt32OrInt64ToInt64(request[2]);
-  return File::SetLastModified(
-             namespc, reinterpret_cast<const char*>(filepath.Buffer()), micros)
-             ? CObject::Null()
-             : CObject::NewOSError();
+  return File::SetLastModified(namespc, path, micros) ? CObject::Null()
+                                                      : CObject::NewOSError();
 }
 
 CObject* File::FlushRequest(const CObjectArray& request) {
@@ -1288,14 +1396,17 @@ CObject* File::CreateLinkRequest(const CObjectArray& request) {
   }
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
-  if (!request[1]->IsUint8Array() || !request[2]->IsString()) {
+  if (!request[1]->IsUint8Array() || !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array link_name(request[1]);
-  CObjectString target_name(request[2]);
-  return File::CreateLink(namespc,
-                          reinterpret_cast<const char*>(link_name.Buffer()),
-                          target_name.CString())
+  CObjectUint8Array target_name(request[2]);
+  const char* link_cpath = link_name.AsValidPath();
+  const char* target_cpath = target_name.AsValidPath();
+  if (link_cpath == nullptr || target_cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::CreateLink(namespc, link_cpath, target_cpath)
              ? CObject::True()
              : CObject::NewOSError();
 }
@@ -1310,10 +1421,12 @@ CObject* File::DeleteLinkRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array link_path(request[1]);
-  return File::DeleteLink(namespc,
-                          reinterpret_cast<const char*>(link_path.Buffer()))
-             ? CObject::True()
-             : CObject::NewOSError();
+  const char* path = link_path.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::DeleteLink(namespc, path) ? CObject::True()
+                                         : CObject::NewOSError();
 }
 
 CObject* File::RenameLinkRequest(const CObjectArray& request) {
@@ -1322,14 +1435,17 @@ CObject* File::RenameLinkRequest(const CObjectArray& request) {
   }
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
-  if (!request[1]->IsUint8Array() || !request[2]->IsString()) {
+  if (!request[1]->IsUint8Array() || !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array old_path(request[1]);
-  CObjectString new_path(request[2]);
-  return File::RenameLink(namespc,
-                          reinterpret_cast<const char*>(old_path.Buffer()),
-                          new_path.CString())
+  CObjectUint8Array new_path(request[2]);
+  const char* old_cpath = old_path.AsValidPath();
+  const char* new_cpath = new_path.AsValidPath();
+  if (old_cpath == nullptr || new_cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  return File::RenameLink(namespc, old_cpath, new_cpath)
              ? CObject::True()
              : CObject::NewOSError();
 }
@@ -1344,8 +1460,11 @@ CObject* File::LinkTargetRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array link_path(request[1]);
-  const char* target = File::LinkTarget(
-      namespc, reinterpret_cast<const char*>(link_path.Buffer()));
+  const char* path = link_path.AsValidPath();
+  if (path == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  const char* target = File::LinkTarget(namespc, path);
   if (target == nullptr) {
     return CObject::NewOSError();
   }
@@ -1362,10 +1481,12 @@ CObject* File::TypeRequest(const CObjectArray& request) {
     return CObject::IllegalArgumentError();
   }
   CObjectUint8Array path(request[1]);
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return new CObjectInt32(CObject::NewInt32(File::kDoesNotExist));
+  }
   CObjectBool follow_links(request[2]);
-  File::Type type =
-      File::GetType(namespc, reinterpret_cast<const char*>(path.Buffer()),
-                    follow_links.Value());
+  File::Type type = File::GetType(namespc, cpath, follow_links.Value());
   return new CObjectInt32(CObject::NewInt32(type));
 }
 
@@ -1375,13 +1496,17 @@ CObject* File::IdenticalRequest(const CObjectArray& request) {
   }
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
-  if (!request[1]->IsString() || !request[2]->IsString()) {
+  if (!request[1]->IsUint8Array() || !request[2]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
-  CObjectString path1(request[1]);
-  CObjectString path2(request[2]);
-  File::Identical result =
-      File::AreIdentical(namespc, path1.CString(), namespc, path2.CString());
+  CObjectUint8Array path1(request[1]);
+  CObjectUint8Array path2(request[2]);
+  const char* cpath1 = path1.AsValidPath();
+  const char* cpath2 = path2.AsValidPath();
+  if (cpath1 == nullptr || cpath2 == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
+  File::Identical result = File::AreIdentical(namespc, cpath1, namespc, cpath2);
   if (result == File::kError) {
     return CObject::NewOSError();
   }
@@ -1394,12 +1519,16 @@ CObject* File::StatRequest(const CObjectArray& request) {
   }
   Namespace* namespc = CObjectToNamespacePointer(request[0]);
   RefCntReleaseScope<Namespace> rs(namespc);
-  if ((request.Length() != 2) || !request[1]->IsString()) {
+  if ((request.Length() != 2) || !request[1]->IsUint8Array()) {
     return CObject::IllegalArgumentError();
   }
+  CObjectUint8Array path(request[1]);
+  const char* cpath = path.AsValidPath();
+  if (cpath == nullptr) {
+    return CObject::NewNullBytePathError();
+  }
   int64_t data[File::kStatSize];
-  CObjectString path(request[1]);
-  File::Stat(namespc, path.CString(), data);
+  File::Stat(namespc, cpath, data);
   if (data[File::kType] == File::kDoesNotExist) {
     return CObject::NewOSError();
   }

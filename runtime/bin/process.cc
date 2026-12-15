@@ -19,10 +19,18 @@ namespace bin {
 
 static constexpr int kProcessIdNativeField = 0;
 
+static void SetProcessStartError(Dart_Handle status_handle,
+                                 const char* message) {
+  ThrowIfError(DartUtils::SetIntegerField(status_handle, "_errorCode", 0));
+  ThrowIfError(
+      DartUtils::SetStringField(status_handle, "_errorMessage", message));
+}
+
 // Extract an array of C strings from a list of Dart strings.
 static char** ExtractCStringList(Dart_Handle strings,
                                  Dart_Handle status_handle,
                                  const char* error_msg,
+                                 const char* null_byte_error_msg,
                                  intptr_t* length) {
   static constexpr intptr_t kMaxArgumentListLength = 1024 * 1024;
   ASSERT(Dart_IsList(strings));
@@ -32,11 +40,7 @@ static char** ExtractCStringList(Dart_Handle strings,
   // Protect against user-defined list implementations that can have
   // arbitrary length.
   if ((len < 0) || (len > kMaxArgumentListLength)) {
-    result = DartUtils::SetIntegerField(status_handle, "_errorCode", 0);
-    ThrowIfError(result);
-    result = DartUtils::SetStringField(status_handle, "_errorMessage",
-                                       "Max argument list length exceeded");
-    ThrowIfError(result);
+    SetProcessStartError(status_handle, "Max argument list length exceeded");
     return nullptr;
   }
   *length = len;
@@ -47,14 +51,15 @@ static char** ExtractCStringList(Dart_Handle strings,
     Dart_Handle arg = Dart_ListGetAt(strings, i);
     ThrowIfError(arg);
     if (!Dart_IsString(arg)) {
-      result = DartUtils::SetIntegerField(status_handle, "_errorCode", 0);
-      ThrowIfError(result);
-      result =
-          DartUtils::SetStringField(status_handle, "_errorMessage", error_msg);
-      ThrowIfError(result);
+      SetProcessStartError(status_handle, error_msg);
       return nullptr;
     }
-    string_args[i] = const_cast<char*>(DartUtils::GetStringValue(arg));
+    const char* cstr = DartUtils::GetPathStringValue(arg);
+    if (cstr == nullptr) {
+      SetProcessStartError(status_handle, null_byte_error_msg);
+      return nullptr;
+    }
+    string_args[i] = const_cast<char*>(cstr);
   }
   return string_args;
 }
@@ -82,41 +87,37 @@ void FUNCTION_NAME(Process_Start)(Dart_NativeArguments args) {
   Namespace* namespc = Namespace::GetNamespace(args, 1);
   Dart_Handle status_handle = Dart_GetNativeArgument(args, 11);
   Dart_Handle path_handle = Dart_GetNativeArgument(args, 2);
-  Dart_Handle result;
 
 #if DART_HOST_OS_IOS
   // Do the iOS check here because the return value of Process::Start is
   // interpreted as a error with 0 meaning success while `ProcessException`
   // (which will be constructed with `_errorCode`) interprets 0 to mean that
   // no OS error code was available.
-  result = DartUtils::SetIntegerField(status_handle, "_errorCode", 0);
-  ThrowIfError(result);
-  result = DartUtils::SetStringField(
-      status_handle, "_errorMessage",
-      "Starting new processes is not supported on iOS");
-  ThrowIfError(result);
+  SetProcessStartError(status_handle,
+                       "Starting new processes is not supported on iOS");
   Dart_SetBooleanReturnValue(args, false);
   return;
 #endif
 
   // The Dart code verifies that the path implements the String
   // interface. However, only builtin Strings are handled by
-  // GetStringValue.
+  // GetPathStringValue.
   if (!Dart_IsString(path_handle)) {
-    result = DartUtils::SetIntegerField(status_handle, "_errorCode", 0);
-    ThrowIfError(result);
-    result = DartUtils::SetStringField(status_handle, "_errorMessage",
-                                       "Path must be a builtin string");
-    ThrowIfError(result);
+    SetProcessStartError(status_handle, "Path must be a builtin string");
     Dart_SetBooleanReturnValue(args, false);
     return;
   }
-  const char* path = DartUtils::GetStringValue(path_handle);
+  const char* path = DartUtils::GetPathStringValue(path_handle);
+  if (path == nullptr) {
+    SetProcessStartError(status_handle, DartUtils::kNullBytePathErrorMessage);
+    Dart_SetBooleanReturnValue(args, false);
+    return;
+  }
   Dart_Handle arguments = Dart_GetNativeArgument(args, 3);
   intptr_t args_length = 0;
-  const char** string_args = const_cast<const char**>(
-      ExtractCStringList(arguments, status_handle,
-                         "Arguments must be builtin strings", &args_length));
+  const char** string_args = const_cast<const char**>(ExtractCStringList(
+      arguments, status_handle, "Arguments must be builtin strings",
+      "Argument contains null byte", &args_length));
   if (string_args == nullptr) {
     Dart_SetBooleanReturnValue(args, false);
     return;
@@ -125,14 +126,16 @@ void FUNCTION_NAME(Process_Start)(Dart_NativeArguments args) {
   // Defaults to the current working directory.
   const char* working_directory = nullptr;
   if (Dart_IsString(working_directory_handle)) {
-    working_directory = DartUtils::GetStringValue(working_directory_handle);
+    working_directory = DartUtils::GetPathStringValue(working_directory_handle);
+    if (working_directory == nullptr) {
+      SetProcessStartError(status_handle,
+                           "WorkingDirectory contains null byte");
+      Dart_SetBooleanReturnValue(args, false);
+      return;
+    }
   } else if (!Dart_IsNull(working_directory_handle)) {
-    result = DartUtils::SetIntegerField(status_handle, "_errorCode", 0);
-    ThrowIfError(result);
-    result =
-        DartUtils::SetStringField(status_handle, "_errorMessage",
-                                  "WorkingDirectory must be a builtin string");
-    ThrowIfError(result);
+    SetProcessStartError(status_handle,
+                         "WorkingDirectory must be a builtin string");
     Dart_SetBooleanReturnValue(args, false);
     return;
   }
@@ -142,7 +145,8 @@ void FUNCTION_NAME(Process_Start)(Dart_NativeArguments args) {
   if (!Dart_IsNull(environment)) {
     string_environment = ExtractCStringList(
         environment, status_handle,
-        "Environment values must be builtin strings", &environment_length);
+        "Environment values must be builtin strings",
+        "Environment value contains null byte", &environment_length);
     if (string_environment == nullptr) {
       Dart_SetBooleanReturnValue(args, false);
       return;
@@ -177,7 +181,7 @@ void FUNCTION_NAME(Process_Start)(Dart_NativeArguments args) {
     }
     Process::SetProcessIdNativeField(process, pid);
   } else {
-    result =
+    Dart_Handle result =
         DartUtils::SetIntegerField(status_handle, "_errorCode", error_code);
     ThrowIfError(result);
 
