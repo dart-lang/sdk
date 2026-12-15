@@ -1,5 +1,7 @@
 ## 3.14.4
 
+**Released on:** 2026-12-15
+
 This is a patch release that:
 
 - Fixes a `dart2wasm` bug where passing `null` for an optional parameter
