@@ -189,13 +189,15 @@ of 3.15 or greater. For more details, see
   a copy to another volume or over an existing file, and a file with an ACL,
   file flags, setuid or setgid bits, or a quarantine attribute, is copied as
   before. A clone can succeed where a full copy would have failed partway,
-  such as when the copy's extended attributes could not be written. See
-  [#65000][].
+  such as when the copy's extended attributes could not be written. Cloning
+  may leave the source's last access time unchanged. A cloned copy has the
+  source's creation time, which a full copy may not. See [#65000][].
 - On Linux, `File.copy` and `File.copySync` try to clone a regular file
   instead of writing a full copy, which works when the file system supports
   it (Btrfs and XFS can). The clone can share storage with the original until
   either is modified. It reserves no space for its contents, so a later write
   to either file can fail for lack of space even though the copy succeeded.
+  As on macOS, cloning may leave the source's last access time unchanged.
   See [#65000][].
 - On Windows, `Platform.resolvedExecutable` and
   `FileSystemEntity.resolveSymbolicLinks` (and `resolveSymbolicLinksSync`) now

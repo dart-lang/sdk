@@ -374,6 +374,8 @@ abstract interface class File implements FileSystemEntity {
   /// supports it (Btrfs and XFS can), and the clone can share storage the same
   /// way. A clone reserves no space for its contents, so a later write to
   /// either file can fail for lack of space even though the copy succeeded.
+  /// Cloning may leave this file's last access time unchanged. On macOS, a
+  /// cloned copy has this file's creation time, which a full copy may not.
   Future<File> copy(String newPath);
 
   /// Synchronously copies this file.
@@ -393,6 +395,8 @@ abstract interface class File implements FileSystemEntity {
   /// supports it (Btrfs and XFS can), and the clone can share storage the same
   /// way. A clone reserves no space for its contents, so a later write to
   /// either file can fail for lack of space even though the copy succeeded.
+  /// Cloning may leave this file's last access time unchanged. On macOS, a
+  /// cloned copy has this file's creation time, which a full copy may not.
   File copySync(String newPath);
 
   /// The length of the file.
