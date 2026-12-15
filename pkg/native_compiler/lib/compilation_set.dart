@@ -49,12 +49,9 @@ class CompilationSet {
     _stubFactory = config.createStubFactory(_consumeGeneratedCode);
     _asmIntrinsics = config.createAsmIntrinsics(functionRegistry, _stubFactory);
 
-    // Currently VM loads declarations of core libraries from core snapshot.
-    if (!config.compilePlatform) {
-      _snapshot.declareLibraries(libraries);
-      if (mainMethod != null) {
-        _snapshot.addMainMethod(mainMethod);
-      }
+    _snapshot.declareLibraries(libraries);
+    if (!config.compilePlatform && mainMethod != null) {
+      _snapshot.addMainMethod(mainMethod);
     }
   }
 

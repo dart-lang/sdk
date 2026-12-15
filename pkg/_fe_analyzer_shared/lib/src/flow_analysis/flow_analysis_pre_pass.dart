@@ -64,6 +64,9 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// Keeps track of whether [finish] has been called.
   bool _isFinished = false;
 
+  /// Keeps track of whether [markHasErrors] has been called.
+  bool _hasErrors = false;
+
   /// The number of calls to [write] (without a `writeCount` argument) and
   /// [reserveWriteCount] so far.
   ///
@@ -90,6 +93,9 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// flow that might be promotable.
   final PromotionKeyStore<Variable> promotionKeyStore =
       new PromotionKeyStore<Variable>();
+
+  /// Indicates whether [markHasErrors] has been called.
+  bool get hasErrors => _hasErrors;
 
   /// Indicates whether [finish] has been called.
   bool get isFinished => _isFinished;
@@ -405,6 +411,19 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
         ));
   }
 
+  /// Records that the code being analyzed contains compile-time errors.
+  ///
+  /// This may be called at any time (including after [finish]), up until flow
+  /// analysis finishes analyzing the code. Error recovery can cause flow
+  /// analysis to skip code that the pre-traversal visited, or vice versa, so
+  /// once this has been called, flow analysis no longer checks the results of
+  /// the pre-traversal (neither [writtenAfter] nor the per-node results)
+  /// against the order in which it visits the code (see
+  /// `FlowAnalysisPrePassChecker`).
+  void markHasErrors() {
+    _hasErrors = true;
+  }
+
   /// This method may be called during pre-traversal, right after a call to
   /// [beginNode], to move the declaration of [variable] (see [declare]) from
   /// the enclosing node into the node that was just begun.
@@ -421,7 +440,8 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// enclosing node (since it was declared) are moved too. These could happen
   /// due to invalid code (e.g. `for (@C(x) var x in xs)`, where the analyzer
   /// resolves `x` in the annotation to the loop variable, or
-  /// `for (var (int x && == x) in xs)`).
+  /// `for (var (int x && == x) in xs)`). Since flow analysis sees these
+  /// accesses outside the node, [markHasErrors] is called if there are any.
   void moveDeclarationIntoCurrentNode(Variable variable) {
     assert(!_isFinished);
     assert(_stack.length >= 2);
@@ -431,14 +451,24 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     bool wasDeclared = enclosing.declared.remove(variableKey);
     assert(wasDeclared, 'Variable not declared in the enclosing node');
     current.declared.add(variableKey);
-    if (enclosing.read.remove(variableKey)) current.read.add(variableKey);
-    if (enclosing.written.remove(variableKey)) current.written.add(variableKey);
+    bool movedAccess = false;
+    if (enclosing.read.remove(variableKey)) {
+      current.read.add(variableKey);
+      movedAccess = true;
+    }
+    if (enclosing.written.remove(variableKey)) {
+      current.written.add(variableKey);
+      movedAccess = true;
+    }
     if (enclosing.readCaptured.remove(variableKey)) {
       current.readCaptured.add(variableKey);
+      movedAccess = true;
     }
     if (enclosing.captured.remove(variableKey)) {
       current.captured.add(variableKey);
+      movedAccess = true;
     }
+    if (movedAccess) markHasErrors();
   }
 
   /// Call this method between calls to [beginNode] and [endNode]/[deferNode],
@@ -781,6 +811,10 @@ class FlowAnalysisPrePassNodeInfo {
   /// this loop, or `null` if there are none. See
   /// [FlowAnalysisPrePass.recordImplicitLoopWrite].
   Set<PromotionKey>? _implicitLoopWrites;
+
+  /// Variables that are implicitly written at the start of each iteration of
+  /// this loop. See [FlowAnalysisPrePass.recordImplicitLoopWrite].
+  Set<PromotionKey> get implicitLoopWrites => _implicitLoopWrites ?? const {};
 
   /// If this node is a closure, local function, or late variable initializer,
   /// the innermost arm (see [FlowAnalysisPrePass.beginArm]) enclosing it, or

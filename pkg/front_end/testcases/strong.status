@@ -16,6 +16,7 @@ const_functions/const_functions_switch_statements: SemiFuzzFailure # https://git
 # POSSIBLY BAD ONES
 dart2js/issue51823: SemiFuzzFailure # Inequivalent nodes on recompile - https://github.com/dart-lang/sdk/issues/53119.
 general/error_export_from_dill/main: SemiFuzzFailure # https://github.com/dart-lang/sdk/issues/63754
+general/flow_analysis_pre_pass_errors_cross_file: SemiFuzzFailure # Inequivalent nodes on recompile (error recovery for a duplicate super constructor in another file).
 
 # EXPECTED FAILURES DUE TO PRIVACY ETC:
 dart2js/native: semiFuzzFailureOnForceRebuildBodies # errors in the input means it can't force split.

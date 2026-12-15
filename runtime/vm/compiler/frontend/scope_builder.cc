@@ -129,7 +129,7 @@ ScopeBuildingResult* ScopeBuilder::BuildScopes() {
 
   if (!function.IsNoSuchMethodDispatcher() &&
       !function.IsInvokeFieldDispatcher() &&
-      !function.IsFfiCallbackTrampoline()) {
+      !function.IsFfiCallbackTrampoline() && !function.IsRecordFieldGetter()) {
     helper_.SetOffset(function.kernel_offset());
     attrs = procedure_attributes_metadata_helper_.GetProcedureAttributes(
         function.kernel_offset());

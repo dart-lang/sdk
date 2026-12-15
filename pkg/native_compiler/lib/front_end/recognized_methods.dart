@@ -2663,6 +2663,14 @@ final class VmRecognizedMethods(
     ): (FlowGraphBuilder builder) {
       buildInstanceSetter(builder, objectLayout.NativeFinalizer_callback);
     },
+    index.getTopLevelProcedure(
+      'dart:ffi',
+      '_checkNotDeeplyImmutable',
+    ): (FlowGraphBuilder builder) {
+      // TODO: implement check that argument is not deeply immutable.
+      builder.pop();
+      builder.addNullConstant();
+    },
     for (final (name, arrayKind) in const [
       ('Int8', ArrayKind.int8ByteData),
       ('Uint8', ArrayKind.uint8ByteData),

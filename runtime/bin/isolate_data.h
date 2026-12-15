@@ -95,6 +95,8 @@ class IsolateGroupData {
     return app_snapshot_ != nullptr || isolate_run_app_snapshot_;
   }
 
+  AppSnapshot* app_snapshot() const { return app_snapshot_.get(); }
+
   // Take ownership of the loaded snapshot.
   // Snapshot will be freed when isolate group shuts down.
   void AddLoadedSnapshot(AppSnapshot* snapshot) {

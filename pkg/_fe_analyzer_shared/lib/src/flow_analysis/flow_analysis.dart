@@ -6602,13 +6602,16 @@ class _FlowAnalysisImpl<
 
   final FlowAnalysisLogBuilder? _logBuilder;
 
-  /// Debugging aid that checks the pre-traversal's computation of
-  /// [FlowAnalysisPrePass.writtenAfter] against the order in which flow
-  /// analysis visits the code.
+  /// Debugging aid that checks the pre-traversal's results against the order
+  /// in which flow analysis visits the code: its computation of
+  /// [FlowAnalysisPrePass.writtenAfter], and the sets of variables it records
+  /// for each node that flow analysis looks up (and for the code as a whole).
   ///
-  /// The two must match exactly: a variable missing from the pre-traversal's
-  /// result is a soundness bug, and an extra variable is a precision bug (see
-  /// [WrittenAfterMismatch]).
+  /// The two must match exactly. For `writtenAfter`, a variable missing from
+  /// the pre-traversal's result is a soundness bug, and an extra variable is a
+  /// precision bug (see [WrittenAfterMismatch]). For the per-node sets, any
+  /// difference means that the pre-traversal and flow analysis disagree about
+  /// which code is inside which node (see [PrePassMismatch]).
   ///
   /// Only created if assertions are enabled, or if
   /// [forceFlowAnalysisPrePassCheck] is `true`; otherwise `null`. Since this
@@ -6616,6 +6619,14 @@ class _FlowAnalysisImpl<
   /// compilation (with assertions disabled) can prove that calls through it are
   /// never executed, and remove them.
   FlowAnalysisPrePassChecker<FlowAnalysisPrePassNodeInfo>? _prePassChecker;
+
+  /// The nodes (other than closures) whose visits [_prePassChecker] has been
+  /// told about (see [_prePassCheckerNodeBegin]) and that haven't ended yet,
+  /// innermost last.
+  ///
+  /// An entry is `null` for a construct that has no corresponding node in the
+  /// pre-traversal (e.g. a switch expression).
+  final List<_PrePassCheckerNode?> _prePassCheckerNodes = [];
 
   /// The number of irrefutable patterns (of pattern variable declarations,
   /// pattern assignments, and pattern for-in loops) enclosing the code
@@ -7055,6 +7066,7 @@ class _FlowAnalysisImpl<
     );
     _statementToContext[doStatement] = context;
     _prePassChecker?.potentialLoopBegin(isLoop: true);
+    _prePassCheckerNodeBegin(info, description: doStatement, offset: offset);
   }
 
   @override
@@ -7065,6 +7077,7 @@ class _FlowAnalysisImpl<
 
   @override
   void doStatement_end(ExpressionInfo? conditionInfo, {int offset = 0}) {
+    _prePassCheckerNodeEnd();
     _prePassChecker?.potentialLoopEnd();
     _BranchTargetContext context = _stack.removeLast() as _BranchTargetContext;
     _setCurrent(
@@ -7156,22 +7169,48 @@ class _FlowAnalysisImpl<
     assert(_outOfOrderPatternEndOffsets.isEmpty);
     assert(_irrefutablePatternDepth == 0);
     if (_prePassChecker case var prePassChecker?) {
-      List<WrittenAfterMismatch<FlowAnalysisPrePassNodeInfo>> mismatches =
-          prePassChecker.check(
-            _flowAnalysisPrePass.writtenAfter,
-            requireEquality: true,
-          );
+      assert(_prePassCheckerNodes.isEmpty);
+      // Error recovery can cause flow analysis to skip code that the
+      // pre-traversal visited (or vice versa), so the pre-traversal's results
+      // are only checked for code without errors.
+      if (_flowAnalysisPrePass.hasErrors) return;
+      String describeVariable(PromotionKey variableKey) =>
+          '${promotionKeyStore.variableForKey(variableKey)}';
+      // Reads of variables representing `this` aren't visited by flow
+      // analysis as variable reads (see [FlowAnalysisPrePass.declare]).
+      Set<PromotionKey> thisVariables = _flowAnalysisPrePass.thisVariables;
+      Set<PromotionKey> withoutThis(Set<PromotionKey> variables) =>
+          thisVariables.isEmpty
+          ? variables
+          : variables.difference(thisVariables);
+      NodeSets nodeSets(FlowAnalysisPrePassNodeInfo info) => (
+        read: withoutThis(info.read),
+        // The pre-traversal records the implicit write to the loop variable
+        // of a for-in loop separately (see
+        // [FlowAnalysisPrePass.recordImplicitLoopWrite]), whereas flow
+        // analysis visits it as an ordinary write inside the loop.
+        written: info.implicitLoopWrites.isEmpty
+            ? info.written
+            : {...info.written, ...info.implicitLoopWrites},
+        readCaptured: withoutThis(info.readCaptured),
+        captured: info.captured,
+      );
+      List<String> mismatches = [
+        for (WrittenAfterMismatch<FlowAnalysisPrePassNodeInfo> mismatch
+            in prePassChecker.check(
+              _flowAnalysisPrePass.writtenAfter,
+              requireEquality: true,
+            ))
+          mismatch.describe(describeVariable: describeVariable),
+        for (PrePassMismatch<FlowAnalysisPrePassNodeInfo> mismatch
+            in prePassChecker.checkNodes(
+              nodeSets,
+              expectedAnywhere: nodeSets(_flowAnalysisPrePass.anywhere),
+            ))
+          mismatch.describe(describeVariable: describeVariable),
+      ];
       if (mismatches.isNotEmpty) {
-        throw new StateError(
-          mismatches
-              .map(
-                (mismatch) => mismatch.describe(
-                  describeVariable: (variableKey) =>
-                      '${promotionKeyStore.variableForKey(variableKey)}',
-                ),
-              )
-              .join('\n'),
-        );
+        throw new StateError(mismatches.join('\n'));
       }
     }
   }
@@ -7204,10 +7243,12 @@ class _FlowAnalysisImpl<
       offset: offset,
     );
     _prePassChecker?.potentialLoopBegin(isLoop: true);
+    _prePassCheckerNodeBegin(info, description: node, offset: offset);
   }
 
   @override
   void for_end({int offset = 0}) {
+    _prePassCheckerNodeEnd();
     _prePassChecker?.potentialLoopEnd();
     _WhileContext context = _stack.removeLast() as _WhileContext;
     // The updaters were visited out of order (see [for_updaterBegin]), so the
@@ -7237,12 +7278,14 @@ class _FlowAnalysisImpl<
 
   @override
   void forEach_bodyBegin(Node node, {int offset = 0}) {
-    _forEach_bodyBegin(node, offset: offset);
+    FlowAnalysisPrePassNodeInfo info = _forEach_bodyBegin(node, offset: offset);
     _prePassChecker?.potentialLoopBegin(isLoop: true);
+    _prePassCheckerNodeBegin(info, description: node, offset: offset);
   }
 
   @override
   void forEach_end({int offset = 0}) {
+    _prePassCheckerNodeEnd();
     _prePassChecker?.potentialLoopEnd();
     _SimpleStatementContext context =
         _stack.removeLast() as _SimpleStatementContext;
@@ -7891,7 +7934,7 @@ class _FlowAnalysisImpl<
     // since if the iterable is empty, the pattern is never matched. So if
     // matching the pattern makes flow unreachable, the code after the loop is
     // still reachable.
-    _forEach_bodyBegin(node, offset: offset);
+    FlowAnalysisPrePassNodeInfo info = _forEach_bodyBegin(node, offset: offset);
     if (typeAnalyzerOptions.closureCreationOrderEnabled) {
       // Each loop iteration gets fresh copies of the pattern's variables, so
       // the pre-traversals declare them inside the loop node. So the
@@ -7900,6 +7943,7 @@ class _FlowAnalysisImpl<
       // declared, since the pre-traversals declare them outside the loop
       // node.)
       _prePassChecker?.potentialLoopBegin(isLoop: true);
+      _prePassCheckerNodeBegin(info, description: node, offset: offset);
     }
     _irrefutablePatternDepth++;
     _pushPattern(
@@ -7946,6 +7990,7 @@ class _FlowAnalysisImpl<
         offset: offset,
       );
       _prePassChecker?.potentialLoopBegin(isLoop: true);
+      _prePassCheckerNodeBegin(info, description: node, offset: offset);
     }
   }
 
@@ -8332,6 +8377,9 @@ class _FlowAnalysisImpl<
 
   @override
   bool switch_end(bool isExhaustive, {int offset = 0}) {
+    // Matches the `_prePassCheckerNodeBegin` or `_prePassCheckerNoNode` call
+    // in [switch_scrutineeEnd].
+    _prePassCheckerNodeEnd();
     // Matches the `potentialLoopBegin` call in [switch_scrutineeEnd].
     _prePassChecker?.potentialLoopEnd();
     _prePassChecker?.groupEnd();
@@ -8468,6 +8516,24 @@ class _FlowAnalysisImpl<
     // Whether the switch statement is a loop isn't known until its cases are
     // visited (see [switch_endAlternatives]).
     _prePassChecker?.potentialLoopBegin(isLoop: false);
+    // The check for `_prePassChecker` avoids looking up the switch statement's
+    // info when there's no checker.
+    if (_prePassChecker != null) {
+      if (switchStatement != null) {
+        // The pre-traversals track every switch statement, so it's checked
+        // whether or not it has labeled cases (even though only the info of a
+        // switch statement with labeled cases is used, by
+        // [switch_endAlternatives]).
+        _prePassCheckerNodeBegin(
+          _flowAnalysisPrePass.getInfoForNode(switchStatement),
+          description: switchStatement,
+          offset: offset,
+        );
+      } else {
+        // Switch expressions don't have nodes in the pre-traversals.
+        _prePassCheckerNoNode();
+      }
+    }
   }
 
   @override
@@ -8524,6 +8590,9 @@ class _FlowAnalysisImpl<
     _setCurrent(_current.split(), offset: offset);
     _stack.add(new _TryContext(_current));
     _prePassChecker?.groupBegin();
+    // The pre-traversals' node for the try block. Its info is passed to
+    // [tryCatchStatement_bodyEnd].
+    _prePassCheckerNodeBegin(null, offset: offset);
   }
 
   @override
@@ -8536,6 +8605,9 @@ class _FlowAnalysisImpl<
     FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
       body,
     );
+    // Matches the `_prePassCheckerNodeBegin` call in
+    // [tryCatchStatement_bodyBegin].
+    _prePassCheckerNodeEnd(info: info, description: body);
     FlowModel beforeCatch = beforeBody.conservativeJoin(
       this,
       info.written,
@@ -8592,6 +8664,9 @@ class _FlowAnalysisImpl<
   @override
   void tryFinallyStatement_bodyBegin() {
     _stack.add(new _TryFinallyContext(_current));
+    // The pre-traversals' node whose info is passed to
+    // [tryFinallyStatement_finallyBegin].
+    _prePassCheckerNodeBegin(null);
   }
 
   @override
@@ -8644,6 +8719,9 @@ class _FlowAnalysisImpl<
     FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
       body,
     );
+    // Matches the `_prePassCheckerNodeBegin` call in
+    // [tryFinallyStatement_bodyBegin].
+    _prePassCheckerNodeEnd(info: info, description: body);
     _TryFinallyContext context = _stack.last as _TryFinallyContext;
     context._afterTry = _current;
     _setCurrent(
@@ -8675,6 +8753,7 @@ class _FlowAnalysisImpl<
 
     SharedTypeView unpromotedType = operations.variableType(variable);
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
+    _prePassChecker?.read(variableKey, offset: offset);
     PromotionModel? promotionModel = _current.promotionInfo?.get(
       this,
       variableKey,
@@ -8724,10 +8803,12 @@ class _FlowAnalysisImpl<
       offset: offset,
     );
     _prePassChecker?.potentialLoopBegin(isLoop: true);
+    _prePassCheckerNodeBegin(info, description: node, offset: offset);
   }
 
   @override
   void whileStatement_end({int offset = 0}) {
+    _prePassCheckerNodeEnd();
     _prePassChecker?.potentialLoopEnd();
     _WhileContext context = _stack.removeLast() as _WhileContext;
     _setCurrent(
@@ -9110,11 +9191,14 @@ class _FlowAnalysisImpl<
 
   /// The part of [forEach_bodyBegin] that updates the flow state: applies the
   /// loop's conservative join, and pushes a context whose "previous" state is
-  /// the state if the loop body never executes.
+  /// the state if the loop body never executes. Returns the loop's info.
   ///
   /// The caller is responsible for notifying [_prePassChecker] that the
   /// loop has begun.
-  void _forEach_bodyBegin(Node node, {required int offset}) {
+  FlowAnalysisPrePassNodeInfo _forEach_bodyBegin(
+    Node node, {
+    required int offset,
+  }) {
     FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
       node,
     );
@@ -9127,6 +9211,7 @@ class _FlowAnalysisImpl<
       _current,
     );
     _stack.add(context);
+    return info;
   }
 
   void _functionExpression_begin(Node node, {required int offset}) {
@@ -9836,6 +9921,59 @@ class _FlowAnalysisImpl<
     return (ifTrue: ifTrue, ifFalse: ifFalse);
   }
 
+  /// Records, for [_prePassCheckerNodeEnd], that the construct whose visit is
+  /// beginning has no corresponding node in the pre-traversals.
+  void _prePassCheckerNoNode() {
+    if (_prePassChecker != null) {
+      _prePassCheckerNodes.add(null);
+    }
+  }
+
+  /// Tells [_prePassChecker] that flow analysis is beginning to visit a node
+  /// (other than a closure) that the pre-traversals track (see
+  /// [FlowAnalysisPrePassChecker.nodeBegin]).
+  ///
+  /// [info] is the node's info, if it's known at this point; otherwise it
+  /// must be passed to [_prePassCheckerNodeEnd]. [description] and [offset]
+  /// are only used in error messages.
+  void _prePassCheckerNodeBegin(
+    FlowAnalysisPrePassNodeInfo? info, {
+    Object? description,
+    int offset = 0,
+  }) {
+    if (_prePassChecker case var prePassChecker?) {
+      prePassChecker.nodeBegin();
+      _prePassCheckerNodes.add(
+        new _PrePassCheckerNode(
+          info: info,
+          description: description,
+          offset: offset,
+        ),
+      );
+    }
+  }
+
+  /// Tells [_prePassChecker] that flow analysis has finished visiting the
+  /// node begun by the matching call to [_prePassCheckerNodeBegin] (or does
+  /// nothing, if it matches a call to [_prePassCheckerNoNode]).
+  ///
+  /// [info] and [description], if provided, override those passed to
+  /// [_prePassCheckerNodeBegin].
+  void _prePassCheckerNodeEnd({
+    FlowAnalysisPrePassNodeInfo? info,
+    Object? description,
+  }) {
+    if (_prePassChecker case var prePassChecker?) {
+      if (_prePassCheckerNodes.removeLast() case var node?) {
+        prePassChecker.nodeEnd(
+          (info ?? node.info)!,
+          description: description ?? node.description,
+          offset: node.offset,
+        );
+      }
+    }
+  }
+
   /// Updates the [_stack] to reflect the fact that flow analysis is entering
   /// into a pattern or subpattern match.  [matchedValueInfo] should be the
   /// [_Reference] representing the value being matched.
@@ -10228,6 +10366,22 @@ class _PatternContext extends _FlowContext {
     version: new ValueVersion(),
     unpromotedType: _matchedValueInfo.unpromotedType,
   );
+}
+
+/// A node whose visit [_FlowAnalysisImpl._prePassChecker] has been told about
+/// (see [_FlowAnalysisImpl._prePassCheckerNodeBegin]).
+class _PrePassCheckerNode {
+  /// The node's info, or `null` if it isn't known when the node's visit
+  /// begins.
+  final FlowAnalysisPrePassNodeInfo? info;
+
+  /// A description of the node, for error messages.
+  final Object? description;
+
+  /// The offset of the node, for error messages.
+  final int offset;
+
+  new({required this.info, required this.description, required this.offset});
 }
 
 /// [_FlowContext] representing a subpattern of an object pattern, which is

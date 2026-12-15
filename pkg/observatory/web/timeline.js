@@ -649,17 +649,35 @@ function fetchTimelineOnError(event) {
   gotReponse();
 }
 
+function parseVmAddress(vmAddress) {
+  var parsed;
+  try {
+    parsed = new URL(vmAddress);
+  } catch (e) {
+    console.error('Invalid VM address:', vmAddress);
+    return null;
+  }
+  if (parsed.protocol !== 'http:' &&
+      parsed.protocol !== 'https:' &&
+      parsed.protocol !== 'ws:' &&
+      parsed.protocol !== 'wss:') {
+    console.error('Unsupported VM address protocol:', parsed.protocol);
+    return null;
+  }
+  return parsed;
+}
+
 function fetchCPUProfile(vmAddress, isolateIds, timeOrigin, timeExtent) {
+  var parser = parseVmAddress(vmAddress);
+  if (!parser) {
+    return;
+  }
   showLoadingOverlay('Fetching CPU profile(s) from Dart VM');
-  var parser = document.createElement('a');
-  parser.href = vmAddress;
   pendingRequests += isolateIds.length;
   for (var i = 0; i < isolateIds.length; i++) {
     var isolateId = isolateIds[i];
     var requestUri = 'http://' +
-                     parser.hostname +
-                     ':' +
-                     parser.port +
+                     parser.host +
                      parser.pathname.replace(/\/ws$/, "") +
                      '/getCpuSamples?tags=None&isolateId=' +
                      isolateId +
@@ -670,6 +688,10 @@ function fetchCPUProfile(vmAddress, isolateIds, timeOrigin, timeExtent) {
 }
 
 function fetchTimeline(vmAddress, isolateIds, mode) {
+  var parser = parseVmAddress(vmAddress);
+  if (!parser) {
+    return;
+  }
   // Reset combined timeline.
   traceObject = {
     'stackFrames': {},
@@ -679,12 +701,8 @@ function fetchTimeline(vmAddress, isolateIds, mode) {
   pendingRequests = 1;
 
   showLoadingOverlay('Fetching timeline from Dart VM');
-  var parser = document.createElement('a');
-  parser.href = vmAddress;
   var requestUri = 'http://' +
-                   parser.hostname +
-                   ':' +
-                   parser.port +
+                   parser.host +
                    parser.pathname.replace(/\/ws$/, "") +
                    '/getVMTimeline';
   fetchUri(requestUri, function(event) {

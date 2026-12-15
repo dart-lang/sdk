@@ -20,7 +20,8 @@ namespace module_snapshot {
 // caller must free.
 char* ReadModuleSnapshot(Thread* thread,
                          const Snapshot* snapshot,
-                         const uint8_t* instructions_buffer);
+                         const uint8_t* instructions_buffer,
+                         bool is_platform);
 
 }  // namespace module_snapshot
 }  // namespace dart

@@ -345,6 +345,12 @@ class TypeInferrerImpl implements TypeInferrer {
     visitor.checkCleanState();
     DartType? emittedValueType = bodyContext.emittedValueType;
     assert(asyncModifier.kind == AsyncMarker.Sync || emittedValueType != null);
+    if (libraryBuilder.loader.hasSeenError) {
+      // Error recovery can make flow analysis and the pre-traversal disagree
+      // (even because of an error reported elsewhere, e.g. at a duplicate
+      // declaration).
+      flowAnalysisPrePass.markHasErrors();
+    }
     flowAnalysis.finish();
     Statement inferredBody = result.statement;
     libraryBuilder.loader.dataForTesting

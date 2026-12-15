@@ -218,7 +218,8 @@ class Deserializer : public ThreadStackResource {
   Deserializer(Thread* thread,
                const uint8_t* buffer,
                intptr_t size,
-               const uint8_t* instructions_buffer);
+               const uint8_t* instructions_buffer,
+               bool is_platform);
   ~Deserializer();
 
   char* VerifyVersionAndFeatures();
@@ -272,7 +273,7 @@ class Deserializer : public ThreadStackResource {
   void Deserialize();
 
   DeserializationCluster* ReadCluster();
-  bool ReadRoots();
+  void ReadRoots();
 
   void set_classes_range(intptr_t start_index, intptr_t stop_index) {
     ASSERT(classes_start_index_ == 0 && classes_stop_index_ == 0);
@@ -280,6 +281,7 @@ class Deserializer : public ThreadStackResource {
     classes_stop_index_ = stop_index;
   }
 
+  bool is_platform() const { return is_platform_; }
   uword instructions() const {
     return reinterpret_cast<uword>(instructions_buffer_);
   }
@@ -333,6 +335,7 @@ class Deserializer : public ThreadStackResource {
   Zone* zone_;
   ReadStream stream_;
   const uint8_t* instructions_buffer_;
+  const bool is_platform_;
   intptr_t num_base_objects_ = 0;
   intptr_t num_objects_ = 0;
   intptr_t num_clusters_ = 0;
@@ -467,12 +470,28 @@ class LibraryDeserializationCluster : public DeserializationCluster {
     for (intptr_t i = 0; i < count; i++) {
       uri_ = static_cast<StringPtr>(d->ReadRef());
       name_ = static_cast<StringPtr>(d->ReadRef());
-      // Let the VM allocate a library index, private key and
-      // register the library.
-      library_ = Library::New(uri_);
-      library_.Register(d->thread());
-      library_.SetName(name_);
-      library_.SetLoadInProgress();
+      if (d->is_platform()) {
+        // Libraries can be pre-registered by the VM when bootstrapping
+        // core libraries from a platform module snapshot.
+        library_ = Library::LookupLibrary(d->thread(), uri_);
+        if (!library_.IsNull() && library_.Loaded()) {
+          FATAL("Library %s is already loaded", uri_.ToCString());
+        }
+      } else {
+        library_ = Library::null();
+      }
+      if (library_.IsNull()) {
+        // Let the VM allocate a library index, private key and
+        // register the library.
+        library_ = Library::New(uri_);
+        library_.Register(d->thread());
+      }
+      if (!name_.IsNull()) {
+        library_.SetName(name_);
+      }
+      if (!library_.LoadInProgress()) {
+        library_.SetLoadInProgress();
+      }
       d->AssignRefPreLoad(library_);
     }
     stop_index_ = d->next_index();
@@ -695,7 +714,8 @@ class ClassRefDeserializationCluster : public DeserializationCluster {
 
 class ClassDeserializationCluster : public DeserializationCluster {
  public:
-  ClassDeserializationCluster() : DeserializationCluster("Class") {}
+  explicit ClassDeserializationCluster(const char* name = "Class")
+      : DeserializationCluster(name) {}
   ~ClassDeserializationCluster() {}
 
   void ReadAlloc(Deserializer* d) override {
@@ -796,14 +816,19 @@ class ClassDeserializationCluster : public DeserializationCluster {
         auto& function = Function::Handle(d->zone());
         auto& field = Field::Handle(d->zone());
         auto& name = String::Handle(d->zone());
-        d->set_classes_range(start_index_, stop_index_);
+        const bool register_in_library = !d->is_platform();
+        if (register_in_library) {
+          d->set_classes_range(start_index_, stop_index_);
+        }
         for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
           cls ^= refs.At(id);
           array = cls.functions();
           cls.BuildFunctionsHashTable(array);
-          library = cls.library();
           if (cls.IsTopLevel()) {
-            library.set_toplevel_class(cls);
+            library = cls.library();
+            if (register_in_library) {
+              library.set_toplevel_class(cls);
+            }
             array = cls.functions();
             for (intptr_t i = 0, n = array.Length(); i < n; ++i) {
               function ^= array.At(i);
@@ -816,7 +841,8 @@ class ClassDeserializationCluster : public DeserializationCluster {
               name = field.name();
               library.AddObject(field, name);
             }
-          } else {
+          } else if (register_in_library) {
+            library = cls.library();
             library.AddClass(cls);
           }
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
@@ -857,6 +883,134 @@ class ClassDeserializationCluster : public DeserializationCluster {
       }
     }
   }
+};
+
+class PlatformClassDeserializationCluster : public ClassDeserializationCluster {
+ public:
+  PlatformClassDeserializationCluster()
+      : ClassDeserializationCluster("PlatformClass") {}
+  ~PlatformClassDeserializationCluster() {}
+
+  void PreLoad(Deserializer* d) override {
+    start_index_ = d->next_index();
+    const intptr_t count = d->ReadUnsigned();
+    auto& library = Library::Handle(d->zone());
+    auto& name = String::Handle(d->zone());
+    auto& cls = Class::Handle(d->zone());
+    const auto& null_script = Script::Handle(d->zone());
+    for (intptr_t i = 0; i < count; i++) {
+      HANDLESCOPE(d->thread());
+      library ^= d->ReadRef();
+      name ^= d->ReadRef();
+      if (name.IsNull()) {
+        ASSERT(library.toplevel_class() == Class::null());
+        cls = Class::New(library, Symbols::TopLevel(), null_script,
+                         TokenPosition::kNoSource, /*register_class=*/false);
+        library.set_toplevel_class(cls);
+      } else {
+        // Classes can be pre-allocated by the VM when bootstrapping core
+        // libraries from a platform module snapshot (see Object::Init).
+        // Look them up and reuse existing class objects instead of
+        // allocating new ones.
+        cls = library.LookupClass(name);
+        if (!cls.IsNull()) {
+          ASSERT(cls.id() != kIllegalCid);
+          ++num_existing_classes_;
+        } else {
+          cls = Class::New(library, name, null_script, TokenPosition::kNoSource,
+                           /*register_class=*/false);
+          library.AddClass(cls);
+        }
+      }
+      d->AssignRefPreLoad(cls);
+    }
+    stop_index_ = d->next_index();
+  }
+
+  void ReadAlloc(Deserializer* d) override {}
+
+  void ReadFill(Deserializer* d_) override {
+    Deserializer::Local d(d_);
+
+    ClassTable* table = d_->isolate_group()->class_table();
+    intptr_t cid = table->NumCids();
+    intptr_t toplevel_cid = table->NumTopLevelCids();
+
+    const intptr_t num_cids = d.ReadUnsigned() - num_existing_classes_;
+    const intptr_t num_toplevel_cids = d.ReadUnsigned();
+
+    if (num_cids > 0) {
+      table->AllocateIndex(cid + num_cids - 1);
+    }
+    if (num_toplevel_cids > 0) {
+      table->AllocateIndex(ClassTable::CidFromTopLevelIndex(
+          toplevel_cid + num_toplevel_cids - 1));
+    }
+
+    for (intptr_t id = start_index_, n = stop_index_; id < n; id++) {
+      ClassPtr cls = static_cast<ClassPtr>(d.Ref(id));
+      UntaggedClass* raw = cls->untag();
+
+      raw->functions_ = static_cast<ArrayPtr>(d.ReadRef());
+      raw->functions_hash_table_ = static_cast<ArrayPtr>(d.null());
+      raw->fields_ = static_cast<ArrayPtr>(d.ReadRef());
+      raw->offset_in_words_to_field_ = static_cast<ArrayPtr>(d.null());
+      raw->interfaces_ = static_cast<ArrayPtr>(d.ReadRef());
+      raw->script_ = static_cast<ScriptPtr>(d.ReadRef());
+      raw->type_parameters_ = static_cast<TypeParametersPtr>(d.ReadRef());
+      raw->super_type_ = static_cast<TypePtr>(d.ReadRef());
+
+      const int32_t instance_size_in_words = d.Read<int32_t>();
+      const int32_t next_field_offset_in_words = d.Read<int32_t>();
+      const int32_t type_arguments_field_offset_in_words = d.Read<int32_t>();
+      // Layout of classes which were already finalized by the VM
+      // (e.g. classes with variable-length instances) is determined by
+      // the VM and should be retained. Layout of other classes is
+      // calculated from their fields, so take it from the snapshot.
+      const uint32_t old_state_bits = raw->state_bits_;
+      if (Class::ClassFinalizedBits::decode(old_state_bits) ==
+          UntaggedClass::kAllocated) {
+        raw->host_instance_size_in_words_ = instance_size_in_words;
+        raw->host_next_field_offset_in_words_ = next_field_offset_in_words;
+        raw->host_type_arguments_field_offset_in_words_ =
+            type_arguments_field_offset_in_words;
+      }
+      raw->num_type_arguments_ = d.Read<int16_t>();
+      const uint16_t num_native_fields = d.Read<uint16_t>();
+      if (raw->num_native_fields_ == 0) {
+        raw->num_native_fields_ = num_native_fields;
+      }
+      raw->token_pos_ = TokenPosition::Deserialize(d.ReadUnsigned() - 1);
+      raw->end_token_pos_ = TokenPosition::Deserialize(d.ReadUnsigned() - 1);
+      // Retain bits which are set by the VM and not provided by the snapshot.
+      constexpr uint32_t kRetainedStateBits =
+          Class::IsDeeplyImmutableBit::mask_in_place() |
+          Class::IsFutureSubtypeBit::mask_in_place() |
+          Class::CanBeFutureBit::mask_in_place();
+      raw->state_bits_ = static_cast<uint32_t>(d.ReadUnsigned()) |
+                         (old_state_bits & kRetainedStateBits);
+
+      if (raw->id_ == kIllegalCid) {
+        const bool is_toplevel = (raw->name() == Symbols::TopLevel().ptr());
+        const intptr_t class_id =
+            is_toplevel ? ClassTable::CidFromTopLevelIndex(toplevel_cid++)
+                        : (cid++);
+        raw->id_ = class_id;
+        table->SetAt(class_id, cls);
+        if (!is_toplevel) {
+          // TODO(alexmarkov): unboxed fields
+          const UnboxedFieldBitmap unboxed_fields_map(0);
+          table->SetUnboxedFieldsMapAt(class_id, unboxed_fields_map);
+        }
+      }
+    }
+
+    ASSERT(table->NumCids() == cid);
+    ASSERT(table->NumTopLevelCids() == toplevel_cid);
+  }
+
+ private:
+  intptr_t num_existing_classes_ = 0;
 };
 
 class PrivateNameDeserializationCluster : public DeserializationCluster {
@@ -2561,7 +2715,8 @@ class CodeSourceMapDeserializationCluster : public DeserializationCluster {
 Deserializer::Deserializer(Thread* thread,
                            const uint8_t* buffer,
                            intptr_t size,
-                           const uint8_t* instructions_buffer)
+                           const uint8_t* instructions_buffer,
+                           bool is_platform)
     : ThreadStackResource(thread),
       heap_(thread->isolate_group()->heap()),
       old_space_(heap_->old_space()),
@@ -2569,6 +2724,7 @@ Deserializer::Deserializer(Thread* thread,
       zone_(thread->zone()),
       stream_(buffer, size),
       instructions_buffer_(instructions_buffer),
+      is_platform_(is_platform),
       refs_array_(Array::Handle(zone_)),
       refs_(Array::null()) {}
 
@@ -2597,7 +2753,9 @@ char* Deserializer::VerifyVersionAndFeatures() {
   }
   stream_.Advance(features_length + 1);
 
-  const char* expected_features = kTargetArchitectureName;
+  const char* expected_features = is_platform_ ? kTargetArchitectureName
+                                      " platform"
+                                               : kTargetArchitectureName;
   if (strcmp(expected_features, features) != 0) {
     return OS::SCreate(
         nullptr, "Invalid module snapshot configuration '%s' (expected '%s')",
@@ -2633,7 +2791,8 @@ DeserializationCluster* Deserializer::ReadCluster() {
     case ModuleSnapshot::kClassRefs:
       return new (Z) ClassRefDeserializationCluster(Z);
     case ModuleSnapshot::kClasses:
-      return new (Z) ClassDeserializationCluster();
+      return is_platform_ ? new (Z) PlatformClassDeserializationCluster()
+                          : new (Z) ClassDeserializationCluster();
     case ModuleSnapshot::kFieldRefs:
       return new (Z) FieldRefDeserializationCluster(Z);
     case ModuleSnapshot::kFields:
@@ -2707,11 +2866,12 @@ DeserializationCluster* Deserializer::ReadCluster() {
   return nullptr;
 }
 
-bool Deserializer::ReadRoots() {
+void Deserializer::ReadRoots() {
   Deserializer* d = this;
 
   auto& stub_code = Code::Handle(d->zone());
   const intptr_t stub_count = d->ReadUnsigned();
+  ASSERT(is_platform_ ? (stub_count > 0) : (stub_count == 0));
   for (intptr_t i = 0; i < stub_count; ++i) {
     const intptr_t stub_index = d->ReadUnsigned();
     stub_code ^= d->ReadRef();
@@ -2723,11 +2883,10 @@ bool Deserializer::ReadRoots() {
 
   auto& main_library = Library::Handle(d->zone());
   main_library ^= d->ReadRef();
+  ASSERT(!is_platform_ || main_library.IsNull());
   if (!main_library.IsNull()) {
     thread()->isolate_group()->object_store()->set_root_library(main_library);
   }
-
-  return stub_count > 0;
 }
 
 class HeapLocker : public StackResource {
@@ -2853,8 +3012,8 @@ void Deserializer::Deserialize() {
     }
   }
 
-  bool is_platform = ReadRoots();
-  if (is_platform) {
+  ReadRoots();
+  if (is_platform_) {
     heap_->old_space()->EvaluateAfterLoading();
     ClassFinalizer::EnsureAllClassSuperTablesUpdated(thread());
   } else {
@@ -2877,7 +3036,8 @@ void Deserializer::Deserialize() {
 
 char* ReadModuleSnapshot(Thread* thread,
                          const Snapshot* snapshot,
-                         const uint8_t* instructions_buffer) {
+                         const uint8_t* instructions_buffer,
+                         bool is_platform) {
   ASSERT(snapshot->kind() == Snapshot::kModule);
   if (!FLAG_modular_aot_mode) {
     FATAL("Module snapshots can be loaded only if using --modular_aot");
@@ -2889,7 +3049,7 @@ char* ReadModuleSnapshot(Thread* thread,
   }
 
   Deserializer deserializer(thread, snapshot->Addr(), snapshot->length(),
-                            instructions_buffer);
+                            instructions_buffer, is_platform);
 
   char* error = deserializer.VerifyVersionAndFeatures();
   if (error != nullptr) {

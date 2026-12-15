@@ -375,6 +375,50 @@ plugins:
     expect("'foo': foo.plugin".allMatches(entrypointContent), hasLength(1));
   }
 
+  Future<void>
+  test_addedDriver_noPlugins_preexistingIsolate_completesInitialized() async {
+    manager.pluginIsolates.add(TestPluginIsolate('/existing'));
+
+    var driver = driverFor(testFile);
+    watcher.addedDriver(driver);
+
+    await pumpEventQueue();
+    expect(manager.initializedCompleter.isCompleted, isTrue);
+  }
+
+  Future<void>
+  test_addedDriver_noPluginsThenPlugins_doesNotCompleteInitialized() async {
+    newPubspecYamlFile('/foo', 'name: foo');
+    newFile('/foo/lib/main.dart', '');
+
+    var nestedRootPath = join(testPackageRootPath, 'nested');
+    newPubspecYamlFile(nestedRootPath, 'name: nested');
+    newFile(join(nestedRootPath, 'analysis_options.yaml'), '''
+plugins:
+  foo: ^1.0.0
+''');
+    var nestedFile = newFile(join(nestedRootPath, 'lib', 'nested.dart'), '');
+    writePackageConfig2(
+      nestedRootPath,
+      config: PackageConfigFileBuilder()
+        ..add(name: 'nested', rootFolder: getFolder(nestedRootPath))
+        ..add(name: 'foo', rootFolder: getFolder('/foo')),
+    );
+
+    var rootDriver = driverFor(testFile);
+    var nestedDriver = driverFor(nestedFile);
+
+    watcher.addedDriver(rootDriver);
+    watcher.addedDriver(nestedDriver);
+
+    await pumpEventQueue();
+    expect(manager.contextRootsWithNoPlugins, [
+      convertPath(testPackageRootPath),
+    ]);
+    expect(manager.pluginIsolates, hasLength(1));
+    expect(manager.initializedCompleter.isCompleted, isFalse);
+  }
+
   Future<void> test_addedDriver_pluginsInInnerOnly() async {
     newPubspecYamlFile('/foo', 'name: foo');
     newFile('/foo/tools/analyzer_plugin/bin/plugin.dart', '');

@@ -696,6 +696,118 @@ main() {
     expect(flowAnalysisPrePass.capturedInNode(enclosingNode), isEmpty);
   });
 
+  group('hasErrors:', () {
+    test('is initially false', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.hasErrors, isFalse);
+    });
+
+    test('is set by markHasErrors before finish', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      flowAnalysisPrePass.markHasErrors();
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.hasErrors, isTrue);
+    });
+
+    test('is set by markHasErrors after finish', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      flowAnalysisPrePass.finish();
+      flowAnalysisPrePass.markHasErrors();
+      expect(flowAnalysisPrePass.hasErrors, isTrue);
+    });
+
+    test('is not set by moveDeclarationIntoCurrentNode if it only moves a '
+        'declaration', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v1 = _Variable('v1');
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.declare(v1);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.moveDeclarationIntoCurrentNode(v1);
+      flowAnalysisPrePass.read(v1);
+      flowAnalysisPrePass.write(v1);
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.hasErrors, isFalse);
+    });
+
+    // Reads and writes that moveDeclarationIntoCurrentNode moves into the
+    // current node can only come from invalid code, and flow analysis sees
+    // them in the enclosing node.
+
+    test('is set by moveDeclarationIntoCurrentNode if it moves a read', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v1 = _Variable('v1');
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.declare(v1);
+      flowAnalysisPrePass.read(v1);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.moveDeclarationIntoCurrentNode(v1);
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.hasErrors, isTrue);
+    });
+
+    test('is set by moveDeclarationIntoCurrentNode if it moves a write', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v1 = _Variable('v1');
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.declare(v1);
+      flowAnalysisPrePass.write(v1);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.moveDeclarationIntoCurrentNode(v1);
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.endNode(_Node());
+      flowAnalysisPrePass.finish();
+      expect(flowAnalysisPrePass.hasErrors, isTrue);
+    });
+  });
+
+  group('implicitLoopWrites:', () {
+    test('is empty if no implicit loop writes are recorded', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v = _Variable('v');
+      flowAnalysisPrePass.declare(v);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.write(v);
+      var loopNode = _Node();
+      flowAnalysisPrePass.endNode(loopNode, isLoop: true);
+      flowAnalysisPrePass.finish();
+      expect(
+        flowAnalysisPrePass.getInfoForNode(loopNode).implicitLoopWrites,
+        isEmpty,
+      );
+    });
+
+    test('contains the recorded implicit loop writes', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var v = _Variable('v');
+      flowAnalysisPrePass.declare(v);
+      flowAnalysisPrePass.beginNode();
+      var loopNode = _Node();
+      flowAnalysisPrePass.endNode(loopNode, isLoop: true);
+      var loopInfo = flowAnalysisPrePass.getInfoForNode(loopNode);
+      flowAnalysisPrePass.recordImplicitLoopWrite(loopInfo, v);
+      flowAnalysisPrePass.finish();
+      expect(loopInfo.implicitLoopWrites, {
+        flowAnalysisPrePass.keyForVariable(v),
+      });
+      // The implicit write is not considered to be inside the loop.
+      expect(loopInfo.written, isEmpty);
+    });
+  });
+
   group('thisVariables:', () {
     test('records variables declared with isThisVariable', () {
       var flowAnalysisPrePass =

@@ -753,12 +753,13 @@ char* Dart::InitIsolateGroupFromSnapshot(Thread* T,
                                          const uint8_t* kernel_buffer,
                                          intptr_t kernel_buffer_size) {
   auto IG = T->isolate_group();
-  Error& error = Error::Handle(T->zone());
-  error = Object::Init(IG, kernel_buffer, kernel_buffer_size);
-  if (!error.IsNull()) {
-    return Utils::StrDup(error.ToCString());
-  }
-  if (snapshot_data != nullptr && kernel_buffer == nullptr) {
+  if (kernel_buffer != nullptr) {
+    const Error& error = Error::Handle(
+        T->zone(), Object::Init(IG, kernel_buffer, kernel_buffer_size));
+    if (!error.IsNull()) {
+      return Utils::StrDup(error.ToCString());
+    }
+  } else if (snapshot_data != nullptr) {
     // Read the snapshot and setup the initial state.
 #if defined(SUPPORT_TIMELINE)
     TimelineBeginEndScope tbes(T, Timeline::GetIsolateStream(),
@@ -780,22 +781,36 @@ char* Dart::InitIsolateGroupFromSnapshot(Thread* T,
     if (FLAG_trace_isolates) {
       OS::PrintErr("Size of isolate snapshot = %" Pd "\n", snapshot->length());
     }
-    FullSnapshotReader reader(snapshot, snapshot_text, T);
-    char* error = reader.ReadProgramSnapshot();
-    if (error != nullptr) {
-      return error;
-    }
-    {
-      // Initialize sentinel field table, which should have sentinel values for
-      // all fields.
-      auto len = IG->initial_field_table()->Capacity();
-      IG->sentinel_field_table()->AllocateIndex(len);
-      for (intptr_t i = 0; i < len; i++) {
-        IG->sentinel_field_table()->SetAt(i, Object::sentinel().ptr());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    if (snapshot->kind() == Snapshot::kModule) {
+      const Error& error =
+          Error::Handle(T->zone(), Object::Init(IG, /*kernel_buffer=*/nullptr,
+                                                /*kernel_buffer_size=*/0,
+                                                snapshot, snapshot_text));
+      if (!error.IsNull()) {
+        return Utils::StrDup(error.ToCString());
       }
-    }
+    } else {
+#endif
+      FullSnapshotReader reader(snapshot, snapshot_text, T);
+      char* error = reader.ReadProgramSnapshot();
+      if (error != nullptr) {
+        return error;
+      }
+      {
+        // Initialize sentinel field table, which should have sentinel values
+        // for all fields.
+        auto len = IG->initial_field_table()->Capacity();
+        IG->sentinel_field_table()->AllocateIndex(len);
+        for (intptr_t i = 0; i < len; i++) {
+          IG->sentinel_field_table()->SetAt(i, Object::sentinel().ptr());
+        }
+      }
 
-    T->SetupDartMutatorStateDependingOnSnapshot(IG);
+      T->SetupDartMutatorStateDependingOnSnapshot(IG);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    }
+#endif
 
 #if defined(SUPPORT_TIMELINE)
     if (tbes.enabled()) {
@@ -810,9 +825,7 @@ char* Dart::InitIsolateGroupFromSnapshot(Thread* T,
       MegamorphicCacheTable::PrintSizes(T);
     }
   } else {
-    if (kernel_buffer == nullptr) {
-      return Utils::StrDup("Missing isolate snapshot");
-    }
+    return Utils::StrDup("Missing isolate snapshot");
   }
 #if !defined(PRODUCT) || defined(FORCE_INCLUDE_SAMPLING_HEAP_PROFILER)
   IG->class_table()->PopulateUserVisibleNames();
@@ -849,14 +862,23 @@ char* Dart::InitializeIsolateGroup(Thread* T,
                                    intptr_t kernel_buffer_size) {
   // TODO(bootstrap-only-in-gen-snapshot)
   bool skip_bootstrap = false;
+  // Bootstrapping from a platform module snapshot (modular AOT mode).
+  bool is_module_snapshot = false;
   if (snapshot_data != nullptr && kernel_buffer == nullptr) {
     const Snapshot* snapshot = Snapshot::SetupFromBuffer(snapshot_data);
+    if (snapshot == nullptr) {
+      return Utils::StrDup("Invalid snapshot");
+    }
+    is_module_snapshot = snapshot->kind() == Snapshot::kModule;
     skip_bootstrap = snapshot->kind() == Snapshot::kFullAOT ||
                      snapshot->kind() == Snapshot::kFullJIT;
-    char* error =
-        SnapshotHeaderReader::InitializeIsolateGroupFlagsFromSnapshot(snapshot);
-    if (error != nullptr) {
-      return error;
+    if (!is_module_snapshot) {
+      char* error =
+          SnapshotHeaderReader::InitializeIsolateGroupFlagsFromSnapshot(
+              snapshot);
+      if (error != nullptr) {
+        return error;
+      }
     }
   }
 
@@ -909,7 +931,8 @@ char* Dart::InitializeIsolateGroup(Thread* T,
   FinalizeBuiltinClasses(T);
 #endif
 
-  if (snapshot_data == nullptr || kernel_buffer != nullptr) {
+  if (snapshot_data == nullptr || kernel_buffer != nullptr ||
+      is_module_snapshot) {
     auto object_store = IG->object_store();
     const Error& error = Error::Handle(object_store->PreallocateObjects());
     if (!error.IsNull()) {

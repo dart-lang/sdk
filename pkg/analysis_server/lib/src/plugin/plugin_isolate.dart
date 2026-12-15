@@ -80,6 +80,10 @@ class PluginIsolate {
   /// subdirectories of the context roots.
   AnalysisSetAnalysisRootsParams? _analysisRoots;
 
+  /// Futures for requests sent through this isolate that have not yet
+  /// completed (or whose session has not yet terminated).
+  final List<Future<void>> _pendingRequestFutures = [];
+
   new(
     this._path,
     this.executionPath,
@@ -182,7 +186,7 @@ class PluginIsolate {
         // exception is.
         '${exception.message ?? exception.exception}\n'
         '${exception.stackTrace}';
-    _notificationManager.handlePluginError(message);
+    _notificationManager.handlePluginError(message, pluginId: pluginId);
   }
 
   /// Requests plugin details from the plugin isolate.
@@ -209,7 +213,7 @@ class PluginIsolate {
   ///
   /// If the plugin is not running, the request will silently be dropped.
   void sendRequest(RequestParams params) {
-    currentSession?.sendRequest(params);
+    _trackSessionRequest(params);
   }
 
   /// Sets the analysis roots, which may be subdirectories of the context roots.
@@ -238,6 +242,7 @@ class PluginIsolate {
 
   /// Requests that the plugin shut down.
   Future<void> stop() {
+    _notificationManager.clearPluginStatus(pluginId);
     if (currentSession == null) {
       if (_exception != null) {
         // Plugin crashed, nothing to do.
@@ -248,6 +253,14 @@ class PluginIsolate {
     var doneFuture = currentSession!.stop();
     currentSession = null;
     return doneFuture;
+  }
+
+  /// Waits until all requests sent through this isolate have received a
+  /// response or the plugin session has stopped.
+  Future<void> waitForPendingRequests() async {
+    while (_pendingRequestFutures.isNotEmpty) {
+      await Future.wait(_pendingRequestFutures.toList());
+    }
   }
 
   /// Computes the effective analysis roots for this plugin by intersecting
@@ -314,9 +327,21 @@ class PluginIsolate {
     );
   }
 
+  /// Sends [params] on the current session (if running) and tracks completion
+  /// of its response or session termination in [_pendingRequestFutures].
+  void _trackSessionRequest(RequestParams params) {
+    var session = currentSession;
+    if (session == null || session.channel == null) return;
+    var responseFuture = session.sendRequest(params);
+    late Future<void> tracked;
+    tracked = Future.any<void>([responseFuture, session.onDone])
+        .whenComplete(() => _pendingRequestFutures.remove(tracked));
+    _pendingRequestFutures.add(tracked);
+  }
+
   /// Updates the context roots that the plugin should be analyzing.
   void _updatePluginRoots() {
-    sendRequest(
+    _trackSessionRequest(
       AnalysisSetContextRootsParams(
         contextRoots
             .map(
@@ -338,7 +363,7 @@ class PluginIsolate {
     // >= 0.3.16 only respect the `analysis.setAnalysisRoots` request, and not
     // the `analysis.setContextRoots` request.
     var analysisRoots = _computeEffectiveAnalysisRoots();
-    sendRequest(analysisRoots);
+    _trackSessionRequest(analysisRoots);
   }
 }
 
@@ -560,9 +585,21 @@ class PluginSession {
       );
       return false;
     }
-    var response = await sendRequest(
-      PluginVersionCheckParams(byteStorePath, sdkPath, '1.0.0-alpha.0'),
-    );
+    var response = await Future.any<Response?>([
+      sendRequest(
+        PluginVersionCheckParams(byteStorePath, sdkPath, '1.0.0-alpha.0'),
+      ),
+      onDone.then((_) => null),
+    ]);
+    if (response == null) {
+      _isolate.reportException(
+        CaughtException(
+          PluginException('Plugin stopped before responding to version check.'),
+          StackTrace.current,
+        ),
+      );
+      return false;
+    }
     var result = PluginVersionCheckResult.fromResponse(response);
     isCompatible = result.isCompatible;
     interestingFileGlobs = result.interestingFiles;

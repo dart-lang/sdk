@@ -15,6 +15,7 @@ namespace dart {
 namespace kernel {
 class Program;
 }
+class Snapshot;
 
 class Bootstrap : public AllStatic {
  public:
@@ -26,6 +27,12 @@ class Bootstrap : public AllStatic {
   // program's memory.
   static ErrorPtr DoBootstrapping(const uint8_t* kernel_buffer,
                                   intptr_t kernel_buffer_size);
+
+  // Load the bootstrap libraries from a platform module snapshot
+  // (modular AOT mode).
+  static ErrorPtr DoBootstrappingFromModuleSnapshot(
+      const Snapshot* snapshot,
+      const uint8_t* instructions_buffer);
 
   static void SetupNativeResolver();
   static bool IsBootstrapResolver(Dart_NativeEntryResolver resolver);

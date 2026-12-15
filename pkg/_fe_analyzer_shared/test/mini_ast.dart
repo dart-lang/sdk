@@ -162,10 +162,13 @@ String computeLocation() {
 Statement continue_([Label? target]) =>
     new Continue._(target, location: computeLocation());
 
+/// If [isThisVariable] is `true`, the pre-traversal is told that [variable]
+/// represents `this` (see [FlowAnalysisPrePass.declare]).
 Statement declare(
   Var variable, {
   bool isLate = false,
   bool isFinal = false,
+  bool isThisVariable = false,
   String? type,
   ProtoExpression? initializer,
   String? expectInferredType,
@@ -175,6 +178,7 @@ Statement declare(
     variable: variable,
     isLate: isLate,
     isFinal: isFinal,
+    isThisVariable: isThisVariable,
     declaredType: type == null ? null : Type(type),
     initializer: initializer?.asExpression(location: location),
     expectInferredType: expectInferredType,
@@ -198,6 +202,23 @@ Expression dotShorthandHead(String name) =>
 /// effect on flow analysis.
 ConstExpression expr(String typeStr) =>
     new PlaceholderExpression._(new Type(typeStr), location: computeLocation());
+
+/// Test-only: creates an expression that the pre-traversal visits, but flow
+/// analysis skips (analyzing it as an expression of type `dynamic` with no
+/// effect on flow analysis). Used to test that the pre-pass checker reports
+/// the disagreement.
+///
+/// If [hasErrors] is `true`, the pre-traversal is also told that the code
+/// contains errors (see [FlowAnalysisPrePass.markHasErrors]).
+Expression flowSkip(ProtoExpression inner, {bool hasErrors = false}) {
+  var location = computeLocation();
+  return new PrePassMismatchForTesting._(
+    inner.asExpression(location: location),
+    skipInPrePass: false,
+    hasErrors: hasErrors,
+    location: location,
+  );
+}
 
 /// Creates a conventional `for` statement.  Optional boolean [forCollection]
 /// indicates that this `for` statement is actually a collection element, so
@@ -527,6 +548,22 @@ Statement patternVariableDeclaration(
     pattern,
     initializer.asExpression(location: location),
     isFinal: isFinal,
+    location: location,
+  );
+}
+
+/// Test-only: creates an expression that flow analysis visits, but the
+/// pre-traversal skips. Used to test that the pre-pass checker reports the
+/// disagreement.
+///
+/// If [hasErrors] is `true`, the pre-traversal is also told that the code
+/// contains errors (see [FlowAnalysisPrePass.markHasErrors]).
+Expression prePassSkip(ProtoExpression inner, {bool hasErrors = false}) {
+  var location = computeLocation();
+  return new PrePassMismatchForTesting._(
+    inner.asExpression(location: location),
+    skipInPrePass: true,
+    hasErrors: hasErrors,
     location: location,
   );
 }
@@ -5015,10 +5052,68 @@ class PreIncDec extends Expression {
   }
 }
 
+/// Test-only expression that makes the pre-traversal and flow analysis
+/// disagree, so that tests can check that the pre-pass checker reports the
+/// disagreement (see [prePassSkip] and [flowSkip]).
+class PrePassMismatchForTesting extends Expression {
+  /// The wrapped expression.
+  final Expression inner;
+
+  /// If `true`, [inner] is skipped by the pre-traversal (but visited by flow
+  /// analysis). If `false`, [inner] is skipped by flow analysis (but visited
+  /// by the pre-traversal).
+  final bool skipInPrePass;
+
+  /// If `true`, the pre-traversal is told that the code contains errors (see
+  /// [FlowAnalysisPrePass.markHasErrors]).
+  final bool hasErrors;
+
+  new _(
+    this.inner, {
+    required this.skipInPrePass,
+    required this.hasErrors,
+    required super.location,
+  });
+
+  @override
+  void preVisitInternal(PreVisitor visitor) {
+    if (hasErrors) {
+      visitor._flowAnalysisPrePass.markHasErrors();
+    }
+    if (skipInPrePass) {
+      // Pre-visit [inner] anyway (so that it gets synthetic offsets, etc.),
+      // but with a throwaway pre-traversal, so that the real one doesn't
+      // see its events.
+      var flowAnalysisPrePass = visitor._flowAnalysisPrePass;
+      visitor._flowAnalysisPrePass = FlowAnalysisPrePass<Node, Var>();
+      inner.preVisit(visitor);
+      visitor._flowAnalysisPrePass = flowAnalysisPrePass;
+    } else {
+      inner.preVisit(visitor);
+    }
+  }
+
+  @override
+  String toString() => '${skipInPrePass ? 'prePassSkip' : 'flowSkip'}($inner)';
+
+  @override
+  ExpressionTypeAnalysisResult visit(Harness h, SharedTypeSchemaView schema) {
+    if (skipInPrePass) {
+      return h.typeAnalyzer.analyzeExpression(inner, schema);
+    }
+    var type = Type('dynamic');
+    h.irBuilder.atom(type.type, Kind.type, location: location);
+    h.irBuilder.apply('expr', [Kind.type], Kind.expression, location: location);
+    return new ExpressionTypeAnalysisResult(type: SharedTypeView(type));
+  }
+}
+
 /// Data structure holding information needed during the "pre-visit" phase of
 /// type analysis.
 class PreVisitor {
-  final FlowAnalysisPrePass<Node, Var> _flowAnalysisPrePass =
+  /// The pre-traversal. Temporarily replaced by [PrePassMismatchForTesting]
+  /// to hide events from it.
+  FlowAnalysisPrePass<Node, Var> _flowAnalysisPrePass =
       FlowAnalysisPrePass<Node, Var>();
 
   final VariableBinderErrors<Node, Var>? errors;
@@ -6476,6 +6571,10 @@ class VariableDeclaration extends Statement {
   final Var variable;
   final bool isLate;
   final bool isFinal;
+
+  /// Whether the pre-traversal is told that [variable] represents `this` (see
+  /// [FlowAnalysisPrePass.declare]).
+  final bool isThisVariable;
   final Type? declaredType;
   final Expression? initializer;
   final String? expectInferredType;
@@ -6486,6 +6585,7 @@ class VariableDeclaration extends Statement {
     required this.variable,
     required this.isLate,
     required this.isFinal,
+    this.isThisVariable = false,
     required this.declaredType,
     required this.initializer,
     required this.expectInferredType,
@@ -6493,7 +6593,10 @@ class VariableDeclaration extends Statement {
 
   @override
   void preVisitInternal(PreVisitor visitor) {
-    visitor._flowAnalysisPrePass.declare(variable);
+    visitor._flowAnalysisPrePass.declare(
+      variable,
+      isThisVariable: isThisVariable,
+    );
     if (isLate) {
       visitor._flowAnalysisPrePass.beginNode();
     }

@@ -52,9 +52,11 @@ class DummySnapshot : public AppSnapshot {
   ~DummySnapshot() {}
 
   void SetBuffers(const uint8_t** snapshot_data_buffer,
-                  const uint8_t** snapshot_text_buffer) {
+                  const uint8_t** snapshot_text_buffer) override {
     UNREACHABLE();
   }
+
+  bool IsLoaded() const override { return false; }
 
  private:
 };

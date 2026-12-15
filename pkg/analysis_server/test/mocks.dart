@@ -167,7 +167,10 @@ class TestNotificationManager implements AbstractNotificationManager {
   Stream<PluginPrint> pluginPrints = Stream.empty();
 
   @override
-  void handlePluginError(String message) {
+  void clearPluginStatus(String pluginId) {}
+
+  @override
+  void handlePluginError(String message, {String? pluginId}) {
     pluginErrors.add(message);
   }
 

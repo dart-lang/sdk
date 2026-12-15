@@ -195,13 +195,11 @@ class LspAnalysisServer extends AnalysisServer {
     );
 
     notificationManager.pluginAnalysisStatusChanges.listen((isAnalyzing) {
-      if (!pluginManager.initializedCompleter.isCompleted) {
-        // Without `this.`, some portion of the analyzer believes we are
-        // accessing the super parameter, instead of the field in the super
-        // class.  See https://github.com/dart-lang/sdk/issues/59996.
-        // ignore: unnecessary_this
-        this.pluginManager.initializedCompleter.complete();
-      }
+      // Without `this.`, some portion of the analyzer believes we are
+      // accessing the super parameter, instead of the field in the super
+      // class.  See https://github.com/dart-lang/sdk/issues/59996.
+      // ignore: unnecessary_this
+      this.pluginManager.tryCompleteInitialization();
       // TODO(srawlins): Perform "on idle" tasks (Legacy server has
       // `_performOnIdleActions`).
     });
@@ -736,6 +734,9 @@ class LspAnalysisServer extends AnalysisServer {
         includedPaths,
         excludedPaths,
       );
+      pluginManager.setAnalysisSetAnalysisRootsParams(
+        plugin.AnalysisSetAnalysisRootsParams(includedPaths, excludedPaths),
+      );
     } else {
       var completer = analysisContextRebuildCompleter = Completer();
       try {
@@ -745,21 +746,19 @@ class LspAnalysisServer extends AnalysisServer {
           reason,
           forceRebuild: forceRebuild,
         );
+        pluginManager.setAnalysisSetAnalysisRootsParams(
+          plugin.AnalysisSetAnalysisRootsParams(includedPaths, excludedPaths),
+        );
       } finally {
         completer.complete();
       }
     }
 
-    pluginManager.setAnalysisSetAnalysisRootsParams(
-      plugin.AnalysisSetAnalysisRootsParams(includedPaths, excludedPaths),
-    );
-
     // If there are no analysis roots, no drivers will be created and the plugin
     // watcher will not complete the plugin managers initialization so we need
     // to do it.
-    if (includedPaths.isEmpty &&
-        !pluginManager.initializedCompleter.isCompleted) {
-      pluginManager.initializedCompleter.complete();
+    if (includedPaths.isEmpty) {
+      pluginManager.tryCompleteInitialization();
     }
   }
 

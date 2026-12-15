@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
+
 import 'package:analysis_server/protocol/protocol.dart' as server;
 import 'package:analysis_server/protocol/protocol_generated.dart' as server;
 import 'package:analysis_server/src/channel/channel.dart';
@@ -129,6 +131,74 @@ class NotificationManagerTest extends ProtocolTestUtilities {
     var params = plugin.PluginErrorParams(isFatal, message, stackTrace);
     manager.handlePluginNotification('a', params.toNotification());
     _verifyPluginError(isFatal, message, stackTrace);
+  }
+
+  Future<void>
+  test_handlePluginNotification_pluginStatus_multiplePlugins() async {
+    var statusChanges = <bool>[];
+    var sub = manager.pluginAnalysisStatusChanges.listen(statusChanges.add);
+
+    manager.handlePluginNotification(
+      'pluginA',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(true))
+          .toNotification(),
+    );
+    expect(manager.pluginStatusAnalyzing, isTrue);
+
+    manager.handlePluginNotification(
+      'pluginB',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(true))
+          .toNotification(),
+    );
+    expect(manager.pluginStatusAnalyzing, isTrue);
+
+    // Finishing one plugin must not mark plugins idle while another is active.
+    manager.handlePluginNotification(
+      'pluginA',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(false))
+          .toNotification(),
+    );
+    expect(manager.pluginStatusAnalyzing, isTrue);
+
+    manager.handlePluginNotification(
+      'pluginB',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(false))
+          .toNotification(),
+    );
+    expect(manager.pluginStatusAnalyzing, isFalse);
+
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(statusChanges, [true, false]);
+  }
+
+  Future<void>
+  test_handlePluginNotification_pluginStatus_stoppedAndError() async {
+    var statusChanges = <bool>[];
+    var sub = manager.pluginAnalysisStatusChanges.listen(statusChanges.add);
+
+    manager.handlePluginNotification(
+      'pluginA',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(true))
+          .toNotification(),
+    );
+    manager.handlePluginNotification(
+      'pluginB',
+      plugin.PluginStatusParams(analysis: plugin.AnalysisStatus(true))
+          .toNotification(),
+    );
+
+    // An error on pluginA must not clear pluginB's analyzing status.
+    manager.handlePluginError('boom', pluginId: 'pluginA');
+    expect(manager.pluginStatusAnalyzing, isTrue);
+
+    // Clearing pluginB leaves no analyzing plugins.
+    manager.clearPluginStatus('pluginB');
+    expect(manager.pluginStatusAnalyzing, isFalse);
+
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(statusChanges, [true, false]);
   }
 
   void test_recordAnalysisErrors_excluded() {

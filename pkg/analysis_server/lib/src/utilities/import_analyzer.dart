@@ -8,6 +8,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/source/source_range.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:collection/collection.dart';
 
 /// Returns the declaration whose import makes [element] available.
@@ -211,13 +212,16 @@ class _ReferenceFinder extends RecursiveAstVisitor<void> {
   /// A mapping of prefixes to the imports with those prefixes. An
   /// empty string is used for unprefixed imports.
   ///
-  /// Library imports are ordered the same as they appear in the source file
-  /// (since this is a `LinkedHashSet`).
+  /// Library imports are ordered innermost fragment first, then as they
+  /// appear in each fragment, since this is a `LinkedHashSet`.
   final _importsByPrefix = <String, Set<LibraryImport>>{};
 
   /// Initialize a newly created finder to send information to the [recorder].
   new(this.unit, this.recorder) {
-    for (var import in unit.libraryElement.firstFragment.libraryImports) {
+    var imports = unit.libraryFragment.withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    );
+    for (var import in imports) {
       _importsByPrefix
           .putIfAbsent(import.prefix?.element.name ?? '', () => {})
           .add(import);

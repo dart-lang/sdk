@@ -896,6 +896,36 @@ class Mov^ing extends other.A {}
     );
   }
 
+  Future<void> test_imports_prefix_class_importInPart() async {
+    newFile('$projectFolderPath/lib/other.dart', '''
+class A {}
+''');
+    newFile('$projectFolderPath/lib/lib.dart', '''
+part 'main.dart';
+''');
+    var originalSource = '''
+part of 'lib.dart';
+import 'package:test/other.dart' as other;
+
+other.A? ^moving;
+''';
+
+    var expected = '''
+>>>>>>>>>> lib/main.dart
+part of 'lib.dart';
+import 'package:test/other.dart' as other;
+>>>>>>>>>> lib/moving.dart created
+import 'package:test/other.dart' as other;
+
+other.A? moving;
+''';
+    await _singleDeclaration(
+      originalSource: originalSource,
+      expected: expected,
+      declarationName: 'moving',
+    );
+  }
+
   Future<void> test_imports_prefix_compoundAssignment() async {
     var otherFileDeclarations = '''
 int a = 0;

@@ -15,6 +15,7 @@
 #if !defined(DART_PRECOMPILED_RUNTIME)
 #include "vm/kernel.h"
 #include "vm/kernel_loader.h"
+#include "vm/module_snapshot.h"
 #endif
 #include "vm/longjump.h"
 #include "vm/object.h"
@@ -182,17 +183,12 @@ static ErrorPtr BootstrapFromKernel(Thread* thread,
   return Error::null();
 }
 
-ErrorPtr Bootstrap::DoBootstrapping(const uint8_t* kernel_buffer,
-                                    intptr_t kernel_buffer_size) {
-  Thread* thread = Thread::Current();
+static void EnsureBootstrapLibraries(Thread* thread) {
   auto isolate_group = thread->isolate_group();
   Zone* zone = thread->zone();
   String& uri = String::Handle(zone);
   Library& lib = Library::Handle(zone);
 
-  HANDLESCOPE(thread);
-
-  // Ensure there are library objects for all the bootstrap libraries.
   for (intptr_t i = 0; i < kBootstrapLibraryCount; ++i) {
     ObjectStore::BootstrapLibraryId id = bootstrap_libraries[i].index;
     uri = Symbols::New(thread, bootstrap_libraries[i].uri);
@@ -205,12 +201,54 @@ ErrorPtr Bootstrap::DoBootstrapping(const uint8_t* kernel_buffer,
       isolate_group->object_store()->set_bootstrap_library(id, lib);
     }
   }
+}
+
+ErrorPtr Bootstrap::DoBootstrapping(const uint8_t* kernel_buffer,
+                                    intptr_t kernel_buffer_size) {
+  Thread* thread = Thread::Current();
+  HANDLESCOPE(thread);
+
+  EnsureBootstrapLibraries(thread);
 
   return BootstrapFromKernel(thread, kernel_buffer, kernel_buffer_size);
+}
+
+ErrorPtr Bootstrap::DoBootstrappingFromModuleSnapshot(
+    const Snapshot* snapshot,
+    const uint8_t* instructions_buffer) {
+  Thread* thread = Thread::Current();
+  auto isolate_group = thread->isolate_group();
+  HANDLESCOPE(thread);
+
+  EnsureBootstrapLibraries(thread);
+
+  // Platform module snapshot declares all libraries of the platform.
+  // Classes pre-allocated by the VM in Object::Init are reused.
+  char* error = module_snapshot::ReadModuleSnapshot(
+      thread, snapshot, instructions_buffer, /*is_platform=*/true);
+  if (error != nullptr) {
+    const String& message = String::Handle(String::New(error, Heap::kOld));
+    free(error);
+    return ApiError::New(message, Heap::kOld);
+  }
+
+  // Finish bootstrapping, including class finalization.
+  Finish(thread);
+
+  isolate_group->object_store()->InitKnownObjects();
+
+  return Error::null();
 }
 #else
 ErrorPtr Bootstrap::DoBootstrapping(const uint8_t* kernel_buffer,
                                     intptr_t kernel_buffer_size) {
+  UNREACHABLE();
+  return Error::null();
+}
+
+ErrorPtr Bootstrap::DoBootstrappingFromModuleSnapshot(
+    const Snapshot* snapshot,
+    const uint8_t* instructions_buffer) {
   UNREACHABLE();
   return Error::null();
 }

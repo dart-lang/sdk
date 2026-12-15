@@ -1,0 +1,21 @@
+int topLevel = 0;
+
+int topLevel = 0;
+
+void assignTopLevel(int y) {}
+
+class C {
+  int? field;
+  int? field;
+  void assignField(int y) {}
+  C(int y) : field = y {}
+  C.initializingFormal(this.field) {}
+  void writeAfterClosure(int y) {}
+}
+
+extension type ET(int a) {
+  int? b;
+  ET.named(this.a, this.b) {}
+}
+
+main() {}

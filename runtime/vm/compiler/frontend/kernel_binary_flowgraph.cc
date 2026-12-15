@@ -997,7 +997,7 @@ void StreamingFlowGraphBuilder::ParseKernelASTFunction() {
 
   if (!function.IsNoSuchMethodDispatcher() &&
       !function.IsInvokeFieldDispatcher() &&
-      !function.IsFfiCallbackTrampoline()) {
+      !function.IsFfiCallbackTrampoline() && !function.IsRecordFieldGetter()) {
     const intptr_t kernel_offset = function.kernel_offset();
     ASSERT(kernel_offset >= 0);
     SetOffset(kernel_offset);

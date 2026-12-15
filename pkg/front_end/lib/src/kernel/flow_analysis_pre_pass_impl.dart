@@ -199,8 +199,18 @@ class FlowAnalysisPrePassImpl
   }
 
   @override
+  bool get hasErrors {
+    return _delegate.hasErrors;
+  }
+
+  @override
   bool get isFinished {
     return _delegate.isFinished;
+  }
+
+  @override
+  void markHasErrors() {
+    _delegate.markHasErrors();
   }
 
   @override
@@ -278,7 +288,6 @@ class FlowAnalysisPrePassImpl
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   Set<PromotionKey> get thisVariables {
     return _delegate.thisVariables;
   }

@@ -5637,8 +5637,8 @@ Dart_LoadModuleSnapshot(const uint8_t* snapshot_data,
     return Api::NewError("Invalid snapshot kind");
   }
 
-  char* error =
-      module_snapshot::ReadModuleSnapshot(T, snapshot, snapshot_instructions);
+  char* error = module_snapshot::ReadModuleSnapshot(
+      T, snapshot, snapshot_instructions, /*is_platform=*/false);
   if (error != nullptr) {
     const String& message = String::Handle(String::New(error));
     free(error);

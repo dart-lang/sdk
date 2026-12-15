@@ -296,6 +296,7 @@ dirname
 dirs
 disagree
 disagreement
+disagreements
 disconnect
 discovering
 discrepancies

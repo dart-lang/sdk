@@ -1,0 +1,7 @@
+import 'flow_analysis_pre_pass_errors_cross_file_lib.dart';
+
+class B extends A {
+  B(super.x) {}
+}
+
+main() {}
