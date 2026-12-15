@@ -1,3 +1,13 @@
+## 3.14.4
+
+This is a patch release that:
+
+- Fixes a `dart2wasm` bug where passing `null` for an optional parameter
+  whose default value differs across method overrides could be replaced by
+  the override's default value. (issue [#64788])
+
+[#64788]: https://github.com/dart-lang/sdk/issues/64788
+
 ## 3.14.3
 
 **Released on:** 2026-12-08
