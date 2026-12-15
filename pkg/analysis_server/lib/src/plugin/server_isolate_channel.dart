@@ -50,6 +50,10 @@ final class ServerIsolateChannel implements ServerCommunicationChannel {
   /// The port used to receive notification when the plugin isolate has exited.
   ReceivePort? _exitPort;
 
+  /// Completer for [listen] that completes when the isolate sends its
+  /// [SendPort] or when the channel closes / the isolate exits.
+  Completer<void>? _channelReady;
+
   new(
     this._pluginUri,
     this._packageConfigUri,
@@ -67,6 +71,9 @@ final class ServerIsolateChannel implements ServerCommunicationChannel {
     _errorPort?.close();
     _exitPort?.close();
     _isolate = null;
+    if (_channelReady case var channelReady? when !channelReady.isCompleted) {
+      channelReady.complete();
+    }
   }
 
   @override
@@ -85,6 +92,8 @@ final class ServerIsolateChannel implements ServerCommunicationChannel {
       throw StateError('Cannot listen to the same channel more than once.');
     }
 
+    var channelReady = _channelReady = Completer<void>();
+
     var receivePort = ReceivePort();
     _receivePort = receivePort;
 
@@ -101,6 +110,9 @@ final class ServerIsolateChannel implements ServerCommunicationChannel {
       _exitPort = exitPort;
       exitPort.listen((_) {
         onDone();
+        if (!channelReady.isCompleted) {
+          channelReady.complete();
+        }
       });
     }
 
@@ -123,11 +135,12 @@ final class ServerIsolateChannel implements ServerCommunicationChannel {
       return;
     }
 
-    var channelReady = Completer<void>();
     receivePort.listen((dynamic input) {
       if (input is SendPort) {
         _sendPort = input;
-        channelReady.complete();
+        if (!channelReady.isCompleted) {
+          channelReady.complete();
+        }
       } else if (input is Map<String, Object?>) {
         if (input.containsKey('id')) {
           var encodedInput = json.encode(input);

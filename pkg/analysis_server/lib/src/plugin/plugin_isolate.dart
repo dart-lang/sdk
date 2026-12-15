@@ -561,9 +561,21 @@ class PluginSession {
       );
       return false;
     }
-    var response = await sendRequest(
-      PluginVersionCheckParams(byteStorePath, sdkPath, '1.0.0-alpha.0'),
-    );
+    var response = await Future.any<Response?>([
+      sendRequest(
+        PluginVersionCheckParams(byteStorePath, sdkPath, '1.0.0-alpha.0'),
+      ),
+      onDone.then((_) => null),
+    ]);
+    if (response == null) {
+      _isolate.reportException(
+        CaughtException(
+          PluginException('Plugin stopped before responding to version check.'),
+          StackTrace.current,
+        ),
+      );
+      return false;
+    }
     var result = PluginVersionCheckResult.fromResponse(response);
     isCompatible = result.isCompatible;
     interestingFileGlobs = result.interestingFiles;
