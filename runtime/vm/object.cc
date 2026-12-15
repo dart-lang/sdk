@@ -1586,27 +1586,35 @@ void Object::EnsureDeeplyImmutable(Zone* zone) const {
 
 // Initialize a new isolate from source or from a snapshot.
 //
-// There are three possibilities:
+// There are four possibilities:
 //   1. Running a Kernel binary.  This function will bootstrap from the KERNEL
 //      file.
-//   2. There is no vm snapshot.  This function will bootstrap from source.
-//   3. There is a vm snapshot.  The caller should initialize from the snapshot.
+//   2. Running in modular AOT mode. This function will bootstrap from
+//      the platform module snapshot.
+//   3. There is no vm snapshot.  This function will bootstrap from source.
+//   4. There is a vm snapshot.  The caller should initialize from the snapshot.
 //
 // A non-null kernel argument indicates (1).
-// A nullptr kernel indicates (2) or (3).
+// A non-null module snapshot argument indicates (2).
+// Otherwise, (3) or (4).
 ErrorPtr Object::Init(IsolateGroup* isolate_group,
                       const uint8_t* kernel_buffer,
-                      intptr_t kernel_buffer_size) {
+                      intptr_t kernel_buffer_size,
+                      const Snapshot* module_snapshot,
+                      const uint8_t* module_snapshot_instructions) {
   Thread* thread = Thread::Current();
   ASSERT(isolate_group == thread->isolate_group());
   TIMELINE_DURATION(thread, Isolate, "Object::Init");
 
 #if defined(DART_PRECOMPILED_RUNTIME)
+  ASSERT(module_snapshot == nullptr);
   const bool bootstrapping = false;
 #else
   Zone* zone = thread->zone();
   const bool is_kernel = (kernel_buffer != nullptr);
-  const bool bootstrapping = is_kernel;
+  const bool is_module_snapshot = (module_snapshot != nullptr);
+  ASSERT(!(is_kernel && is_module_snapshot));
+  const bool bootstrapping = is_kernel || is_module_snapshot;
 #endif  // defined(DART_PRECOMPILED_RUNTIME).
 
   if (bootstrapping) {
@@ -2030,7 +2038,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
 
     // Setup some default native field classes which can be extended for
     // specifying native fields in dart classes.
-    Library::InitNativeWrappersLibrary(isolate_group, is_kernel);
+    Library::InitNativeWrappersLibrary(isolate_group, bootstrapping);
     ASSERT(object_store->native_wrappers_library() != Library::null());
 
     // Pre-register the typed_data library so the native class implementations
@@ -2374,7 +2382,11 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // Finish the initialization by compiling the bootstrap scripts containing
     // the base interfaces and the implementation of the internal classes.
     const Error& error = Error::Handle(
-        zone, Bootstrap::DoBootstrapping(kernel_buffer, kernel_buffer_size));
+        zone,
+        is_module_snapshot
+            ? Bootstrap::DoBootstrappingFromModuleSnapshot(
+                  module_snapshot, module_snapshot_instructions)
+            : Bootstrap::DoBootstrapping(kernel_buffer, kernel_buffer_size));
     if (!error.IsNull()) {
       return error.ptr();
     }
@@ -5339,13 +5351,23 @@ bool Class::InjectCIDFields() const {
   const AbstractType& field_type = Type::Handle(zone, Type::IntType());
   for (size_t i = 0; i < ARRAY_SIZE(cid_fields); i++) {
     field_name = Symbols::New(thread, cid_fields[i].field_name);
+    value = Smi::New(cid_fields[i].cid);
+    // Fields can be already declared if class was loaded from
+    // a platform module snapshot. Update their values.
+    if (is_finalized()) {
+      field = LookupStaticField(field_name);
+      if (!field.IsNull()) {
+        isolate_group->initial_field_table()->SetAt(field.field_id(),
+                                                    value.ptr());
+        continue;
+      }
+    }
     field = Field::New(field_name, /* is_static = */ true,
                        /* is_final = */ false,
                        /* is_const = */ true,
                        /* is_reflectable = */ false,
                        /* is_late = */ false, *this, field_type,
                        TokenPosition::kMinSource, TokenPosition::kMinSource);
-    value = Smi::New(cid_fields[i].cid);
     isolate_group->RegisterStaticField(field, value);
     AddField(field);
   }
@@ -11233,7 +11255,7 @@ intptr_t Function::KernelLibraryOffset() const {
 intptr_t Function::KernelLibraryIndex() const {
   ASSERT(!is_declared_in_bytecode());
   if (IsNoSuchMethodDispatcher() || IsInvokeFieldDispatcher() ||
-      IsFfiCallbackTrampoline()) {
+      IsFfiCallbackTrampoline() || IsRecordFieldGetter()) {
     return -1;
   }
   if (is_eval_function()) {
@@ -11651,6 +11673,11 @@ void Function::SetDeoptReasonForAll(intptr_t deopt_id,
 bool Function::CheckSourceFingerprint(int32_t fp, const char* kind) const {
 #if defined(DEBUG)
 #if !defined(DART_PRECOMPILED_RUNTIME)
+  if (IsolateGroup::Current()->modular_aot_mode()) {
+    // Functions loaded from module snapshots don't have kernel, skip checking.
+    return true;
+  }
+
   // Check that the function is marked as recognized via the vm:recognized
   // pragma. This is so that optimizations that change the signature will know
   // not to touch it.
@@ -15060,7 +15087,7 @@ ObjectPtr Library::Invoke(const String& function_name,
 }
 
 void Library::InitNativeWrappersLibrary(IsolateGroup* isolate_group,
-                                        bool is_kernel) {
+                                        bool bootstrapping) {
   const int kNumNativeWrappersClasses = 4;
   COMPILE_ASSERT((kNumNativeWrappersClasses > 0) &&
                  (kNumNativeWrappersClasses < 10));
@@ -15086,10 +15113,9 @@ void Library::InitNativeWrappersLibrary(IsolateGroup* isolate_group,
     cls_name = Symbols::New(thread, name_buffer);
     Class::NewNativeWrapper(native_flds_lib, cls_name, fld_cnt);
   }
-  // NOTE: If we bootstrap from a Kernel IR file we want to generate the
-  // synthetic constructors for the native wrapper classes.  We leave this up to
-  // the [KernelLoader] who will take care of it later.
-  if (!is_kernel) {
+  // We can continue loading contents of native wrapper classes if
+  // bootstrapping from kernel or module snapshot.
+  if (!bootstrapping) {
     native_flds_lib.SetLoaded();
   }
 }

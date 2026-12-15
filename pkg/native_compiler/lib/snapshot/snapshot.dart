@@ -253,7 +253,8 @@ class SnapshotSerializer {
 
   void writeVersionAndFeatures() {
     out.writeUint(Snapshot.moduleSnapshotFormatVersion);
-    out.writeUint8List(utf8.encode(targetCPU.name));
+    final features = '${targetCPU.name}${compilePlatform ? ' platform' : ''}';
+    out.writeUint8List(utf8.encode(features));
     out.writeByte(0);
   }
 
@@ -426,8 +427,7 @@ class SnapshotSerializer {
           : PredefinedClusters.fieldRefs,
     ),
     CFunction() => getPredefinedCluster(
-      (_declaredLibraries.contains(obj.member.enclosingLibrary) ||
-              (compilePlatform && obj is LocalFunction))
+      _declaredLibraries.contains(obj.member.enclosingLibrary)
           ? PredefinedClusters.functions
           : (obj is ClosureFunction
                 ? PredefinedClusters.closureFunctionRefs
@@ -1033,13 +1033,27 @@ final class ClassSerializationCluster extends SerializationCluster {
   @override
   void writePreLoad(SnapshotSerializer serializer) {
     serializer.writeUint(PredefinedClusters.classes.index);
+    if (serializer.compilePlatform) {
+      // Library and name of each class are written in the PreLoad section
+      // in order to allow VM to look up and reuse classes pre-allocated
+      // by the VM when bootstrapping from the platform snapshot.
+      serializer.writeUint(_objects.length);
+      for (var i = 0; i < _objects.length; ++i) {
+        final cls = _objects[i];
+        serializer.assignRef(cls);
+        serializer.writeRefId(cls.enclosingLibrary);
+        serializer.writeRefId(_fields[i].name);
+      }
+    }
   }
 
   @override
   void writeAlloc(SnapshotSerializer serializer) {
-    serializer.writeUint(_objects.length);
-    for (final cls in _objects) {
-      serializer.assignRef(cls);
+    if (!serializer.compilePlatform) {
+      serializer.writeUint(_objects.length);
+      for (final cls in _objects) {
+        serializer.assignRef(cls);
+      }
     }
   }
 
@@ -1070,12 +1084,16 @@ final class ClassSerializationCluster extends SerializationCluster {
               objectLayout.getFieldOffset(typeArgsField) ~/ compressedWordSize;
         }
       }
-      serializer.writeRefId(fields.name);
+      if (!serializer.compilePlatform) {
+        serializer.writeRefId(fields.name);
+      }
       serializer.writeRefId(fields.functions);
       serializer.writeRefId(fields.fields);
       serializer.writeRefId(fields.interfaces);
       serializer.writeRefId(fields.script);
-      serializer.writeRefId(cls.enclosingLibrary);
+      if (!serializer.compilePlatform) {
+        serializer.writeRefId(cls.enclosingLibrary);
+      }
       serializer.writeRefId(fields.typeParameters);
       serializer.writeRefId(fields.superType);
       serializer.writeInt(instanceSize);

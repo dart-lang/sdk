@@ -72,6 +72,7 @@ class CodeStatistics;
 class IsolateGroupReloadContext;
 class ObjectGraphCopier;
 class FunctionTypeMapping;
+class Snapshot;
 class NativeArguments;
 
 #define REUSABLE_FORWARD_DECLARATION(name) class Reusable##name##HandleScope;
@@ -635,11 +636,13 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
 
   static void Cleanup();
 
-  // Initialize a new isolate either from a Kernel IR, from source, or from a
-  // snapshot.
+  // Initialize a new isolate either from a Kernel IR, from a platform module
+  // snapshot (modular AOT mode), from source, or from a snapshot.
   static ErrorPtr Init(IsolateGroup* isolate_group,
                        const uint8_t* kernel_buffer,
-                       intptr_t kernel_buffer_size);
+                       intptr_t kernel_buffer_size,
+                       const Snapshot* module_snapshot = nullptr,
+                       const uint8_t* module_snapshot_instructions = nullptr);
 
   static void MakeUnusedSpaceTraversable(const Object& obj,
                                          intptr_t original_size,
@@ -5566,7 +5569,7 @@ class Library : public Object {
 
   static void InitCoreLibrary(IsolateGroup* isolate_group);
   static void InitNativeWrappersLibrary(IsolateGroup* isolate_group,
-                                        bool is_kernel_file);
+                                        bool bootstrapping);
 
   static LibraryPtr AsyncLibrary();
   static LibraryPtr ConcurrentLibrary();

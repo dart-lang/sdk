@@ -20,6 +20,8 @@ class AppSnapshot {
   virtual void SetBuffers(const uint8_t** snapshot_data_buffer,
                           const uint8_t** snapshot_text_buffer) = 0;
 
+  virtual bool IsLoaded() const { return true; }
+
   bool IsJIT() const { return magic_number_ == DartUtils::kAppJITMagicNumber; }
   bool IsAOT() const { return DartUtils::IsAotMagicNumber(magic_number_); }
   bool IsJITorAOT() const { return IsJIT() || IsAOT(); }

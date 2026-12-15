@@ -72,6 +72,7 @@ class ListDeserializationCluster;
 class MapDeserializationCluster;
 class ObjectPoolDeserializationCluster;
 class PcDescriptorsDeserializationCluster;
+class PlatformClassDeserializationCluster;
 class RecordDeserializationCluster;
 class RecordTypeDeserializationCluster;
 class SetDeserializationCluster;
@@ -1365,6 +1366,7 @@ class UntaggedClass : public UntaggedObject {
   friend class Api;
   friend class module_snapshot::ClassDeserializationCluster;
   friend class module_snapshot::ObjectPoolDeserializationCluster;
+  friend class module_snapshot::PlatformClassDeserializationCluster;
 };
 
 class UntaggedPatchClass : public UntaggedObject {

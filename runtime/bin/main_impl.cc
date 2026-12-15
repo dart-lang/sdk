@@ -522,24 +522,57 @@ static Dart_Isolate IsolateSetupHelper(Dart_Isolate isolate,
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
   }
 
-  for (const char* filename : Options::load_module_snapshots()) {
-    auto snapshot = Snapshot::TryReadAppSnapshot(filename);
-    if (snapshot == nullptr) {
-      Syslog::PrintErr("Unable to load module snapshot %s.\n", filename);
+  if (flags->modular_aot_mode) {
+    // The first module snapshot (platform) was already used to
+    // bootstrap the isolate group. Load the rest of module snapshots.
+    const auto& module_snapshots = Options::load_module_snapshots();
+    for (intptr_t i = 1, n = module_snapshots.length(); i < n; ++i) {
+      const char* filename = module_snapshots.At(i);
+      auto snapshot = Snapshot::TryReadAppSnapshot(filename);
+      if (snapshot == nullptr || !snapshot->IsLoaded()) {
+        delete snapshot;
+        *error = Utils::SCreate("Unable to load module snapshot %s.", filename);
+        *exit_code = kErrorExitCode;
+        Dart_ExitScope();
+        Dart_ShutdownIsolate();
+        return nullptr;
+      }
+      isolate_group_data->AddLoadedSnapshot(snapshot);
+      const uint8_t* snapshot_data = nullptr;
+      const uint8_t* snapshot_text = nullptr;
+      snapshot->SetBuffers(&snapshot_data, &snapshot_text);
+      result = Dart_LoadModuleSnapshot(snapshot_data, snapshot_text);
+      if (Dart_IsError(result)) {
+        *error = Utils::SCreate("Unable to load module snapshot %s: %s",
+                                filename, Dart_GetError(result));
+        *exit_code = kErrorExitCode;
+        Dart_ExitScope();
+        Dart_ShutdownIsolate();
+        return nullptr;
+      }
+    }
+    const uint8_t* script_snapshot_data = app_snapshot_data;
+    const uint8_t* script_snapshot_text = app_snapshot_text;
+    if (auto* script_snapshot = isolate_group_data->app_snapshot()) {
+      script_snapshot->SetBuffers(&script_snapshot_data, &script_snapshot_text);
+    }
+    if (script_snapshot_data == nullptr) {
+      *error = Utils::SCreate("Unable to load module snapshot %s.", script_uri);
+      *exit_code = kErrorExitCode;
       Dart_ExitScope();
       Dart_ShutdownIsolate();
       return nullptr;
     }
-    isolate_group_data->AddLoadedSnapshot(snapshot);
-    const uint8_t* snapshot_data = nullptr;
-    const uint8_t* snapshot_text = nullptr;
-    snapshot->SetBuffers(&snapshot_data, &snapshot_text);
-    result = Dart_LoadModuleSnapshot(snapshot_data, snapshot_text);
-    CHECK_RESULT(result);
-  }
-  if (flags->modular_aot_mode) {
-    result = Dart_LoadModuleSnapshot(app_snapshot_data, app_snapshot_text);
-    CHECK_RESULT(result);
+    result =
+        Dart_LoadModuleSnapshot(script_snapshot_data, script_snapshot_text);
+    if (Dart_IsError(result)) {
+      *error = Utils::SCreate("Unable to load module snapshot %s: %s",
+                              script_uri, Dart_GetError(result));
+      *exit_code = kErrorExitCode;
+      Dart_ExitScope();
+      Dart_ShutdownIsolate();
+      return nullptr;
+    }
   }
 
   if ((Options::gen_snapshot_kind() == kAppJIT) && is_main_isolate) {
@@ -870,31 +903,62 @@ static Dart_Isolate CreateIsolateGroupAndSetupHelper(
 
   bool isolate_run_app_snapshot = true;
 #else
-  // JIT: Main isolate starts from the app snapshot, if any. Other isolates
-  // use the core libraries snapshot.
+  // JIT / Modular AOT: Determine isolate group mode and snapshot based on the
+  // script being loaded.
   bool isolate_run_app_snapshot = false;
   const uint8_t* snapshot_data = core_snapshot_data;
   const uint8_t* snapshot_text = core_snapshot_text;
-  if ((app_snapshot_data != nullptr) && !flags->modular_aot_mode &&
+  AppSnapshot* platform_module_snapshot = nullptr;
+  const bool has_module_snapshots =
+      !Options::load_module_snapshots().is_empty();
+  flags->modular_aot_mode = false;
+  if ((app_snapshot_data != nullptr) &&
       (is_main_isolate || ((app_script_uri != nullptr) &&
                            (strcmp(script_uri, app_script_uri) == 0)))) {
     isolate_run_app_snapshot = true;
-    snapshot_data = app_snapshot_data;
-    snapshot_text = app_snapshot_text;
+    if (has_module_snapshots) {
+      flags->modular_aot_mode = true;
+    } else {
+      snapshot_data = app_snapshot_data;
+      snapshot_text = app_snapshot_text;
+    }
+  } else if (is_main_isolate && has_module_snapshots) {
+    flags->modular_aot_mode = true;
   } else if (!is_main_isolate) {
     app_snapshot = Snapshot::TryReadAppSnapshot(script_uri);
     if (app_snapshot != nullptr && app_snapshot->IsJITorAOT()) {
       if (app_snapshot->IsAOT()) {
-        *error = Utils::SCreate(
-            "The uri(%s) provided to `Isolate.spawnUri()` is an "
-            "AOT snapshot and the JIT VM cannot spawn an isolate using it.",
-            script_uri);
-        delete app_snapshot;
-        return nullptr;
+        if (has_module_snapshots && app_snapshot->IsLoaded()) {
+          flags->modular_aot_mode = true;
+          isolate_run_app_snapshot = true;
+        } else {
+          *error = Utils::SCreate(
+              "The uri(%s) provided to `Isolate.spawnUri()` is an "
+              "AOT snapshot and the JIT VM cannot spawn an isolate using it.",
+              script_uri);
+          delete app_snapshot;
+          return nullptr;
+        }
+      } else {
+        isolate_run_app_snapshot = true;
+        app_snapshot->SetBuffers(&snapshot_data, &snapshot_text);
       }
-      isolate_run_app_snapshot = true;
-      app_snapshot->SetBuffers(&snapshot_data, &snapshot_text);
     }
+  }
+
+  if (flags->modular_aot_mode) {
+    // Modular AOT: bootstrap from the first module snapshot (platform).
+    ASSERT(!Options::load_module_snapshots().is_empty());
+    const char* filename = Options::load_module_snapshots().At(0);
+    platform_module_snapshot = Snapshot::TryReadAppSnapshot(filename);
+    if (platform_module_snapshot == nullptr ||
+        !platform_module_snapshot->IsLoaded()) {
+      *error = Utils::SCreate("Unable to load module snapshot %s.", filename);
+      delete app_snapshot;
+      delete platform_module_snapshot;
+      return nullptr;
+    }
+    platform_module_snapshot->SetBuffers(&snapshot_data, &snapshot_text);
   }
 
   if (kernel_buffer == nullptr && !isolate_run_app_snapshot &&
@@ -912,6 +976,11 @@ static Dart_Isolate CreateIsolateGroupAndSetupHelper(
           : script_uri,
       asset_resolution_base, packages_config, app_snapshot,
       isolate_run_app_snapshot);
+#if !defined(DART_PRECOMPILED_RUNTIME)
+  if (platform_module_snapshot != nullptr) {
+    isolate_group_data->AddLoadedSnapshot(platform_module_snapshot);
+  }
+#endif
   if (kernel_buffer != nullptr) {
     isolate_group_data->SetKernelBufferNewlyOwned(kernel_buffer,
                                                   kernel_buffer_size);
@@ -1485,7 +1554,7 @@ void main(int argc, char** argv) {
     }
     if (app_snapshot != nullptr && app_snapshot->IsJITorAOT()) {
       if (app_snapshot->IsAOT() && !Dart_IsPrecompiledRuntime() &&
-          !modular_aot) {
+          (!modular_aot || !app_snapshot->IsLoaded())) {
         Syslog::PrintErr(
             "%s is an AOT snapshot and should be run with 'dartaotruntime'\n",
             script_name);
