@@ -119,6 +119,8 @@ group("runtime_precompiled") {
   ]
   if (is_linux || is_android) {
     deps += [ "runtime/bin:abstract_socket_test" ]
+  } else if (is_win) {
+    deps += [ "runtime/bin:create_process_test_helper" ]
   }
   if (dart_dynamic_modules) {
     deps += [ "utils/dart2bytecode:dart2bytecode_snapshot" ]

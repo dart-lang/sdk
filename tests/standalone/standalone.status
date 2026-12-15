@@ -79,6 +79,7 @@ io/http_request_pipelining_test: Skip # Meta-flaky - #63797
 io/platform_resolved_executable_test: Skip # Test harness doesn't support multitest with Fuchsia
 io/signals_exception_test: Skip # Test harness doesn't support multitest with Fuchsia
 io/socket_ipv6_test: Skip # Test harness doesn't support multitest with Fuchsia
+io/stdin_cancel_exit_test: Skip # Spawning child dartvm processes is broken on Fuchsia
 
 [ $simulator ]
 io/http_big_header_test: SkipSlow # Issue 52110
