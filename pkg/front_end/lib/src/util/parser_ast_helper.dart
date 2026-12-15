@@ -1093,6 +1093,15 @@ abstract class AbstractParserAstListener implements Listener {
   }
 
   @override
+  void handleForLoopCondition(Token rightSeparator) {
+    ForLoopConditionHandle data = new ForLoopConditionHandle(
+      ParserAstType.HANDLE,
+      rightSeparator: rightSeparator,
+    );
+    seen(data);
+  }
+
+  @override
   void handleForLoopParts(
     Token forKeyword,
     Token leftParen,
@@ -5787,6 +5796,21 @@ class ForStatementBegin extends ParserAstNode {
 
   @override
   R accept<R>(ParserAstVisitor<R> v) => v.visitForStatementBegin(this);
+}
+
+class ForLoopConditionHandle extends ParserAstNode {
+  final Token rightSeparator;
+
+  new(ParserAstType type, {required this.rightSeparator})
+    : super("ForLoopCondition", type);
+
+  @override
+  Map<String, Object?> get deprecatedArguments => {
+    "rightSeparator": rightSeparator,
+  };
+
+  @override
+  R accept<R>(ParserAstVisitor<R> v) => v.visitForLoopConditionHandle(this);
 }
 
 class ForLoopPartsHandle extends ParserAstNode {
@@ -10768,6 +10792,7 @@ abstract class ParserAstVisitor<R> {
     ForInitializerPatternVariableAssignmentHandle node,
   );
   R visitForStatementBegin(ForStatementBegin node);
+  R visitForLoopConditionHandle(ForLoopConditionHandle node);
   R visitForLoopPartsHandle(ForLoopPartsHandle node);
   R visitForStatementEnd(ForStatementEnd node);
   R visitForStatementBodyBegin(ForStatementBodyBegin node);
@@ -11426,6 +11451,10 @@ class RecursiveParserAstVisitor implements ParserAstVisitor<void> {
 
   @override
   void visitForStatementBegin(ForStatementBegin node) =>
+      node.visitChildren(this);
+
+  @override
+  void visitForLoopConditionHandle(ForLoopConditionHandle node) =>
       node.visitChildren(this);
 
   @override
@@ -12895,6 +12924,10 @@ class RecursiveParserAstVisitorWithDefaultNodeAsync
 
   @override
   Future<void> visitForStatementBegin(ForStatementBegin node) =>
+      defaultNode(node);
+
+  @override
+  Future<void> visitForLoopConditionHandle(ForLoopConditionHandle node) =>
       defaultNode(node);
 
   @override

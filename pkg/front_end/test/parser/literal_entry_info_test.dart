@@ -76,6 +76,7 @@ class CollectionElementTest {
       'handleLiteralInt 10',
       'endBinaryExpression <',
       'handleExpressionStatement ;',
+      'handleForLoopCondition ;',
       'handleIdentifier i expression',
       'handleSendWithoutArguments i i )',
       'handleUnaryPrefixAssignmentExpression ++',
@@ -110,6 +111,7 @@ class CollectionElementTest {
         'handleLiteralInt 10',
         'endBinaryExpression <',
         'handleExpressionStatement ;',
+        'handleForLoopCondition ;',
         'handleIdentifier i expression',
         'handleSendWithoutArguments i i )',
         'handleUnaryPrefixAssignmentExpression ++',
@@ -271,6 +273,7 @@ class CollectionElementTest {
       'handleLiteralInt 10',
       'endBinaryExpression <',
       'handleExpressionStatement ;',
+      'handleForLoopCondition ;',
       'handleIdentifier i expression',
       'handleSendWithoutArguments i i )',
       'handleUnaryPrefixAssignmentExpression ++',
@@ -555,6 +558,7 @@ class MapElementTest {
       'handleLiteralInt 10',
       'endBinaryExpression <',
       'handleExpressionStatement ;',
+      'handleForLoopCondition ;',
       'handleIdentifier i expression',
       'handleSendWithoutArguments i i )',
       'handleUnaryPrefixAssignmentExpression ++',
@@ -633,6 +637,7 @@ class MapElementTest {
       'handleLiteralInt 10',
       'endBinaryExpression <',
       'handleExpressionStatement ;',
+      'handleForLoopCondition ;',
       'handleIdentifier i expression',
       'handleSendWithoutArguments i i )',
       'handleUnaryPrefixAssignmentExpression ++',
@@ -903,6 +908,11 @@ class TestInfoListener implements Listener {
       'handleForInLoopParts '
       '$awaitToken $forToken $leftParenthesis $inKeyword',
     );
+  }
+
+  @override
+  void handleForLoopCondition(Token rightSeparator) {
+    calls.add('handleForLoopCondition $rightSeparator');
   }
 
   @override

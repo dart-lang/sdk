@@ -1218,6 +1218,15 @@ class ParserTestListener implements Listener {
   }
 
   @override
+  void handleForLoopCondition(Token rightSeparator) {
+    seen(rightSeparator);
+    doPrint(
+      'handleForLoopCondition('
+      '$rightSeparator)',
+    );
+  }
+
+  @override
   void handleForLoopParts(
     Token forKeyword,
     Token leftParen,

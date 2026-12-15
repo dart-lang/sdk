@@ -10607,6 +10607,7 @@ class Parser {
       token = parseExpressionStatement(leftSeparator);
     }
     Token rightSeparator = token;
+    listener.handleForLoopCondition(rightSeparator);
     int expressionCount = 0;
     while (true) {
       Token next = token.next!;
