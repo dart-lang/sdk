@@ -30,7 +30,7 @@ class A<out T> {
   // and its parameter type puts `T` in an `in` position.
   late final T e;
   //           ^
-  // [analyzer] unspecified
+  // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
   // [cfe] Can't use 'out' type variable 'T' in an 'in' position.
 }
 
