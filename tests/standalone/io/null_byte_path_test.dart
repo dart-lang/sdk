@@ -694,7 +694,18 @@ Future<void> testUnixDomainSockets(Directory dir) async {
 
   final sockPath = p.join(dir.path, 'real.sock');
   final validAddr = InternetAddress(sockPath, type: InternetAddressType.unix);
-  final server = await ServerSocket.bind(validAddr, 0);
+  ServerSocket? server;
+  try {
+    server = await ServerSocket.bind(validAddr, 0);
+  } on SocketException catch (e) {
+    // On Android emulators running as non-root `shell`, SELinux denies
+    // creating filesystem Unix domain sockets in `/data/local/tmp` (EACCES).
+    // Still exercise null-byte rejection and abstract namespace sockets.
+    const eacces = 13;
+    if (!Platform.isAndroid || e.osError?.errorCode != eacces) {
+      rethrow;
+    }
+  }
   try {
     final badAddrs = <InternetAddress>[
       InternetAddress('$sockPath\x00.fake', type: InternetAddressType.unix),
@@ -773,7 +784,7 @@ Future<void> testUnixDomainSockets(Directory dir) async {
       }
     }
   } finally {
-    await server.close();
+    await server?.close();
   }
 }
 
