@@ -672,10 +672,7 @@ class DispatchTable {
         assert(!member.isAbstract);
 
         // Compute [useMultipleEntryPoints]
-        if (!member.isExternal &&
-            !target.isGetter &&
-            !target.isTearOffReference &&
-            translator.needToCheckTypesFor(member)) {
+        if (translator.hasMultipleEntryPoints(target)) {
           useMultipleEntryPoints = true;
         }
         implementationReferences.add(target);

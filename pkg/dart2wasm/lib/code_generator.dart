@@ -3556,6 +3556,7 @@ CodeGenerator getMemberCodeGenerator(
         translator.isAllocatable(member.enclosingClass!),
   );
 
+  assert(memberReference == procedure.reference);
   if (asyncMarker == AsyncMarker.SyncStar) {
     return SyncStarProcedureCodeGenerator(
       translator,
@@ -3700,7 +3701,8 @@ class SynchronousProcedureCodeGenerator extends AstCodeGenerator {
     this.kind,
   ) : super(translator, functionType, member) {
     assert(
-      !translator.needToCheckTypesFor(member) || kind != EntryPoint.normal,
+      !translator.hasMultipleEntryPoints(member.reference) ||
+          kind != EntryPoint.normal,
     );
   }
 

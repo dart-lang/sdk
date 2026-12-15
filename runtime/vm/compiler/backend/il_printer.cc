@@ -131,6 +131,20 @@ class IlTestPrinter : public AllStatic {
     writer->CloseObject();
   }
 
+  static void PrintRangeBoundary(JSONWriter* writer,
+                                 const RangeBoundary& boundary) {
+    if (boundary.IsConstant()) {
+      // PrintValue64 checks that the integer is representable as a JS number,
+      // which rejects int64 limits like kMaxInt64. Resulting JSON is only
+      // parsed in Dart, so print the 64-bit integer directly.
+      char buf[32];
+      Utils::SNPrint(buf, sizeof(buf), "%" Pd64 "", boundary.ConstantValue());
+      writer->PrintValueNoEscape(buf);
+    } else {
+      writer->PrintValue(boundary.ToCString());
+    }
+  }
+
   static void PrintInstruction(JSONWriter* writer,
                                Instruction* instr,
                                const char* name = nullptr) {
@@ -144,6 +158,13 @@ class IlTestPrinter : public AllStatic {
         writer->OpenObject("T");
         defn->Type()->PrintTo(writer);
         writer->CloseObject();
+      }
+
+      if (auto range = defn->range()) {
+        writer->OpenArray("R");
+        PrintRangeBoundary(writer, range->min());
+        PrintRangeBoundary(writer, range->max());
+        writer->CloseArray();
       }
     }
     writer->PrintProperty("o", instr->DebugName());

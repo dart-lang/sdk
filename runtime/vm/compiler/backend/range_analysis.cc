@@ -2727,7 +2727,8 @@ static bool DominatesPhi(BlockEntryInstr* a, BlockEntryInstr* phi_block) {
 // phi's definition.
 static RangeBoundary EnsureAcyclicSymbol(BlockEntryInstr* phi_block,
                                          const RangeBoundary& a,
-                                         const RangeBoundary& limit) {
+                                         const Range& full_range,
+                                         bool is_min) {
   if (!a.IsSymbol() || DominatesPhi(a.symbol()->GetBlock(), phi_block)) {
     return a;
   }
@@ -2739,7 +2740,8 @@ static RangeBoundary EnsureAcyclicSymbol(BlockEntryInstr* phi_block,
     return RangeBoundary::FromDefinition(unwrapped, a.offset());
   }
 
-  return limit;
+  return RangeBoundary::FromConstant(is_min ? a.LowerBound(full_range)
+                                            : a.UpperBound(full_range));
 }
 
 static const Range* GetInputRange(Value* input, const Range* full_range) {
@@ -2768,10 +2770,10 @@ void PhiInstr::InferRange(RangeAnalysis* analysis, Range* range) {
   }
 
   BlockEntryInstr* phi_block = GetBlock();
-  range->set_min(
-      EnsureAcyclicSymbol(phi_block, range->min(), RangeBoundary::MinSmi()));
-  range->set_max(
-      EnsureAcyclicSymbol(phi_block, range->max(), RangeBoundary::MaxSmi()));
+  range->set_min(EnsureAcyclicSymbol(phi_block, range->min(), full_range,
+                                     /*is_min=*/true));
+  range->set_max(EnsureAcyclicSymbol(phi_block, range->max(), full_range,
+                                     /*is_min=*/false));
 }
 
 void ConstantInstr::InferRange(RangeAnalysis* analysis, Range* range) {

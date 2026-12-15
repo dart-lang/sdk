@@ -234,6 +234,38 @@ String source() {
 ''');
   }
 
+  // https://github.com/dart-lang/sdk/issues/36228
+  Future<void> test_functionDeclNoBody_async_followedByClass() async {
+    await _prepareCompletion('''
+main() async^
+
+class Foo{}
+''');
+    _assertHasChange('Complete function declaration', '''
+main() async {
+  ^
+}
+
+class Foo{}
+''');
+  }
+
+  // https://github.com/dart-lang/sdk/issues/36228
+  Future<void> test_functionDeclNoBody_followedByClass() async {
+    await _prepareCompletion('''
+main()^
+
+class Foo{}
+''');
+    _assertHasChange('Complete function declaration', '''
+main() {
+  ^
+}
+
+class Foo{}
+''');
+  }
+
   Future<void> test_functionDeclNoParen() async {
     await _prepareCompletion('''
 String source(^
@@ -269,6 +301,26 @@ class Sample {
   String source() {
     ^
   }
+}
+''');
+  }
+
+  // https://github.com/dart-lang/sdk/issues/36228
+  Future<void> test_methodDeclNoBody_followedByField() async {
+    await _prepareCompletion('''
+class A {
+  void m()^
+
+  int x = 0;
+}
+''');
+    _assertHasChange('Complete function declaration', '''
+class A {
+  void m() {
+    ^
+  }
+
+  int x = 0;
 }
 ''');
   }

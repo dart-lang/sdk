@@ -1345,6 +1345,11 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
   }
 
   @override
+  void visitSymbolLiteral(SymbolLiteral node) {
+    // No suggestions.
+  }
+
+  @override
   void visitThrowExpression(ThrowExpression node) {
     optype.includeReturnValueSuggestions = true;
     optype.includeTypeNameSuggestions = true;

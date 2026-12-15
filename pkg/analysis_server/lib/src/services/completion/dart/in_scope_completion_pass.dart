@@ -3453,7 +3453,11 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
 
   @override
   void visitSymbolLiteral(SymbolLiteral node) {
-    _forExpression(node);
+    if (offset <= node.poundSign.offset) {
+      _forExpression(node);
+    }
+    // Otherwise the selection is inside the symbol, where none of the
+    // expression suggestions are valid.
   }
 
   @override
