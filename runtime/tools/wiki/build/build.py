@@ -93,6 +93,7 @@ class Artifact:
     listeners: list[Callable] = []
 
     def __init__(self, output: str, inputs: Sequence[str]):
+        output = os.path.normpath(output)
         Artifact.all[output] = self
         self.output = output
         self.inputs = [os.path.normpath(input) for input in inputs]
@@ -289,12 +290,15 @@ def serve_for_development():
         observer.join()
 
     async def handle_artifact(name):
-        source_path = os.path.join(OUTPUT_DIR, name)
+        output_root = os.path.normpath(OUTPUT_DIR)
+        source_path = os.path.normpath(os.path.join(output_root, name))
         logging.info('Handling source path %s for %s', source_path, name)
-        if source_path in Artifact.all:
-            return web.FileResponse(source_path)
-        else:
+        if not source_path.startswith(output_root + os.sep):
             return web.HTTPNotFound()
+        artifact = Artifact.all.get(source_path)
+        if artifact is not None:
+            return web.FileResponse(artifact.output)
+        return web.HTTPNotFound()
 
     async def handle_page(request):
         name = request.match_info.get('name', 'index.html')
