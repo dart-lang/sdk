@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/analysis/features.dart';
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
@@ -14,6 +16,8 @@ main() {
   });
 }
 
+/// Tests are grouped by the annotation's options, the syntactic context of
+/// the result, and the target of the reference or invocation.
 @reflectiveTest
 class UnusedResultTest extends PubPackageResolutionTest {
   @override
@@ -22,25 +26,389 @@ class UnusedResultTest extends PubPackageResolutionTest {
     writeTestPackageConfigWithMeta();
   }
 
-  test_as() async {
+  test_annotation_message_dotShorthandMethod_used() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
-class A {}
-class B extends A {}
-
-B createB() {
-  return createA() as B;
+class A {
+  @UseResult('The result must be retained.')
+  static A make() => A();
 }
 
-@UseResult('')
-A createA() {
-  return B();
+void f() {
+  A value = .make();
+  print(value);
 }
 ''');
   }
 
-  test_as_without_usage() async {
+  test_annotation_unless_constructor_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  A(value: 0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterDefined_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  const A({int? value});
+}
+
+void f() {
+  const A(value: 0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterDefined_namedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A.named({int? value});
+}
+
+void f() {
+  A.named(value: 0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterDefined_new() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  new A(value: 0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterDefined_positional() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A([int? value]);
+}
+
+void f() {
+  A(0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterDefined_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A(value: 0);
+}
+''');
+  }
+
+  test_annotation_unless_constructor_parameterNotDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  A({int? value});
+}
+
+void f() {
+  A();
+//^^^
+// [diag.unusedResult] The value of 'A.new' should be used.
+}
+''');
+  }
+
+  test_annotation_unless_dotShorthandMethod_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'fallback')
+  static A make({A? fallback}) => fallback ?? A();
+}
+
+void f(A fallback) {
+  A value = .make(fallback: fallback);
+  print(value);
+}
+''');
+  }
+
+  test_annotation_unless_dotShorthandMethod_parameterNotDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'fallback')
+  static A make({A? fallback}) => fallback ?? A();
+}
+
+void f() {
+  A value = .make();
+  print(value);
+}
+''');
+  }
+
+  test_annotation_unless_method_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  int foo([int? value]) => value ?? 0;
+}
+
+void main() {
+  A().foo(3);
+}
+''');
+  }
+
+  test_annotation_unless_method_parameterNotDefined_cascade() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @UseResult.unless(parameterDefined: 'value')
+  int foo([int? value]) => value ?? 0;
+}
+
+void main() {
+  A().foo()..toString();
+}
+''');
+  }
+
+  test_annotation_unless_topLevelFunction_named_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'value')
+int foo({int? value}) => value ?? 0;
+
+void main() {
+  foo(value: 3);
+}
+''');
+  }
+
+  test_annotation_unless_topLevelFunction_positional_otherArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'value')
+int foo([String? msg, int? value]) => value ?? 0;
+
+void main() {
+  foo('none');
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_annotation_unless_topLevelFunction_positional_parameterDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'value')
+int foo([int? value]) => value ?? 0;
+
+void main() {
+  foo(3);
+}
+''');
+  }
+
+  test_annotation_unless_topLevelFunction_positional_parameterNotDefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'value')
+int foo([int? value]) => value ?? 0;
+
+void main() {
+  foo();
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_annotation_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
+  test_context_annotation_expression_namedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A.named();
+}
+
+@A.named()
+void f() {}
+''');
+  }
+
+  test_context_annotation_expression_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+@p.A()
+void f() {}
+''');
+  }
+
+  test_context_anonymousExpressionBody_expression_unused() async {
+    _enableAnonymousMethods();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(int x) {
+  x.=> foo();
+//     ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_anonymousExpressionBody_expression_used() async {
+    _enableAnonymousMethods();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int f(int x) => x.=> foo();
+''');
+  }
+
+  @FailingTest()
+  test_context_anonymousMethodInvocation_target() async {
+    _enableAnonymousMethods();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int f() => foo().=> this;
+''');
+  }
+
+  test_context_argumentList_arguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void main() {
+  print(foo()); // OK
+}
+''');
+  }
+
+  test_context_argumentList_arguments_constructor() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+class B {
+  B(int i);
+}
+
+void f(A a) {
+  new B(a.foo());
+}
+''');
+  }
+
+  test_context_argumentList_arguments_superConstructor() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+class B {
+  B(int i);
+}
+
+class C extends B {
+  C(A a) : super(a.foo());
+}
+''');
+  }
+
+  test_context_asExpression_expression_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -60,7 +428,1866 @@ A createA() {
 ''');
   }
 
-  test_callable() async {
+  test_context_asExpression_expression_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {}
+class B extends A {}
+
+B createB() {
+  return createA() as B;
+}
+
+@UseResult('')
+A createA() {
+  return B();
+}
+''');
+  }
+
+  test_context_assertInitializer_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+class A {
+  A() : assert(foo());
+}
+''');
+  }
+
+  test_context_assertInitializer_message() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+class A {
+  A(bool b) : assert(b, foo());
+}
+''');
+  }
+
+  test_context_assertStatement_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  assert(foo());
+}
+''');
+  }
+
+  test_context_assertStatement_message() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(bool b) {
+  assert(b, foo());
+}
+''');
+  }
+
+  test_context_awaitExpression_expression_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+Future<int> foo() async => 0;
+
+void f() async {
+  await foo();
+//      ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_awaitExpression_expression_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+Future<List<String>> load() async => [];
+
+void f() async {
+  var l = [];
+  l.add(await load());
+}
+''');
+  }
+
+  test_context_binaryOperatorInvocation_leftOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  foo() + 1;
+}
+''');
+  }
+
+  test_context_binaryOperatorInvocation_rightOperand() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+void f(A a) {
+  1 + a.foo();
+}
+''');
+  }
+
+  test_context_callInvocation_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  Function foo = () {};
+}
+
+void main() {
+  A().foo();
+}
+''');
+  }
+
+  test_context_cascadeExpression_target_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void main() {
+  foo()..toString();
+}
+''');
+  }
+
+  test_context_cascadeExpression_target_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void main() {
+  var x = foo()..toString(); // OK
+  print(x);
+}
+''');
+  }
+
+  test_context_cascadeIndexAssignmentTarget_index() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(List<int> list) {
+  list..[foo()] = 0;
+}
+''');
+  }
+
+  test_context_cascadeIndexExpression_index() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(List<int> list) {
+  list..[foo()];
+}
+''');
+  }
+
+  test_context_cascadeSection_body_getter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int get foo => 0;
+}
+
+void f(A a) {
+  a..foo;
+//   ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_cascadeSection_body_method() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  @useResult
+  C m1() => throw '';
+
+  C m2() => throw '';
+
+  void m3() {
+    m2()..m1();
+//        ^^
+// [diag.unusedResult] The value of 'm1' should be used.
+  }
+}
+''');
+  }
+
+  test_context_cascadeSection_body_usedCascade() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 0;
+}
+
+A f(A a) {
+  return a..foo();
+//          ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_commentReference_expression() async {
+    // https://github.com/dart-lang/sdk/issues/47181
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int get f => 1;
+
+/// I love [f].
+int g = 1;
+''');
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/47181
+  test_context_commentReference_expression_classMember() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool b() => true;
+}
+
+/// [A.b].
+const a = 'a';
+''');
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/47181
+  test_context_commentReference_expression_importedMember() async {
+    newFile('$testPackageLibPath/c.dart', '''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool b() => true;
+}
+ ''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'c.dart' as c;
+
+/// [c.A.b].
+const a = 'a';
+''');
+  }
+
+  @FailingTest()
+  test_context_compoundAssignment_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(int x) {
+  x += foo();
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_conditionalExpression_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  foo() ? print(1) : print(2);
+}
+''');
+  }
+
+  test_context_conditionalExpression_elseExpression_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(bool b) {
+  b ? 0 : foo();
+//        ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_conditionalExpression_elseExpression_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  var bar = b ? 0 : A().foo; // OK
+  print(bar);
+}
+''');
+  }
+
+  test_context_conditionalExpression_thenExpression_methodReceiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  (b ? A().foo : 0).toString();
+}
+''');
+  }
+
+  test_context_conditionalExpression_thenExpression_parenthesized_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  b ? (A().foo) : 0;
+//         ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_conditionalExpression_thenExpression_parenthesized_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  var c = b ? (A().foo) : 0;
+  print(c);
+}
+''');
+  }
+
+  test_context_conditionalExpression_thenExpression_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  b ? A().foo : 0;
+//        ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_conditionalExpression_thenExpression_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(bool b) {
+  var bar = b ? A().foo : 0; // OK
+  print(bar);
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_constantPattern_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+const int key = 1;
+
+void f(int x) {
+  if (x case key) {}
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_constantPattern_expression_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+
+void f(Object x) {
+  if (x case const A()) {}
+}
+''');
+  }
+
+  test_context_constructorFieldInitializer_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+class B {
+  int i;
+  B(A a) : i = a.foo();
+}
+''');
+  }
+
+  test_context_directAssignment_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 0;
+}
+
+void f(int bar) {
+  bar = A().foo();
+}
+''');
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/47473
+  test_context_directAssignment_value_ifStatement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+String foo() => '';
+
+String f(bool b) {
+  var f = '';
+  if (b) f = foo();
+  return f;
+}
+''');
+  }
+
+  test_context_doStatement_condition() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  do {}
+  while (a.foo());
+}
+''');
+  }
+
+  test_context_expressionFunctionBody_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int f() => foo();
+''');
+  }
+
+  test_context_expressionStatement_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+void bar() {}
+int baz() => 0;
+
+void main() {
+  foo();
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+  bar(); // OK
+  baz(); // OK
+}
+''');
+  }
+
+  test_context_expressionStatement_expression_inClosure() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void f(Function g) { }
+
+void main() {
+  f(() {
+    A().foo;
+//      ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+  });
+}
+''');
+  }
+
+  test_context_expressionStatement_expression_record() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+f() {
+  g();
+//^
+// [diag.unusedResult] The value of 'g' should be used.
+}
+
+@useResult
+(int, int) g() => (0, 0);
+''');
+  }
+
+  test_context_field2_initializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+class A {
+  int x = foo();
+}
+''');
+  }
+
+  test_context_forEachPartsWithDeclaration_iterable() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  List<int> foo() => [];
+}
+
+void f(A a) {
+  for (var _ in a.foo()) {}
+}
+''');
+  }
+
+  test_context_forEachPartsWithDeclaration_iterable_forElement() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  List<int> foo() => [];
+}
+
+void f(A a) {
+  // Note that the list literal is unused, but we unconditionally consider use
+  // within a list literal to be "use of result."
+  [
+    for (var e in a.foo()) e,
+  ];
+}
+''');
+  }
+
+  test_context_forEachPartsWithIdentifier_iterable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+List<int> foo() => [];
+
+void f(int x) {
+  for (x in foo()) {
+    print(x);
+  }
+}
+''');
+  }
+
+  test_context_forEachPartsWithPattern_iterable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+List<(int, int)> foo() => [];
+
+void f() {
+  for (var (x, y) in foo()) {
+    print(x + y);
+  }
+}
+''');
+  }
+
+  test_context_forElement_body() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(List<int> items) {
+  [for (var _ in items) foo()];
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_formalParameterDefaultClause_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+const int key = 1;
+
+void f([int x = key]) {}
+''');
+  }
+
+  @FailingTest()
+  test_context_formalParameterDefaultClause_value_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  const A();
+}
+
+void f({A a = const A()}) {}
+''');
+  }
+
+  test_context_forPartsWithDeclarations_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  for (var i = 0; foo(); i++) {}
+}
+''');
+  }
+
+  test_context_forPartsWithDeclarations_updaters() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+void f(A a) {
+  for (var i = 1; i < 7; a.foo()) {}
+//                         ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_forPartsWithExpression_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  for (; foo();) {}
+}
+''');
+  }
+
+  test_context_forPartsWithExpression_forElement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  [for (foo(); foo(); foo()) 0];
+//      ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+//                    ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_forPartsWithExpression_initialization() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  for (foo();;) {}
+//     ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_forPartsWithExpression_updaters() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  for (;; foo()) {}
+//        ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_forPartsWithPattern_condition() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  for (var (i, j) = (0, 0); foo(); i++) {
+    print(i + j);
+  }
+}
+''');
+  }
+
+  test_context_forPartsWithPattern_updaters() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  for (var (i, j) = (0, 0); i < j; foo()) {
+//                                 ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+    i++;
+  }
+}
+''');
+  }
+
+  test_context_functionInstantiation_operand_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+T Function<T>(T) foo() => <T>(T x) => x;
+
+void f() {
+  foo()<int>;
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_functionInstantiation_operand_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+T Function<T>(T) foo() => <T>(T x) => x;
+
+int Function(int) f() => foo()<int>;
+''');
+  }
+
+  test_context_hideCombinator_hiddenNames() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+bool bar() => true;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' hide foo;
+
+bool f() {
+  return bar();
+}
+''');
+  }
+
+  test_context_ifElement_elseElement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(bool b) {
+  [if (b) 0 else foo()];
+}
+''');
+  }
+
+  test_context_ifElement_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  // Note that the list literal is unused, but we unconditionally consider use
+  // within a list literal to be "use of result."
+  [
+    if (a.foo()) 1,
+  ];
+}
+''');
+  }
+
+  test_context_ifElement_thenElement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(bool b) {
+  [if (b) foo()];
+}
+''');
+  }
+
+  test_context_ifNull_leftOperand() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int? foo() => 1;
+}
+
+int f(A a) {
+  return a.foo() ?? 7;
+}
+''');
+  }
+
+  test_context_ifNull_rightOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int f(int? x) => x ?? foo();
+''');
+  }
+
+  test_context_ifNullAssignment_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(int? x) {
+  x ??= foo();
+}
+''');
+  }
+
+  test_context_ifStatement_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  if (a.foo()) {}
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_implicitCallTearOff_operand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+A foo() => A();
+
+class A {
+  int call() => 0;
+}
+
+int Function() f() => foo();
+''');
+  }
+
+  @FailingTest()
+  test_context_implicitFunctionInstantiation_operand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+T Function<T>(T) foo() => <T>(T x) => x;
+
+int Function(int) f() => foo();
+''');
+  }
+
+  test_context_incrementOrDecrementExpression_target_decrement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo = 1;
+
+int f() {
+  return --foo;
+}
+''');
+  }
+
+  test_context_incrementOrDecrementExpression_target_increment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo = 1;
+
+int f() {
+  return ++foo;
+}
+''');
+  }
+
+  test_context_interpolationExpression_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+String get f => '';
+
+String g() => '$f';
+''');
+  }
+
+  @FailingTest()
+  test_context_isExpression_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+Object? foo() => null;
+
+bool f() => foo() is int;
+''');
+  }
+
+  test_context_listLiteral_elements() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void main() {
+  var l = [ A().foo ]; // OK
+  print(l);
+  [ A().foo ]; // Also OK
+}
+''');
+  }
+
+  test_context_localVariable_initializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void main() {
+  var x = foo(); // OK
+  print(x);
+}
+''');
+  }
+
+  test_context_localVariable_initializer_beforeWildcardVariables() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: wildcard-variables
+
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 0;
+}
+
+void main() {
+  var _ = A().foo();
+}
+''');
+  }
+
+  test_context_localVariable_initializer_wildcard() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 0;
+}
+
+void main() {
+  var _ = A().foo();
+}
+''');
+  }
+
+  test_context_logicalAnd_leftOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f(bool b) {
+  foo() && b;
+}
+''');
+  }
+
+  test_context_logicalAnd_leftOperand_nested() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  static bool foo() => false;
+}
+
+void f(bool b) {
+  if (!A.foo() && b) {}
+  while (b && (A.foo() || !A.foo())) {}
+}
+''');
+  }
+
+  test_context_logicalAnd_rightOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f(bool b) {
+  b && foo();
+}
+''');
+  }
+
+  test_context_logicalNot_operand_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f() {
+  !foo();
+// ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_logicalNot_operand_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+bool f() {
+  return !foo();
+}
+''');
+  }
+
+  test_context_logicalOr_leftOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f(bool b) {
+  foo() || b;
+}
+''');
+  }
+
+  test_context_logicalOr_rightOperand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+
+void f(bool b) {
+  b || foo();
+}
+''');
+  }
+
+  test_context_mapLiteralEntry_key() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void main() {
+  var m = { A().foo : 'baz'}; // OK
+  print(m);
+}
+''');
+  }
+
+  test_context_mapLiteralEntry_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void main() {
+  var m = { 'baz': A().foo }; // OK
+  print(m);
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_mapPatternEntry_key() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+const int key = 1;
+
+void f(Object x) {
+  if (x case {key: _}) {}
+}
+''');
+  }
+
+  test_context_namedArgument_argumentExpression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int m() => 1;
+}
+
+void g({int? i}) {}
+
+void f() {
+  g(i: A().m());
+}
+''');
+  }
+
+  test_context_nullAssertionExpression_operand_unused() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int? foo() => 1;
+}
+
+void f(A a) {
+  a.foo()!;
+//  ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_nullAssertionExpression_operand_used() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int? foo() => 1;
+}
+
+int f(A a) {
+  return a.foo()!;
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_nullAwareElement_value() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int? foo() => null;
+
+void f() {
+  [?foo()];
+}
+''');
+  }
+
+  test_context_parenthesizedExpression_expression_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  (foo());
+// ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_parenthesizedExpression_expression_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void main() {
+  var bar = ((A().foo)); // OK
+  print(bar);
+}
+''');
+  }
+
+  test_context_patternAssignment_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  (int, int) foo() => (0, 0);
+}
+
+void f(A a, int bar, int baz) {
+  (bar, baz) = a.foo();
+}
+''');
+  }
+
+  test_context_patternVariableDeclaration_expression_list() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+f() {
+  var [a] = g();
+  print(a);
+}
+
+@useResult
+List<String> g() => [];
+''');
+  }
+
+  test_context_patternVariableDeclaration_expression_map() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+f() {
+  var {'a' : a} = g();
+  print(a);
+}
+
+@useResult
+Map<String, String> g() => {};
+''');
+  }
+
+  test_context_patternVariableDeclaration_expression_object() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  int a;
+  A(this.a);
+}
+f() {
+  var A(a: b) = g();
+  print(b);
+}
+
+@useResult
+A g() => A(1);
+''');
+  }
+
+  test_context_patternVariableDeclaration_expression_record() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  (int, int) foo() => (0, 0);
+}
+
+void f(A a) {
+  var (bar, baz) = a.foo();
+  print(bar + baz);
+}
+''');
+  }
+
+  test_context_receiverIndexAssignmentTarget_index() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(List<int> list) {
+  list[foo()] = 0;
+}
+''');
+  }
+
+  test_context_receiverIndexAssignmentTarget_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+List<int> foo() => [];
+
+void f() {
+  foo()[0] = 1;
+}
+''');
+  }
+
+  test_context_receiverIndexExpression_index() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+void f(A a, List<int> list) {
+  list[a.foo()];
+}
+''');
+  }
+
+  test_context_receiverIndexExpression_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+List<int> foo() => [];
+
+void f() {
+  foo()[0];
+}
+''');
+  }
+
+  test_context_receiverMethodInvocation_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+String foo() => '';
+
+void main() {
+  foo().toString();
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_receiverPropertyAssignmentTarget_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+List<int> foo() => [];
+
+void f() {
+  foo().length = 0;
+}
+''');
+  }
+
+  test_context_receiverPropertyExtraction_receiver() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+String foo() => '';
+
+void main() {
+  foo().length;
+}
+''');
+  }
+
+  test_context_receiverPropertyExtraction_receiver_parenthesized() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  String foo() => '';
+}
+
+void main() {
+  (A().foo()).hashCode;
+}
+''');
+  }
+
+  test_context_recordLiteral_fields() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  (bool, bool) m() {
+    return (true, methodWithAnnotation());
+  }
+
+  @useResult
+  bool methodWithAnnotation() => true;
+}
+''');
+  }
+
+  test_context_recordLiteralNamedField_fieldExpression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  ({bool ok, bool value}) m() {
+    return (ok: true, value: methodWithAnnotation());
+  }
+
+  @useResult
+  bool methodWithAnnotation() => true;
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_relationalPattern_operand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+const int key = 1;
+
+void f(int x) {
+  if (x case == key) {}
+}
+''');
+  }
+
+  test_context_returnStatement_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int f() {
+  return foo();
+}
+''');
+  }
+
+  test_context_setOrMapLiteral_elements() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo = 0;
+}
+
+void main() {
+  var s = { A().foo }; // OK
+  print(s);
+}
+''');
+  }
+
+  test_context_showCombinator_shownNames() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@useResult
+bool foo() => true;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' show foo;
+
+bool f() {
+  return foo();
+}
+''');
+  }
+
+  test_context_spreadElement_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  List<int> foo() => [];
+}
+
+void f(A a) {
+  // Note that the list literal is unused, but we unconditionally consider use
+  // within a list literal to be "use of result."
+  [...a.foo()];
+}
+''');
+  }
+
+  @FailingTest()
+  test_context_switchCase_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: patterns
+import 'package:meta/meta.dart';
+
+@useResult
+const int key = 1;
+
+void f(int x) {
+  switch (x) {
+    case key:
+      break;
+  }
+}
+''');
+  }
+
+  test_context_switchExpression_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+void main() {
+  print(switch (methodWithAnnotation()) {
+    true => true,
+    _ => false,
+  });
+}
+
+@useResult
+bool methodWithAnnotation() => true;
+''');
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/52314
+  test_context_switchExpressionCase_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  bool m(Object o) {
+    return switch (o) {
+      String() => methodWithAnnotation(),
+      _ => false,
+    };
+  }
+
+  @useResult
+  bool methodWithAnnotation() => true;
+}
+''');
+  }
+
+  test_context_switchStatement_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  switch (a.foo()) {
+    default:
+  }
+}
+''');
+  }
+
+  test_context_switchStatement_expression_beforePatterns() async {
+    await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: patterns
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  switch (a.foo()) {}
+}
+''');
+  }
+
+  test_context_throwExpression_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  throw a.foo();
+}
+''');
+  }
+
+  test_context_topLevelVariable2_initializer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+int x = foo();
+''');
+  }
+
+  test_context_unaryOperatorInvocation_operand_minus_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  -foo();
+// ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_unaryOperatorInvocation_operand_minus_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 1;
+
+int f() {
+  return -foo();
+}
+''');
+  }
+
+  test_context_unaryOperatorInvocation_operand_tilde_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f() {
+  ~foo();
+// ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_unaryOperatorInvocation_operand_tilde_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 1;
+
+int f() {
+  return ~foo();
+}
+''');
+  }
+
+  test_context_whenClause_expression() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class C {
+  void m(Object o) {
+    if (o case String() when methodWithAnnotation()) print(o);
+  }
+
+  @useResult
+  bool methodWithAnnotation() => true;
+}
+''');
+  }
+
+  test_context_whileStatement_condition() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  bool foo() => false;
+}
+
+void f(A a) {
+  while (a.foo()) {}
+}
+''');
+  }
+
+  test_context_yieldStatement_expression() async {
+    await resolveTestCodeWithDiagnostics('''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  int foo() => 1;
+}
+
+Stream<int> f(A a) async* {
+  yield a.foo();
+}
+''');
+  }
+
+  test_target_callable() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -78,7 +2305,7 @@ void f(A a) {
 ''');
   }
 
-  test_callable_method() async {
+  test_target_callable_method() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -98,7 +2325,7 @@ void f(A a) {
 ''');
   }
 
-  test_callable_propertyAccess() async {
+  test_target_callable_propertyAccess() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -118,7 +2345,7 @@ void f(A a) {
 ''');
   }
 
-  test_callable_recursive() async {
+  test_target_callable_recursive() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -140,7 +2367,23 @@ void f(A a) {
 ''');
   }
 
-  test_constructor_primary_result_notUsed() async {
+  test_target_constructor_assigned() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  A();
+}
+
+void f() {
+  var bar = A();
+  print(bar);
+}
+''');
+  }
+
+  test_target_constructor_primary_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -157,68 +2400,7 @@ void f() {
 ''');
   }
 
-  test_constructor_result_annotation() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  const A();
-}
-
-@A()
-void f() {}
-''');
-  }
-
-  test_constructor_result_annotation_namedConstructor() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  const A.named();
-}
-
-@A.named()
-void f() {}
-''');
-  }
-
-  test_constructor_result_annotation_prefixed() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  const A();
-}
-''');
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart' as p;
-
-@p.A()
-void f() {}
-''');
-  }
-
-  test_constructor_result_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  A();
-}
-
-void f() {
-  var bar = A();
-  print(bar);
-}
-''');
-  }
-
-  test_constructor_result_notUsed() async {
+  test_target_constructor_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -235,117 +2417,7 @@ void f() {
 ''');
   }
 
-  test_constructor_result_notUsed_parameterDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A({int? value});
-}
-
-void f() {
-  A(value: 0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterDefined_const() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  const A({int? value});
-}
-
-void f() {
-  const A(value: 0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterDefined_namedConstructor() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A.named({int? value});
-}
-
-void f() {
-  A.named(value: 0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterDefined_new() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A({int? value});
-}
-
-void f() {
-  new A(value: 0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterDefined_positional() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A([int? value]);
-}
-
-void f() {
-  A(0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterDefined_prefixed() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A({int? value});
-}
-''');
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart' as p;
-
-void f() {
-  p.A(value: 0);
-}
-''');
-  }
-
-  test_constructor_result_notUsed_parameterNotDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  A({int? value});
-}
-
-void f() {
-  A();
-//^^^
-// [diag.unusedResult] The value of 'A.new' should be used.
-}
-''');
-  }
-
-  test_dotShorthandCallableGetter_result_invoked() async {
+  test_target_dotShorthandCallableGetter_invoked() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -361,7 +2433,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandConstructor_result_assigned() async {
+  test_target_dotShorthandConstructor_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -377,7 +2449,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandConstructor_result_assignedInDeclarationPattern() async {
+  test_target_dotShorthandConstructor_assignedInDeclarationPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -395,7 +2467,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandConstructor_result_returned() async {
+  test_target_dotShorthandConstructor_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -408,7 +2480,7 @@ A f() => .named();
 ''');
   }
 
-  test_dotShorthandConstructor_result_usedAsArgument() async {
+  test_target_dotShorthandConstructor_usedAsArgument() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -425,7 +2497,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandField_result_assigned() async {
+  test_target_dotShorthandField_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -441,7 +2513,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandField_result_returned() async {
+  test_target_dotShorthandField_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -454,7 +2526,7 @@ A f() => .instance;
 ''');
   }
 
-  test_dotShorthandGetter_result_assigned() async {
+  test_target_dotShorthandGetter_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -470,7 +2542,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandGetter_result_assignedInDeclarationPattern() async {
+  test_target_dotShorthandGetter_assignedInDeclarationPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -490,7 +2562,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandGetter_result_usedAsArgument() async {
+  test_target_dotShorthandGetter_usedAsArgument() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -507,7 +2579,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandMethod_result_assigned() async {
+  test_target_dotShorthandMethod_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -523,7 +2595,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandMethod_result_assigned_parenthesized() async {
+  test_target_dotShorthandMethod_assigned_parenthesized() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -539,7 +2611,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandMethod_result_assignedInDeclarationPattern() async {
+  test_target_dotShorthandMethod_assignedInDeclarationPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -559,7 +2631,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandMethod_result_assignedInPattern() async {
+  test_target_dotShorthandMethod_assignedInPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -579,23 +2651,7 @@ void f(int value) {
 ''');
   }
 
-  test_dotShorthandMethod_result_customMessage_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult('The result must be retained.')
-  static A make() => A();
-}
-
-void f() {
-  A value = .make();
-  print(value);
-}
-''');
-  }
-
-  test_dotShorthandMethod_result_returned() async {
+  test_target_dotShorthandMethod_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -608,39 +2664,7 @@ A f() => .make();
 ''');
   }
 
-  test_dotShorthandMethod_result_unlessParameterDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'fallback')
-  static A make({A? fallback}) => fallback ?? A();
-}
-
-void f(A fallback) {
-  A value = .make(fallback: fallback);
-  print(value);
-}
-''');
-  }
-
-  test_dotShorthandMethod_result_unlessParameterNotDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'fallback')
-  static A make({A? fallback}) => fallback ?? A();
-}
-
-void f() {
-  A value = .make();
-  print(value);
-}
-''');
-  }
-
-  test_dotShorthandMethod_result_usedAsArgument() async {
+  test_target_dotShorthandMethod_usedAsArgument() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -657,7 +2681,7 @@ void f() {
 ''');
   }
 
-  test_dotShorthandMethod_result_usedInEquality() async {
+  test_target_dotShorthandMethod_usedInEquality() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -670,7 +2694,7 @@ bool f(A value) => value == .make();
 ''');
   }
 
-  test_dotShorthandMethod_result_usedInIfNull() async {
+  test_target_dotShorthandMethod_usedInIfNull() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -683,7 +2707,7 @@ A f(A? value) => value ?? .make();
 ''');
   }
 
-  test_field_result_assigned() async {
+  test_target_field_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -699,71 +2723,7 @@ void main() {
 ''');
   }
 
-  test_field_result_assigned_conditional_else() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  var bar = b ? 0 : A().foo; // OK
-  print(bar);
-}
-''');
-  }
-
-  test_field_result_assigned_conditional_if() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  var bar = b ? A().foo : 0; // OK
-  print(bar);
-}
-''');
-  }
-
-  test_field_result_assigned_conditional_if_parens() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  var c = b ? (A().foo) : 0;
-  print(c);
-}
-''');
-  }
-
-  test_field_result_assigned_parenthesized() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void main() {
-  var bar = ((A().foo)); // OK
-  print(bar);
-}
-''');
-  }
-
-  test_field_result_functionExpression_unused() async {
+  test_target_field_functionExpression_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -780,22 +2740,7 @@ void main() {
 ''');
   }
 
-  test_field_result_functionExpression_used() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  Function foo = () {};
-}
-
-void main() {
-  A().foo();
-}
-''');
-  }
-
-  test_field_result_returned() async {
+  test_target_field_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -811,7 +2756,24 @@ int f2() {
 ''');
   }
 
-  test_field_result_targetedMethod() async {
+  test_target_field_static_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  static int foo = 0;
+}
+
+void main() {
+  A.foo;
+//  ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_target_field_targetedMethod() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -826,7 +2788,7 @@ void main() {
 ''');
   }
 
-  test_field_result_targetedProperty() async {
+  test_target_field_targetedProperty() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -841,7 +2803,7 @@ void main() {
 ''');
   }
 
-  test_field_result_unassigned() async {
+  test_target_field_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -858,7 +2820,7 @@ void main() {
 ''');
   }
 
-  test_field_result_unassigned_combinedSignature_mergedType() async {
+  test_target_field_unused_combinedSignature_mergedType() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -881,62 +2843,7 @@ void f(C c) {
 ''');
   }
 
-  test_field_result_unassigned_conditional_if() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  b ? A().foo : 0;
-//        ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_field_result_unassigned_conditional_if_parens() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  b ? (A().foo) : 0;
-//         ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_field_result_unassigned_in_closure() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(Function g) { }
-
-void main() {
-  f(() {
-    A().foo;
-//      ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-  });
-}
-''');
-  }
-
-  test_field_result_unassigned_originPrimaryConstructor() async {
+  test_target_field_unused_originPrimaryConstructor() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -950,87 +2857,7 @@ void f(A a) {
 ''');
   }
 
-  test_field_result_used_conditional_if_parens() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void f(bool b) {
-  (b ? A().foo : 0).toString();
-}
-''');
-  }
-
-  test_field_result_used_listLiteral() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void main() {
-  var l = [ A().foo ]; // OK
-  print(l);
-  [ A().foo ]; // Also OK
-}
-''');
-  }
-
-  test_field_result_used_mapLiteral_key() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void main() {
-  var m = { A().foo : 'baz'}; // OK
-  print(m);
-}
-''');
-  }
-
-  test_field_result_used_mapLiteral_value() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void main() {
-  var m = { 'baz': A().foo }; // OK
-  print(m);
-}
-''');
-  }
-
-  test_field_result_used_setLiteral() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo = 0;
-}
-
-void main() {
-  var s = { A().foo }; // OK
-  print(s);
-}
-''');
-  }
-
-  test_field_result_usedAsArgument_positional() async {
+  test_target_field_usedAsArgument_positional() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1045,54 +2872,7 @@ void main() {
 ''');
   }
 
-  test_field_static_result_unassigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  static int foo = 0;
-}
-
-void main() {
-  A.foo;
-//  ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_getter_expressionStatement_id_dotResult_dotId() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int get foo => 0;
-}
-
-void f(A a) {
-  a.foo.isEven;
-}
-''');
-  }
-
-  test_getter_expressionStatement_result() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int get foo => 0;
-
-void f() {
-  foo;
-//^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_getter_expressionStatement_result_dotId() async {
+  test_target_getter_expressionStatement_dotId() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1105,7 +2885,7 @@ void f() {
 ''');
   }
 
-  test_getter_expressionStatement_result_dotId_dotId() async {
+  test_target_getter_expressionStatement_dotId_dotId() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1118,7 +2898,7 @@ void f() {
 ''');
   }
 
-  test_getter_result_logicalOperators() async {
+  test_target_getter_logicalOperators() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1134,7 +2914,7 @@ void f(A a, bool b) {
 ''');
   }
 
-  test_getter_result_returned() async {
+  test_target_getter_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1150,7 +2930,7 @@ int f2() {
 ''');
   }
 
-  test_getter_result_targetedMethod() async {
+  test_target_getter_targetedMethod() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1165,22 +2945,22 @@ void main() {
 ''');
   }
 
-  test_getter_result_targetedProperty() async {
+  test_target_getter_topLevel() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
-class A {
-  @useResult
-  String get foo => '';
-}
+@useResult
+int get foo => 0;
 
-void main() {
-  A().foo.hashCode; // OK
+void f() {
+  foo;
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
 }
 ''');
   }
 
-  test_getter_result_unassigned() async {
+  test_target_getter_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1197,24 +2977,7 @@ void main() {
 ''');
   }
 
-  test_getter_result_unassigned_cascade() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int get foo => 0;
-}
-
-void f(A a) {
-  a..foo;
-//   ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_getter_result_unassigned_chain() async {
+  test_target_getter_unused_chain() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1232,7 +2995,7 @@ void f(A a) {
 ''');
   }
 
-  test_getter_result_unassigned_chain_constructor() async {
+  test_target_getter_unused_chain_constructor() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1250,7 +3013,7 @@ void f() {
 ''');
   }
 
-  test_getter_result_unassigned_nullAware() async {
+  test_target_getter_unused_nullAware() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1267,7 +3030,7 @@ void f(A? a) {
 ''');
   }
 
-  test_getter_result_unassigned_parenthesizedReceiver() async {
+  test_target_getter_unused_parenthesizedReceiver() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1284,7 +3047,7 @@ void f(A a) {
 ''');
   }
 
-  test_getter_result_unassigned_static_importPrefixed() async {
+  test_target_getter_unused_static_importPrefixed() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 import '' as self;
@@ -1302,7 +3065,7 @@ void f() {
 ''');
   }
 
-  test_getter_result_usedAsArgument_positional() async {
+  test_target_getter_usedAsArgument_positional() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1317,544 +3080,7 @@ void main() {
 ''');
   }
 
-  test_import_hide() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-import 'package:meta/meta.dart';
-
-@useResult
-bool foo() => true;
-
-bool bar() => true;
-''');
-
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart' hide foo;
-
-bool f() {
-  return bar();
-}
-''');
-  }
-
-  test_import_show() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-import 'package:meta/meta.dart';
-
-@useResult
-bool foo() => true;
-''');
-
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart' show foo;
-
-bool f() {
-  return foo();
-}
-''');
-  }
-
-  test_interpolationExpression() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-String get f => '';
-
-String g() => '$f';
-''');
-  }
-
-  test_method_result_assertInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-class B {
-  B(A a) :
-    assert(a.foo() != 7);
-}
-''');
-  }
-
-  test_method_result_assertStatement() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-void f(A a) {
-  assert(a.foo() != 7);
-}
-''');
-  }
-
-  test_method_result_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 0;
-}
-
-void f(int bar) {
-  bar = A().foo();
-}
-''');
-  }
-
-  test_method_result_assigned_wildcard_unused() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 0;
-}
-
-void main() {
-  var _ = A().foo();
-}
-''');
-  }
-
-  test_method_result_assigned_wildcard_unused_beforeWildcardVariables() async {
-    await resolveTestCodeWithDiagnostics(r'''
-// %before-language-feature: wildcard-variables
-
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 0;
-}
-
-void main() {
-  var _ = A().foo();
-}
-''');
-  }
-
-  test_method_result_assignedInDeclaration() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 0;
-}
-
-void f(A a) {
-  var bar = a.foo();
-  print(bar);
-}
-''');
-  }
-
-  test_method_result_assignedInDeclarationPattern() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  (int, int) foo() => (0, 0);
-}
-
-void f(A a) {
-  var (bar, baz) = a.foo();
-  print(bar + baz);
-}
-''');
-  }
-
-  test_method_result_assignedInPattern() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  (int, int) foo() => (0, 0);
-}
-
-void f(A a, int bar, int baz) {
-  (bar, baz) = a.foo();
-}
-''');
-  }
-
-  test_method_result_binaryExpression() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-void f(A a) {
-  1 + a.foo();
-}
-''');
-  }
-
-  test_method_result_conditional() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  if (a.foo()) {}
-}
-''');
-  }
-
-  test_method_result_constructorCall() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-class B {
-  B(int i);
-}
-
-void f(A a) {
-  new B(a.foo());
-}
-''');
-  }
-
-  test_method_result_doWhile() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  do {}
-  while (a.foo());
-}
-''');
-  }
-
-  test_method_result_fieldInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-class B {
-  int i;
-  B(A a) : i = a.foo();
-}
-''');
-  }
-
-  test_method_result_for() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-void f(A a) {
-  for (var i = 1; i < a.foo(); i++) {}
-}
-''');
-  }
-
-  test_method_result_for_updaters() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-void f(A a) {
-  for (var i = 1; i < 7; a.foo()) {}
-//                         ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_method_result_forElement() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  List<int> foo() => [];
-}
-
-void f(A a) {
-  // Note that the list literal is unused, but we unconditionally consider use
-  // within a list literal to be "use of result."
-  [
-    for (var e in a.foo()) e,
-  ];
-}
-''');
-  }
-
-  test_method_result_forIn() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  List<int> foo() => [];
-}
-
-void f(A a) {
-  for (var _ in a.foo()) {}
-}
-''');
-  }
-
-  test_method_result_ifElement() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  // Note that the list literal is unused, but we unconditionally consider use
-  // within a list literal to be "use of result."
-  [
-    if (a.foo()) 1,
-  ];
-}
-''');
-  }
-
-  test_method_result_ifNull() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int? foo() => 1;
-}
-
-int f(A a) {
-  return a.foo() ?? 7;
-}
-''');
-  }
-
-  test_method_result_indexExpression() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-void f(A a, List<int> list) {
-  list[a.foo()];
-}
-''');
-  }
-
-  test_method_result_listPattern_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-f() {
-  var [a] = g();
-  print(a);
-}
-
-@useResult
-List<String> g() => [];
-''');
-  }
-
-  test_method_result_logicalAnd() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-bool f(A a) => a.foo() && a.foo();
-''');
-  }
-
-  test_method_result_logicalOperators_nested() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  static bool foo() => false;
-}
-
-void f(bool b) {
-  if (!A.foo() && b) {}
-  while (b && (A.foo() || !A.foo())) {}
-}
-''');
-  }
-
-  test_method_result_logicalOr() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-bool f(A a) => a.foo() || a.foo();
-''');
-  }
-
-  test_method_result_mapPattern_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-f() {
-  var {'a' : a} = g();
-  print(a);
-}
-
-@useResult
-Map<String, String> g() => {};
-''');
-  }
-
-  test_method_result_nullCheck_isUsed() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int? foo() => 1;
-}
-
-int f(A a) {
-  return a.foo()!;
-}
-''');
-  }
-
-  test_method_result_nullCheck_notUsed() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int? foo() => 1;
-}
-
-void f(A a) {
-  a.foo()!;
-//  ^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_method_result_objectPattern_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  int a;
-  A(this.a);
-}
-f() {
-  var A(a: b) = g();
-  print(b);
-}
-
-@useResult
-A g() => A(1);
-''');
-  }
-
-  test_method_result_receiverIndexAssignmentTarget() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  void operator []=(int index, int value) {}
-}
-
-@useResult
-A receiver() => A();
-
-@useResult
-int index() => 0;
-
-void f() {
-  receiver()[index()] = 1;
-}
-''');
-  }
-
-  test_method_result_recordPattern() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-f() {
-  g();
-//^
-// [diag.unusedResult] The value of 'g' should be used.
-}
-
-@useResult
-(int, int) g() => (0, 0);
-''');
-  }
-
-  test_method_result_recordPattern_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-f() {
-  var (x, y) = g();
-  print('$x$y');
-}
-
-@useResult
-(int, int) g() => (0, 0);
-''');
-  }
-
-  test_method_result_returned() async {
+  test_target_method_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1870,76 +3096,7 @@ int f2() {
 ''');
   }
 
-  test_method_result_spread() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  List<int> foo() => [];
-}
-
-void f(A a) {
-  // Note that the list literal is unused, but we unconditionally consider use
-  // within a list literal to be "use of result."
-  [...a.foo()];
-}
-''');
-  }
-
-  test_method_result_superInitializer() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-class B {
-  B(int i);
-}
-
-class C extends B {
-  C(A a) : super(a.foo());
-}
-''');
-  }
-
-  test_method_result_switchCondition() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  switch (a.foo()) {
-    default:
-  }
-}
-''');
-  }
-
-  test_method_result_switchCondition_beforePatterns() async {
-    await resolveTestCodeWithDiagnostics('''
-// %before-language-feature: patterns
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  switch (a.foo()) {}
-}
-''');
-  }
-
-  test_method_result_targetedMethod() async {
+  test_target_method_targetedMethod() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 class A {
@@ -1952,7 +3109,7 @@ void main() {
 ''');
   }
 
-  test_method_result_targetedProperty() async {
+  test_target_method_targetedProperty() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -1967,37 +3124,7 @@ void main() {
 ''');
   }
 
-  test_method_result_targetedProperty_parenthesized() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  String foo() => '';
-}
-
-void main() {
-  (A().foo()).hashCode;
-}
-''');
-  }
-
-  test_method_result_thrown() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  throw a.foo();
-}
-''');
-  }
-
-  test_method_result_unassigned() async {
+  test_target_method_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -2014,467 +3141,7 @@ void main() {
 ''');
   }
 
-  test_method_result_unassigned_cascade() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class C {
-  @useResult
-  C m1() => throw '';
-
-  C m2() => throw '';
-
-  void m3() {
-    m2()..m1();
-//        ^^
-// [diag.unusedResult] The value of 'm1' should be used.
-  }
-}
-''');
-  }
-
-  test_method_result_unassigned_parameterDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  int foo([int? value]) => value ?? 0;
-}
-
-void main() {
-  A().foo(3);
-}
-''');
-  }
-
-  test_method_result_unassigned_parameterNotDefinedAndCascaded() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @UseResult.unless(parameterDefined: 'value')
-  int foo([int? value]) => value ?? 0;
-}
-
-void main() {
-  A().foo()..toString();
-}
-''');
-  }
-
-  test_method_result_usedAsArgument_named() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int m() => 1;
-}
-
-void g({int? i}) {}
-
-void f() {
-  g(i: A().m());
-}
-''');
-  }
-
-  test_method_result_usedAsArgument_positional() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 0;
-}
-
-void main() {
-  print(A().foo()); // OK
-}
-''');
-  }
-
-  test_method_result_while() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool foo() => false;
-}
-
-void f(A a) {
-  while (a.foo()) {}
-}
-''');
-  }
-
-  test_method_result_yield() async {
-    await resolveTestCodeWithDiagnostics('''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  int foo() => 1;
-}
-
-Stream<int> f(A a) async* {
-  yield a.foo();
-}
-''');
-  }
-
-  /// https://github.com/dart-lang/sdk/issues/47181
-  test_prefixed_classMember() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool b() => true;
-}
-
-/// [A.b].
-const a = 'a';
-''');
-  }
-
-  /// https://github.com/dart-lang/sdk/issues/47181
-  test_prefixed_importedMember() async {
-    newFile('$testPackageLibPath/c.dart', '''
-import 'package:meta/meta.dart';
-
-class A {
-  @useResult
-  bool b() => true;
-}
- ''');
-
-    await resolveTestCodeWithDiagnostics(r'''
-import 'c.dart' as c;
-
-/// [c.A.b].
-const a = 'a';
-''');
-  }
-
-  test_recordLiteral_namedField() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class C {
-  ({bool ok, bool value}) m() {
-    return (ok: true, value: methodWithAnnotation());
-  }
-
-  @useResult
-  bool methodWithAnnotation() => true;
-}
-''');
-  }
-
-  test_recordLiteral_positionalField() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class C {
-  (bool, bool) m() {
-    return (true, methodWithAnnotation());
-  }
-
-  @useResult
-  bool methodWithAnnotation() => true;
-}
-''');
-  }
-
-  test_switchExpression() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-void main() {
-  print(switch (methodWithAnnotation()) {
-    true => true,
-    _ => false,
-  });
-}
-
-@useResult
-bool methodWithAnnotation() => true;
-''');
-  }
-
-  /// https://github.com/dart-lang/sdk/issues/52314
-  test_switchExpressionCase() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class C {
-  bool m(Object o) {
-    return switch (o) {
-      String() => methodWithAnnotation(),
-      _ => false,
-    };
-  }
-
-  @useResult
-  bool methodWithAnnotation() => true;
-}
-''');
-  }
-
-  test_topLevelFunction_logicalNot() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-bool foo() => true;
-
-bool f() {
-  return !foo();
-}
-''');
-  }
-
-  test_topLevelFunction_prefixExpression_decrement() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo = 1;
-
-int f() {
-  return --foo;
-}
-''');
-  }
-
-  test_topLevelFunction_prefixExpression_increment() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo = 1;
-
-int f() {
-  return ++foo;
-}
-''');
-  }
-
-  test_topLevelFunction_prefixExpression_minus() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 1;
-
-int f() {
-  return -foo();
-}
-''');
-  }
-
-  test_topLevelFunction_prefixExpression_tilde() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 1;
-
-int f() {
-  return ~foo();
-}
-''');
-  }
-
-  test_topLevelFunction_result_assigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 0;
-
-void main() {
-  var x = foo(); // OK
-  print(x);
-}
-''');
-  }
-
-  test_topLevelFunction_result_assigned_cascade() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 0;
-
-void main() {
-  var x = foo()..toString(); // OK
-  print(x);
-}
-''');
-  }
-
-  /// https://github.com/dart-lang/sdk/issues/47473
-  test_topLevelFunction_result_assigned_if() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-String foo() => '';
-
-String f(bool b) {
-  var f = '';
-  if (b) f = foo();
-  return f;
-}
-''');
-  }
-
-  test_topLevelFunction_result_awaited_future_usedAsArgument_positional() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-Future<List<String>> load() async => [];
-
-void f() async {
-  var l = [];
-  l.add(await load());
-}
-''');
-  }
-
-  test_topLevelFunction_result_optionNamedParam_unassigned_parameterDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@UseResult.unless(parameterDefined: 'value')
-int foo({int? value}) => value ?? 0;
-
-void main() {
-  foo(value: 3);
-}
-''');
-  }
-
-  test_topLevelFunction_result_targetedMethod() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-String foo() => '';
-
-void main() {
-  foo().toString();
-}
-''');
-  }
-
-  test_topLevelFunction_result_targetedProperty() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-String foo() => '';
-
-void main() {
-  foo().length;
-}
-''');
-  }
-
-  test_topLevelFunction_result_unassigned() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 0;
-void bar() {}
-int baz() => 0;
-
-void main() {
-  foo();
-//^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-  bar(); // OK
-  baz(); // OK
-}
-''');
-  }
-
-  test_topLevelFunction_result_unassigned_parameterDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@UseResult.unless(parameterDefined: 'value')
-int foo([int? value]) => value ?? 0;
-
-void main() {
-  foo(3);
-}
-''');
-  }
-
-  test_topLevelFunction_result_unassigned_parameterUnDefined() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@UseResult.unless(parameterDefined: 'value')
-int foo([int? value]) => value ?? 0;
-
-void main() {
-  foo();
-//^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_topLevelFunction_result_unassigned_parameterUnDefined2() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@UseResult.unless(parameterDefined: 'value')
-int foo([String? msg, int? value]) => value ?? 0;
-
-void main() {
-  foo('none');
-//^^^
-// [diag.unusedResult] The value of 'foo' should be used.
-}
-''');
-  }
-
-  test_topLevelFunction_result_used_in_cascade() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 0;
-
-void main() {
-  foo()..toString();
-}
-''');
-  }
-
-  test_topLevelFunction_result_usedAsArgument_positional() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int foo() => 0;
-
-void main() {
-  print(foo()); // OK
-}
-''');
-  }
-
-  test_topLevelVariable_assigned() async {
+  test_target_topLevelVariable_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -2488,20 +3155,7 @@ void main() {
 ''');
   }
 
-  test_topLevelVariable_result_unusedInDoc() async {
-    // https://github.com/dart-lang/sdk/issues/47181
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-@useResult
-int get f => 1;
-
-/// I love [f].
-int g = 1;
-''');
-  }
-
-  test_topLevelVariable_returned() async {
+  test_target_topLevelVariable_returned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -2515,7 +3169,7 @@ int baz() {
 ''');
   }
 
-  test_topLevelVariable_unused() async {
+  test_target_topLevelVariable_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -2530,7 +3184,7 @@ void main() {
 ''');
   }
 
-  test_topLevelVariable_usedAsArgument_positional() async {
+  test_target_topLevelVariable_usedAsArgument_positional() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
@@ -2543,18 +3197,14 @@ void main() {
 ''');
   }
 
-  test_whenClause() async {
-    await resolveTestCodeWithDiagnostics(r'''
-import 'package:meta/meta.dart';
-
-class C {
-  void m(Object o) {
-    if (o case String() when methodWithAnnotation()) print(o);
-  }
-
-  @useResult
-  bool methodWithAnnotation() => true;
-}
-''');
+  void _enableAnonymousMethods() {
+    writeTestPackageAnalysisOptionsFile(
+      analysisOptionsContent(
+        experimentalFeatures: [
+          ...experimentalFeatures,
+          Feature.anonymous_methods,
+        ],
+      ),
+    );
   }
 }
