@@ -45,6 +45,7 @@ import 'package:analysis_server/src/services/correction/dart/change_to.dart';
 import 'package:analysis_server/src/services/correction/dart/change_to_nearest_precise_value.dart';
 import 'package:analysis_server/src/services/correction/dart/change_to_static_access.dart';
 import 'package:analysis_server/src/services/correction/dart/change_type_annotation.dart';
+import 'package:analysis_server/src/services/correction/dart/comment_reference_parentheses.dart';
 import 'package:analysis_server/src/services/correction/dart/convert_add_all_to_spread.dart';
 import 'package:analysis_server/src/services/correction/dart/convert_class_to_enum.dart';
 import 'package:analysis_server/src/services/correction/dart/convert_conditional_expression_to_if_element.dart';
@@ -303,6 +304,10 @@ final _builtInLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   diag.avoidInitToNull: [RemoveInitializer.bulkFixable],
   diag.avoidMultipleDeclarationsPerLine: [SplitMultipleDeclarations.new],
   diag.avoidNullChecksInEqualityOperators: [RemoveComparison.new],
+  diag.avoidParenthesesInCommentReferences: [
+    RemoveCommentReferenceParentheses.new,
+    ReplaceCommentReferenceParenthesesWithNew.new,
+  ],
   diag.avoidPrint: [MakeConditionalOnDebugMode.new, RemovePrint.new],
   diag.avoidPrivateTypedefFunctions: [InlineTypedef.new],
   diag.avoidRedundantArgumentValues: [RemoveArgument.new],

@@ -18,6 +18,8 @@ void main() {
 @reflectiveTest
 class FixProcessorMapTest {
   static const List<String> lintsAllowedToHaveMultipleBulkFixes = [
+    // This is safe because the two fixes are mutually exclusive.
+    'avoid_parentheses_in_comment_references',
     'avoid_types_on_closure_parameters',
     'empty_statements',
     'omit_local_variable_types',
