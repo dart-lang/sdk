@@ -806,6 +806,13 @@ class _RawSecureSocket extends Stream<RawSocketEvent>
     if (host is! String && host is! InternetAddress) {
       throw ArgumentError("host is not a String or an InternetAddress");
     }
+    if (host is String && host.contains('\u0000')) {
+      // A NUL byte is silently truncated when this string is converted to
+      // a native C string for SNI and certificate hostname checks, which
+      // can diverge from any validation callers already did on the full
+      // Dart string.
+      throw ArgumentError.value(host, "host", "must not contain a NUL byte");
+    }
     if (requestedPort < 0 || requestedPort > 65535) {
       throw ArgumentError("requestedPort is not in the range 0..65535");
     }

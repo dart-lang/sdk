@@ -17,4 +17,11 @@ void main() {
   Expect.throws(() => ServerSocket.bind("127.0.0.1", 65536));
   Expect.throws(() => ServerSocket.bind("127.0.0.1", -1));
   Expect.throws(() => ServerSocket.bind("127.0.0.1", 0, backlog: -1));
+
+  // A NUL byte in the host string must be rejected before it reaches
+  // native code, where it would otherwise be silently truncated for DNS
+  // resolution.
+  Expect.throwsArgumentError(
+    () => InternetAddress.lookup("evil.com\u0000good.com"),
+  );
 }

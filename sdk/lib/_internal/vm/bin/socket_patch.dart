@@ -612,6 +612,12 @@ base class _NativeSocket extends _NativeSocketNativeWrapper
     String host, {
     InternetAddressType type = InternetAddressType.any,
   }) {
+    if (host.contains('\u0000')) {
+      // A NUL byte is silently truncated when this string is converted to
+      // a native C string for DNS resolution, which can diverge from any
+      // validation callers already did on the full Dart string.
+      throw ArgumentError.value(host, "host", "must not contain a NUL byte");
+    }
     return _IOService._dispatch(_IOService.socketLookup, [
       host,
       type._value,
