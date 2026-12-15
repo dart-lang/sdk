@@ -110,6 +110,7 @@ base class VMOffsets {
   int get SubtypeTestCache_kMaxInputs => throw 'Unknown';
   int get SubtypeTestCache_kMaxLinearCacheSize => throw 'Unknown';
   int get SubtypeTestCache_kTestResult => throw 'Unknown';
+  int get Thread_kExitThroughRuntimeCall => throw 'Unknown';
   int get TypeArguments_kAllDynamicHash => throw 'Unknown';
   int get TypeArguments_kMaxElements => throw 'Unknown';
   int get UntaggedClass_kFinalized => throw 'Unknown';
@@ -907,6 +908,8 @@ final class Arm64VMOffsets extends VMOffsets {
   int get SubtypeTestCache_kMaxLinearCacheSize => 0xf8;
   @override
   int get SubtypeTestCache_kTestResult => 0x7;
+  @override
+  int get Thread_kExitThroughRuntimeCall => 0x2;
   @override
   int get TypeArguments_kAllDynamicHash => 0x1;
   @override
@@ -2076,6 +2079,8 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get SubtypeTestCache_kMaxLinearCacheSize => 0xf8;
   @override
   int get SubtypeTestCache_kTestResult => 0x7;
+  @override
+  int get Thread_kExitThroughRuntimeCall => 0x2;
   @override
   int get TypeArguments_kAllDynamicHash => 0x1;
   @override

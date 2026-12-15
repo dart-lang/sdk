@@ -203,7 +203,6 @@ class SnapshotSerializer {
     }
     // TODO: generate these stubs instead of referencing them from the VM.
     addBaseObject(StubCode.InstantiateTypeArguments);
-    addBaseObject(StubCode.CallBootstrapNative);
     numObjects = numBaseObjects;
   }
 
@@ -1177,7 +1176,7 @@ final class FieldSerializationCluster extends SerializationCluster {
       initialValue = hasInitializerFunction
           ? SentinelConstant()
           : switch (initializer) {
-              null => null,
+              null => field.isLate ? SentinelConstant() : null,
               ast.DoubleLiteral() => ast.DoubleConstant(initializer.value),
               ast.BasicLiteral() => initializer.value,
               ast.ConstantExpression() => initializer.constant,

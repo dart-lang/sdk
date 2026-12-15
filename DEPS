@@ -143,7 +143,7 @@ vars = {
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
   "native_rev": "afa6ff33d0be62e2a5ec2413c779f6922e50255f",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
-  "pub_rev": "635296495f03aec1fae61898d5c87cfc33b151ec", # rolled manually
+  "pub_rev": "7dff14c0f24fda26dd9cc68eb7a9e4e6565a9b60", # rolled manually
   "shelf_rev": "ec6c15dcad7bedbde00d6c356bded07608834bd6",
   "sync_http_rev": "6d0b77ff981ae4a570fe70d26afb866f29181471",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",

@@ -157,7 +157,8 @@ class ModuleSnapshot : public AllStatic {
   V(ReturnAsyncNotFuture)                                                      \
   V(ReturnAsyncStar)                                                           \
   V(AsyncExceptionHandler)                                                     \
-  V(CloneSuspendState)
+  V(CloneSuspendState)                                                         \
+  V(CallBootstrapNative)
 
 class Deserializer;
 
@@ -2784,7 +2785,6 @@ void Deserializer::Deserialize() {
   PLATFORM_STUB_LIST(ADD_STUB_BASE_OBJECT)
 #undef ADD_STUB_BASE_OBJECT
   AddBaseObject(StubCode::InstantiateTypeArguments());
-  AddBaseObject(StubCode::CallBootstrapNative());
 
   if (num_base_objects_ != (next_ref_index_ - kFirstReference)) {
     FATAL("Snapshot expects %" Pd

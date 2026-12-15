@@ -42,6 +42,7 @@ abstract base class StubFactory {
     .ReturnAsyncStar,
     .AsyncExceptionHandler,
     .CloneSuspendState,
+    .CallBootstrapNative,
   };
 
   final CodeConsumer consumeGeneratedCode;
