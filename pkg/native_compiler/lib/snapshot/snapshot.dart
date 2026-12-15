@@ -203,7 +203,6 @@ class SnapshotSerializer {
     }
     // TODO: generate these stubs instead of referencing them from the VM.
     addBaseObject(StubCode.InstantiateTypeArguments);
-    addBaseObject(StubCode.CallBootstrapNative);
     numObjects = numBaseObjects;
   }
 

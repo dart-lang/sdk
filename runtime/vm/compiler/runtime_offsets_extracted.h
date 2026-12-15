@@ -211,6 +211,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -1141,6 +1143,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -2079,6 +2083,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -3016,6 +3022,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -3950,6 +3958,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -4885,6 +4895,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -5816,6 +5828,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -6748,6 +6762,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -7670,6 +7686,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -8600,6 +8618,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -9529,6 +9549,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -10455,6 +10477,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -11382,6 +11406,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -12305,6 +12331,8 @@ static constexpr dart::compiler::target::word
     SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word Thread_kExitThroughRuntimeCall =
+    0x2;
 static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
     0x1;
 static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
@@ -13253,6 +13281,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -14280,6 +14310,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -15312,6 +15344,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -16347,6 +16381,8 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
 static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
+static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
     0xfffffff;
@@ -17380,6 +17416,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -18417,6 +18455,8 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
 static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
+static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
     0xfffffff;
@@ -19444,6 +19484,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -20475,6 +20517,8 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
 static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
+static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
     0xfffffff;
@@ -21492,6 +21536,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -22515,6 +22561,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -23541,6 +23589,8 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
 static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
+static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
     0xfffffff;
@@ -24565,6 +24615,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
@@ -25593,6 +25645,8 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
 static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
+static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =
     0xfffffff;
@@ -26611,6 +26665,8 @@ static constexpr dart::compiler::target::word
     AOT_SubtypeTestCache_kMaxLinearCacheSize = 0xf8;
 static constexpr dart::compiler::target::word AOT_SubtypeTestCache_kTestResult =
     0x7;
+static constexpr dart::compiler::target::word
+    AOT_Thread_kExitThroughRuntimeCall = 0x2;
 static constexpr dart::compiler::target::word
     AOT_TypeArguments_kAllDynamicHash = 0x1;
 static constexpr dart::compiler::target::word AOT_TypeArguments_kMaxElements =

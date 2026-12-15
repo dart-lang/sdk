@@ -180,6 +180,7 @@
   CONSTANT(SubtypeTestCache, kMaxInputs)                                       \
   CONSTANT(SubtypeTestCache, kMaxLinearCacheSize)                              \
   CONSTANT(SubtypeTestCache, kTestResult)                                      \
+  CONSTANT(Thread, kExitThroughRuntimeCall)                                    \
   CONSTANT(TypeArguments, kAllDynamicHash)                                     \
   CONSTANT(TypeArguments, kMaxElements)                                        \
   CONSTANT(UntaggedClass, kFinalized)                                          \

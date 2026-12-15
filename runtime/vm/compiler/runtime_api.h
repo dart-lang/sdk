@@ -1232,6 +1232,7 @@ class TsanUtils : public AllStatic {
 
 class Thread : public AllStatic {
  public:
+  static const word kExitThroughRuntimeCall;
   static word api_top_scope_offset();
   static word double_truncate_round_supported_offset();
   static word exit_through_ffi_offset();

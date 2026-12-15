@@ -81,6 +81,20 @@ abstract base class Arm64StubCodeGenerator implements StubCodeGenerator {
     );
   }
 
+  /// Refresh pinned registers (write barrier mask, null, etc).
+  void restorePinnedRegisters() {
+    _asm.ldr(
+      heapBitsReg,
+      _asm.address(threadReg, vmOffsets.Thread_write_barrier_mask_offset),
+    );
+    _asm.lsl(heapBitsReg, heapBitsReg, 32);
+    _asm.ldr(
+      nullReg,
+      _asm.address(threadReg, vmOffsets.Thread_object_null_offset),
+    );
+    // TODO: compressed pointers.
+  }
+
   /// Generate code for calling core library Dart function
   /// cached in the ObjectStore.
   void callDartCoreLibraryFunction(
@@ -580,23 +594,6 @@ final class InvokeDartCodeStub extends Arm64StubCodeGenerator {
     return offsetFromFp;
   }
 
-  /// Refresh pinned registers (write barrier mask, null, etc).
-  void _restorePinnedRegisters() {
-    if (threadReg != threadParamReg) {
-      _asm.mov(threadReg, threadParamReg);
-    }
-    _asm.ldr(
-      heapBitsReg,
-      _asm.address(threadReg, vmOffsets.Thread_write_barrier_mask_offset),
-    );
-    _asm.lsl(heapBitsReg, heapBitsReg, 32);
-    _asm.ldr(
-      nullReg,
-      _asm.address(threadReg, vmOffsets.Thread_object_null_offset),
-    );
-    // TODO: compressed pointers.
-  }
-
   /// Save vm_tag, top_resource, exit_through_ffi and top_exit_frame_info.
   int _saveThreadFields(int offsetFromFp) {
     _asm.ldr(
@@ -749,7 +746,10 @@ final class InvokeDartCodeStub extends Arm64StubCodeGenerator {
 
     offsetFromFp = _saveAbiCalleeSaveRegisters(offsetFromFp);
 
-    _restorePinnedRegisters();
+    if (threadReg != threadParamReg) {
+      _asm.mov(threadReg, threadParamReg);
+    }
+    restorePinnedRegisters();
 
     offsetFromFp = _saveThreadFields(offsetFromFp);
 
@@ -2024,10 +2024,133 @@ final class CloneSuspendStateStub extends Arm64StubCodeGenerator {
   }
 }
 
-final class CallBootstrapNativeStub {
+/// Input parameters:
+///   LR : return address.
+///   stackPointerReg : address of return value.
+///   nativeFunctionReg (R5) : address of the native function to call.
+///   firstArgPointerReg (R2) : address of first argument in argument array.
+///   argcTagReg (R1) : argc_tag including number of arguments and function kind.
+final class CallBootstrapNativeStub extends Arm64StubCodeGenerator {
   static const Register argcTagReg = R1;
   static const Register firstArgPointerReg = R2;
   static const Register nativeFunctionReg = R5;
+
+  static const Register savedCStackPointerReg = R25;
+  static const Register scratchReg = R6;
+
+  CallBootstrapNativeStub(super.vmOffsets, super.objectLayout);
+
+  @override
+  void _generate() {
+    enterStubFrame();
+
+    // Save exit frame information to enable stack walking as we are about
+    // to transition to native code.
+    _asm.str(
+      FP,
+      _asm.address(threadReg, vmOffsets.Thread_top_exit_frame_info_offset),
+    );
+
+    // Mark that the thread exited generated code through a runtime call.
+    _asm.loadImmediate(scratchReg, vmOffsets.Thread_kExitThroughRuntimeCall);
+    _asm.str(
+      scratchReg,
+      _asm.address(threadReg, vmOffsets.Thread_exit_through_ffi_offset),
+    );
+
+    // Mark that the thread is executing native code.
+    _asm.str(
+      nativeFunctionReg,
+      _asm.address(threadReg, vmOffsets.Thread_vm_tag_offset),
+    );
+
+    // Reserve space for the NativeArguments structure passed on the stack (the
+    // outgoing pointer parameter to the NativeArguments structure is passed in
+    // R0) and align frame before entering the C++ world.
+    assert(vmOffsets.NativeArguments_StructSize == 4 * wordSize);
+    _asm.subImmediate(
+      stackPointerReg,
+      stackPointerReg,
+      vmOffsets.NativeArguments_StructSize,
+    );
+    // TODO: remove this when stack is aligned all the time.
+    const stackAlignment = 16;
+    _asm.andImmediate(stackPointerReg, stackPointerReg, ~(stackAlignment - 1));
+
+    // Initialize NativeArguments structure and call native function.
+    // Registers R0, R1, R2, and R3 are used.
+    assert(vmOffsets.NativeArguments_thread_offset == 0 * wordSize);
+    assert(vmOffsets.NativeArguments_argc_tag_offset == 1 * wordSize);
+    assert(vmOffsets.NativeArguments_argv_offset == 2 * wordSize);
+    assert(vmOffsets.NativeArguments_retval_offset == 3 * wordSize);
+
+    // Set retval in NativeArguments.
+    _asm.addImmediate(R3, FP, Arm64StackFrame.lastParameterOffsetFromFP);
+
+    _asm.stp(
+      threadReg,
+      argcTagReg,
+      _asm.pairAddress(
+        stackPointerReg,
+        vmOffsets.NativeArguments_thread_offset,
+      ),
+    );
+    _asm.stp(
+      firstArgPointerReg,
+      R3,
+      _asm.pairAddress(stackPointerReg, vmOffsets.NativeArguments_argv_offset),
+    );
+
+    // Pass the pointer to NativeArguments in R0 and the function entrypoint in R1.
+    _asm.mov(R0, stackPointerReg);
+    _asm.mov(R1, nativeFunctionReg);
+
+    // We are entering runtime code, so the C stack pointer must be restored
+    // from the stack limit to the top of the stack. We cache the stack limit
+    // address in a callee-saved register.
+    assert(abiCalleeSaveRegisters.contains(savedCStackPointerReg));
+    _asm.mov(savedCStackPointerReg, SP);
+    _asm.mov(SP, stackPointerReg);
+
+    // Call native function invocation wrapper or redirection via simulator.
+    _asm.ldr(
+      LR,
+      _asm.address(
+        threadReg,
+        vmOffsets.Thread_bootstrap_native_wrapper_entry_point_offset,
+      ),
+    );
+    _asm.blr(LR);
+
+    // Restore SP and CSP.
+    _asm.mov(stackPointerReg, SP);
+    _asm.mov(SP, savedCStackPointerReg);
+
+    // Refresh pinned registers (write barrier mask, null, etc).
+    restorePinnedRegisters();
+
+    // Mark that the thread is executing Dart code.
+    _asm.loadImmediate(scratchReg, vmOffsets.VMTag_kDartTagId);
+    _asm.str(
+      scratchReg,
+      _asm.address(threadReg, vmOffsets.Thread_vm_tag_offset),
+    );
+
+    // Mark that the thread has not exited generated Dart code.
+    _asm.str(
+      ZR,
+      _asm.address(threadReg, vmOffsets.Thread_exit_through_ffi_offset),
+    );
+
+    // Reset exit frame information in Isolate's mutator thread structure.
+    _asm.str(
+      ZR,
+      _asm.address(threadReg, vmOffsets.Thread_top_exit_frame_info_offset),
+    );
+
+    leaveStubFrame();
+    _asm.ret();
+  }
 }
 
 final class Arm64StubFactory(
@@ -2126,6 +2249,7 @@ final class Arm64StubFactory(
       objectLayout,
     ),
     .CloneSuspendState => CloneSuspendStateStub(vmOffsets, objectLayout),
+    .CallBootstrapNative => CallBootstrapNativeStub(vmOffsets, objectLayout),
     _ => throw 'Stub $stub is not implemented.',
   };
 
