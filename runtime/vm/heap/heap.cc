@@ -92,7 +92,7 @@ uword Heap::AllocateNew(Thread* thread, intptr_t size) {
     return addr;
   }
 
-  if (!thread->force_growth()) {
+  if (!assume_scavenge_will_fail_ && !thread->force_growth()) {
     GcSafepointOperationScope safepoint_operation(thread);
 
     // Another thread may have won the race to the safepoint and performed a GC
