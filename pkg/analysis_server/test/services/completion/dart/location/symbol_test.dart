@@ -16,13 +16,33 @@ void main() {
 class SymbolTest extends AbstractCompletionDriverTest with SymbolTestCases {}
 
 mixin SymbolTestCases on AbstractCompletionDriverTest {
-  @FailingTest(
-    issue: 'https://github.com/dart-lang/sdk/issues/39003',
-    reason: "completion.getSuggestions2 failed: RequestErrorCode.SERVER_ERROR: 'package:analyzer_plugin/src/utilities/completion/optype.dart': Failed assertion: line 661 pos 12: 'false': is not true.",
-  )
+  // https://github.com/dart-lang/sdk/issues/39003
   Future<void> test_afterHash_atEndOfFile() async {
     await computeSuggestions('''
 f() { #^
+''');
+
+    assertResponse(r'''
+suggestions
+''');
+  }
+
+  // https://github.com/dart-lang/sdk/issues/39003
+  Future<void> test_afterHash_beforeQuote_atEndOfFile() async {
+    await computeSuggestions('''
+f() { #^'
+''');
+
+    assertResponse(r'''
+suggestions
+''');
+  }
+
+  Future<void> test_afterHash_inBlock() async {
+    await computeSuggestions('''
+f() {
+  #^
+}
 ''');
 
     assertResponse(r'''
