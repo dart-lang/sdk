@@ -16,146 +16,10 @@ main() {
 
 @reflectiveTest
 class OldFunctionTypedefTest extends ParserDiagnosticsTest {
-  test_beforeFeature() {
+  test_beforeRemoveOldFunctionSyntax() {
     parseTestCodeWithDiagnostics(r'''
 // %before-language-feature: remove-old-function-syntax
 typedef int F(String s);
-''');
-  }
-
-  test_beforeFeature_incomplete_beforeFunction() {
-    var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-typedef T
-main() {}
-//   ^
-// [diag.expectedToken] Expected to find ';'.
-//     ^
-// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
-''');
-
-    var node = parseResult.findNode.unit;
-    assertParsedNodeText(node, r'''
-CompilationUnit
-  declarations2
-    FunctionTypeAlias2
-      typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: main
-      parameters: FormalParameterList
-        leftParenthesis: (
-        rightParenthesis: )
-      semicolon: ; <synthetic>
-  declarations(v1)
-    FunctionTypeAlias
-      typedefKeyword: typedef
-      returnType: NamedType
-        name: T
-      name: main
-      parameters: FormalParameterList
-        leftParenthesis: (
-        rightParenthesis: )
-      semicolon: ; <synthetic>
-''');
-  }
-
-  test_beforeFeature_incomplete_semicolon() {
-    var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-typedef T;
-//       ^
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
-''');
-
-    var node = parseResult.findNode.unit;
-    assertParsedNodeText(node, r'''
-CompilationUnit
-  declarations2
-    FunctionTypeAlias2
-      typedefKeyword: typedef
-      name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ;
-  declarations(v1)
-    FunctionTypeAlias
-      typedefKeyword: typedef
-      name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ;
-''');
-  }
-
-  test_beforeFeature_incomplete_semicolon_typeNotName() {
-    var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-typedef T?;
-//      ^
-// [diag.expectedToken] Expected to find ';'.
-//       ^
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
-// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
-//        ^
-// [diag.unexpectedToken] Unexpected text ';'.
-''');
-
-    var node = parseResult.findNode.unit;
-    assertParsedNodeText(node, r'''
-CompilationUnit
-  declarations2
-    FunctionTypeAlias2
-      typedefKeyword: typedef
-      name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ; <synthetic>
-  declarations(v1)
-    FunctionTypeAlias
-      typedefKeyword: typedef
-      name: T
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ; <synthetic>
-''');
-  }
-
-  test_beforeFeature_missingParameterList() {
-    var parseResult = parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-typedef int F;
-//           ^
-// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
-''');
-
-    var node = parseResult.findNode.unit;
-    assertParsedNodeText(node, r'''
-CompilationUnit
-  declarations2
-    FunctionTypeAlias2
-      typedefKeyword: typedef
-      returnType: NamedType
-        name: int
-      name: F
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ;
-  declarations(v1)
-    FunctionTypeAlias
-      typedefKeyword: typedef
-      returnType: NamedType
-        name: int
-      name: F
-      parameters: FormalParameterList
-        leftParenthesis: ( <synthetic>
-        rightParenthesis: ) <synthetic>
-      semicolon: ;
 ''');
   }
 
@@ -1623,6 +1487,43 @@ CompilationUnit
 ''');
   }
 
+  test_incomplete_beforeFunction_beforeRemoveOldFunctionSyntax() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+typedef T
+main() {}
+//   ^
+// [diag.expectedToken] Expected to find ';'.
+//     ^
+// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  declarations2
+    FunctionTypeAlias2
+      typedefKeyword: typedef
+      returnType: NamedType
+        name: T
+      name: main
+      parameters: FormalParameterList
+        leftParenthesis: (
+        rightParenthesis: )
+      semicolon: ; <synthetic>
+  declarations(v1)
+    FunctionTypeAlias
+      typedefKeyword: typedef
+      returnType: NamedType
+        name: T
+      name: main
+      parameters: FormalParameterList
+        leftParenthesis: (
+        rightParenthesis: )
+      semicolon: ; <synthetic>
+''');
+  }
+
   test_incomplete_beforeFunction_external() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef T
@@ -3019,6 +2920,36 @@ CompilationUnit
 ''');
   }
 
+  test_incomplete_semicolon_beforeRemoveOldFunctionSyntax() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+typedef T;
+//       ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  declarations2
+    FunctionTypeAlias2
+      typedefKeyword: typedef
+      name: T
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ;
+  declarations(v1)
+    FunctionTypeAlias
+      typedefKeyword: typedef
+      name: T
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ;
+''');
+  }
+
   test_incomplete_semicolon_builtInName_late() {
     var parseResult = parseTestCodeWithDiagnostics(r'''
 typedef late;
@@ -3074,6 +3005,41 @@ CompilationUnit
       type: NamedType
         name: <empty> <synthetic>
       semicolon: ;
+''');
+  }
+
+  test_incomplete_semicolon_typeNotName_beforeRemoveOldFunctionSyntax() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+typedef T?;
+//      ^
+// [diag.expectedToken] Expected to find ';'.
+//       ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
+// [diag.expectedExecutable] Expected a method, getter, setter or operator declaration.
+//        ^
+// [diag.unexpectedToken] Unexpected text ';'.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  declarations2
+    FunctionTypeAlias2
+      typedefKeyword: typedef
+      name: T
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ; <synthetic>
+  declarations(v1)
+    FunctionTypeAlias
+      typedefKeyword: typedef
+      name: T
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ; <synthetic>
 ''');
   }
 
@@ -3177,6 +3143,40 @@ CompilationUnit
 typedef int F;
 //          ^
 // [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
+''');
+  }
+
+  test_missingParameterList_beforeRemoveOldFunctionSyntax() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+typedef int F;
+//           ^
+// [diag.missingTypedefParameters] Typedefs must specify the type that they alias.
+''');
+
+    var node = parseResult.findNode.unit;
+    assertParsedNodeText(node, r'''
+CompilationUnit
+  declarations2
+    FunctionTypeAlias2
+      typedefKeyword: typedef
+      returnType: NamedType
+        name: int
+      name: F
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ;
+  declarations(v1)
+    FunctionTypeAlias
+      typedefKeyword: typedef
+      returnType: NamedType
+        name: int
+      name: F
+      parameters: FormalParameterList
+        leftParenthesis: ( <synthetic>
+        rightParenthesis: ) <synthetic>
+      semicolon: ;
 ''');
   }
 
