@@ -331,7 +331,6 @@ void f(int x) {
 ''');
   }
 
-  @FailingTest()
   test_context_anonymousExpressionBody_expression_used() async {
     _enableAnonymousMethods();
     await resolveTestCodeWithDiagnostics(r'''
@@ -344,7 +343,6 @@ int f(int x) => x.=> foo();
 ''');
   }
 
-  @FailingTest()
   test_context_anonymousMethodInvocation_target() async {
     _enableAnonymousMethods();
     await resolveTestCodeWithDiagnostics(r'''
@@ -723,7 +721,6 @@ const a = 'a';
 ''');
   }
 
-  @FailingTest()
   test_context_compoundAssignment_value() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -737,7 +734,6 @@ void f(int x) {
 ''');
   }
 
-  @FailingTest()
   test_context_conditionalExpression_condition() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -863,7 +859,6 @@ void f(bool b) {
 ''');
   }
 
-  @FailingTest()
   test_context_constantPattern_expression() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -877,7 +872,6 @@ void f(int x) {
 ''');
   }
 
-  @FailingTest()
   test_context_constantPattern_expression_constructor() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1112,7 +1106,6 @@ void f(List<int> items) {
 ''');
   }
 
-  @FailingTest()
   test_context_formalParameterDefaultClause_value() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1124,7 +1117,6 @@ void f([int x = key]) {}
 ''');
   }
 
-  @FailingTest()
   test_context_formalParameterDefaultClause_value_constructor() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1260,6 +1252,32 @@ void f() {
 ''');
   }
 
+  test_context_functionInstantiation_operand_tearOff_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+T foo<T>(T x) => x;
+
+void f() {
+  foo<int>;
+//^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
+  test_context_functionInstantiation_operand_tearOff_used() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+T foo<T>(T x) => x;
+
+int Function(int) f() => foo<int>;
+''');
+  }
+
   test_context_functionInstantiation_operand_unused() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1275,7 +1293,6 @@ void f() {
 ''');
   }
 
-  @FailingTest()
   test_context_functionInstantiation_operand_used() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1405,7 +1422,6 @@ void f(A a) {
 ''');
   }
 
-  @FailingTest()
   test_context_implicitCallTearOff_operand() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1421,7 +1437,6 @@ int Function() f() => foo();
 ''');
   }
 
-  @FailingTest()
   test_context_implicitFunctionInstantiation_operand() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1470,7 +1485,6 @@ String g() => '$f';
 ''');
   }
 
-  @FailingTest()
   test_context_isExpression_expression() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1673,7 +1687,6 @@ void main() {
 ''');
   }
 
-  @FailingTest()
   test_context_mapPatternEntry_key() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1736,7 +1749,6 @@ int f(A a) {
 ''');
   }
 
-  @FailingTest()
   test_context_nullAwareElement_value() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1925,7 +1937,6 @@ void main() {
 ''');
   }
 
-  @FailingTest()
   test_context_receiverPropertyAssignmentTarget_receiver() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -1997,7 +2008,6 @@ class C {
 ''');
   }
 
-  @FailingTest()
   test_context_relationalPattern_operand() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -2074,7 +2084,6 @@ void f(A a) {
 ''');
   }
 
-  @FailingTest()
   test_context_switchCase_expression() async {
     await resolveTestCodeWithDiagnostics(r'''
 // %before-language-feature: patterns
@@ -2108,8 +2117,26 @@ bool methodWithAnnotation() => true;
 ''');
   }
 
+  test_context_switchExpressionCase_expression_unused() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@useResult
+int foo() => 0;
+
+void f(Object o) {
+  (switch (o) {
+    String() => foo(),
+//              ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+    _ => 0,
+  });
+}
+''');
+  }
+
   /// https://github.com/dart-lang/sdk/issues/52314
-  test_context_switchExpressionCase_expression() async {
+  test_context_switchExpressionCase_expression_used() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
 
