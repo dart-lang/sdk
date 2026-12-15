@@ -7,13 +7,13 @@
   (type $_Environment <...>)
   (type $_InterfaceType <...>)
   (type $_Type <...>)
-  (global $"\")\"" (import "M" "/") (ref $JSExternWrapper))
-  (global $_InterfaceType (import "M" "-") (ref $_InterfaceType))
+  (global $_InterfaceType (import "M" "&") (ref $_InterfaceType))
   (table $M.$ (import "M" "$") 674 funcref)
-  (table $M.& (import "M" "&") 20 funcref)
+  (table $M.% (import "M" "%") 20 funcref)
+  (global $"\")\"_34" (ref $JSExternWrapper) <...>)
   (global $"\">.takeT(\"" (ref $JSExternWrapper) <...>)
   (global $"\"Foo<\"" (ref $JSExternWrapper) <...>)
-  (elem $M.& <...>)
+  (elem $M.% <...>)
   (elem $M.$ <...>)
   (@binaryen.inline 0)
   (func $"Foo.takeT (body)" (param $var0 (ref $Foo)) (param $var1 (ref $#Top))
@@ -22,12 +22,12 @@
     struct.get $Foo $field2
     global.get $"\">.takeT(\""
     local.get $var1
-    global.get $"\")\""
+    global.get $"\")\"_34"
     array.new_fixed $Array<Object?> 5
     i32.const 15
-    call_indirect $M.& (param (ref $Array<Object?>)) (result (ref $JSExternWrapper))
+    call_indirect $M.% (param (ref $Array<Object?>)) (result (ref $JSExternWrapper))
     i32.const 18
-    call_indirect $M.& (param (ref null $#Top))
+    call_indirect $M.% (param (ref null $#Top))
     block $label0 (result i32)
       i32.const 0
       local.get $var0
@@ -49,7 +49,7 @@
       global.get $_InterfaceType
       ref.null none
       i32.const 19
-      call_indirect $M.& (param (ref $_Type) (ref null $_Environment) (ref $_Type) (ref null $_Environment)) (result i32)
+      call_indirect $M.% (param (ref $_Type) (ref null $_Environment) (ref $_Type) (ref null $_Environment)) (result i32)
       i32.const 1
       i32.ne
       br_if $label0
@@ -59,12 +59,12 @@
     i32.eqz
     if
       i32.const 2
-      call_indirect $M.& 
+      call_indirect $M.% 
       unreachable
     end
     local.get $var0
     i32.const 18
-    call_indirect $M.& (param (ref null $#Top))
+    call_indirect $M.% (param (ref null $#Top))
   )
   (func $"Foo.takeT (checked entry)" (param $var0 (ref $Foo)) (param $var1 (ref $#Top))
     (local $var2 i32)
@@ -107,7 +107,7 @@
             ref.as_non_null
             local.get $var1
             i32.const 4
-            call_indirect $M.& (param (ref $_Type) (ref $#Top)) (result i32)
+            call_indirect $M.% (param (ref $_Type) (ref $#Top)) (result i32)
             br $label0
           end
           br $label1
@@ -124,7 +124,7 @@
             ref.as_non_null
             local.get $var1
             i32.const 5
-            call_indirect $M.& (param (ref $_Type) (ref $#Top)) (result i32)
+            call_indirect $M.% (param (ref $_Type) (ref $#Top)) (result i32)
             br $label0
           end
           br $label1
@@ -137,7 +137,7 @@
           ref.as_non_null
           local.get $var1
           i32.const 6
-          call_indirect $M.& (param (ref $_Type) (ref $#Top)) (result i32)
+          call_indirect $M.% (param (ref $_Type) (ref $#Top)) (result i32)
           br $label0
         end
       end $label1
@@ -154,7 +154,7 @@
     i32.eqz
     if
       i32.const 2
-      call_indirect $M.& 
+      call_indirect $M.% 
       unreachable
     end
     local.get $var0

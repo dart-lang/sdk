@@ -835,6 +835,7 @@ external WasmExternRef _jsStringConcatImport(
   WasmExternRef? s2,
 );
 
+@pragma("wasm:entry-point")
 @pragma("wasm:import", "wasm:js-string.equals")
 @pragma("wasm:pure-function")
 external WasmI32 _jsStringEqualsImport(WasmExternRef? s1, WasmExternRef? s2);

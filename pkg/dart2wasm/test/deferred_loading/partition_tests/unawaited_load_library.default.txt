@@ -8,7 +8,6 @@ Part 0
      - pkg/dart2wasm/test/deferred_loading/partition_tests/unawaited_load_library.dart::Foo2::@constructors::
      - pkg/dart2wasm/test/deferred_loading/partition_tests/unawaited_load_library.dart::Foo2::@methods::toString
   Constants
-     - StringConstant("Foo2.toString")
 
 Part 1
   ImportSet
@@ -19,8 +18,6 @@ Part 1
      - pkg/dart2wasm/test/deferred_loading/partition_tests/unawaited_load_library.dart::Foo1::@constructors::
      - pkg/dart2wasm/test/deferred_loading/partition_tests/unawaited_load_library.dart::Foo1::@methods::toString
   Constants
-     - StringConstant("Foo1.toString")
-     - StringConstant("d1_1")
 
 Part 2
   ImportSet
@@ -36,4 +33,3 @@ Part 3
   References
      - pkg/dart2wasm/test/deferred_loading/partition_tests/unawaited_load_library.dart::@methods::d2_1
   Constants
-     - StringConstant("d2_1")

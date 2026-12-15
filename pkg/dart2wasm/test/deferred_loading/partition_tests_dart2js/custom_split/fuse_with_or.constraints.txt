@@ -50,39 +50,6 @@ Part 0
      - pkg/compiler/test/custom_split/data/fuse_with_or/lib_001_0.dart::@methods::g_001_0
   Constants
      - StaticTearOffConstant(ExpectException._kEmptyString)
-     - StringConstant("(expected: <")
-     - StringConstant(") fails.")
-     - StringConstant(", '")
-     - StringConstant(", actual: <")
-     - StringConstant("0010")
-     - StringConstant("0011")
-     - StringConstant("0110")
-     - StringConstant("0111")
-     - StringConstant("0123456789ABCDEF")
-     - StringConstant("1")
-     - StringConstant("1010")
-     - StringConstant("1011")
-     - StringConstant("1100")
-     - StringConstant("1101")
-     - StringConstant("1110")
-     - StringConstant("1111")
-     - StringConstant(": Expected <")
-     - StringConstant(">, ")
-     - StringConstant(">, actual: <")
-     - StringConstant("Expect.")
-     - StringConstant("Expect.isTrue(")
-     - StringConstant("Found: <")
-     - StringConstant("In test \"")
-     - StringConstant("\" ")
-     - StringConstant("\\\\")
-     - StringConstant("\\n")
-     - StringConstant("\\r")
-     - StringConstant("\\t")
-     - StringConstant("\\u{")
-     - StringConstant("\\x")
-     - StringConstant("at index ")
-     - StringConstant("equals")
-     - StringConstant("radix")
 
 Part 1
   ImportSet
@@ -91,7 +58,6 @@ Part 1
      - pkg/compiler/test/custom_split/data/fuse_with_or/libImport.dart::@methods::f_100_0
      - pkg/compiler/test/custom_split/data/fuse_with_or/lib_100_0.dart::@methods::g_100_0
   Constants
-     - StringConstant("1000")
 
 Part 2
   ImportSet
@@ -100,7 +66,6 @@ Part 2
      - pkg/compiler/test/custom_split/data/fuse_with_or/libImport.dart::@methods::f_010_0
      - pkg/compiler/test/custom_split/data/fuse_with_or/lib_010_0.dart::@methods::g_010_0
   Constants
-     - StringConstant("0100")
 
 Part 3
   ImportSet
@@ -109,7 +74,6 @@ Part 3
      - pkg/compiler/test/custom_split/data/fuse_with_or/libImport.dart::@methods::f_000_1
      - pkg/compiler/test/custom_split/data/fuse_with_or/lib_000_1.dart::@methods::g_000_1
   Constants
-     - StringConstant("0001")
 
 Part 4
   ImportSet
@@ -118,7 +82,6 @@ Part 4
   References
      - pkg/compiler/test/custom_split/data/fuse_with_or/libImport.dart::@methods::f_100_1
   Constants
-     - StringConstant("1001")
 
 Part 5
   ImportSet
@@ -127,4 +90,3 @@ Part 5
   References
      - pkg/compiler/test/custom_split/data/fuse_with_or/libImport.dart::@methods::f_010_1
   Constants
-     - StringConstant("0101")

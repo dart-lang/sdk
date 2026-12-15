@@ -45,6 +45,7 @@ void main() {
     expect(IntType().canBeInt, isTrue);
     expect(IntType().canBeDouble, isFalse);
     expect(IntType().canBeNum, isTrue);
+    expect(IntType().canBeString, isFalse);
     expect(IntType().canBeFuture, isFalse);
 
     expect(IntType(intDartType).kind, equals(TypeKind.intType));
@@ -99,6 +100,7 @@ void main() {
     expect(DoubleType().canBeInt, isFalse);
     expect(DoubleType().canBeDouble, isTrue);
     expect(DoubleType().canBeNum, isTrue);
+    expect(DoubleType().canBeString, isFalse);
     expect(DoubleType().canBeFuture, isFalse);
 
     expect(DoubleType(doubleDartType).kind, equals(TypeKind.doubleType));
@@ -135,6 +137,7 @@ void main() {
     expect(BoolType().canBeInt, isFalse);
     expect(BoolType().canBeDouble, isFalse);
     expect(BoolType().canBeNum, isFalse);
+    expect(BoolType().canBeString, isFalse);
     expect(BoolType().canBeFuture, isFalse);
 
     expect(BoolType(boolDartType).kind, equals(TypeKind.boolType));
@@ -171,6 +174,7 @@ void main() {
     expect(StringType().canBeInt, isFalse);
     expect(StringType().canBeDouble, isFalse);
     expect(StringType().canBeNum, isFalse);
+    expect(StringType().canBeString, isTrue);
     expect(StringType().canBeFuture, isFalse);
 
     expect(StringType(stringDartType).kind, equals(TypeKind.stringType));
@@ -419,6 +423,7 @@ void main() {
     expect(ObjectType().canBeInt, isTrue);
     expect(ObjectType().canBeDouble, isTrue);
     expect(ObjectType().canBeNum, isTrue);
+    expect(ObjectType().canBeString, isTrue);
     expect(ObjectType().canBeFuture, isTrue);
 
     expect(ObjectType(objectDartType).kind, equals(TypeKind.objectType));
@@ -454,6 +459,7 @@ void main() {
     expect(NullType().canBeInt, isFalse);
     expect(NullType().canBeDouble, isFalse);
     expect(NullType().canBeNum, isFalse);
+    expect(NullType().canBeString, isFalse);
     expect(NullType().canBeFuture, isFalse);
 
     expect(NullType().isSubtypeOf(IntType()), isFalse);
@@ -489,6 +495,7 @@ void main() {
     expect(NeverType().canBeInt, isFalse);
     expect(NeverType().canBeDouble, isFalse);
     expect(NeverType().canBeNum, isFalse);
+    expect(NeverType().canBeString, isFalse);
     expect(NeverType().canBeFuture, isFalse);
 
     expect(NeverType().isSubtypeOf(IntType()), isTrue);
@@ -524,6 +531,7 @@ void main() {
     expect(TopType().canBeInt, isTrue);
     expect(TopType().canBeDouble, isTrue);
     expect(TopType().canBeNum, isTrue);
+    expect(TopType().canBeString, isTrue);
     expect(TopType().canBeFuture, isTrue);
 
     expect(TopType(voidDartType).kind, equals(TypeKind.top));
@@ -571,6 +579,7 @@ void main() {
     expect(listType.canBeInt, isFalse);
     expect(listType.canBeDouble, isFalse);
     expect(listType.canBeNum, isFalse);
+    expect(listType.canBeString, isFalse);
     expect(listType.canBeFuture, isTrue);
 
     expect(listType.isSubtypeOf(IntType()), isFalse);
@@ -613,6 +622,7 @@ void main() {
     expect(StaticType(undeterminedTypeParameter).canBeInt, isTrue);
     expect(StaticType(undeterminedTypeParameter).canBeDouble, isTrue);
     expect(StaticType(undeterminedTypeParameter).canBeNum, isTrue);
+    expect(StaticType(undeterminedTypeParameter).canBeString, isTrue);
     expect(StaticType(undeterminedTypeParameter).canBeFuture, isTrue);
 
     final nullableTypeParameter = ast.TypeParameterType(
@@ -624,6 +634,7 @@ void main() {
     expect(StaticType(nullableTypeParameter).canBeInt, isTrue);
     expect(StaticType(nullableTypeParameter).canBeDouble, isTrue);
     expect(StaticType(nullableTypeParameter).canBeNum, isTrue);
+    expect(StaticType(nullableTypeParameter).canBeString, isTrue);
     expect(StaticType(nullableTypeParameter).canBeFuture, isTrue);
 
     final expandoClass = coreTypes.index.getClass('dart:core', 'Expando');
@@ -636,6 +647,7 @@ void main() {
     expect(StaticType(nonNullableTypeParameter).canBeInt, isTrue);
     expect(StaticType(nonNullableTypeParameter).canBeDouble, isTrue);
     expect(StaticType(nonNullableTypeParameter).canBeNum, isTrue);
+    expect(StaticType(nonNullableTypeParameter).canBeString, isTrue);
     expect(StaticType(nonNullableTypeParameter).canBeFuture, isTrue);
   });
 
@@ -646,6 +658,7 @@ void main() {
     expect(NothingType().canBeInt, isFalse);
     expect(NothingType().canBeDouble, isFalse);
     expect(NothingType().canBeNum, isFalse);
+    expect(NothingType().canBeString, isFalse);
     expect(NothingType().canBeFuture, isFalse);
 
     expect(NothingType().isSubtypeOf(IntType()), isFalse);
@@ -675,6 +688,7 @@ void main() {
     expect(LateValueType().canBeInt, isFalse);
     expect(LateValueType().canBeDouble, isFalse);
     expect(LateValueType().canBeNum, isFalse);
+    expect(LateValueType().canBeString, isFalse);
     expect(LateValueType().canBeFuture, isFalse);
 
     expect(LateValueType().isSubtypeOf(IntType()), isFalse);

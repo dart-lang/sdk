@@ -14,13 +14,6 @@ Part 0
      - pkg/compiler/test/custom_split/data/diamond/shared.dart::@methods::step13
      - pkg/compiler/test/custom_split/data/diamond/step1.dart::@methods::step
   Constants
-     - StringConstant("12a")
-     - StringConstant("12a3")
-     - StringConstant("12ab")
-     - StringConstant("12ab3")
-     - StringConstant("12b")
-     - StringConstant("12b3")
-     - StringConstant("13")
 
 Part 1
   ImportSet
@@ -30,7 +23,6 @@ Part 1
      - pkg/compiler/test/custom_split/data/diamond/shared.dart::@methods::step2a3
      - pkg/compiler/test/custom_split/data/diamond/step2a.dart::@methods::step
   Constants
-     - StringConstant("2a3")
 
 Part 2
   ImportSet
@@ -40,16 +32,8 @@ Part 2
      - pkg/compiler/test/custom_split/data/diamond/shared.dart::@methods::step2b3
      - pkg/compiler/test/custom_split/data/diamond/step2b.dart::@methods::step
   Constants
-     - StringConstant("2b3")
 
 Part 3
-  ImportSet
-     - pkg/compiler/test/custom_split/data/diamond/main.dart prefix: step3
-  References
-     - pkg/compiler/test/custom_split/data/diamond/step3.dart::@methods::step
-  Constants
-
-Part 4
   ImportSet
      - pkg/compiler/test/custom_split/data/diamond/main.dart prefix: step2a
      - pkg/compiler/test/custom_split/data/diamond/main.dart prefix: step2b
@@ -58,5 +42,10 @@ Part 4
      - pkg/compiler/test/custom_split/data/diamond/shared.dart::@methods::step2ab
      - pkg/compiler/test/custom_split/data/diamond/shared.dart::@methods::step2ab3
   Constants
-     - StringConstant("2ab")
-     - StringConstant("2ab3")
+
+Part 4
+  ImportSet
+     - pkg/compiler/test/custom_split/data/diamond/main.dart prefix: step3
+  References
+     - pkg/compiler/test/custom_split/data/diamond/step3.dart::@methods::step
+  Constants

@@ -457,6 +457,10 @@ mixin KernelNodes {
   );
 
   // dart:_js_types procedures
+  late final Procedure jsStringEqualsImport = index.getTopLevelProcedure(
+    "dart:_string",
+    "_jsStringEqualsImport",
+  );
   late final Procedure stringImplEquals = index.getProcedure(
     "dart:_string",
     _stringImplClassName,

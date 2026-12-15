@@ -163,5 +163,3 @@ Part 2
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::opaque
      - pkg/dart2wasm/test/deferred_loading/partition_tests/dom_deps.dart::@getters::unguardedBool
   Constants
-     - StringConstant("1")
-     - StringConstant("a")

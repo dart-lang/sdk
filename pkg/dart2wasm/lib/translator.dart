@@ -80,7 +80,21 @@ class TranslatorOptions {
   bool enableProtobufTreeShaker = false;
   bool enableProtobufMixinTreeShaker = false;
   int inliningLimit = 0;
+  int minSharedStringLength = 128;
   int? sharedMemoryMaxPages;
+
+  /// Whether the target environment supports JS string builtins
+  /// (`wasm:js-string`) and uses `JSStringImpl` for Dart strings.
+  ///
+  /// Standalone builds use `EmbedderStringImpl` instead, which cannot be
+  /// eagerly instantiated in Wasm global initializers or compared via
+  /// `wasm:js-string.equals`.
+  bool get supportsJSString => !standalone;
+
+  /// Whether string constants of [value] are instantiated per-module rather
+  /// than deduplicated into a shared module.
+  bool isPerModuleString(String value) =>
+      supportsJSString && value.length < minSharedStringLength;
 
   bool get inlining => inliningOverride ?? optimizationLevel >= 1;
   bool get minify => minifyOverride ?? optimizationLevel >= 2;
@@ -100,6 +114,16 @@ class TranslatorOptions {
       enableUniqueTypes ??
       (optimizationLevel == 0 ||
           !(enableDeferredLoading || enableMultiModuleStressTestMode));
+}
+
+extension PerModuleConstant on Constant {
+  /// Whether this constant is instantiated per-module rather than deduplicated
+  /// into a single shared constant global across modules.
+  bool isInstantiatedPerModule(TranslatorOptions options) => switch (this) {
+    IntConstant() || DoubleConstant() => true,
+    StringConstant(:final value) => options.isPerModuleString(value),
+    _ => false,
+  };
 }
 
 /// The main entry point for the translation from kernel to Wasm and the hub for
@@ -206,6 +230,7 @@ class Translator with KernelNodes {
 
   /// Internalized strings to move to the JS runtime
   final List<String> internalizedStringsForJSRuntime = [];
+  final Map<String, int> _internalizedStringsForJSRuntimeIndices = {};
   final Map<(w.ModuleBuilder, String), w.Global> _internalizedStringGlobals =
       {};
 
@@ -284,6 +309,10 @@ class Translator with KernelNodes {
     Nullability.nonNullable,
   );
   late final boxedDoubleType = boxedDoubleClass.getThisType(
+    coreTypes,
+    Nullability.nonNullable,
+  );
+  late final stringImplType = stringImplClass.getThisType(
     coreTypes,
     Nullability.nonNullable,
   );
@@ -428,6 +457,14 @@ class Translator with KernelNodes {
   final Map<w.ModuleBuilder, ModuleMetadata> _builderToOutput = {};
   final Map<w.Module, w.ModuleBuilder> moduleToBuilder = {};
   bool get hasMultipleModules => _moduleOutputData.hasMultipleModules;
+
+  /// Whether string constants may be instantiated per-module across multiple
+  /// modules, requiring `identical` to compare JS strings by value rather than
+  /// reference equality.
+  bool get stringHasValueIdentity =>
+      hasMultipleModules &&
+      options.supportsJSString &&
+      options.minSharedStringLength > 0;
 
   w.ModuleBuilder moduleForReference(Reference reference) {
     final module = _moduleOutputData.moduleForReference(reference);
@@ -2580,14 +2617,18 @@ class Translator with KernelNodes {
 
     if (hasUnpairedSurrogate(s)) {
       // Unpaired surrogates can't be encoded as UTF-8, import them from JS
-      // runtime.
-      final i = internalizedStringsForJSRuntime.length;
+      // runtime. Strings may be duplicated across modules, so deduplicate to
+      // allocate only one runtime index per string.
+      final i = _internalizedStringsForJSRuntimeIndices.putIfAbsent(s, () {
+        final index = internalizedStringsForJSRuntime.length;
+        internalizedStringsForJSRuntime.add(s);
+        return index;
+      });
       internalizedString = module.globals.import(
         's',
         '$i',
         w.GlobalType(w.RefType.extern(nullable: false), mutable: false),
       );
-      internalizedStringsForJSRuntime.add(s);
     } else {
       internalizedString = module.globals.import(
         '',

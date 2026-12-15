@@ -652,33 +652,41 @@ class ConstantInstantiator extends ConstantVisitor<w.ValueType>
     return w.NumType.i32;
   }
 
+  w.ValueType _instantiatePerModuleGlobal(
+    Constant constant,
+    Class cls,
+    void Function(w.InstructionsBuilder b, ClassInfo info) emitInitializer,
+  ) {
+    final moduleMap = constants.valueTypeConstants.putIfAbsent(
+      constant,
+      () => {},
+    );
+    final perModuleGlobal = moduleMap.putIfAbsent(b.moduleBuilder, () {
+      final info = translator.classInfo[cls]!;
+      final globalType = w.GlobalType(info.nonNullableType, mutable: false);
+      final definedGlobal = b.moduleBuilder.globals.define(
+        globalType,
+        constants._constantAccessor._constantName(constant),
+      );
+      emitInitializer(definedGlobal.initializer, info);
+      definedGlobal.initializer.end();
+      return definedGlobal.build();
+    });
+    b.global_get(perModuleGlobal);
+    return perModuleGlobal.type.type;
+  }
+
   @override
   w.ValueType visitIntConstant(IntConstant constant) {
     if (expectedType is w.RefType) {
-      final moduleMap = constants.valueTypeConstants.putIfAbsent(
+      return _instantiatePerModuleGlobal(
         constant,
-        () => {},
-      );
-      final perModuleGlobal = moduleMap.putIfAbsent(b.moduleBuilder, () {
-        final translator = constants.translator;
-        final info = translator.classInfo[translator.boxedIntClass]!;
-        final globalType = w.GlobalType(
-          w.RefType(info.struct, nullable: false),
-          mutable: false,
-        );
-        final definedGlobal = b.moduleBuilder.globals.define(
-          globalType,
-          constants._constantAccessor._constantName(constant),
-        );
-        definedGlobal.initializer
+        translator.boxedIntClass,
+        (b, info) => b
           ..i32_const(info.classId)
           ..i64_const(constant.value)
-          ..struct_new(info.struct)
-          ..end();
-        return definedGlobal.build();
-      });
-      b.global_get(perModuleGlobal);
-      return perModuleGlobal.type.type;
+          ..struct_new(info.struct),
+      );
     }
     if (expectedType == w.NumType.i32) {
       b.i32_const(constant.value);
@@ -691,33 +699,38 @@ class ConstantInstantiator extends ConstantVisitor<w.ValueType>
   @override
   w.ValueType visitDoubleConstant(DoubleConstant constant) {
     if (expectedType is w.RefType) {
-      final moduleMap = constants.valueTypeConstants.putIfAbsent(
+      return _instantiatePerModuleGlobal(
         constant,
-        () => {},
-      );
-      final perModuleGlobal = moduleMap.putIfAbsent(b.moduleBuilder, () {
-        final translator = constants.translator;
-        final info = translator.classInfo[translator.boxedDoubleClass]!;
-        final globalType = w.GlobalType(
-          w.RefType(info.struct, nullable: false),
-          mutable: false,
-        );
-        final definedGlobal = b.moduleBuilder.globals.define(
-          globalType,
-          constants._constantAccessor._constantName(constant),
-        );
-        definedGlobal.initializer
+        translator.boxedDoubleClass,
+        (b, info) => b
           ..i32_const(info.classId)
           ..f64_const(constant.value)
-          ..struct_new(info.struct)
-          ..end();
-        return definedGlobal.build();
-      });
-      b.global_get(perModuleGlobal);
-      return perModuleGlobal.type.type;
+          ..struct_new(info.struct),
+      );
     }
     b.f64_const(constant.value);
     return w.NumType.f64;
+  }
+
+  @override
+  w.ValueType visitStringConstant(StringConstant constant) {
+    if (constant.isInstantiatedPerModule(translator.options)) {
+      return _instantiatePerModuleGlobal(constant, translator.stringImplClass, (
+        b,
+        info,
+      ) {
+        b.pushObjectHeaderFields(translator, info);
+        translator.globals.readGlobal(
+          b,
+          translator.getInternalizedStringGlobal(
+            b.moduleBuilder,
+            constant.value,
+          ),
+        );
+        b.struct_new(info.struct);
+      });
+    }
+    return super.visitStringConstant(constant);
   }
 
   @override
@@ -825,9 +838,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
           .constant;
 
   ConstantInfo? ensureConstant(Constant constant) {
-    if (constant is IntConstant || constant is DoubleConstant) {
-      // Value types do not have identity and as such we don't need a unique box
-      // for them. They are lazily created at instantiation time.
+    if (constant.isInstantiatedPerModule(translator.options)) {
       return null;
     }
 
@@ -904,6 +915,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
 
   @override
   ConstantInfo? visitStringConstant(StringConstant constant) {
+    assert(!constant.isInstantiatedPerModule(translator.options));
     ClassInfo info = translator.classInfo[translator.stringImplClass]!;
     final standalone = translator.options.standalone;
 
@@ -2273,13 +2285,11 @@ class _ConstantAccessor {
   bool constantIsAlwaysEager(Constant constant) {
     if (constant is NullConstant ||
         constant is BoolConstant ||
-        constant is IntConstant ||
-        constant is DoubleConstant) {
+        constant.isInstantiatedPerModule(translator.options)) {
       // We can always eagerly use those constants because
       //   * null is not a heap object
       //   * true/false should always be defined in main module
-      //   * int/double do not have identity and can be just materialized (plus
-      //     boxed if needed)
+      //   * constants that are instantiated per-module
       return true;
     }
     if (constant is InstanceConstant) {

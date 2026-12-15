@@ -4,7 +4,7 @@
   (type $Array<_Type> <...>)
   (type $JSExternWrapper <...>)
   (type $_FunctionType <...>)
-  (table $cross-module-funcs-0 (export "cross-module-funcs-0") 11 funcref)
+  (table $cross-module-funcs-0 (export "cross-module-funcs-0") 10 funcref)
   (elem $cross-module-funcs-0
     (set 2 (ref.func $"_hashSeed implicit getter"))
     (set 3 (ref.func $SystemHash.combine))
