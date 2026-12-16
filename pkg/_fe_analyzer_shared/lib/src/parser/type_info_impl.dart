@@ -27,6 +27,7 @@ import 'type_info.dart';
 
 import 'util.dart'
     show
+        looksLikeAsyncOrSyncFunctionBody,
         skipMetadata,
         splitGtEq,
         splitGtFromGtGtEq,
@@ -559,7 +560,10 @@ class ComplexTypeInfo implements TypeInfo {
   @override
   bool recovered;
 
-  new(Token beforeStart, this.typeArguments)
+  /// Whether the type is being computed for a variable pattern.
+  final bool inPattern;
+
+  new(Token beforeStart, this.typeArguments, [this.inPattern = false])
     : this.start = beforeStart.next!,
       recovered = typeArguments.recovered;
 
@@ -571,8 +575,9 @@ class ComplexTypeInfo implements TypeInfo {
     this.gftHasReturnType,
     this.isRecordType,
     this.gftReturnTypeHasRecordType,
-    this.recovered,
-  );
+    this.recovered, [
+    this.inPattern = false,
+  ]);
 
   @override
   TypeInfo get asNonNullable {
@@ -587,6 +592,7 @@ class ComplexTypeInfo implements TypeInfo {
             isRecordType,
             gftReturnTypeHasRecordType,
             recovered,
+            inPattern,
           );
   }
 
@@ -1111,6 +1117,9 @@ class ComplexTypeInfo implements TypeInfo {
       token = token.endGroup!;
       if (!required) {
         Token next = token.next!;
+        if (!inPattern && looksLikeAsyncOrSyncFunctionBody(next)) {
+          break; // `Function` used as the name in a function declaration.
+        }
         if (next.isA(TokenType.QUESTION)) {
           next = next.next!;
         }

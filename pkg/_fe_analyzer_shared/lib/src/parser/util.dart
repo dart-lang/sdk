@@ -22,6 +22,20 @@ bool optional(String value, Token token) {
   return identical(value, token.stringValue);
 }
 
+/// Returns `true` if [token] starts an `async`, `async*`, `sync`, or `sync*`
+/// function body with `=>` or `{`.
+bool looksLikeAsyncOrSyncFunctionBody(Token token) {
+  if (token.isA(Keyword.ASYNC) || token.isA(Keyword.SYNC)) {
+    Token next = token.next!;
+    if (next.isA(TokenType.STAR)) {
+      next = next.next!;
+    }
+    return next.isA(TokenType.FUNCTION) ||
+        next.isA(TokenType.OPEN_CURLY_BRACKET);
+  }
+  return false;
+}
+
 /// Returns the token before the close brace, bracket, or parenthesis
 /// associated with [left]. For '<', it may return `null`.
 Token? beforeCloseBraceTokenFor(BeginToken left) {

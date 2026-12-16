@@ -1,0 +1,17 @@
+Object f(Object o) => switch (o) {
+int Function() async => 0,
+int Function() sync => 1,
+int Function()? async => 2,
+int Function() async when true => 3,
+_ => 4,
+};
+
+
+Object[StringToken] f[StringToken]([BeginToken]Object[StringToken] o[StringToken])[SimpleToken] =>[SimpleToken] switch[KeywordToken] ([BeginToken]o[StringToken])[SimpleToken] {[BeginToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken],[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] =>[SimpleToken] 1[StringToken],[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken]?[SimpleToken] async[KeywordToken] =>[SimpleToken] 2[StringToken],[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] when[KeywordToken] true[KeywordToken] =>[SimpleToken] 3[StringToken],[SimpleToken]
+_[StringToken] =>[SimpleToken] 4[StringToken],[SimpleToken]
+}[SimpleToken];[SimpleToken]
+[SimpleToken]
