@@ -1757,13 +1757,15 @@ final class FunctionSerializationCluster extends SerializationCluster {
         ),
         hasImplicitParameter: function.hasReceiverParameter,
       ),
+      ClosureFunction() => FunctionSignature.from(
+        function.functionType,
+        hasImplicitParameter: true,
+        numParentTypeArguments:
+            function.numberOfEnclosingFunctionTypeParameters,
+      ),
       _ => FunctionSignature.from(
         functionNode!.computeThisFunctionType(.nonNullable),
-        hasImplicitParameter:
-            function.hasReceiverParameter || function.hasClosureParameter,
-        numParentTypeArguments: (function is LocalFunction)
-            ? function.numberOfEnclosingFunctionTypeParameters
-            : 0,
+        hasImplicitParameter: function.hasReceiverParameter,
       ),
     };
     final positionalParameterNames = getListConstant([
@@ -1896,6 +1898,21 @@ final class FunctionSerializationCluster extends SerializationCluster {
       kindTags: kindTags,
       nativeName: nativeName,
     ));
+
+    // Types of covariant parameters are widened to Object? in tear-offs.
+    // Runtime cannot do that when creating implicit closure functions
+    // as covariance of parameters is not known at run time
+    // (see Function::ReadParameterCovariance). So tear-off functions of
+    // instance methods with covariant parameters are eagerly included
+    // into the snapshot and reused by the runtime.
+    if (function is RegularFunction &&
+        TearOffFunction.hasCovariantParameters(member) &&
+        !member.isAbstract &&
+        !member.enclosingClass!.isMixinDeclaration) {
+      serializer.push(
+        serializer.functionRegistry.getFunction(member, isTearOff: true),
+      );
+    }
   }
 
   @override

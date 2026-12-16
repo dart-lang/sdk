@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:cfg/ir/constant_value.dart';
+import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/source_position.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/misc.dart';
@@ -241,6 +242,14 @@ sealed class ClosureFunction extends CFunction {
   /// Closures can be called with or without type parameters.
   @override
   bool get hasOptionalFunctionTypeParameters => hasFunctionTypeParameters;
+
+  /// Function type of closures created from this function
+  /// (not including the implicit closure parameter).
+  ///
+  /// This type may refer to the type parameters of the enclosing
+  /// class and functions, which are instantiated when closure is created.
+  ast.FunctionType get functionType =>
+      functionNode!.computeThisFunctionType(.nonNullable);
 }
 
 /// Anonymous closure or a local function.
@@ -301,6 +310,64 @@ final class TearOffFunction extends ClosureFunction {
 
   @override
   ast.AsyncMarker get asyncMarker => .Sync;
+
+  /// Function type of the tear-off.
+  ///
+  /// Covariant parameters of instance methods are checked by the
+  /// torn off method itself, so their types are replaced with `Object?`.
+  @override
+  late final ast.FunctionType functionType = _computeFunctionType();
+
+  ast.FunctionType _computeFunctionType() {
+    final type = super.functionType;
+    if (!hasCovariantParameters(member)) {
+      return type;
+    }
+    final functionNode = this.functionNode!;
+    final objectType = GlobalContext.instance.coreTypes.objectNullableRawType;
+    final covariantNamedParameters = {
+      for (final param in functionNode.namedParameters)
+        if (isCovariantParameter(param)) param.parameterName,
+    };
+    return ast.FunctionType(
+      ast.DartTypeList.generate(
+        type.positionalParameters.length,
+        (i) => isCovariantParameter(functionNode.positionalParameters[i])
+            ? objectType
+            : type.positionalParameters[i],
+      ),
+      type.returnType,
+      type.declaredNullability,
+      namedParameters: ast.NamedDartTypeList.mapped(
+        type.namedParameters,
+        (ast.NamedType named) => covariantNamedParameters.contains(named.name)
+            ? ast.NamedType(
+                named.name,
+                objectType,
+                isRequired: named.isRequired,
+              )
+            : named,
+      ),
+      typeParameters: type.typeParameters,
+      requiredParameterCount: type.requiredParameterCount,
+    );
+  }
+
+  /// Returns true if [member] is an instance method with
+  /// covariant parameters, so types of these parameters are
+  /// widened to `Object?` in the function type of its tear-off.
+  static bool hasCovariantParameters(ast.Member member) {
+    if (member is! ast.Procedure || member.isStatic || member.kind != .Method) {
+      return false;
+    }
+    final functionNode = member.function;
+    return functionNode.positionalParameters.any(isCovariantParameter) ||
+        functionNode.namedParameters.any(isCovariantParameter);
+  }
+
+  /// Returns true if [param] is covariant (either by declaration or by class).
+  static bool isCovariantParameter(ast.FunctionParameter param) =>
+      param.isCovariantByDeclaration || param.isCovariantByClass;
 }
 
 class ArgumentsShape {
