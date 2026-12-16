@@ -207,7 +207,6 @@ class _TypeBuilderComputerHelper
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   TypeBuilder visitFutureOrType(
     FutureOrType node,
     Map<TypeParameter, DillNominalParameterBuilder> pendingNominalVariables,

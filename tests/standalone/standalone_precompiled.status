@@ -37,6 +37,7 @@ io/process_stderr_test: Skip
 io/process_stdin_transform_unsubscribe_test: Skip
 io/process_stdout_test: Skip
 io/process_sync_test: Skip
+io/process_windows_shell_escaping_test: Skip
 io/raw_datagram_socket_test: Skip
 io/regress_7191_test: Skip
 io/regress_7679_test: Skip
@@ -51,8 +52,6 @@ package/scenarios/empty_packages_file/empty_packages_file_noimports_test: Skip
 package/scenarios/invalid/invalid_utf8_test: Skip
 package/scenarios/invalid/non_existent_packages_file_test: Skip
 package/scenarios/invalid/same_package_twice_test: Skip
-package/scenarios/packages_file_strange_formatting/empty_lines_test: Skip
-package/scenarios/packages_file_strange_formatting/mixed_line_ends_test: Skip
 package/scenarios/packages_option_only/packages_option_only_noimports_test: Skip
 package/scenarios/packages_option_only/packages_option_only_test: Skip
 regress_41329_*: SkipByDesign # Expects to find the test directory relative to the script.

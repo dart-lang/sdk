@@ -61,6 +61,8 @@ sealed class Member extends NamedNode implements Annotatable, FileUriNode {
       return parent.enclosingLibrary;
     } else if (parent is ExtensionTypeDeclaration) {
       return parent.enclosingLibrary;
+    } else if (parent is Extension) {
+      return parent.enclosingLibrary;
     }
     return parent as Library;
   }

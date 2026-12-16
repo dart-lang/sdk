@@ -6,6 +6,7 @@ import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart';
 
 import '../../base/uri_offset.dart';
+import '../../builder/constructor_reference_builder.dart';
 import '../../builder/metadata_builder.dart';
 import '../../kernel/body_builder_context.dart';
 import '../../source/source_library_builder.dart';
@@ -14,6 +15,16 @@ import '../fragment.dart';
 class ExtensionDeclaration(final ExtensionFragment _fragment) {
   // Coverage-ignore(suite): Not run.
   UriOffsetLength get uriOffset => _fragment.uriOffset;
+
+  int resolveConstructors(SourceLibraryBuilder libraryBuilder) {
+    int count = _fragment.constructorReferences.length;
+    if (count > 0) {
+      for (ConstructorReferenceBuilder ref in _fragment.constructorReferences) {
+        ref.resolveIn(_fragment.bodyScope, libraryBuilder);
+      }
+    }
+    return count;
+  }
 
   void buildOutlineExpressions({
     required SourceLibraryBuilder libraryBuilder,

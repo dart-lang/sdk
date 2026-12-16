@@ -1394,6 +1394,35 @@ void ProcessInfoList::Cleanup() {
   // shutdown.
 }
 
+int Process::ResolveExecutablePath(const char* path,
+                                   CStringUniquePtr* resolved_path) {
+  const auto wide_path = Utf8ToWideChar(path);
+  DWORD len =
+      SearchPathW(nullptr, wide_path.get(), nullptr, 0, nullptr, nullptr);
+  if (len == 0) {
+    return GetLastError();
+  }
+  auto resolved = std::make_unique<wchar_t[]>(len);
+  DWORD written = SearchPathW(nullptr, wide_path.get(), nullptr, len,
+                              resolved.get(), nullptr);
+  if (written == 0) {
+    return GetLastError();
+  }
+  if (written >= len) {
+    return ERROR_INSUFFICIENT_BUFFER;
+  }
+  DWORD attrs = GetFileAttributesW(resolved.get());
+  if (attrs == INVALID_FILE_ATTRIBUTES) {
+    return GetLastError();
+  }
+  if ((attrs & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+    return ERROR_ACCESS_DENIED;
+  }
+  WideToUtf8Scope utf8_resolved(resolved.get());
+  *resolved_path = utf8_resolved.release();
+  return 0;
+}
+
 void Process::Init() {
   ProcessInfoList::Init();
 

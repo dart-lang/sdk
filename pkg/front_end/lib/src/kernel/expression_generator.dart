@@ -4754,15 +4754,10 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
             ClassBuilder() => true,
             ExtensionBuilder() => false,
             ExtensionTypeDeclarationBuilder() => true,
-            // Coverage-ignore(suite): Not run.
             TypeAliasBuilder() => false,
-            // Coverage-ignore(suite): Not run.
             NominalParameterBuilder() => false,
-            // Coverage-ignore(suite): Not run.
             StructuralParameterBuilder() => false,
-            // Coverage-ignore(suite): Not run.
             InvalidBuilder() => false,
-            // Coverage-ignore(suite): Not run.
             BuiltinTypeDeclarationBuilder() => false,
             null => false,
           };
@@ -5680,7 +5675,6 @@ abstract class ErroneousExpressionGenerator extends Generator {
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   InternalExpression buildIfNullAssignment(
     InternalExpression value,
     DartType type,

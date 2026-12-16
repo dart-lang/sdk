@@ -60,7 +60,14 @@ testBadRunShell() async {
     }
   }
 
-  await test("'\"'");
+  if (Platform.isWindows) {
+    // Quotes in executable paths are rejected on Windows.
+    await asyncExpectThrows<ProcessException>(
+      Process.run("'\"'", const [], runInShell: true),
+    );
+  } else {
+    await test("'\"'");
+  }
   await test("'\$HOME'");
 }
 

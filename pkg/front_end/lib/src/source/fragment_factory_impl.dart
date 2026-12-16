@@ -706,7 +706,6 @@ class FragmentFactoryImpl implements FragmentFactory {
   }
 
   @override
-  // Coverage-ignore(suite): Not run.
   void endTypedefForParserRecovery(
     List<TypeParameterFragment>? typeParameters,
   ) {
