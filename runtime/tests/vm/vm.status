@@ -392,27 +392,6 @@ dart/isolates/fast_object_copy_test*: SkipSlow
 dart/minimal_kernel_test: SkipSlow # gen_kernel is too slow on simulated architectures
 dart/snapshot_version_test: RuntimeError # Please triage.
 
-[ $compiler == dartk && ($hot_reload || $hot_reload_rollback) ]
-dart/awaiter_stacks/sync_async_start_pkg_test_test: SkipSlow
-dart/data_uri_spawn_test: SkipSlow
-dart/dwarf_aranges_test: SkipSlow
-dart/hash_map_probes_limit_test: SkipSlow
-dart/heap_snapshot_on_oom_test: SkipSlow
-dart/heap_snapshot_referrers_test: SkipSlow
-dart/heap_snapshot_regress_49710_test: SkipSlow
-dart/heap_snapshot_regress_49711_test: Pass, Slow
-dart/heap_snapshot_test: SkipSlow
-dart/heapsnapshot_cli_test: SkipSlow
-dart/isolates/reload_many_isolates_live_and_die_test: SkipSlow # The test itself does reloading of subprocesses.
-dart/kernel_determinism_test: SkipSlow
-dart/regress_48196_test: SkipSlow
-dart/regress_52703_test: SkipSlow
-dart/stream_timeline_to_test: SkipSlow
-dart/use_dwarf_stack_traces_flag_deferred_test: SkipSlow
-dart/use_dwarf_stack_traces_flag_test: SkipSlow
-dart/use_macho_encryptable_flag_test: SkipSlow
-dart/use_macho_reduce_padding_flag_test: SkipSlow
-
 [ $compiler == dartkp && $mode == debug && $runtime == dart_precompiled ]
 dart/language/precompiled_static_initializer_test: Slow, Pass
 
@@ -496,16 +475,36 @@ dart/thread_priority_windows_test: SkipByDesign
 
 [ $hot_reload || $hot_reload_rollback ]
 dart/appjit*: SkipByDesign # Cannot reload with URI pointing to app snapshot.
+dart/awaiter_stacks/sync_async_start_pkg_test_test: SkipSlow
+dart/data_uri_spawn_test: SkipSlow
 dart/disassemble_determinism_test: SkipSlow # Runs expensive fibonacci(32) computation in 2 subprocesses
+dart/dwarf_aranges_test: SkipSlow
+dart/hash_map_probes_limit_test: SkipSlow
+dart/heap_snapshot_on_oom_test: SkipSlow
+dart/heap_snapshot_referrers_test: SkipSlow
+dart/heap_snapshot_regress_49710_test: SkipSlow
+dart/heap_snapshot_regress_49711_test: Pass, Slow
+dart/heap_snapshot_test: SkipSlow
+dart/heapsnapshot_cli_test: SkipSlow
+dart/isolates/reload_many_isolates_live_and_die_test: SkipSlow # The test itself does reloading of subprocesses.
 dart/isolates/shared_primitives_test: SkipSlow # The test spawns children processes, which is too slow on reload bots
 dart/isolates/shared_test: SkipSlow # The test spawns children processes, which is too slow on reload bots
 dart/issue_31959_31960_test: SkipSlow
+dart/job_limit_processes_test: Skip # https://github.com/dart-lang/sdk/issues/65142
+dart/kernel_determinism_test: SkipSlow
 dart/minimal_kernel_test: SkipSlow # gen_kernel is too slow in hot reload testing mode
 dart/print_flow_graph_determinism_test: SkipSlow
+dart/regress_48196_test: SkipSlow
+dart/regress_52703_test: SkipSlow
 dart/slow_path_shared_stub_test: SkipSlow # Too slow with --shared-slow-path-triggers-gc flag and not relevant outside precompiled.
 dart/spawn_infinite_loop_test: Skip # We can shutdown an isolate before it reloads.
 dart/spawn_shutdown_test: Skip # We can shutdown an isolate before it reloads.
 dart/stack_overflow_shared_test: SkipSlow # Too slow with --shared-slow-path-triggers-gc flag and not relevant outside precompiled.
+dart/stream_timeline_to_test: SkipSlow
+dart/use_dwarf_stack_traces_flag_deferred_test: SkipSlow
+dart/use_dwarf_stack_traces_flag_test: SkipSlow
+dart/use_macho_encryptable_flag_test: SkipSlow
+dart/use_macho_reduce_padding_flag_test: SkipSlow
 
 [ $hot_reload || $hot_reload_rollback || $compiler != dartk && $compiler != dartkp ]
 dart/entrypoints/*: SkipByDesign # These tests are for compiler optimizations and very sensitive to when functions are optimized, so they are disabled on hotreload and optcounter bots.
