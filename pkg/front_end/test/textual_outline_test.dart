@@ -244,6 +244,8 @@ import "bar.dart";
 
 main() {}
 
+foo() {}
+
 import "baz.dart";
 """),
     scannerConfiguration,
@@ -257,6 +259,8 @@ import "baz.dart";
       """
 import "bar.dart";
 import "foo.dart" show A, B, C;
+
+foo() {}
 
 main() {}
 
@@ -277,6 +281,8 @@ export "bar.dart";
 
 main() {}
 
+foo() {}
+
 export "baz.dart";
 """),
     scannerConfiguration,
@@ -290,6 +296,8 @@ export "baz.dart";
       """
 export "bar.dart";
 export "foo.dart" show A, B, C;
+
+foo() {}
 
 main() {}
 
@@ -314,6 +322,8 @@ import "bar.dart";
 
 main() {}
 
+foo() {}
+
 export "baz.dart";
 import "baz.dart";
 """),
@@ -330,6 +340,8 @@ export "bar.dart";
 export "foo.dart" show A, B, C;
 import "bar.dart";
 import "foo.dart" show A, B, C;
+
+foo() {}
 
 main() {}
 
