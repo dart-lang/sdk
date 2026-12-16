@@ -6,6 +6,8 @@
 
 // SharedOptions=--enable-experiment=variance
 
+import "variance_helper.dart";
+
 class A<out T> {
   void set a(T value) => value;
   //         ^^^^^^^
@@ -68,4 +70,24 @@ class D<out T> extends C<T> {
   //       ^
   // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
   // [cfe] Can't use 'out' type variable 'T' in an 'in' position.
+}
+
+// The first `late final` field has an initializer and no setter, while the
+// second has no initializer and induces a setter that puts `T` in an `in`
+// position.
+class E<out T> {
+  late final T? a = null, b;
+  //                      ^
+  // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
+  // [cfe] Can't use 'out' type variable 'T' in an 'in' position.
+}
+
+// `x` inherits `covariant` from `InheritedCovariantBase.x=`, while `y` does
+// not and puts `T` in an `in` position.
+class F<out T> implements InheritedCovariantBase {
+  T x, y;
+  //   ^
+  // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
+  // [cfe] Can't use 'out' type variable 'T' in an 'in' position.
+  F(this.x, this.y);
 }

@@ -17,7 +17,6 @@
 
 #if defined(DART_HOST_OS_ANDROID) || defined(DART_HOST_OS_LINUX)
 #include <sys/prctl.h>
-#include <sys/sysinfo.h>
 #endif
 
 #if defined(DART_HOST_OS_MACOS)
@@ -39,6 +38,8 @@
 #endif
 
 #if defined(DART_HOST_OS_LINUX)
+#include <sys/sysinfo.h>
+
 #include <fstream>
 #endif
 
@@ -217,25 +218,27 @@ size_t VirtualMemory::QueryJobMemoryLimit() {
     return memsize;
   }
   return SIZE_MAX;
-#elif defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
+#elif defined(DART_HOST_OS_ANDROID)
+  // On Android, cgroup v2 memory.max is dynamically updated across lifecycle
+  // states, and some OEM kernels (e.g. OPLUS with CONFIG_CONT_PTE_HUGEPAGE)
+  // hijack sysinfo()/si_meminfo() when nr_threads hits a magic sentinel
+  // (0x1ead), returning 0 with totalram == 0.
+  return SIZE_MAX;
+#elif defined(DART_HOST_OS_LINUX)
   size_t limit = SIZE_MAX;
 
-  struct sysinfo info;
+  struct sysinfo info = {};
   if (sysinfo(&info) == 0) {
     size_t ram;
     // 32-bit systems can have more than 4GB of memory through PAE.
     if (!__builtin_mul_overflow(static_cast<size_t>(info.totalram),
-                                static_cast<size_t>(info.mem_unit), &ram)) {
+                                static_cast<size_t>(info.mem_unit), &ram) &&
+        ram > 0) {
       limit = Utils::Minimum(limit, ram);
     }
   }
 
-#if defined(DART_HOST_OS_LINUX)
-  // On Android, cgroup v2 memory.max is dynamically updated across lifecycle
-  // states (and OEMs may set restrictive or zero values during background
-  // starts), so caching it once at VM init is invalid.
   limit = Utils::Minimum(limit, CGroupLimit());
-#endif
 
   return limit;
 #endif

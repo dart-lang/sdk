@@ -2548,6 +2548,20 @@ void main() {
       });
     });
 
+    test('umov', () {
+      asm.umov(R3, VectorElement(V5, 1, .s32));
+      asm.umov(R0, VectorElement(V0, 0, .s64));
+      asm.umov(R1, VectorElement(V31, 1, .s64));
+      expectDisassembly(
+        'vmovrs r3, v5[1]\n'
+        'vmovrd r0, v0[0]\n'
+        'vmovrd r1, v31[1]\n',
+      );
+      expectThrows(() {
+        asm.umov(SP, VectorElement(V5, 1, .s32));
+      });
+    });
+
     test('ins', () {
       asm.ins(VectorElement(V0, 0, .s64), VectorElement(V0, 1, .s64));
       asm.ins(VectorElement(V1, 3, .s32), VectorElement(V0, 2, .s32));
@@ -2573,6 +2587,55 @@ void main() {
       });
     });
 
+    test('dup', () {
+      asm.dup(V0, VectorElement(V1, 2, .s32));
+      asm.dup(V2, VectorElement(V3, 1, .s64));
+      asm.dup(V4, R5, elemSz: .s32);
+      asm.dup(V6, R7, elemSz: .s64);
+      expectDisassembly(
+        'vdups v0, v1[2]\n'
+        'vdupd v2, v3[1]\n'
+        'vdups v4, r5\n'
+        'vdupd v6, r7\n',
+      );
+      expectThrows(() {
+        asm.dup(V0, VectorElement(V1, 0, .s64), vecSz: .s64);
+      });
+      expectThrows(() {
+        asm.dup(V0, R1, elemSz: .s64, vecSz: .s64);
+      });
+      expectThrows(() {
+        asm.dup(V0, R1);
+      });
+      expectThrows(() {
+        asm.dup(V0, SP, elemSz: .s32);
+      });
+    });
+
+    test('vand', () {
+      asm.vand(V0, V1, V2);
+      asm.vand(V31, V30, V29);
+      expectDisassembly(
+        'vand v0, v1, v2\n'
+        'vand v31, v30, v29\n',
+      );
+      expectThrows(() {
+        asm.vand(V0, V1, V2, .s32);
+      });
+    });
+
+    test('vbic', () {
+      asm.vbic(V0, V1, V2);
+      asm.vbic(V31, V30, V29);
+      expectDisassembly(
+        'vbic v0, v1, v2\n'
+        'vbic v31, v30, v29\n',
+      );
+      expectThrows(() {
+        asm.vbic(V0, V1, V2, .s32);
+      });
+    });
+
     test('vorr', () {
       asm.vorr(V0, V1, V2);
       asm.vorr(V4, V0, V0);
@@ -2586,12 +2649,359 @@ void main() {
       });
     });
 
+    test('veor', () {
+      asm.veor(V0, V1, V2);
+      asm.veor(V4, V4, V4);
+      expectDisassembly(
+        'veor v0, v1, v2\n'
+        'veor v4, v4, v4\n',
+      );
+      expectThrows(() {
+        asm.veor(V0, V1, V2, .s32);
+      });
+    });
+
     test('vmov', () {
       asm.vmov(V0, V31);
       // TODO: extend disassembler to handle 64-bit variant.
       expectDisassembly('vorr v0, v31, v31\n');
       expectThrows(() {
         asm.vmov(V0, V1, .s16);
+      });
+    });
+
+    test('vadd', () {
+      asm.vadd(V0, V1, V2, .s32);
+      asm.vadd(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vaddw v0, v1, v2\n'
+        'vaddx v3, v4, v5\n',
+      );
+      expectThrows(() {
+        asm.vadd(V0, V1, V2, .simd128);
+      });
+    });
+
+    test('vsub', () {
+      asm.vsub(V0, V1, V2, .s32);
+      asm.vsub(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vsubw v0, v1, v2\n'
+        'vsubx v3, v4, v5\n',
+      );
+    });
+
+    test('vmul', () {
+      asm.vmul(V0, V1, V2, .s32);
+      expectDisassembly('vmulw v0, v1, v2\n');
+      expectThrows(() {
+        asm.vmul(V0, V1, V2, .s64);
+      });
+    });
+
+    test('vcmeq', () {
+      asm.vcmeq(V0, V1, V2, .s32);
+      expectDisassembly('vceqw v0, v1, v2\n');
+    });
+
+    test('vcmgt', () {
+      asm.vcmgt(V0, V1, V2, .s32);
+      expectDisassembly('vcgtw v0, v1, v2\n');
+    });
+
+    test('vcmge', () {
+      asm.vcmge(V0, V1, V2, .s32);
+      expectDisassembly('vcgew v0, v1, v2\n');
+    });
+
+    test('vsmax', () {
+      asm.vsmax(V0, V1, V2, .s32);
+      expectDisassembly('vsmaxw v0, v1, v2\n');
+      expectThrows(() {
+        asm.vsmax(V0, V1, V2, .s64);
+      });
+    });
+
+    test('vsmin', () {
+      asm.vsmin(V0, V1, V2, .s32);
+      expectDisassembly('vsminw v0, v1, v2\n');
+      expectThrows(() {
+        asm.vsmin(V0, V1, V2, .s64);
+      });
+    });
+
+    test('vumaxp', () {
+      asm.vumaxp(V0, V1, V2, .s32);
+      expectDisassembly('vumaxp v0, v1, v2\n');
+      expectThrows(() {
+        asm.vumaxp(V0, V1, V2, .s64);
+      });
+    });
+
+    test('vsshl', () {
+      asm.vsshl(V0, V1, V2, .s32);
+      asm.vsshl(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vsshlw v0, v1, v2\n'
+        'vsshlx v3, v4, v5\n',
+      );
+    });
+
+    test('vushl', () {
+      asm.vushl(V0, V1, V2, .s32);
+      expectDisassembly('vushlw v0, v1, v2\n');
+    });
+
+    test('vfadd', () {
+      asm.vfadd(V0, V1, V2, .s32);
+      asm.vfadd(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vadds v0, v1, v2\n'
+        'vaddd v3, v4, v5\n',
+      );
+      expectThrows(() {
+        asm.vfadd(V0, V1, V2, .s16);
+      });
+    });
+
+    test('vfsub', () {
+      asm.vfsub(V0, V1, V2, .s32);
+      asm.vfsub(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vsubs v0, v1, v2\n'
+        'vsubd v3, v4, v5\n',
+      );
+    });
+
+    test('vfmul', () {
+      asm.vfmul(V0, V1, V2, .s32);
+      asm.vfmul(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vmuls v0, v1, v2\n'
+        'vmuld v3, v4, v5\n',
+      );
+    });
+
+    test('vfdiv', () {
+      asm.vfdiv(V0, V1, V2, .s32);
+      asm.vfdiv(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vdivs v0, v1, v2\n'
+        'vdivd v3, v4, v5\n',
+      );
+    });
+
+    test('vfcmeq', () {
+      asm.vfcmeq(V0, V1, V2, .s32);
+      asm.vfcmeq(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vceqs v0, v1, v2\n'
+        'vceqd v3, v4, v5\n',
+      );
+    });
+
+    test('vfcmge', () {
+      asm.vfcmge(V0, V1, V2, .s32);
+      asm.vfcmge(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vcges v0, v1, v2\n'
+        'vcged v3, v4, v5\n',
+      );
+    });
+
+    test('vfcmgt', () {
+      asm.vfcmgt(V0, V1, V2, .s32);
+      asm.vfcmgt(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vcgts v0, v1, v2\n'
+        'vcgtd v3, v4, v5\n',
+      );
+    });
+
+    test('vfmax', () {
+      asm.vfmax(V0, V1, V2, .s32);
+      asm.vfmax(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vmaxs v0, v1, v2\n'
+        'vmaxd v3, v4, v5\n',
+      );
+    });
+
+    test('vfmin', () {
+      asm.vfmin(V0, V1, V2, .s32);
+      asm.vfmin(V3, V4, V5, .s64);
+      expectDisassembly(
+        'vmins v0, v1, v2\n'
+        'vmind v3, v4, v5\n',
+      );
+    });
+
+    test('vfrecps', () {
+      asm.vfrecps(V0, V1, V2, .s32);
+      expectDisassembly('vrecpss v0, v1, v2\n');
+    });
+
+    test('vfrsqrts', () {
+      asm.vfrsqrts(V0, V1, V2, .s32);
+      expectDisassembly('vrsqrts v0, v1, v2\n');
+    });
+
+    test('vnot', () {
+      asm.vnot(V0, V1);
+      asm.vnot(V31, V31);
+      expectDisassembly(
+        'vnot v0, v1\n'
+        'vnot v31, v31\n',
+      );
+    });
+
+    test('vrev64', () {
+      asm.vrev64(V0, V1, .s32);
+      expectDisassembly('vrev64s v0, v1\n');
+      expectThrows(() {
+        asm.vrev64(V0, V1, .s64);
+      });
+    });
+
+    test('vabs', () {
+      asm.vabs(V0, V1, .s32);
+      expectDisassembly('vabsw v0, v1\n');
+    });
+
+    test('vneg', () {
+      asm.vneg(V0, V1, .s32);
+      expectDisassembly('vnegw v0, v1\n');
+    });
+
+    test('vfabs', () {
+      asm.vfabs(V0, V1, .s32);
+      asm.vfabs(V2, V3, .s64);
+      expectDisassembly(
+        'vabss v0, v1\n'
+        'vabsd v2, v3\n',
+      );
+    });
+
+    test('vfneg', () {
+      asm.vfneg(V0, V1, .s32);
+      asm.vfneg(V2, V3, .s64);
+      expectDisassembly(
+        'vnegs v0, v1\n'
+        'vnegd v2, v3\n',
+      );
+    });
+
+    test('vfsqrt', () {
+      asm.vfsqrt(V0, V1, .s32);
+      asm.vfsqrt(V2, V3, .s64);
+      expectDisassembly(
+        'vsqrts v0, v1\n'
+        'vsqrtd v2, v3\n',
+      );
+    });
+
+    test('vfrecpe', () {
+      asm.vfrecpe(V0, V1, .s32);
+      expectDisassembly('vrecpes v0, v1\n');
+    });
+
+    test('vfrsqrte', () {
+      asm.vfrsqrte(V0, V1, .s32);
+      expectDisassembly('vrsqrtes v0, v1\n');
+    });
+
+    test('vuminv', () {
+      asm.vuminv(V0, V1, .s32);
+      expectDisassembly('vuminv v0, v1\n');
+      expectThrows(() {
+        asm.vuminv(V0, V1, .s32, .s64);
+      });
+      expectThrows(() {
+        asm.vuminv(V0, V1, .s64);
+      });
+    });
+
+    test('vext', () {
+      asm.vext(V0, V1, V2, 4);
+      asm.vext(V3, V4, V5, 8);
+      asm.vext(V6, V7, V8, 12);
+      expectDisassembly(
+        'vext v0, v1, v2, #4\n'
+        'vext v3, v4, v5, #8\n'
+        'vext v6, v7, v8, #12\n',
+      );
+      expectThrows(() {
+        asm.vext(V0, V1, V2, 16);
+      });
+      expectThrows(() {
+        asm.vext(V0, V1, V2, -1);
+      });
+    });
+
+    test('vtbl1', () {
+      asm.vtbl1(V0, V1, V2);
+      asm.vtbl1(V31, V0, V31);
+      expectDisassembly(
+        'vtbl1 v0, v1, v2\n'
+        'vtbl1 v31, v0, v31\n',
+      );
+      expectThrows(() {
+        asm.vtbl1(V0, V1, V2, .s32);
+      });
+    });
+
+    test('vshl', () {
+      asm.vshl(V0, V1, 0, .s32);
+      asm.vshl(V2, V3, 5, .s32);
+      asm.vshl(V31, V0, 31, .s32);
+      expectDisassembly(
+        'vshls v0, v1, #0\n'
+        'vshls v2, v3, #5\n'
+        'vshls v31, v0, #31\n',
+      );
+      expectThrows(() {
+        asm.vshl(V0, V1, -1, .s32);
+      });
+      expectThrows(() {
+        asm.vshl(V0, V1, 32, .s32);
+      });
+    });
+
+    test('vsshr', () {
+      asm.vsshr(V0, V1, 1, .s32);
+      asm.vsshr(V2, V3, 5, .s32);
+      asm.vsshr(V31, V0, 31, .s32);
+      asm.vsshr(V4, V5, 32, .s32);
+      expectDisassembly(
+        'vsshrs v0, v1, #1\n'
+        'vsshrs v2, v3, #5\n'
+        'vsshrs v31, v0, #31\n'
+        'vsshrs v4, v5, #32\n',
+      );
+      expectThrows(() {
+        asm.vsshr(V0, V1, 0, .s32);
+      });
+      expectThrows(() {
+        asm.vsshr(V0, V1, 33, .s32);
+      });
+    });
+
+    test('vushr', () {
+      asm.vushr(V0, V1, 1, .s32);
+      asm.vushr(V2, V3, 5, .s32);
+      asm.vushr(V31, V0, 31, .s32);
+      asm.vushr(V4, V5, 32, .s32);
+      expectDisassembly(
+        'vushrs v0, v1, #1\n'
+        'vushrs v2, v3, #5\n'
+        'vushrs v31, v0, #31\n'
+        'vushrs v4, v5, #32\n',
+      );
+      expectThrows(() {
+        asm.vushr(V0, V1, 0, .s32);
+      });
+      expectThrows(() {
+        asm.vushr(V0, V1, 33, .s32);
       });
     });
 

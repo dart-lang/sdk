@@ -2706,20 +2706,27 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     }
   }
 
+  // Advanced SIMD copy.
+
   void smov(Register rd, VectorElement vn, [OperandSize sz = .s64]) {
     assert(sz.is32or64);
     assert(vn.sz.sizeInBytes < sz.sizeInBytes);
-    emit(
-      B10 |
-          B11 |
-          B13 |
-          B25 |
-          B26 |
-          B27 |
-          rd.encodingRd() |
-          vn.reg.encodingRn |
-          (vn.encodingImm5 << 16) |
-          (sz.is64 ? B30 : 0),
+    _emitAdvancedSIMDCopy(
+      B11 | B13,
+      rd.encodingRd(),
+      vn.reg.encodingRn,
+      vn.encodingImm5,
+      sz.is64,
+    );
+  }
+
+  void umov(Register rd, VectorElement vn) {
+    _emitAdvancedSIMDCopy(
+      B11 | B12 | B13,
+      rd.encodingRd(),
+      vn.reg.encodingRn,
+      vn.encodingImm5,
+      vn.sz.is64,
     );
   }
 
@@ -2728,34 +2735,84 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     switch (o) {
       case VectorElement():
         assert(sz == o.sz);
-        emit(
-          B10 |
-              B25 |
-              B26 |
-              B27 |
-              B29 |
-              B30 |
-              vd.reg.encodingRd |
-              o.reg.encodingRn |
-              (o.encodingImm4 << 11) |
-              (vd.encodingImm5 << 16),
+        _emitAdvancedSIMDCopy(
+          B29 | (o.encodingImm4 << 11),
+          vd.reg.encodingRd,
+          o.reg.encodingRn,
+          vd.encodingImm5,
+          true,
         );
       case Register():
-        emit(
-          B10 |
-              B11 |
-              B12 |
-              B25 |
-              B26 |
-              B27 |
-              B30 |
-              vd.reg.encodingRd |
-              o.encodingRn() |
-              (vd.encodingImm5 << 16),
+        _emitAdvancedSIMDCopy(
+          B11 | B12,
+          vd.reg.encodingRd,
+          o.encodingRn(),
+          vd.encodingImm5,
+          true,
         );
       default:
         throw 'Unexpected operand ${o.runtimeType}';
     }
+  }
+
+  void dup(
+    FPRegister vd,
+    Operand o, {
+    OperandSize? elemSz,
+    OperandSize vecSz = .simd128,
+  }) {
+    assert(vecSz.is64or128);
+    switch (o) {
+      case VectorElement():
+        assert(elemSz == null || elemSz == o.sz);
+        assert(vecSz.is128 || !o.sz.is64);
+        _emitAdvancedSIMDCopy(
+          0,
+          vd.encodingRd,
+          o.reg.encodingRn,
+          o.encodingImm5,
+          vecSz.is128,
+        );
+      case Register():
+        final sz = elemSz!;
+        assert(!sz.is128);
+        assert(vecSz.is128 || !sz.is64);
+        _emitAdvancedSIMDCopy(
+          B11,
+          vd.encodingRd,
+          o.encodingRn(),
+          1 << sz.log2sizeInBytes,
+          vecSz.is128,
+        );
+      default:
+        throw 'Unexpected operand ${o.runtimeType}';
+    }
+  }
+
+  void _emitAdvancedSIMDCopy(int opcode, int rd, int rn, int imm5, bool q) {
+    emit(
+      B10 | B25 | B26 | B27 | opcode | rd | rn | (imm5 << 16) | (q ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD three same.
+
+  void vand(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm, [
+    OperandSize sz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSame(B11 | B12, vd, vn, vm, sz);
+  }
+
+  void vbic(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm, [
+    OperandSize sz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSame(B11 | B12 | B22, vd, vn, vm, sz);
   }
 
   void vorr(
@@ -2767,8 +2824,342 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
     _emitAdvancedSIMDThreeSame(B11 | B12 | B23, vd, vn, vm, sz);
   }
 
+  void veor(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm, [
+    OperandSize sz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSame(B11 | B12 | B29, vd, vn, vm, sz);
+  }
+
   void vmov(FPRegister vd, FPRegister vn, [OperandSize sz = .simd128]) {
     vorr(vd, vn, vn, sz);
+  }
+
+  void vadd(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B15, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vsub(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B15 | B29, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vmul(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64);
+    _emitAdvancedSIMDThreeSameInt(B11 | B12 | B15, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vcmeq(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B11 | B15 | B29, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vcmgt(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B12 | B13, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vcmge(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B11 | B12 | B13, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vsmax(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64);
+    _emitAdvancedSIMDThreeSameInt(B13 | B14, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vsmin(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64);
+    _emitAdvancedSIMDThreeSameInt(B11 | B13 | B14, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vumaxp(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64);
+    _emitAdvancedSIMDThreeSameInt(B13 | B15 | B29, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vsshl(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B14, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vushl(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameInt(B14 | B29, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vfadd(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(B12 | B14 | B15, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vfsub(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B12 | B14 | B15 | B23,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfmul(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B11 | B12 | B14 | B15 | B29,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfdiv(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B11 | B12 | B13 | B14 | B15 | B29,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfcmeq(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(B13 | B14 | B15, vd, vn, vm, elemSz, vecSz);
+  }
+
+  void vfcmge(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B13 | B14 | B15 | B29,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfcmgt(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B13 | B14 | B15 | B23 | B29,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfmax(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B12 | B13 | B14 | B15,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfmin(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B12 | B13 | B14 | B15 | B23,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfrecps(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B11 | B12 | B13 | B14 | B15,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfrsqrts(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDThreeSameFP(
+      B11 | B12 | B13 | B14 | B15 | B23,
+      vd,
+      vn,
+      vm,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDThreeSameInt(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz,
+    OperandSize vecSz,
+  ) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    _emitAdvancedSIMDThreeSame(
+      opcode | (elemSz.log2sizeInBytes << 22),
+      vd,
+      vn,
+      vm,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDThreeSameFP(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    OperandSize elemSz,
+    OperandSize vecSz,
+  ) {
+    assert(elemSz.is32or64);
+    assert(vecSz.is128 || !elemSz.is64);
+    _emitAdvancedSIMDThreeSame(
+      opcode | (elemSz.is64 ? B22 : 0),
+      vd,
+      vn,
+      vm,
+      vecSz,
+    );
   }
 
   void _emitAdvancedSIMDThreeSame(
@@ -2789,6 +3180,325 @@ final class Arm64Assembler extends Assembler with Uint32OutputBuffer {
           vd.encodingRd |
           vn.encodingRn |
           vm.encodingRm |
+          (sz.is128 ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD two-register miscellaneous.
+
+  void vnot(FPRegister vd, FPRegister vn, [OperandSize sz = .simd128]) {
+    _emitAdvancedSIMDTwoRegMisc(B12 | B14 | B29, vd, vn, sz);
+  }
+
+  void vrev64(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64 && !elemSz.is128);
+    _emitAdvancedSIMDTwoRegMisc(elemSz.log2sizeInBytes << 22, vd, vn, vecSz);
+  }
+
+  void vabs(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    _emitAdvancedSIMDTwoRegMisc(
+      B12 | B13 | B15 | (elemSz.log2sizeInBytes << 22),
+      vd,
+      vn,
+      vecSz,
+    );
+  }
+
+  void vneg(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    _emitAdvancedSIMDTwoRegMisc(
+      B12 | B13 | B15 | B29 | (elemSz.log2sizeInBytes << 22),
+      vd,
+      vn,
+      vecSz,
+    );
+  }
+
+  void vfabs(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDTwoRegMiscFP(
+      B12 | B13 | B14 | B15 | B23,
+      vd,
+      vn,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfneg(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDTwoRegMiscFP(
+      B12 | B13 | B14 | B15 | B23 | B29,
+      vd,
+      vn,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfsqrt(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDTwoRegMiscFP(
+      B12 | B13 | B14 | B15 | B16 | B23 | B29,
+      vd,
+      vn,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfrecpe(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDTwoRegMiscFP(
+      B12 | B14 | B15 | B16 | B23,
+      vd,
+      vn,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void vfrsqrte(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    _emitAdvancedSIMDTwoRegMiscFP(
+      B12 | B14 | B15 | B16 | B23 | B29,
+      vd,
+      vn,
+      elemSz,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDTwoRegMiscFP(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz,
+    OperandSize vecSz,
+  ) {
+    assert(elemSz.is32or64);
+    assert(vecSz.is128 || !elemSz.is64);
+    _emitAdvancedSIMDTwoRegMisc(
+      opcode | (elemSz.is64 ? B22 : 0),
+      vd,
+      vn,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDTwoRegMisc(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize sz,
+  ) {
+    assert(sz.is64or128);
+    emit(
+      B11 |
+          B21 |
+          B25 |
+          B26 |
+          B27 |
+          opcode |
+          vd.encodingRd |
+          vn.encodingRn |
+          (sz.is128 ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD across lanes.
+
+  void vuminv(
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is64 && !elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is32);
+    _emitAdvancedSIMDAcrossLanes(
+      B13 | B15 | B16 | B29 | (elemSz.log2sizeInBytes << 22),
+      vd,
+      vn,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDAcrossLanes(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    OperandSize sz,
+  ) {
+    assert(sz.is64or128);
+    emit(
+      B11 |
+          B20 |
+          B21 |
+          B25 |
+          B26 |
+          B27 |
+          opcode |
+          vd.encodingRd |
+          vn.encodingRn |
+          (sz.is128 ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD extract.
+
+  void vext(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm,
+    int index, [
+    OperandSize sz = .simd128,
+  ]) {
+    assert(sz.is64or128);
+    assert(0 <= index && index < sz.sizeInBytes);
+    emit(
+      B25 |
+          B26 |
+          B27 |
+          B29 |
+          vd.encodingRd |
+          vn.encodingRn |
+          vm.encodingRm |
+          (index << 11) |
+          (sz.is128 ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD table lookup.
+
+  void vtbl1(
+    FPRegister vd,
+    FPRegister vn,
+    FPRegister vm, [
+    OperandSize sz = .simd128,
+  ]) {
+    assert(sz.is64or128);
+    emit(
+      B25 |
+          B26 |
+          B27 |
+          vd.encodingRd |
+          vn.encodingRn |
+          vm.encodingRm |
+          (sz.is128 ? B30 : 0),
+    );
+  }
+
+  // Advanced SIMD shift by immediate.
+
+  void vshl(
+    FPRegister vd,
+    FPRegister vn,
+    int shift,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    assert(0 <= shift && shift < elemSz.bitWidth);
+    _emitAdvancedSIMDShiftByImm(
+      B12 | B14,
+      vd,
+      vn,
+      elemSz.bitWidth + shift,
+      vecSz,
+    );
+  }
+
+  void vsshr(
+    FPRegister vd,
+    FPRegister vn,
+    int shift,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    assert(1 <= shift && shift <= elemSz.bitWidth);
+    _emitAdvancedSIMDShiftByImm(0, vd, vn, elemSz.bitWidth * 2 - shift, vecSz);
+  }
+
+  void vushr(
+    FPRegister vd,
+    FPRegister vn,
+    int shift,
+    OperandSize elemSz, [
+    OperandSize vecSz = .simd128,
+  ]) {
+    assert(!elemSz.is128);
+    assert(vecSz.is128 || !elemSz.is64);
+    assert(1 <= shift && shift <= elemSz.bitWidth);
+    _emitAdvancedSIMDShiftByImm(
+      B29,
+      vd,
+      vn,
+      elemSz.bitWidth * 2 - shift,
+      vecSz,
+    );
+  }
+
+  void _emitAdvancedSIMDShiftByImm(
+    int opcode,
+    FPRegister vd,
+    FPRegister vn,
+    int immhb,
+    OperandSize sz,
+  ) {
+    assert(sz.is64or128);
+    assert(0x08 <= immhb && immhb <= 0x7f);
+    emit(
+      B10 |
+          B24 |
+          B25 |
+          B26 |
+          B27 |
+          opcode |
+          (immhb << 16) |
+          vd.encodingRd |
+          vn.encodingRn |
           (sz.is128 ? B30 : 0),
     );
   }

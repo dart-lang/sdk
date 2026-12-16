@@ -492,6 +492,14 @@ static const RegisterSet kArgumentRegisterSet(
     CallingConventions::kArgumentRegisters,
     CallingConventions::kFpuArgumentRegisters);
 
+#if defined(DART_DYNAMIC_MODULES)
+// The slots in the frame of the first-level FFI callback trampoline that hold
+// the persistent handle to the FFI callback function and the entry point to
+// DLRT_DoInterpretedFfiCallback, in words relative to its frame pointer.
+static constexpr intptr_t kFfiCallbackFunctionHandleFromFp = -5;
+static constexpr intptr_t kFfiCallbackInterpretedRuntimeEntryFromFp = -6;
+#endif
+
 void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
   // RAX is volatile and not used for passing any arguments.
   COMPILE_ASSERT(!IsCalleeSavedRegister(RAX) && !IsArgumentRegister(RAX));
@@ -528,21 +536,28 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
   const intptr_t shared_stub_start = __ CodeSize();
 
   // Save THR, R12, R13 which are callee-saved. Push R10 to keep stack aligned.
+  // Then allocate two slots for the persistent handle to the FFI callback
+  // function and the entry point to DLRT_DoInterpretedFfiCallback, which are
+  // used by interpreted FFI callbacks.
   __ EnterFrame(0);
   __ pushq(THR);
   __ pushq(R12);
   __ pushq(R13);
   __ pushq(R10);
-  // 6 = return address, FP, THR, R12, R13, R10
-  COMPILE_ASSERT(6 == FfiCallbackMetadata::kNativeCallbackTrampolineStackDelta);
+  __ subq(RSP, Immediate(2 * target::kWordSize));
+  // 8 = return address, FP, THR, R12, R13, R10, function_handle,
+  //     DLRT_DoInterpretedFfiCallback entry point
+  COMPILE_ASSERT(8 == FfiCallbackMetadata::kNativeCallbackTrampolineStackDelta);
 
   // Load the thread, verify the callback ID and exit the safepoint.
   //
   // We exit the safepoint inside DLRT_GetFfiCallbackMetadata in order to save
   // code size of this shared stub.
   {
-    // Save all registers which might hold arguments.
-    __ PushRegistersAligned(kArgumentRegisterSet, 5 * target::kWordSize);
+    // Save all registers which might hold arguments, and reserve space for
+    // the CallbackMetadata.
+    const intptr_t extra_pushed = target::CallbackMetadata::InstanceSize();
+    __ PushRegistersAligned(kArgumentRegisterSet, extra_pushed);
     COMPILE_ASSERT(RAX != CallingConventions::kArg1Reg);
     __ movq(CallingConventions::kArg1Reg, RAX);
     __ movq(CallingConventions::kArg2Reg, RSP);
@@ -552,14 +567,33 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
     __ CallCFunction(RAX, /*restore_rsp=*/true);
     __ movq(THR, RAX);
 
-    __ movq(RAX, Address(RSP, 0 * target::kWordSize));  // entry_point
-    __ movq(TMP, Address(RSP, 1 * target::kWordSize));  // is_tail
-    __ movq(R12, Address(RSP, 2 * target::kWordSize));  // epilogue
-    __ movq(R13, Address(RSP, 3 * target::kWordSize));  // isolate
-    __ movq(R10, Address(RSP, 4 * target::kWordSize));  // isolate_group
+    __ movq(RAX, Address(RSP, target::CallbackMetadata::entry_point_offset()));
+    __ movq(TMP, Address(RSP, target::CallbackMetadata::type_offset()));
+    __ movq(R12, Address(RSP, target::CallbackMetadata::epilogue_offset()));
+#if defined(DART_DYNAMIC_MODULES)
+    // Store the function handle and runtime entry point in the allocated
+    // slots, using R10 as a temporary before it is loaded below.
+    COMPILE_ASSERT(!IsArgumentRegister(R10));
+    __ movq(R10,
+            Address(RSP, target::CallbackMetadata::function_handle_offset()));
+    __ movq(Address(RBP, kFfiCallbackFunctionHandleFromFp * target::kWordSize),
+            R10);
+    __ movq(
+        R10,
+        Address(RSP,
+                target::CallbackMetadata::interpreted_runtime_entry_offset()));
+    __ movq(Address(RBP, kFfiCallbackInterpretedRuntimeEntryFromFp *
+                             target::kWordSize),
+            R10);
+#endif
+    __ movq(R13,
+            Address(RSP, target::CallbackMetadata::caller_isolate_offset()));
+    __ movq(
+        R10,
+        Address(RSP, target::CallbackMetadata::caller_isolate_group_offset()));
 
     // Restore the arguments.
-    __ PopRegistersAligned(kArgumentRegisterSet, 5 * target::kWordSize);
+    __ PopRegistersAligned(kArgumentRegisterSet, extra_pushed);
 
     __ pushq(R10);  // save isolate_group
     __ pushq(R13);  // save isolate
@@ -588,6 +622,7 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
       __ CallCFunction(RAX, /*restore_rsp=*/true);  // dart_msan_unpoison_retval
     }
     __ PopRegistersAligned(return_registers, 0);
+    __ addq(RSP, Immediate(2 * target::kWordSize));
     __ popq(R10);
     __ popq(R13);
     __ popq(R12);
@@ -603,6 +638,7 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
     __ popq(CallingConventions::kArg3Reg);  // restore isolate_group
     __ movq(CallingConventions::kArg1Reg, THR);
     __ movq(RAX, R12);
+    __ addq(RSP, Immediate(2 * target::kWordSize));
     __ popq(R10);
     __ popq(R13);
     __ popq(R12);
@@ -629,7 +665,94 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
 }
 
 void StubCodeCompiler::GenerateInterpretedFfiCallbackTrampolineStub() {
-  __ Breakpoint();  // currently only used in ARM64 runtimes.
+#if defined(DART_DYNAMIC_MODULES)
+  __ EnterFrame(0);
+
+  // Current stack picture, with offsets in words from FP1, the frame pointer
+  // of the first-level trampoline:
+  //
+  //      ---------------- RSP/RBP
+  //  -10 FP1
+  //   -9 return address into first-level trampoline
+  //   -8 caller isolate, saved by first-level trampoline
+  //   -7 caller isolate group, saved by first-level trampoline
+  //   -6 DLRT_DoInterpretedFfiCallback entry point      \
+  //   -5 function_handle from CallbackMetadata          |
+  //   -4 R10, for alignment                             |
+  //   -3 R13 \                                          |
+  //   -2 R12 |  saved by first-level trampoline         | native stack delta
+  //   -1 THR /                                          |
+  //    0 FP of native caller                            |
+  //    1 return address into native caller              /
+  //    2 shadow space if any, then stack arguments
+
+  // Reserve space for the CallbackContext. The stack is aligned after
+  // EnterFrame, and stays aligned since the CallbackContext has an even
+  // number of words.
+  ASSERT(Utils::IsAligned(target::CallbackContext::InstanceSize(),
+                          OS::ActivationFrameAlignment()));
+  __ subq(RSP, Immediate(target::CallbackContext::InstanceSize()));
+
+  // Store the argument registers, indexed by register code.
+  for (intptr_t i = 0; i < CallingConventions::kNumArgRegs; ++i) {
+    const Register reg = CallingConventions::ArgumentRegisters[i];
+    ASSERT(reg < target::CallbackContext::kNumIntegerArguments);
+    __ movq(Address(RSP, target::CallbackContext::integer_arguments_offset() +
+                             reg * target::kWordSize),
+            reg);
+  }
+  for (intptr_t i = 0; i < CallingConventions::kNumFpuArgRegs; ++i) {
+    const XmmRegister reg = CallingConventions::FpuArgumentRegisters[i];
+    ASSERT(reg < target::CallbackContext::kNumDoubleArguments);
+    __ movsd(Address(RSP, target::CallbackContext::double_arguments_offset() +
+                              reg * target::kWordSize),
+             reg);
+  }
+  __ movq(Address(RSP, target::CallbackContext::return_struct_pointer_offset()),
+          CallingConventions::kPointerToReturnStructRegisterCall);
+
+  // RAX is neither callee-saved nor used for arguments, so use it to hold FP1.
+  COMPILE_ASSERT(!IsCalleeSavedRegister(RAX) && !IsArgumentRegister(RAX));
+  __ movq(RAX, Address(RBP, 0));
+
+  // The stack arguments of the native caller start after its return address
+  // and the shadow space.
+  __ leaq(TMP, Address(RAX, 2 * target::kWordSize +
+                                CallingConventions::kShadowSpaceBytes));
+  __ movq(Address(RSP, target::CallbackContext::sp_offset()), TMP);
+
+  // Call DLRT_DoInterpretedFfiCallback with the thread, the CallbackContext and
+  // the persistent handle to the FFI callback function as arguments.
+  __ movq(CallingConventions::kArg1Reg, THR);
+  __ movq(CallingConventions::kArg2Reg, RSP);
+  __ movq(CallingConventions::kArg3Reg,
+          Address(RAX, kFfiCallbackFunctionHandleFromFp * target::kWordSize));
+  __ movq(TMP, Address(RAX, kFfiCallbackInterpretedRuntimeEntryFromFp *
+                                target::kWordSize));
+  __ CallCFunction(TMP, /*restore_rsp=*/true);
+
+  // Set the result registers according to the values in the CallbackContext.
+  __ movq(CallingConventions::kReturnReg,
+          Address(RSP, target::CallbackContext::integer_arguments_offset() +
+                           CallingConventions::kReturnReg * target::kWordSize));
+  __ movq(CallingConventions::kSecondReturnReg,
+          Address(RSP, target::CallbackContext::integer_arguments_offset() +
+                           CallingConventions::kSecondReturnReg *
+                               target::kWordSize));
+  __ movsd(
+      CallingConventions::kReturnFpuReg,
+      Address(RSP, target::CallbackContext::double_arguments_offset() +
+                       CallingConventions::kReturnFpuReg * target::kWordSize));
+  __ movsd(CallingConventions::kSecondReturnFpuReg,
+           Address(RSP, target::CallbackContext::double_arguments_offset() +
+                            CallingConventions::kSecondReturnFpuReg *
+                                target::kWordSize));
+
+  __ LeaveFrame();
+  __ ret();
+#else
+  __ Breakpoint();  // Only used when dynamic modules are enabled.
+#endif
 }
 
 void StubCodeCompiler::GenerateDispatchTableNullErrorStub() {

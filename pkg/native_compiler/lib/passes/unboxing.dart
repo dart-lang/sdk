@@ -57,8 +57,8 @@ final class Unboxing extends Pass {
       Box() ||
       IndexCheck() ||
       LoadExternalField() ||
-      LoadExternalArrayElement() ||
-      SimdOp() => true,
+      LoadExternalArrayElement() => true,
+      SimdOp() => instr.op.inputTypes[inputIndex] is! BoolType,
       LoadArrayElement() => inputIndex == 1,
       StoreArrayElement() =>
         inputIndex == 1 ||
@@ -88,8 +88,8 @@ final class Unboxing extends Pass {
       UnaryIntOp() ||
       BinaryDoubleOp() ||
       Unbox() ||
-      IndexCheck() ||
-      SimdOp() => true,
+      IndexCheck() => true,
+      SimdOp() => instr.type is! BoolType,
       UnaryDoubleOp() => instr.type is! BoolType,
       LoadArrayElement() =>
         instr.kind != .fixedLengthList && instr.kind != .record,

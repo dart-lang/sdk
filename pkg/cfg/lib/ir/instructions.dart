@@ -12,6 +12,7 @@ import 'package:cfg/ir/flow_graph.dart';
 import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/local_variable.dart';
 import 'package:cfg/ir/loops.dart';
+import 'package:cfg/ir/simd_operations.dart';
 import 'package:cfg/ir/source_position.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/ir/use_lists.dart';
@@ -2492,56 +2493,50 @@ final class UnboxSimd extends Unbox {
   R accept<R>(InstructionVisitor<R> v) => v.visitUnboxSimd(this);
 }
 
-enum SimdOpcode(final String name) {
-  float32x4Factory('Float32x4 factory'),
-  float64x2Factory('Float64x2 factory'),
-  int32x4Factory('Int32x4 factory'),
-  float32x4GetX('Float32x4.x'),
-  float32x4GetY('Float32x4.y'),
-  float32x4GetZ('Float32x4.z'),
-  float32x4GetW('Float32x4.w'),
-  float64x2GetX('Float64x2.x'),
-  float64x2GetY('Float64x2.y'),
-  int32x4GetX('Int32x4.x'),
-  int32x4GetY('Int32x4.y'),
-  int32x4GetZ('Int32x4.z'),
-  int32x4GetW('Int32x4.w');
-
-  int get inputCount => switch (this) {
-    float32x4GetX ||
-    float32x4GetY ||
-    float32x4GetZ ||
-    float32x4GetW ||
-    float64x2GetX ||
-    float64x2GetY ||
-    int32x4GetX ||
-    int32x4GetY ||
-    int32x4GetZ ||
-    int32x4GetW => 1,
-    float64x2Factory => 2,
-    float32x4Factory || int32x4Factory => 4,
-  };
-
-  CType get resultType => switch (this) {
-    float32x4Factory => const Float32x4Type(),
-    float64x2Factory => const Float64x2Type(),
-    int32x4Factory => const Int32x4Type(),
-    float32x4GetX ||
-    float32x4GetY ||
-    float32x4GetZ ||
-    float32x4GetW ||
-    float64x2GetX ||
-    float64x2GetY => const DoubleType(),
-    int32x4GetX || int32x4GetY || int32x4GetZ || int32x4GetW => const IntType(),
-  };
-}
-
+/// Operation involving Dart SIMD vector values.
+///
+/// Inputs correspond to [SimdOpcode.inputTypes] in order (with the receiver as
+/// input 0 for instance operations). [SimdOp] never throws and assumes any
+/// range checks required by the Dart API (such as checking shuffle masks are
+/// in `0..255`) have already been performed.
 final class SimdOp extends Definition
     with NoThrow, Pure, Idempotent, BackendInstruction {
-  SimdOpcode op;
+  final SimdOpcode op;
 
   SimdOp(super.graph, super.sourcePosition, this.op)
     : super(inputCount: op.inputCount);
+
+  /// Returns the constant shuffle mask in `0..255` if this is a shuffle
+  /// operation with an in-range integer constant mask, or `null` otherwise.
+  int? get constantShuffleMask {
+    final maskIndex = switch (op) {
+      .float32x4Shuffle || .int32x4Shuffle => 1,
+      .float32x4ShuffleMix || .int32x4ShuffleMix => 2,
+      _ => -1,
+    };
+    if (maskIndex < 0) return null;
+    final mask = inputDefAt(maskIndex);
+    if (mask is Constant &&
+        mask.value.isInt &&
+        0 <= mask.value.intValue &&
+        mask.value.intValue <= 255) {
+      return mask.value.intValue;
+    }
+    return null;
+  }
+
+  /// Returns the constant shift count masked to `0..31` if this is an `Int32x4`
+  /// shift operation with an integer constant shift amount, or `null` otherwise.
+  int? get constantShiftCount {
+    if (op != .int32x4Shl && op != .int32x4ShrS && op != .int32x4ShrU) {
+      return null;
+    }
+    final shift = inputDefAt(1);
+    if (shift is Constant && shift.value.isInt) {
+      return shift.value.intValue & 31;
+    }
+    return null;
+  }
 
   @override
   CType get type => op.resultType;

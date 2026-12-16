@@ -5,6 +5,8 @@
 #include <setjmp.h>  // NOLINT
 #include <stdlib.h>
 
+#include <cmath>
+
 #include "vm/globals.h"
 #if defined(TARGET_ARCH_ARM64)
 
@@ -1927,7 +1929,7 @@ void Simulator::DoRedirectedFfiCallback(Thread* thread,
   // DLRT_DoInterpretedFfiCallback directly.
   if (FfiCallbackMetadata::IsInterpretedTrampolineEntryPoint(
           metadata->entry_point)) {
-#if defined(DART_DYNAMIC_MODULES) && defined(HOST_ARCH_ARM64)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
     auto* const function_handle =
         reinterpret_cast<PersistentHandle*>(metadata->function_handle);
     DLRT_DoInterpretedFfiCallback(thread, ctxt, function_handle);
@@ -3250,6 +3252,29 @@ void Simulator::DecodeSIMDCopy(Instr* instr) {
       // Format(instr, "vmovrd 'rd, 'vn'idx5");
       set_register(instr, rd, get_vregisterd(vn, idx5), R31IsZR);
     }
+  } else if ((op == 0) && (imm4 == 5)) {
+    int64_t val = 0;
+    if (element_bytes == 1) {
+      const uint32_t word =
+          static_cast<uint32_t>(get_vregisters(vn, idx5 >> 2));
+      val = static_cast<int8_t>((word >> ((idx5 & 3) * 8)) & 0xff);
+    } else if (element_bytes == 2) {
+      const uint32_t word =
+          static_cast<uint32_t>(get_vregisters(vn, idx5 >> 1));
+      val = static_cast<int16_t>((word >> ((idx5 & 1) * 16)) & 0xffff);
+    } else if ((element_bytes == 4) && (Q == 1)) {
+      val = get_vregisters(vn, idx5);
+    } else {
+      UnimplementedInstruction(instr);
+      return;
+    }
+    if (Q == 0) {
+      // Format(instr, "smovrs 'rd, 'vn'idx5");
+      set_wregister(rd, static_cast<int32_t>(val), R31IsZR);
+    } else {
+      // Format(instr, "smovrd 'rd, 'vn'idx5");
+      set_register(instr, rd, val, R31IsZR);
+    }
   } else if ((Q == 1) && (op == 0) && (imm4 == 0)) {
     // Format(instr, "vdup'csz 'vd, 'vn'idx5");
     if (element_bytes == 4) {
@@ -3343,6 +3368,20 @@ static double vmaxd(double f1, double f2) {
     return signbit(f1) ? f2 : f1;
   }
   return f1 < f2 ? f2 : f1;
+}
+
+static float arm_recip_step(float op1, float op2) {
+  if ((isinf(op1) && op2 == 0.0f) || (op1 == 0.0f && isinf(op2))) {
+    return 2.0f;
+  }
+  return fmaf(-op1, op2, 2.0f);
+}
+
+static float arm_reciprocal_sqrt_step(float op1, float op2) {
+  if ((isinf(op1) && op2 == 0.0f) || (op1 == 0.0f && isinf(op2))) {
+    return 1.5f;
+  }
+  return fmaf(-op1, op2, 3.0f) / 2.0f;
 }
 
 void Simulator::DecodeSIMDThreeSame(Instr* instr) {
@@ -3463,10 +3502,11 @@ void Simulator::DecodeSIMDThreeSame(Instr* instr) {
       } else if ((U == 0) && (opcode == 0x1f)) {
         if (instr->Bit(23) == 0) {
           // Format(instr, "vrecps'vsz 'vd, 'vn, 'vm");
-          res = bit_cast<int32_t, float>(2.0 - (vn_flt * vm_flt));
+          res = bit_cast<int32_t, float>(arm_recip_step(vn_flt, vm_flt));
         } else {
           // Format(instr, "vrsqrt'vsz 'vd, 'vn, 'vm");
-          res = bit_cast<int32_t, float>((3.0 - vn_flt * vm_flt) / 2.0);
+          res = bit_cast<int32_t, float>(
+              arm_reciprocal_sqrt_step(vn_flt, vm_flt));
         }
       } else {
         UnimplementedInstruction(instr);
@@ -3558,12 +3598,15 @@ void Simulator::DecodeSIMDThreeSame(Instr* instr) {
 
 static float arm_reciprocal_sqrt_estimate(float a) {
   // From the ARM Architecture Reference Manual A2-87.
-  if (isinf(a) || (fabs(a) >= exp2f(126)))
-    return 0.0;
-  else if (a == 0.0)
-    return kPosInfinity;
-  else if (isnan(a))
+  if (a < 0.0f) {
+    return std::numeric_limits<float>::quiet_NaN();
+  } else if (isinf(a)) {
+    return 0.0f;
+  } else if (a == 0.0f) {
+    return signbit(a) ? kNegInfinity : kPosInfinity;
+  } else if (isnan(a)) {
     return a;
+  }
 
   uint32_t a_bits = bit_cast<uint32_t, float>(a);
   uint64_t scaled;
@@ -3612,12 +3655,13 @@ static float arm_reciprocal_sqrt_estimate(float a) {
 
 static float arm_recip_estimate(float a) {
   // From the ARM Architecture Reference Manual A2-85.
-  if (isinf(a) || (fabs(a) >= exp2f(126)))
-    return 0.0;
-  else if (a == 0.0)
-    return kPosInfinity;
-  else if (isnan(a))
+  if (isinf(a) || (fabs(a) >= exp2f(126))) {
+    return signbit(a) ? -0.0f : 0.0f;
+  } else if (a == 0.0f) {
+    return signbit(a) ? kNegInfinity : kPosInfinity;
+  } else if (isnan(a)) {
     return a;
+  }
 
   uint32_t a_bits = bit_cast<uint32_t, float>(a);
   // scaled = '0011 1111 1110' : a<22:0> : Zeros(29)
@@ -3828,6 +3872,30 @@ void Simulator::DecodeDPSimd1(Instr* instr) {
     for (int i = 0; i < 4; i++) {
       const int64_t v = get_vregisters(vn, i);
       set_vregisters(vd, i, static_cast<int32_t>(v >> shift));
+    }
+    return;
+  }
+
+  // USHR Vd.4S, Vn.4S, #shift — unsigned (logical) shift right of word lanes.
+  if ((instr->InstructionBits() & 0xFFE0FC00) == 0x6F200400) {
+    const VRegister vd = instr->VdField();
+    const VRegister vn = instr->VnField();
+    const int shift = 64 - instr->Bits(16, 7);
+    for (int i = 0; i < 4; i++) {
+      const uint64_t v = static_cast<uint32_t>(get_vregisters(vn, i));
+      set_vregisters(vd, i, static_cast<int32_t>(v >> shift));
+    }
+    return;
+  }
+
+  // SHL Vd.4S, Vn.4S, #shift — shift left of word lanes.
+  if ((instr->InstructionBits() & 0xFFE0FC00) == 0x4F205400) {
+    const VRegister vd = instr->VdField();
+    const VRegister vn = instr->VnField();
+    const int shift = instr->Bits(16, 7) - 32;
+    for (int i = 0; i < 4; i++) {
+      const uint32_t v = static_cast<uint32_t>(get_vregisters(vn, i));
+      set_vregisters(vd, i, static_cast<int32_t>(v << shift));
     }
     return;
   }

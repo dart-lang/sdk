@@ -14,6 +14,8 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/extensions.dart';
+import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
+import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_provider.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
@@ -96,6 +98,9 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   late final bool _inPackagePublicApi =
       _workspacePackage != null &&
       _workspacePackage.sourceIsInPublicApi(_currentLibrary.source);
+
+  late final InheritanceManager3 _inheritanceManager =
+      _currentLibrary.internal.inheritanceManager;
 
   /// Whether we are currently in a primary constructor declaration.
   bool _inPrimaryConstructorDeclaration = false;
@@ -264,6 +269,10 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         nameToken: node.namePart.typeName,
       );
       _checkForInvalidSealedSuperclass(node);
+      _checkWithClauseForNonVirtualOverrides(
+        node.declaredFragment!,
+        node.withClause,
+      );
       super.visitClassDeclaration2(node);
     } finally {
       _enclosingClass = null;
@@ -274,9 +283,13 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitClassTypeAlias2(ClassTypeAlias2 node) {
+  void visitClassTypeAlias2(covariant ClassTypeAlias2Impl node) {
     _immutableVerifier.checkDeclaration(node, nameToken: node.name);
     _checkForInvalidSealedSuperclass(node);
+    _checkWithClauseForNonVirtualOverrides(
+      node.declaredFragment!,
+      node.withClause,
+    );
     _deprecatedFunctionalityVerifier.classTypeAlias(node);
     _elementUsageFrontierDetector.pushElement(node.declaredFragment!.element);
 
@@ -361,11 +374,15 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitEnumDeclaration2(EnumDeclaration2 node) {
+  void visitEnumDeclaration2(covariant EnumDeclaration2Impl node) {
     _elementUsageFrontierDetector.pushElement(node.declaredFragment!.element);
     _deprecatedFunctionalityVerifier.enumDeclaration(node);
 
     try {
+      _checkWithClauseForNonVirtualOverrides(
+        node.declaredFragment!,
+        node.withClause,
+      );
       super.visitEnumDeclaration2(node);
     } finally {
       _elementUsageFrontierDetector.popElement();
@@ -441,36 +458,20 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         }
 
         var element = field.declaredFragment!.element;
+        if (element.isStatic) {
+          continue;
+        }
         var enclosingElement = element.enclosingElement;
         if (enclosingElement is! InterfaceElement) {
           continue;
         }
 
-        ExecutableElement? overriddenElement;
-        if (element
-            case PropertyAccessorElement(name: var name?) ||
-                FieldElement(name: var name?)) {
-          var nameObj = Name(_currentLibrary.uri, name);
-          overriddenElement =
-              enclosingElement.getInheritedConcreteMember(nameObj) ??
-              enclosingElement.getInheritedConcreteMember(nameObj.forSetter);
-        }
-
-        if (overriddenElement != null &&
-            _hasNonVirtualAnnotation(overriddenElement)) {
-          // Overridden members are always inside classes or mixins, which are
-          // always named, so we can safely assume
-          // `overriddenElement.enclosingElement3.name` is non-`null`.
-          _diagnosticReporter.report(
-            diag.invalidOverrideOfNonVirtualMember
-                .withArguments(
-                  memberName: field.name.lexeme,
-                  definingClass:
-                      overriddenElement.enclosingElement!.displayName,
-                )
-                .at(field.name),
-          );
-        }
+        _checkOverriddenNonVirtualField(
+          element,
+          enclosingElement: enclosingElement,
+          memberName: field.name.lexeme,
+          errorEntity: field.name,
+        );
       }
     } finally {
       _elementUsageFrontierDetector.popElement();
@@ -727,6 +728,26 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     _inPrimaryConstructorDeclaration = true;
     _checkStrictInferenceInParameters(node.formalParameters);
     _deprecatedFunctionalityVerifier.primaryConstructorDeclaration(node);
+    for (var parameter in node.formalParameters.allFormalParameters) {
+      var element = parameter.declaredFragment?.element;
+      if (element is! FieldFormalParameterElement || !element.isDeclaring) {
+        continue;
+      }
+      var field = element.field;
+      var name = parameter.name;
+      if (field == null || name == null) {
+        continue;
+      }
+      var enclosingElement = field.enclosingElement;
+      if (enclosingElement is InterfaceElement) {
+        _checkOverriddenNonVirtualField(
+          field,
+          enclosingElement: enclosingElement,
+          memberName: name.lexeme,
+          errorEntity: name,
+        );
+      }
+    }
     super.visitPrimaryConstructorDeclaration(node);
     _inPrimaryConstructorDeclaration = false;
   }
@@ -1537,6 +1558,57 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
   }
 
+  void _checkOverriddenNonVirtualField(
+    FieldElement field, {
+    required InterfaceElement enclosingElement,
+    required String memberName,
+    required SyntacticEntity errorEntity,
+  }) {
+    if (field.isStatic) {
+      return;
+    }
+    var overriddenElement = switch (field.getter) {
+      var getter? => _findOverriddenNonVirtualMember(
+        getter,
+        enclosingElement: enclosingElement,
+      ),
+      null => null,
+    };
+    overriddenElement ??= switch (field.setter) {
+      var setter? => _findOverriddenNonVirtualMember(
+        setter,
+        enclosingElement: enclosingElement,
+      ),
+      null => null,
+    };
+    if (overriddenElement != null) {
+      _reportInvalidOverrideOfNonVirtualMember(
+        memberName: memberName,
+        overriddenElement: overriddenElement,
+        errorEntity: errorEntity,
+      );
+    }
+  }
+
+  void _checkOverriddenNonVirtualMember(
+    ExecutableElement element, {
+    required InterfaceElement enclosingElement,
+    required String memberName,
+    required SyntacticEntity errorEntity,
+  }) {
+    var overriddenElement = _findOverriddenNonVirtualMember(
+      element,
+      enclosingElement: enclosingElement,
+    );
+    if (overriddenElement != null) {
+      _reportInvalidOverrideOfNonVirtualMember(
+        memberName: memberName,
+        overriddenElement: overriddenElement,
+        errorEntity: errorEntity,
+      );
+    }
+  }
+
   /// In "strict-inference" mode, checks that the type of each of parameter in
   /// [parameterList] is specified.
   ///
@@ -1626,6 +1698,109 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
   }
 
+  /// Checks whether any mixin in [withClause] overrides a `@nonVirtual` member
+  /// inherited from an earlier superclass or mixin of [fragment].
+  void _checkWithClauseForNonVirtualOverrides(
+    InterfaceFragmentImpl fragment,
+    WithClause? withClause,
+  ) {
+    if (withClause == null) {
+      return;
+    }
+
+    var element = fragment.element;
+    var mixinIndex = fragment.withClauseMixinStartIndex;
+    for (var mixinNode in withClause.mixinTypes) {
+      var mixinType = mixinNode.type;
+      if (mixinType is! InterfaceTypeImpl || !mixinType.isValidSuperinterface) {
+        continue;
+      }
+
+      var currentMixinIndex = mixinIndex++;
+      var mixinElement = mixinType.element;
+      var reported = <(String, Element?)>{};
+
+      void checkMember(ExecutableElement member) {
+        if (member.isStatic || member.isAbstract) {
+          return;
+        }
+        var memberName = member.name;
+        if (memberName == null) {
+          return;
+        }
+        var overriddenElement = _findOverriddenNonVirtualMember(
+          member,
+          enclosingElement: element,
+          forMixinIndex: currentMixinIndex,
+        );
+        if (overriddenElement == null) {
+          return;
+        }
+        if (!reported.add((memberName, overriddenElement.enclosingElement))) {
+          return;
+        }
+        _reportInvalidOverrideOfNonVirtualMember(
+          memberName: memberName,
+          overriddenElement: overriddenElement,
+          errorEntity: mixinNode,
+        );
+      }
+
+      void checkMixin(
+        InterfaceElement currentMixin,
+        Set<InterfaceElement> visited,
+      ) {
+        if (!visited.add(currentMixin)) {
+          return;
+        }
+        currentMixin.methods.forEach(checkMember);
+        currentMixin.getters.forEach(checkMember);
+        currentMixin.setters.forEach(checkMember);
+        for (var nestedMixin in currentMixin.mixins) {
+          checkMixin(nestedMixin.element, visited);
+        }
+      }
+
+      checkMixin(mixinElement, {});
+    }
+  }
+
+  /// Finds a concrete member with the same kind and name as concrete
+  /// [element] in [enclosingElement]'s superclass chain that is annotated with
+  /// `@nonVirtual`, or `null` if none exists.
+  ///
+  /// When [forMixinIndex] is non-negative for [enclosingElement], only mixins
+  /// before index [forMixinIndex] in `enclosingElement.mixins` are considered.
+  ExecutableElement? _findOverriddenNonVirtualMember(
+    ExecutableElement element, {
+    required InterfaceElement enclosingElement,
+    int forMixinIndex = -1,
+  }) {
+    if (element.isStatic || element.isAbstract) {
+      return null;
+    }
+
+    var name = Name.forElement(element);
+    if (name == null) {
+      return null;
+    }
+
+    var overriddenMembers = _inheritanceManager
+        .getConcreteMembersInSuperclassChain(
+          enclosingElement,
+          name,
+          forMixinIndex: forMixinIndex,
+        );
+    for (var member in overriddenMembers) {
+      if (member != element &&
+          member.kind == element.kind &&
+          _hasNonVirtualAnnotation(member)) {
+        return member;
+      }
+    }
+    return null;
+  }
+
   /// Return subexpressions that are marked `@doNotStore`, as a map so that
   /// corresponding elements can be used in the diagnostic message.
   Map<Expression, Element> _getSubExpressionsMarkedDoNotStore(
@@ -1708,6 +1883,24 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     return _workspacePackage.contains(library.firstFragment.source);
   }
 
+  void _reportInvalidOverrideOfNonVirtualMember({
+    required String memberName,
+    required ExecutableElement overriddenElement,
+    required SyntacticEntity errorEntity,
+  }) {
+    // Overridden members are always inside classes or mixins, which are always
+    // named, so we can safely assume `overriddenElement.enclosingElement` has
+    // a non-empty `displayName`.
+    _diagnosticReporter.report(
+      diag.invalidOverrideOfNonVirtualMember
+          .withArguments(
+            memberName: memberName,
+            definingClass: overriddenElement.enclosingElement!.displayName,
+          )
+          .at(errorEntity),
+    );
+  }
+
   void _visitMethodDeclaration(
     MethodDeclarationV1OriginImpl node,
     void Function() visitSuper,
@@ -1752,22 +1945,12 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         );
       }
 
-      var overriddenElement = enclosingElement is InterfaceElement
-          ? enclosingElement.getInheritedConcreteMember(name)
-          : null;
-
-      if (overriddenElement != null &&
-          _hasNonVirtualAnnotation(overriddenElement)) {
-        // Overridden members are always inside classes or mixins, which are
-        // always named, so we can safely assume
-        // `overriddenElement.enclosingElement3.name` is non-`null`.
-        _diagnosticReporter.report(
-          diag.invalidOverrideOfNonVirtualMember
-              .withArguments(
-                memberName: nameToken.lexeme,
-                definingClass: overriddenElement.enclosingElement!.displayName,
-              )
-              .at(nameToken),
+      if (!element.isStatic && enclosingElement is InterfaceElement) {
+        _checkOverriddenNonVirtualMember(
+          element,
+          enclosingElement: enclosingElement,
+          memberName: nameToken.lexeme,
+          errorEntity: nameToken,
         );
       }
 

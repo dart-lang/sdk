@@ -583,7 +583,7 @@ void FfiCallbackMetadata::DeleteCallback(Trampoline trampoline,
 }
 
 bool FfiCallbackMetadata::IsInterpretedTrampolineEntryPoint(uword entry_point) {
-#if defined(DART_DYNAMIC_MODULES) && defined(HOST_ARCH_ARM64)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
   return entry_point ==
          StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
 #else
@@ -592,11 +592,18 @@ bool FfiCallbackMetadata::IsInterpretedTrampolineEntryPoint(uword entry_point) {
 }
 
 uword FfiCallbackMetadata::GetEntryPoint(Zone* zone, const Function& function) {
-#if defined(DART_DYNAMIC_MODULES) && defined(HOST_ARCH_ARM64)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
   // If the FFI callback trampoline has already been compiled, then defer to it.
-  if (!function.HasCode() &&
-      Function::Handle(zone, function.FfiCallbackTarget()).IsInterpreted()) {
-    return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
+  if (!function.HasCode()) {
+    // In the AOT runtime, trampolines created at run time cannot be compiled.
+    if (FLAG_precompiled_mode) {
+      return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
+    }
+    // Callbacks of closures and async callbacks have no static target.
+    const auto& target = Function::Handle(zone, function.FfiCallbackTarget());
+    if (!target.IsNull() && target.IsInterpreted()) {
+      return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
+    }
   }
 #endif
   const auto& code =
@@ -682,7 +689,7 @@ FfiCallbackMetadata::Trampoline FfiCallbackMetadata::CreateSyncFfiCallbackImpl(
 
   PersistentHandle* function_handle = nullptr;
   const uword target_entry_point = GetEntryPoint(zone, function);
-#if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
   if (IsInterpretedTrampolineEntryPoint(target_entry_point)) {
     auto* const handle_isolate_group =
         isolate != nullptr ? isolate->group() : isolate_group;
@@ -704,7 +711,7 @@ FfiCallbackMetadata::Trampoline FfiCallbackMetadata::CreateAsyncFfiCallback(
   IsolateGroup* const isolate_group = nullptr;
   PersistentHandle* function_handle = nullptr;
   const uword target_entry_point = GetEntryPoint(zone, send_function);
-#if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
   if (IsInterpretedTrampolineEntryPoint(target_entry_point)) {
     auto* const handle_isolate_group =
         isolate != nullptr ? isolate->group() : isolate_group;

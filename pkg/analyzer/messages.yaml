@@ -29427,8 +29427,10 @@ WarningCode:
     documentation: |-
       #### Description
 
-      The analyzer produces this diagnostic when a member of a class, mixin, or
-      enum overrides a member that has the `@nonVirtual` annotation on it.
+      The analyzer produces this diagnostic when a concrete instance member of
+      a class or enum, or a concrete member of a mixin applied in a `with`
+      clause, overrides a concrete member in the superclass chain that has the
+      `@nonVirtual` annotation on it.
 
       #### Example
 

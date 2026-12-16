@@ -419,6 +419,16 @@ struct simd128_value_t {
 #error Unknown architecture.
 #endif
 
+// Determine whether FFI callbacks of interpreted code can use the interpreted
+// FFI callback trampoline at run time. The host and target must match, as the
+// trampoline runs natively. Stubs for it are still generated for other hosts,
+// such as by gen_snapshot when cross-compiling.
+#if defined(DART_DYNAMIC_MODULES) &&                                           \
+    ((defined(HOST_ARCH_ARM64) && defined(TARGET_ARCH_ARM64)) ||               \
+     (defined(HOST_ARCH_X64) && defined(TARGET_ARCH_X64)))
+#define DART_INTERPRETED_FFI_CALLBACKS 1
+#endif
+
 #if !defined(DART_TARGET_OS_ANDROID) && !defined(DART_TARGET_OS_FUCHSIA) &&    \
     !defined(DART_TARGET_OS_MACOS_IOS) && !defined(DART_TARGET_OS_LINUX) &&    \
     !defined(DART_TARGET_OS_MACOS) && !defined(DART_TARGET_OS_WINDOWS)
