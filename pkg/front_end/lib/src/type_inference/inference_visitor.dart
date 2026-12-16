@@ -3338,10 +3338,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       pattern: pattern,
       expression: iterable,
       dispatchBody: inferBody,
-      variables: {
-        for (InternalPatternVariable variable in pattern.patternVariables)
-          variable.name: variable,
-      },
+      variables: _firstPatternVariablesByName(pattern),
     );
     DartType matchedValueType = result.elementType.unwrapTypeView();
     if (result.patternForInExpressionIsNotIterableError != null) {
@@ -4002,11 +3999,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           node.patternGuard.guard,
           node.then,
           node.otherwise,
-          {
-            for (InternalPatternVariable variable
-                in node.patternGuard.pattern.patternVariables)
-              variable.name: variable,
-          },
+          _firstPatternVariablesByName(node.patternGuard.pattern),
         );
 
     DartType matchedValueType = analysisResult.matchedExpressionType
@@ -4921,11 +4914,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           node: node,
           expression: node.expression,
           pattern: node.patternGuard.pattern,
-          variables: {
-            for (InternalPatternVariable variable
-                in node.patternGuard.pattern.patternVariables)
-              variable.name: variable,
-          },
+          variables: _firstPatternVariablesByName(node.patternGuard.pattern),
           guard: node.patternGuard.guard,
           ifTrue: node.then,
           ifFalse: node.otherwise,
@@ -5049,11 +5038,9 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           patternVariableDeclaration.pattern,
           patternVariableDeclaration.initializer,
           isFinal: patternVariableDeclaration.isFinal,
-          variables: {
-            for (InternalPatternVariable variable
-                in patternVariableDeclaration.pattern.patternVariables)
-              variable.name: variable,
-          },
+          variables: _firstPatternVariablesByName(
+            patternVariableDeclaration.pattern,
+          ),
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 
@@ -10487,10 +10474,11 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           }
         }
 
-        Map<String, DartType> inferredVariableTypes = {
-          for (Variable variable in pattern.declaredVariables)
-            variable.cosmeticName!: variable.type,
-        };
+        Map<String, DartType> inferredVariableTypes = _firstByName(
+          pattern.declaredVariables,
+          (variable) => variable.cosmeticName!,
+          (variable) => variable.type,
+        );
         if (headIndex == 0) {
           for (VariableDeclaration jointVariableDeclaration
               in switchCase.jointVariableDeclarations) {
@@ -10822,11 +10810,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           node.pattern,
           node.initializer,
           isFinal: node.isFinal,
-          variables: {
-            for (InternalPatternVariable variable
-                in node.pattern.patternVariables)
-              variable.name: variable,
-          },
+          variables: _firstPatternVariablesByName(node.pattern),
         );
     DartType matchedValueType = analysisResult.initializerType.unwrapTypeView();
 
@@ -11796,10 +11780,9 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         );
 
     InternalPattern pattern = switchExpressionCase.patternGuard.pattern;
-    Map<String, InternalVariable> variables = {
-      for (InternalPatternVariable patternVariable in pattern.patternVariables)
-        patternVariable.name: patternVariable,
-    };
+    Map<String, InternalVariable> variables = _firstPatternVariablesByName(
+      pattern,
+    );
     return new SwitchExpressionMemberInfo(
       head: new CaseHeadInfo(
         pattern: pattern,
@@ -11847,23 +11830,30 @@ class InferenceVisitorImpl extends InferenceVisitorBase
               new CaseHeadInfo(
                 pattern: patternGuard.pattern,
                 guard: patternGuard.guard,
-                variables: {
-                  for (InternalPatternVariable variable
-                      in patternGuard.pattern.patternVariables)
-                    variable.name: variable,
-                },
+                variables: _firstPatternVariablesByName(patternGuard.pattern),
               ),
             if (case_.isDefault) new CaseDefaultInfo(),
           ],
           body: [case_.body],
-          variables: {
-            for (InternalVariable jointVariable in case_.jointVariables)
-              jointVariable.cosmeticName!: jointVariable,
-          },
+          variables: _firstByName(
+            case_.jointVariables,
+            (variable) => variable.name,
+            (variable) => variable,
+          ),
           hasLabels: case_.hasLabel,
         );
     }
   }
+
+  /// Returns the pattern variables declared by [pattern], by name, keeping
+  /// the first of any variables with the same name (see [_firstByName]).
+  Map<String, InternalVariable> _firstPatternVariablesByName(
+    InternalPattern pattern,
+  ) => _firstByName(
+    pattern.patternVariables,
+    (variable) => variable.name,
+    (variable) => variable,
+  );
 
   @override
   void handleCaseHead(
@@ -12356,14 +12346,16 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     Pattern right = popRewrite() as Pattern;
     Pattern left = popRewrite() as Pattern;
 
-    Map<String, DeclaredVariable> leftDeclaredVariablesByName = {
-      for (InternalPatternVariable variable in node.left.patternVariables)
-        variable.name: variable.astVariable,
-    };
-    Map<String, DeclaredVariable> jointVariableNames = {
-      for (InternalPatternVariable variable in node.orPatternJointVariables)
-        variable.name: variable.astVariable,
-    };
+    Map<String, DeclaredVariable> leftDeclaredVariablesByName = _firstByName(
+      node.left.patternVariables,
+      (variable) => variable.name,
+      (variable) => variable.astVariable,
+    );
+    Map<String, DeclaredVariable> jointVariableNames = _firstByName(
+      node.orPatternJointVariables,
+      (variable) => variable.name,
+      (variable) => variable.astVariable,
+    );
     for (InternalPatternVariable rightVariable in node.right.patternVariables) {
       String rightVariableName = rightVariable.name;
       DeclaredVariable? leftVariable =
@@ -14553,4 +14545,28 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     // TODO(paulberry): implement.
     return 0;
   }
+}
+
+/// Returns a map from the names of [variables] (given by [nameOf]) to the
+/// values given by [valueOf], keeping only the first of any variables with
+/// the same name.
+///
+/// This is used for pattern variables (and the variables that join them).
+/// If a pattern declares more than one variable with the same name (which is
+/// a compile-time error), references to the name resolve to the first one
+/// (see `BodyBuilder.declareVariable`), so the first one is the one that must
+/// be given state by flow analysis, and have its type inferred.
+///
+/// [V] is non-nullable, so that `??=` only skips names that are already in
+/// the map.
+Map<String, V> _firstByName<E, V extends Object>(
+  Iterable<E> variables,
+  String Function(E) nameOf,
+  V Function(E) valueOf,
+) {
+  Map<String, V> result = {};
+  for (E variable in variables) {
+    result[nameOf(variable)] ??= valueOf(variable);
+  }
+  return result;
 }

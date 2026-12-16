@@ -1,0 +1,36 @@
+List<Object?> logicalOrInIfCaseElement(Object? x) => [
+  if (x case (int dup8, int dup8) || int dup8) dup8,
+];
+
+List<Object?> logicalOrInPatternForLoop(Object? x) => [
+  for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11,
+];
+
+Object? finalityDiffersFromFirst(Object? x) {}
+
+Object? finalityMatchesFirst(Object? x) {}
+
+Object? labeled(Object? x) {}
+
+Object? logicalOrFirst(Object? x) {}
+
+Object? logicalOrInIfCaseStatement(Object? x) {}
+
+Object? logicalOrInPatternForIn(Object? x) {}
+
+Object? logicalOrInPatternVariableDeclaration(Object? x) {}
+
+Object? logicalOrInSwitchExpression(Object? x) => switch (x) {
+  (int dup6, int dup6) || int dup6 => dup6,
+  _ => null,
+};
+
+Object? logicalOrInSwitchStatement(Object? x) {}
+
+Object? logicalOrWithDifferingDuplicates(Object? x) {}
+
+Object? multipleHeadsNonPattern(Object? x) {}
+
+Object? multipleHeadsSameType(Object? x) {}
+
+Object? sharedWithDefault(Object? x) {}

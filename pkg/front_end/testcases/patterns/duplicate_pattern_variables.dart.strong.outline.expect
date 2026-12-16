@@ -1,0 +1,34 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method labeled(core::Object? x) → core::Object?
+  ;
+static method sharedWithDefault(core::Object? x) → core::Object?
+  ;
+static method multipleHeadsSameType(core::Object? x) → core::Object?
+  ;
+static method multipleHeadsNonPattern(core::Object? x) → core::Object?
+  ;
+static method logicalOrInSwitchStatement(core::Object? x) → core::Object?
+  ;
+static method logicalOrInSwitchExpression(core::Object? x) → core::Object?
+  ;
+static method logicalOrInIfCaseStatement(core::Object? x) → core::Object?
+  ;
+static method logicalOrInIfCaseElement(core::Object? x) → core::List<core::Object?>
+  ;
+static method logicalOrInPatternForIn(core::Object? x) → core::Object?
+  ;
+static method logicalOrInPatternVariableDeclaration(core::Object? x) → core::Object?
+  ;
+static method logicalOrInPatternForLoop(core::Object? x) → core::List<core::Object?>
+  ;
+static method logicalOrWithDifferingDuplicates(core::Object? x) → core::Object?
+  ;
+static method logicalOrFirst(core::Object? x) → core::Object?
+  ;
+static method finalityMatchesFirst(core::Object? x) → core::Object?
+  ;
+static method finalityDiffersFromFirst(core::Object? x) → core::Object?
+  ;

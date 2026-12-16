@@ -1,0 +1,465 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:14:28: Error: 'dup1' is already declared in this scope.
+//     case (int dup1, String dup1): // Error
+//                            ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:14:15: Context: Previous declaration of 'dup1'.
+//     case (int dup1, String dup1): // Error
+//               ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:15:14: Error: The variable 'dup1' is not available because there is a label or 'default' case.
+//       return dup1; // Error
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:15:14: Error: Non-nullable variable 'dup1' must be assigned before it can be used.
+//       return dup1; // Error
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:22:28: Error: 'dup2' is already declared in this scope.
+//     case (int dup2, String dup2): // Error
+//                            ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:22:15: Context: Previous declaration of 'dup2'.
+//     case (int dup2, String dup2): // Error
+//               ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:24:14: Error: The variable 'dup2' is not available because there is a label or 'default' case.
+//       return dup2; // Error
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:24:14: Error: Non-nullable variable 'dup2' must be assigned before it can be used.
+//       return dup2; // Error
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:30:25: Error: 'dup3' is already declared in this scope.
+//     case (int dup3, int dup3): // Error
+//                         ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:30:15: Context: Previous declaration of 'dup3'.
+//     case (int dup3, int dup3): // Error
+//               ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:32:14: Error: The variable 'dup3' is available in some, but not all cases that share this body.
+//       return dup3;
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:39:28: Error: 'dup4' is already declared in this scope.
+//     case (int dup4, String dup4): // Error
+//                            ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:39:15: Context: Previous declaration of 'dup4'.
+//     case (int dup4, String dup4): // Error
+//               ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:41:14: Error: The variable 'dup4' is available in some, but not all cases that share this body.
+//       return dup4; // Error
+//              ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:48:25: Error: 'dup5' is already declared in this scope.
+//     case (int dup5, int dup5) || int dup5: // Error
+//                         ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:48:15: Context: Previous declaration of 'dup5'.
+//     case (int dup5, int dup5) || int dup5: // Error
+//               ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:55:18: Error: 'dup6' is already declared in this scope.
+//   (int dup6, int dup6) || int dup6 => dup6, // Error
+//                  ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:55:8: Context: Previous declaration of 'dup6'.
+//   (int dup6, int dup6) || int dup6 => dup6, // Error
+//        ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:60:29: Error: 'dup7' is already declared in this scope.
+//   if (x case (int dup7, int dup7) || int dup7) return dup7; // Error
+//                             ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:60:19: Context: Previous declaration of 'dup7'.
+//   if (x case (int dup7, int dup7) || int dup7) return dup7; // Error
+//                   ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:65:29: Error: 'dup8' is already declared in this scope.
+//   if (x case (int dup8, int dup8) || int dup8) dup8, // Error
+//                             ^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:65:19: Context: Previous declaration of 'dup8'.
+//   if (x case (int dup8, int dup8) || int dup8) dup8, // Error
+//                   ^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:69:26: Error: 'd9' is already declared in this scope.
+//   for (var ((int d9, int d9) || int d9) in [x]) return d9; // Error
+//                          ^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:69:18: Context: Previous declaration of 'd9'.
+//   for (var ((int d9, int d9) || int d9) in [x]) return d9; // Error
+//                  ^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:69:30: Error: Refutable patterns can't be used in an irrefutable context.
+// Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+//   for (var ((int d9, int d9) || int d9) in [x]) return d9; // Error
+//                              ^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:74:24: Error: 'dup10' is already declared in this scope.
+//   var ((int dup10, int dup10) || int dup10) = x; // Error
+//                        ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:74:13: Context: Previous declaration of 'dup10'.
+//   var ((int dup10, int dup10) || int dup10) = x; // Error
+//             ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:74:31: Error: Refutable patterns can't be used in an irrefutable context.
+// Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+//   var ((int dup10, int dup10) || int dup10) = x; // Error
+//                               ^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:79:29: Error: 'dup11' is already declared in this scope.
+//   for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11, // Error
+//                             ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:79:18: Context: Previous declaration of 'dup11'.
+//   for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11, // Error
+//                  ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:79:36: Error: Refutable patterns can't be used in an irrefutable context.
+// Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+//   for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11, // Error
+//                                    ^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:85:33: Error: 'dup12' is already declared in this scope.
+//   if (x case (int dup12, String dup12) || int dup12) return dup12; // Error
+//                                 ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:85:19: Context: Previous declaration of 'dup12'.
+//   if (x case (int dup12, String dup12) || int dup12) return dup12; // Error
+//                   ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:92:45: Error: 'dup13' is already declared in this scope.
+//   if (x case ((int dup13 || int dup13), int dup13)) return dup13; // Error
+//                                             ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:92:20: Context: Previous declaration of 'dup13'.
+//   if (x case ((int dup13 || int dup13), int dup13)) return dup13; // Error
+//                    ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:101:32: Error: 'dup14' is already declared in this scope.
+//     case (final int dup14, int dup14): // Error
+//                                ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:101:21: Context: Previous declaration of 'dup14'.
+//     case (final int dup14, int dup14): // Error
+//                     ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:112:32: Error: 'dup15' is already declared in this scope.
+//     case (int dup15, final int dup15): // Error
+//                                ^^^^^
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:112:15: Context: Previous declaration of 'dup15'.
+//     case (int dup15, final int dup15): // Error
+//               ^^^^^
+//
+// pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:113:14: Error: Variable pattern 'dup15' doesn't have the same type or finality in all cases.
+//       return dup15;
+//              ^^^^^
+//
+import self as self;
+import "dart:core" as core;
+
+static method labeled(core::Object? x) → core::Object? {
+  {
+    core::int #t1 = 1.{core::int::unary-}(){() → core::int};
+    hoisted core::int dup1;
+    hoisted core::String dup1#1;
+    final synthesized core::Object? #0#0 = x;
+    final const synthesized core::int #0#1 = #C1;
+    synthesized core::Object? #0#4;
+    synthesized core::bool #0#4#isSet = false;
+    synthesized core::Object? #0#5;
+    synthesized core::bool #0#5#isSet = false;
+    #L1:
+    {
+      {
+        if(#C1 =={core::num::==}{(core::Object) → core::bool} #0#0) {
+          {
+            #t1 = 0;
+            break #L1;
+          }
+        }
+      }
+      {
+        if(#0#0 is (core::Object?, core::Object?) && ((#0#4#isSet ?{core::Object?} #0#4 : let final dynamic #t2 = #0#4#isSet = true in #0#4 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t3 = dup1 = (#0#4#isSet ?{core::Object?} #0#4 : let final dynamic #t4 = #0#4#isSet = true in #0#4 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#5#isSet ?{core::Object?} #0#5 : let final dynamic #t5 = #0#5#isSet = true in #0#5 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::String && (let final dynamic #t6 = dup1#1 = (#0#5#isSet ?{core::Object?} #0#5 : let final dynamic #t7 = #0#5#isSet = true in #0#5 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::String in true))) {
+          #t1 = 0;
+          break #L1;
+        }
+      }
+    }
+    switch(#t1) /* core::Object? */ {
+      #L2:
+      case #C1:
+        {
+          {
+            return invalid-expression "pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:15:14: Error: Non-nullable variable 'dup1' must be assigned before it can be used.
+      return dup1; // Error
+             ^^^^" in dup1;
+          }
+        }
+    }
+  }
+  return null;
+}
+static method sharedWithDefault(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    {
+      lowered hoisted core::int dup2#case#0;
+      lowered hoisted core::String dup2#case#1;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t8 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t9 = dup2#case#0 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t10 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t11 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::String && (let final dynamic #t12 = dup2#case#1 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t13 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::String in true)) || true) {
+        {
+          return invalid-expression "pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:24:14: Error: Non-nullable variable 'dup2' must be assigned before it can be used.
+      return dup2; // Error
+             ^^^^" in dup2#case#0;
+        }
+      }
+    }
+  }
+}
+static method multipleHeadsSameType(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    dynamic #t14;
+    {
+      lowered hoisted core::int dup3#case#0;
+      lowered hoisted core::int dup3#case#1;
+      lowered hoisted core::int dup3#case#2;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t15 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t16 = dup3#case#0 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t17 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t18 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t19 = dup3#case#1 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t20 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) && (let final dynamic #t21 = #t14 = dup3#case#0 in true) && (let final dynamic #t22 = #t14 = dup3#case#1 in true) || #0#0 is core::int && (let final dynamic #t23 = dup3#case#2 = #0#0{core::int} in true) && (let final dynamic #t24 = #t14 = dup3#case#2 in true)) {
+        core::int dup3 = #t14{core::int};
+        core::int dup3##1 = #t14{core::int};
+        {
+          return dup3;
+        }
+      }
+    }
+  }
+  return null;
+}
+static method multipleHeadsNonPattern(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    final const synthesized core::int #0#4 = #C1;
+    dynamic #t25;
+    {
+      lowered hoisted core::int dup4#case#0;
+      lowered hoisted core::String dup4#case#1;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t26 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t27 = dup4#case#0 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t28 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t29 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::String && (let final dynamic #t30 = dup4#case#1 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t31 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::String in true)) && (let final dynamic #t32 = #t25 = dup4#case#0 in true) && (let final dynamic #t33 = #t25 = dup4#case#1 in true) || #C1 =={core::num::==}{(core::Object) → core::bool} #0#0) {
+        core::int dup4 = #t25{core::int};
+        core::int dup4##1 = #t25{core::int};
+        {
+          return dup4;
+        }
+      }
+    }
+  }
+  return null;
+}
+static method logicalOrInSwitchStatement(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    {
+      hoisted core::int dup5;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t34 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t35 = dup5 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t36 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t37 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t38 = dup5 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t39 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) || #0#0 is core::int && (let final dynamic #t40 = dup5 = #0#0{core::int} in true)) {
+        {
+          return dup5;
+        }
+      }
+    }
+  }
+  return null;
+}
+static method logicalOrInSwitchExpression(core::Object? x) → core::Object?
+  return block {
+    core::int? #t41;
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    #L3:
+    {
+      {
+        hoisted core::int dup6;
+        if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t42 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t43 = dup6 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t44 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t45 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t46 = dup6 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t47 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) || #0#0 is core::int && (let final dynamic #t48 = dup6 = #0#0{core::int} in true)) {
+          #t41 = dup6;
+          break #L3;
+        }
+      }
+      {
+        if(true) {
+          #t41 = null;
+          break #L3;
+        }
+      }
+    }
+  } =>#t41;
+static method logicalOrInIfCaseStatement(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    {
+      hoisted core::int dup7;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t49 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t50 = dup7 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t51 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t52 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t53 = dup7 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t54 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) || #0#0 is core::int && (let final dynamic #t55 = dup7 = #0#0{core::int} in true))
+        return dup7;
+    }
+  }
+  return null;
+}
+static method logicalOrInIfCaseElement(core::Object? x) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t56 = <core::Object?>[];
+    {
+      final synthesized core::Object? #0#0 = x;
+      synthesized core::Object? #0#2;
+      synthesized core::bool #0#2#isSet = false;
+      synthesized core::Object? #0#3;
+      synthesized core::bool #0#3#isSet = false;
+      {
+        hoisted core::int dup8;
+        if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t57 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t58 = dup8 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t59 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t60 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t61 = dup8 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t62 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) || #0#0 is core::int && (let final dynamic #t63 = dup8 = #0#0{core::int} in true))
+          #t56.{core::List::add}{Invariant}(dup8){(core::Object?) → void};
+      }
+    }
+  } =>#t56;
+static method logicalOrInPatternForIn(core::Object? x) → core::Object? {
+  for (final core::Object? #t64 in <core::Object?>[x]) {
+    core::int d9;
+    dynamic d9##1;
+    {
+      final synthesized core::Object? #0#0 = #t64;
+      if(!invalid-expression "pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:69:30: Error: Refutable patterns can't be used in an irrefutable context.
+Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+  for (var ((int d9, int d9) || int d9) in [x]) return d9; // Error
+                             ^")
+        throw{for-error-handling} new core::StateError::•("Pattern matching error");
+    }
+    return d9;
+  }
+  return null;
+}
+static method logicalOrInPatternVariableDeclaration(core::Object? x) → core::Object? {
+  has-declared-initializer core::int dup10;
+  has-declared-initializer dynamic dup10##1;
+  {
+    final synthesized core::Object? #0#0 = x;
+    if(!invalid-expression "pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:74:31: Error: Refutable patterns can't be used in an irrefutable context.
+Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+  var ((int dup10, int dup10) || int dup10) = x; // Error
+                              ^")
+      throw{for-error-handling} new core::StateError::•("Pattern matching error");
+  }
+  return dup10;
+}
+static method logicalOrInPatternForLoop(core::Object? x) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t65 = <core::Object?>[];
+    core::int dup11;
+    dynamic dup11##1;
+    {
+      final synthesized core::Object? #0#0 = x;
+      if(!invalid-expression "pkg/front_end/testcases/patterns/duplicate_pattern_variables.dart:79:36: Error: Refutable patterns can't be used in an irrefutable context.
+Try using an if-case, a 'switch' statement, or a 'switch' expression instead.
+  for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11, // Error
+                                   ^")
+        throw{for-error-handling} new core::StateError::•("Pattern matching error");
+    }
+    final core::int #t66 = dup11;
+    final dynamic #t67 = dup11##1;
+    for (core::int dup11##2 = #t66, dynamic dup11##3 = #t67; false; )
+      #t65.{core::List::add}{Invariant}(dup11##2){(core::Object?) → void};
+  } =>#t65;
+static method logicalOrWithDifferingDuplicates(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    {
+      hoisted invalid-type dup12;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t68 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t69 = dup12 = #0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t70 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?} in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t71 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::String && (let final dynamic #t72 = dup12 = #0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t73 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?} in true)) || #0#0 is core::int && (let final dynamic #t74 = dup12 = #0#0 in true))
+        return dup12;
+    }
+  }
+  return null;
+}
+static method logicalOrFirst(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    {
+      hoisted core::int dup13;
+      hoisted core::int dup13##1;
+      if(#0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t75 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t76 = dup13 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t77 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true) || (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t78 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t79 = dup13 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t80 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t81 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int) {
+        dup13##1 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t82 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int;
+        return dup13;
+      }
+    }
+  }
+  return null;
+}
+static method finalityMatchesFirst(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    dynamic #t83;
+    {
+      lowered final hoisted core::int dup14#case#0;
+      lowered final hoisted core::int dup14#case#1;
+      lowered hoisted core::int dup14#case#2;
+      if(#0#0 is core::int && (let final dynamic #t84 = dup14#case#0 = #0#0{core::int} in true) && (let final dynamic #t85 = #t83 = dup14#case#0 in true) || #0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t86 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t87 = dup14#case#1 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t88 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t89 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t90 = dup14#case#2 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t91 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) && (let final dynamic #t92 = #t83 = dup14#case#1 in true) && (let final dynamic #t93 = #t83 = dup14#case#2 in true)) {
+        final core::int dup14 = #t83{core::int};
+        {
+          return dup14;
+        }
+      }
+    }
+  }
+  return null;
+}
+static method finalityDiffersFromFirst(core::Object? x) → core::Object? {
+  {
+    final synthesized core::Object? #0#0 = x;
+    synthesized core::Object? #0#2;
+    synthesized core::bool #0#2#isSet = false;
+    synthesized core::Object? #0#3;
+    synthesized core::bool #0#3#isSet = false;
+    dynamic #t94;
+    {
+      lowered final hoisted core::int dup15#case#0;
+      lowered hoisted core::int dup15#case#1;
+      lowered final hoisted core::int dup15#case#2;
+      if(#0#0 is core::int && (let final dynamic #t95 = dup15#case#0 = #0#0{core::int} in true) && (let final dynamic #t96 = #t94 = dup15#case#0 in true) || #0#0 is (core::Object?, core::Object?) && ((#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t97 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) is core::int && (let final dynamic #t98 = dup15#case#1 = (#0#2#isSet ?{core::Object?} #0#2 : let final dynamic #t99 = #0#2#isSet = true in #0#2 = #0#0{(core::Object?, core::Object?)}.$1{core::Object?}) as{Unchecked} core::int in true)) && ((#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t100 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) is core::int && (let final dynamic #t101 = dup15#case#2 = (#0#3#isSet ?{core::Object?} #0#3 : let final dynamic #t102 = #0#3#isSet = true in #0#3 = #0#0{(core::Object?, core::Object?)}.$2{core::Object?}) as{Unchecked} core::int in true)) && (let final dynamic #t103 = #t94 = dup15#case#1 in true) && (let final dynamic #t104 = #t94 = dup15#case#2 in true)) {
+        final core::int dup15 = #t94{core::int};
+        {
+          return dup15;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+constants  {
+  #C1 = 0
+}

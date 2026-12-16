@@ -1,0 +1,36 @@
+Object? labeled(Object? x) {}
+
+Object? sharedWithDefault(Object? x) {}
+
+Object? multipleHeadsSameType(Object? x) {}
+
+Object? multipleHeadsNonPattern(Object? x) {}
+
+Object? logicalOrInSwitchStatement(Object? x) {}
+
+Object? logicalOrInSwitchExpression(Object? x) => switch (x) {
+  (int dup6, int dup6) || int dup6 => dup6,
+  _ => null,
+};
+
+Object? logicalOrInIfCaseStatement(Object? x) {}
+
+List<Object?> logicalOrInIfCaseElement(Object? x) => [
+  if (x case (int dup8, int dup8) || int dup8) dup8,
+];
+
+Object? logicalOrInPatternForIn(Object? x) {}
+
+Object? logicalOrInPatternVariableDeclaration(Object? x) {}
+
+List<Object?> logicalOrInPatternForLoop(Object? x) => [
+  for (var ((int dup11, int dup11) || int dup11) = x; false;) dup11,
+];
+
+Object? logicalOrWithDifferingDuplicates(Object? x) {}
+
+Object? logicalOrFirst(Object? x) {}
+
+Object? finalityMatchesFirst(Object? x) {}
+
+Object? finalityDiffersFromFirst(Object? x) {}
