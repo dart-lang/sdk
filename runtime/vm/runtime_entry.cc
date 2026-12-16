@@ -1923,9 +1923,10 @@ static uword RetrieveLocationFromCallbackContext(
     const auto dst_reg = loc.AsRegisters().reg_at(0);
     ASSERT(dst_reg >= 0);
     if (is_return) {
-      // The only use when exiting is to load the pointer to result struct.
+      // The only use when exiting is to load the pointer to result struct,
+      // which is passed in the same register as on entry.
       ASSERT_EQUAL(dst_reg,
-                   CallingConventions::kPointerToReturnStructRegisterReturn);
+                   CallingConventions::kPointerToReturnStructRegisterCall);
       return ctxt.return_struct_pointer;
     }
     // If the pointer to return struct register overlaps with one of the
@@ -2050,28 +2051,37 @@ static void SetLocationInCallbackContext(Thread* thread,
   }
 }
 
+// Copies the part of the compound in compound_contents from offset_in_bytes
+// up to end_in_bytes into the location loc in the callback context.
 static void PassFfiCallbackCompoundReturnPortion(
     Thread* thread,
     CallbackContext* ctxt,
     const ffi::NativeLocation& loc,
     const Instance& compound_contents,
-    intptr_t offset_in_bytes) {
-  auto const size = loc.payload_type().SizeInBytes();
+    intptr_t offset_in_bytes,
+    intptr_t end_in_bytes) {
   if (loc.IsMultiple()) {
     // Copy from the TypedData to from a list of native locations.
     const auto& multiple = loc.AsMultiple();
     for (intptr_t i = 0, n = multiple.locations().length(); i < n; ++i) {
       const auto& portion = *multiple.locations().At(i);
       PassFfiCallbackCompoundReturnPortion(thread, ctxt, portion,
-                                           compound_contents, offset_in_bytes);
+                                           compound_contents, offset_in_bytes,
+                                           end_in_bytes);
       offset_in_bytes += portion.payload_type().SizeInBytes();
     }
   } else {
     if (!loc.payload_type().IsPrimitive()) {
       FATAL("Unimplemented location %s", loc.ToCString(thread->zone()));
     }
+    // The payload type of the last portion can be larger than what is left of
+    // the compound. For example, on x64 outside Windows, a compound that ends
+    // in 4 bytes of floats returns them in an XMM register with a double
+    // payload type.
+    const intptr_t size = Utils::Minimum(loc.payload_type().SizeInBytes(),
+                                         end_in_bytes - offset_in_bytes);
     ASSERT(size <= kWordSize);
-    uword value;
+    uword value = 0;
     {
       NoSafepointScope scope;
       auto* const src = GetDataAddress(compound_contents, offset_in_bytes);
@@ -2120,13 +2130,23 @@ static void PassFfiCallbackResult(Thread* thread,
       const uword ptr = RetrieveLocationFromCallbackContext(thread, *ctxt,
                                                             arg_index, ptr_loc);
       auto* const dst = reinterpret_cast<void*>(ptr);
-      NoSafepointScope scope;
-      const void* const src =
-          GetDataAddress(compound_contents, offset_in_bytes);
-      memcpy(dst, src, loc.payload_type().SizeInBytes());  // NOLINT
+      {
+        NoSafepointScope scope;
+        const void* const src =
+            GetDataAddress(compound_contents, offset_in_bytes);
+        memcpy(dst, src, loc.payload_type().SizeInBytes());  // NOLINT
+      }
+      // If the pointer is returned in a different location than the one it is
+      // passed in, then also return it there.
+      const auto& ptr_return_loc =
+          loc.AsPointerToMemory().pointer_return_location();
+      if (!ptr_return_loc.Equals(ptr_loc)) {
+        SetLocationInCallbackContext(thread, ctxt, ptr_return_loc, ptr);
+      }
     } else {
-      PassFfiCallbackCompoundReturnPortion(thread, ctxt, loc, compound_contents,
-                                           offset_in_bytes);
+      PassFfiCallbackCompoundReturnPortion(
+          thread, ctxt, loc, compound_contents, offset_in_bytes,
+          offset_in_bytes + loc.payload_type().SizeInBytes());
     }
   } else {
     if (!loc.payload_type().IsPrimitive()) {
@@ -2147,6 +2167,8 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
     Thread* thread,
     CallbackContext* ctxt,
     const PersistentHandle* function_handle) {
+  // Tell MemorySanitizer the callback context is initialized by generated code.
+  MSAN_UNPOISON(ctxt, sizeof(*ctxt));
   ASSERT_EQUAL(thread->execution_state(), Thread::kThreadInVM);
   // Either this is a callback without an active zone (e.g., isolate
   // group bound callbacks) or avoid leaking handles in the caller's zone.
@@ -6215,8 +6237,10 @@ extern "C" Thread* DLRT_GetFfiCallbackMetadata(
   Thread* thread = nullptr;
 
   out->entry_point = metadata.target_entry_point();
-  out->function_handle = reinterpret_cast<uword>(metadata.function_handle());
 #if defined(DART_INTERPRETED_FFI_CALLBACKS)
+  // Only trampolines that support interpreted FFI callbacks reserve space for
+  // these fields.
+  out->function_handle = reinterpret_cast<uword>(metadata.function_handle());
   out->interpreted_runtime_entry =
       reinterpret_cast<uword>(DLRT_DoInterpretedFfiCallback);
 #endif

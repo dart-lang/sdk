@@ -96,11 +96,19 @@ LEAF_RUNTIME_ENTRY_LIST(DECLARE_LEAF_RUNTIME_ENTRY)
 #undef DECLARE_LEAF_RUNTIME_ENTRY
 
 // Used for redirected FFI callbacks in the runtime when either simulating or
-// interpreting FFI callbacks on ARM64. When dynamic modules are enabled, also
-// needed for compiling both the first level trampoline stub and a shared second
-// level trampoline stub for interpreted callbacks in the stub code compiler.
+// interpreting FFI callbacks on ARM64 or x64. When dynamic modules are enabled,
+// also needed for compiling both the first level trampoline stub and a shared
+// second level trampoline stub for interpreted callbacks in the stub code
+// compiler.
+//
+// The integer and double arguments are indexed by register code. On x64, the
+// integer argument registers include R8 and R9, so there are 16 slots.
 struct CallbackContext {
+#if defined(TARGET_ARCH_X64)
+  static constexpr int kNumIntegerArguments = 16;
+#else
   static constexpr int kNumIntegerArguments = 8;
+#endif
   static constexpr int kNumDoubleArguments = 8;
 
   uword integer_arguments[kNumIntegerArguments];

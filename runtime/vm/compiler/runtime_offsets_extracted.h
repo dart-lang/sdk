@@ -1001,7 +1001,7 @@ static constexpr dart::compiler::target::word Array_kMaxElements =
 static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
     0x7ffd;
 static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
+    CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
@@ -1266,10 +1266,10 @@ static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x8;
 static constexpr dart::compiler::target::word
     CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x40;
+    CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x80;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x88;
+    CallbackContext_return_struct_pointer_offset = 0xc0;
+static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0xc8;
 static constexpr dart::compiler::target::word
     CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
@@ -1781,7 +1781,7 @@ static constexpr dart::compiler::target::word Array_header_size = 0x18;
 static constexpr dart::compiler::target::word Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x70;
 static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
@@ -2882,7 +2882,7 @@ static constexpr dart::compiler::target::word Array_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
     0xfffc;
 static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
+    CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
@@ -3145,10 +3145,10 @@ static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x8;
 static constexpr dart::compiler::target::word
     CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x40;
+    CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x80;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x88;
+    CallbackContext_return_struct_pointer_offset = 0xc0;
+static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0xc8;
 static constexpr dart::compiler::target::word
     CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
@@ -3659,7 +3659,7 @@ static constexpr dart::compiler::target::word Array_header_size = 0x10;
 static constexpr dart::compiler::target::word Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x50;
 static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
@@ -7544,7 +7544,7 @@ static constexpr dart::compiler::target::word Array_kMaxElements =
 static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
     0x7ffd;
 static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
+    CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
@@ -7809,10 +7809,10 @@ static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x8;
 static constexpr dart::compiler::target::word
     CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x40;
+    CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x80;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x88;
+    CallbackContext_return_struct_pointer_offset = 0xc0;
+static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0xc8;
 static constexpr dart::compiler::target::word
     CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
@@ -8319,7 +8319,7 @@ static constexpr dart::compiler::target::word Array_header_size = 0x18;
 static constexpr dart::compiler::target::word Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x58;
 static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
@@ -9409,7 +9409,7 @@ static constexpr dart::compiler::target::word Array_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
     0xfffc;
 static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
+    CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
@@ -9672,10 +9672,10 @@ static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x8;
 static constexpr dart::compiler::target::word
     CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x40;
+    CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x80;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x88;
+    CallbackContext_return_struct_pointer_offset = 0xc0;
+static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0xc8;
 static constexpr dart::compiler::target::word
     CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
@@ -10181,7 +10181,7 @@ static constexpr dart::compiler::target::word Array_header_size = 0x10;
 static constexpr dart::compiler::target::word Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x40;
 static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
@@ -14153,7 +14153,7 @@ static constexpr dart::compiler::target::word AOT_Array_kMaxElements =
 static constexpr dart::compiler::target::word AOT_Array_kMaxNewSpaceElements =
     0x7ffd;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_kNumIntegerArguments = 0x8;
+    AOT_CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
@@ -14442,11 +14442,11 @@ static constexpr dart::compiler::target::word AOT_Array_type_arguments_offset =
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_double_arguments_offset = 0x40;
+    AOT_CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_return_struct_pointer_offset = 0x80;
+    AOT_CallbackContext_return_struct_pointer_offset = 0xc0;
 static constexpr dart::compiler::target::word AOT_CallbackContext_sp_offset =
-    0x88;
+    0xc8;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_type_offset =
@@ -15007,7 +15007,7 @@ static constexpr dart::compiler::target::word AOT_Array_header_size = 0x18;
 static constexpr dart::compiler::target::word AOT_Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word AOT_Bytecode_InstanceSize = 0x58;
 static constexpr dart::compiler::target::word AOT_CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_Capability_InstanceSize =
@@ -16223,7 +16223,7 @@ static constexpr dart::compiler::target::word AOT_Array_kMaxElements =
 static constexpr dart::compiler::target::word AOT_Array_kMaxNewSpaceElements =
     0xfffc;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_kNumIntegerArguments = 0x8;
+    AOT_CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
@@ -16512,11 +16512,11 @@ static constexpr dart::compiler::target::word AOT_Array_type_arguments_offset =
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_double_arguments_offset = 0x40;
+    AOT_CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_return_struct_pointer_offset = 0x80;
+    AOT_CallbackContext_return_struct_pointer_offset = 0xc0;
 static constexpr dart::compiler::target::word AOT_CallbackContext_sp_offset =
-    0x88;
+    0xc8;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_type_offset =
@@ -17079,7 +17079,7 @@ static constexpr dart::compiler::target::word AOT_Array_header_size = 0x10;
 static constexpr dart::compiler::target::word AOT_Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word AOT_Bytecode_InstanceSize = 0x40;
 static constexpr dart::compiler::target::word AOT_CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_Capability_InstanceSize =
@@ -21379,7 +21379,7 @@ static constexpr dart::compiler::target::word AOT_Array_kMaxElements =
 static constexpr dart::compiler::target::word AOT_Array_kMaxNewSpaceElements =
     0x7ffd;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_kNumIntegerArguments = 0x8;
+    AOT_CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
@@ -21668,11 +21668,11 @@ static constexpr dart::compiler::target::word AOT_Array_type_arguments_offset =
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_double_arguments_offset = 0x40;
+    AOT_CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_return_struct_pointer_offset = 0x80;
+    AOT_CallbackContext_return_struct_pointer_offset = 0xc0;
 static constexpr dart::compiler::target::word AOT_CallbackContext_sp_offset =
-    0x88;
+    0xc8;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_type_offset =
@@ -22227,7 +22227,7 @@ static constexpr dart::compiler::target::word AOT_Array_header_size = 0x18;
 static constexpr dart::compiler::target::word AOT_Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word AOT_Bytecode_InstanceSize = 0x58;
 static constexpr dart::compiler::target::word AOT_CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_Capability_InstanceSize =
@@ -23431,7 +23431,7 @@ static constexpr dart::compiler::target::word AOT_Array_kMaxElements =
 static constexpr dart::compiler::target::word AOT_Array_kMaxNewSpaceElements =
     0xfffc;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_kNumIntegerArguments = 0x8;
+    AOT_CallbackContext_kNumIntegerArguments = 0x10;
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
@@ -23720,11 +23720,11 @@ static constexpr dart::compiler::target::word AOT_Array_type_arguments_offset =
 static constexpr dart::compiler::target::word
     AOT_CallbackContext_integer_arguments_offset = 0x0;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_double_arguments_offset = 0x40;
+    AOT_CallbackContext_double_arguments_offset = 0x80;
 static constexpr dart::compiler::target::word
-    AOT_CallbackContext_return_struct_pointer_offset = 0x80;
+    AOT_CallbackContext_return_struct_pointer_offset = 0xc0;
 static constexpr dart::compiler::target::word AOT_CallbackContext_sp_offset =
-    0x88;
+    0xc8;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_entry_point_offset = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_type_offset =
@@ -24281,7 +24281,7 @@ static constexpr dart::compiler::target::word AOT_Array_header_size = 0x10;
 static constexpr dart::compiler::target::word AOT_Bool_InstanceSize = 0x10;
 static constexpr dart::compiler::target::word AOT_Bytecode_InstanceSize = 0x40;
 static constexpr dart::compiler::target::word AOT_CallbackContext_InstanceSize =
-    0x90;
+    0xd0;
 static constexpr dart::compiler::target::word
     AOT_CallbackMetadata_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_Capability_InstanceSize =
