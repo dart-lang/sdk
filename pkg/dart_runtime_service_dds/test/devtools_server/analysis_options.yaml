@@ -1,0 +1,2 @@
+# TODO(bkonyi): Migrate test/devtools_server/ to dart_flutter_team_lints.
+include: ../../../dds/analysis_options.yaml

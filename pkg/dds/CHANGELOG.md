@@ -1,5 +1,10 @@
-# 6.1.0-wip
+# 7.0.0-wip
 
+- **Breaking change:** Remove `DartDevelopmentService`, `DevToolsConfiguration`,
+  `package:dds/devtools_server.dart`, and the `dds` CLI entrypoint
+  (`bin/dds.dart`). Use `DartDevelopmentServiceLauncher` to spawn DDS instances.
+- Add `disableServiceOriginCheck` parameter to
+  `DartDevelopmentServiceLauncher.start`.
 - Added `--allowed-external-uri` and `--allowed-origin` options to
   `dart development-service`, and `allowedExternalUris` and `allowedOrigins`
   parameters to `DartDevelopmentServiceLauncher.start` to allow additional

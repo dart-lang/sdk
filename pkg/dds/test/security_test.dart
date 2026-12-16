@@ -4,14 +4,11 @@
 
 import 'dart:io';
 
-import 'package:dds/dds.dart';
-import 'package:dds/devtools_server.dart';
-import 'package:devtools_shared/devtools_shared.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
 
-const _devToolsSsePath = 'api/sse';
 const _eventStreamMimeType = 'text/event-stream';
 const _evilOrigin = 'http://evil.example.com';
 const _httpScheme = 'http';
@@ -32,12 +29,12 @@ void main() {
     });
 
     group('Host and Origin validation (Enabled by default)', () {
-      late DartDevelopmentService dds;
+      late DartDevelopmentServiceLauncher dds;
       late HttpClient client;
 
       setUpAll(() async {
-        dds = await DartDevelopmentService.startDartDevelopmentService(
-          remoteVmServiceUri,
+        dds = await DartDevelopmentServiceLauncher.start(
+          remoteVmServiceUri: remoteVmServiceUri,
         );
         client = HttpClient();
       });
@@ -51,27 +48,27 @@ void main() {
         'allows legitimate GET request to DDS-handled path (should return 404 '
         'Not Found, but NOT 403)',
         () async {
-          final request = await client.getUrl(dds.uri!.resolve('devtools'));
+          final request = await client.getUrl(dds.uri.resolve('devtools'));
           final response = await request.close();
           expect(response.statusCode, HttpStatus.notFound);
-          await response.drain();
+          await response.drain<void>();
         },
       );
 
       test('forbids GET request with bad Host Header', () async {
-        final request = await client.getUrl(dds.uri!.resolve('devtools'));
+        final request = await client.getUrl(dds.uri.resolve('devtools'));
         request.headers.set(HttpHeaders.hostHeader, 'evil.example.com');
         final response = await request.close();
         expect(response.statusCode, HttpStatus.forbidden);
-        await response.drain();
+        await response.drain<void>();
       });
 
       test('forbids GET request with bad Origin Header', () async {
-        final request = await client.getUrl(dds.uri!.resolve('devtools'));
+        final request = await client.getUrl(dds.uri.resolve('devtools'));
         request.headers.set('Origin', 'http://evil.example.com');
         final response = await request.close();
         expect(response.statusCode, HttpStatus.forbidden);
-        await response.drain();
+        await response.drain<void>();
       });
 
       test('forbids WebSocket connection with bad Host header', () async {
@@ -99,7 +96,7 @@ void main() {
       });
 
       test('forbids SSE GET request with bad Origin header', () async {
-        final sseUri = dds.sseUri!.replace(
+        final sseUri = dds.sseUri.replace(
           scheme: _httpScheme,
           queryParameters: <String, String>{_sseClientIdParam: _sseClientId},
         );
@@ -114,12 +111,12 @@ void main() {
     });
 
     group('Disable Origin Check', () {
-      late DartDevelopmentService dds;
+      late DartDevelopmentServiceLauncher dds;
       late HttpClient client;
 
       setUpAll(() async {
-        dds = await DartDevelopmentService.startDartDevelopmentService(
-          remoteVmServiceUri,
+        dds = await DartDevelopmentServiceLauncher.start(
+          remoteVmServiceUri: remoteVmServiceUri,
           disableServiceOriginCheck: true,
         );
         client = HttpClient();
@@ -134,24 +131,24 @@ void main() {
         'allows bad Host Header (should be ALLOWED -> 404 because DevTools not '
         'served, but not 403)',
         () async {
-          final request = await client.getUrl(dds.uri!.resolve('devtools'));
+          final request = await client.getUrl(dds.uri.resolve('devtools'));
           request.headers.set(HttpHeaders.hostHeader, 'evil.example.com');
           final response = await request.close();
           expect(response.statusCode, HttpStatus.notFound);
-          await response.drain();
+          await response.drain<void>();
         },
       );
 
       test('allows bad Origin Header', () async {
-        final request = await client.getUrl(dds.uri!.resolve('devtools'));
+        final request = await client.getUrl(dds.uri.resolve('devtools'));
         request.headers.set('Origin', 'http://evil.example.com');
         final response = await request.close();
         expect(response.statusCode, HttpStatus.notFound);
-        await response.drain();
+        await response.drain<void>();
       });
 
       test('allows SSE GET request with bad Origin header', () async {
-        final sseUri = dds.sseUri!.replace(
+        final sseUri = dds.sseUri.replace(
           scheme: _httpScheme,
           queryParameters: <String, String>{_sseClientIdParam: _sseClientId},
         );
@@ -170,12 +167,9 @@ void main() {
       'DDS-hosted DevTools allows cross-site iframe navigation to /devtools/ '
       'and forbids /devtools/api/ping',
       () async {
-        final dds = await DartDevelopmentService.startDartDevelopmentService(
-          remoteVmServiceUri,
-          devToolsConfiguration: DevToolsConfiguration(
-            enable: true,
-            customBuildDirectoryPath: devtoolsAppUri(),
-          ),
+        final dds = await DartDevelopmentServiceLauncher.start(
+          remoteVmServiceUri: remoteVmServiceUri,
+          serveDevTools: true,
         );
         final client = HttpClient();
         addTearDown(() async {
@@ -183,163 +177,22 @@ void main() {
           await dds.shutdown();
         });
 
-        final docRequest = await client.getUrl(dds.uri!.resolve('devtools/'));
+        final docRequest = await client.getUrl(dds.uri.resolve('devtools/'));
         docRequest.headers.set('Sec-Fetch-Site', 'cross-site');
         docRequest.headers.set('Sec-Fetch-Dest', 'iframe');
         final docResponse = await docRequest.close();
         expect(docResponse.statusCode, HttpStatus.ok);
-        await docResponse.drain();
+        await docResponse.drain<void>();
 
         final apiRequest = await client.getUrl(
-          dds.uri!.resolve('devtools/api/ping'),
+          dds.uri.resolve('devtools/api/ping'),
         );
         apiRequest.headers.set('Sec-Fetch-Site', 'cross-site');
         apiRequest.headers.set('Sec-Fetch-Dest', 'iframe');
         final apiResponse = await apiRequest.close();
         expect(apiResponse.statusCode, HttpStatus.forbidden);
-        await apiResponse.drain();
+        await apiResponse.drain<void>();
       },
     );
-
-    group('Legacy package:dds DevToolsServer (in-process)', () {
-      group('Host and Origin validation (Enabled by default)', () {
-        late HttpServer server;
-        late Uri serverUri;
-        late HttpClient client;
-
-        setUpAll(() async {
-          server = (await DevToolsServer().serveDevTools(
-            enableStdinCommands: false,
-            dtdInfo: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
-          ))!;
-          serverUri = Uri.parse(
-            'http://${server.address.host}:${server.port}/',
-          );
-          client = HttpClient();
-        });
-
-        tearDownAll(() async {
-          client.close();
-          await server.close(force: true);
-        });
-
-        for (final (site, status) in [
-          ('cross-site', HttpStatus.forbidden),
-          ('same-site', HttpStatus.forbidden),
-          ('same-origin', HttpStatus.ok),
-          ('none', HttpStatus.ok),
-        ]) {
-          test(
-            'returns $status for GET request without Origin and with '
-            'Sec-Fetch-Site: $site to /api/ping',
-            () async {
-              final request = await client.getUrl(
-                serverUri.resolve('api/ping'),
-              );
-              request.headers.set('Sec-Fetch-Site', site);
-              final response = await request.close();
-              expect(response.statusCode, status);
-              await response.drain();
-            },
-          );
-        }
-
-        test(
-          'forbids GET request without Origin and with cross-site '
-          'Sec-Fetch-Site header to /api/sse',
-          () async {
-            final request = await client.getUrl(serverUri.resolve('api/sse'));
-            request.headers.set('Sec-Fetch-Site', 'cross-site');
-            final response = await request.close();
-            expect(response.statusCode, HttpStatus.forbidden);
-            await response.drain();
-          },
-        );
-
-        test(
-          'forbids SSE GET request with bad Origin header to /api/sse',
-          () async {
-            final sseUri = serverUri.resolve(_devToolsSsePath).replace(
-              queryParameters: <String, String>{
-                _sseClientIdParam: _sseClientId,
-              },
-            );
-            final request = await client.getUrl(sseUri);
-            request.headers
-              ..set(HttpHeaders.acceptHeader, _eventStreamMimeType)
-              ..set(_originHeader, _evilOrigin);
-            final response = await request.close();
-            expect(response.statusCode, HttpStatus.forbidden);
-            await response.drain<void>();
-          },
-        );
-
-        test(
-          'allows GET request with loopback Origin and same-site '
-          'Sec-Fetch-Site header to /api/ping',
-          () async {
-            final request = await client.getUrl(serverUri.resolve('api/ping'));
-            request.headers.set('Origin', 'http://localhost:12345');
-            request.headers.set('Sec-Fetch-Site', 'same-site');
-            final response = await request.close();
-            expect(response.statusCode, HttpStatus.ok);
-            await response.drain();
-          },
-        );
-      });
-
-      group('Disable Origin Check', () {
-        late HttpServer server;
-        late Uri serverUri;
-        late HttpClient client;
-
-        setUpAll(() async {
-          server = (await DevToolsServer().serveDevTools(
-            enableStdinCommands: false,
-            dtdInfo: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
-            disableServiceOriginCheck: true,
-          ))!;
-          serverUri = Uri.parse(
-            'http://${server.address.host}:${server.port}/',
-          );
-          client = HttpClient();
-        });
-
-        tearDownAll(() async {
-          client.close();
-          await server.close(force: true);
-        });
-
-        test(
-          'allows cross-site Sec-Fetch-Site header without Origin to /api/ping',
-          () async {
-            final request = await client.getUrl(serverUri.resolve('api/ping'));
-            request.headers.set('Sec-Fetch-Site', 'cross-site');
-            final response = await request.close();
-            expect(response.statusCode, HttpStatus.ok);
-            await response.drain();
-          },
-        );
-
-        test(
-          'allows SSE GET request with bad Origin header to /api/sse',
-          () async {
-            final sseUri = serverUri.resolve(_devToolsSsePath).replace(
-              queryParameters: <String, String>{
-                _sseClientIdParam: _sseClientId,
-              },
-            );
-            final request = await client.getUrl(sseUri);
-            request.headers
-              ..set(HttpHeaders.acceptHeader, _eventStreamMimeType)
-              ..set(_originHeader, _evilOrigin);
-            final response = await request.close();
-            expect(response.statusCode, HttpStatus.ok);
-            final socket = await response.detachSocket();
-            socket.destroy();
-          },
-        );
-      });
-    });
   });
 }

@@ -4,11 +4,10 @@
 
 import 'dart:async';
 
-// ignore: implementation_imports, acceptable since dtd_impl is not published.
-import 'package:dds/src/utils/mutex.dart';
 import 'package:dtd/dtd.dart';
 import 'package:json_rpc_2/json_rpc_2.dart';
 import 'package:path/path.dart' as p;
+import 'package:pool/pool.dart';
 import 'package:vm_service/vm_service.dart' hide Parameter, Success;
 import 'package:vm_service/vm_service_io.dart';
 
@@ -74,12 +73,12 @@ class ConnectedAppService extends InternalService {
   /// secret to be called.
   final bool unrestrictedMode;
 
-  /// This [Mutex] is used to protect the global state of [_vmServices] so that
+  /// This [Pool] is used to protect the global state of [_vmServices] so that
   /// write operations with asynchronous gaps are executed in sequence.
   ///
   /// Any operation that updates the contents of [_vmServices] across an
-  /// asynchronous gap should be guarded with `_mutex.runGuarded`.
-  final _mutex = Mutex();
+  /// asynchronous gap should be guarded with `_lock.withResource`.
+  final _lock = Pool(1);
 
   @override
   String get serviceName => ConnectedAppServiceConstants.serviceName;
@@ -118,7 +117,7 @@ class ConnectedAppService extends InternalService {
   @override
   Future<void> shutdown() async {
     await _vmServiceUpdatesSubscription?.cancel();
-    await _mutex.runGuarded(() async {
+    await _lock.withResource(() async {
       await Future.wait(_vmServices.values.map((e) => e.vmService.dispose()));
       _vmServices.clear();
     });
@@ -148,7 +147,7 @@ class ConnectedAppService extends InternalService {
       throw RpcErrorCodes.buildRpcException(RpcErrorCodes.kPermissionDenied);
     }
 
-    return await _mutex.runGuarded(() async {
+    return await _lock.withResource(() async {
       final uri = parameters[DtdParameters.uri].asString;
       if (_vmServices.containsKey(uri)) {
         // We already know about this VM service instance. Exit early.
@@ -194,7 +193,7 @@ class ConnectedAppService extends InternalService {
       throw RpcErrorCodes.buildRpcException(RpcErrorCodes.kPermissionDenied);
     }
 
-    return await _mutex.runGuarded(() {
+    return await _lock.withResource(() {
       final uri = parameters[DtdParameters.uri].asString;
       if (!_vmServices.containsKey(uri)) {
         // This VM service is not in the registry. Exit early.
@@ -209,9 +208,9 @@ class ConnectedAppService extends InternalService {
   /// Removes the VM service with [uri] from [_vmServices] and posts an update
   /// to the 'ConnectedApp' stream.
   ///
-  /// This method should be called from within a `_mutex.runGuarded` block since
-  /// it performs operations on the [_vmServices] Map, which may be undergoing
-  /// updates from other asynchronous blocks.
+  /// This method should be called from within a `_lock.withResource` block
+  /// since it performs operations on the [_vmServices] Map, which may be
+  /// undergoing updates from other asynchronous blocks.
   void _removeServiceAndNotify(String uri) {
     final removedService = _vmServices.remove(uri);
     // Only send a notification if the service has not already been removed.
@@ -237,9 +236,9 @@ class ConnectedAppService extends InternalService {
         secret != parameters[DtdParameters.secret].asStringOrNull) {
       throw RpcErrorCodes.buildRpcException(RpcErrorCodes.kPermissionDenied);
     }
-    // Snapshot `_vmServices` synchronously without `_mutex.runGuardedWeak` to
-    // avoid blocking behind slow VM service handshakes or deadlocking on
-    // concurrent `registerVmService` calls.
+    // Snapshot `_vmServices` synchronously without acquiring `_lock` to avoid
+    // blocking behind slow VM service handshakes on concurrent
+    // `registerVmService` calls.
     final localConnectionInfo = _connectionInfoProvider();
     final localInfos = <VmServiceInfo>[
       for (final vmServiceWithInfo in _vmServices.values)

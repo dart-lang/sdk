@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 
 /// Simple socket server which immediately closes the first connection and
@@ -23,15 +24,24 @@ Future<Uri> startTestServer() async {
 }
 
 /// Reproduction case for https://github.com/flutter/flutter/issues/69433
-void main() async {
+void main() {
   test('Handle connection closed before full header received', () async {
     final uri = await startTestServer();
-    try {
-      await DartDevelopmentService.startDartDevelopmentService(uri);
-      fail('Unexpected successful connection.');
-    } on DartDevelopmentServiceException catch (e) {
-      expect(e.errorCode, DartDevelopmentServiceException.connectionError);
-      expect(e.toString().contains('WebSocketChannelException'), true);
-    }
+    await expectLater(
+      DartDevelopmentServiceLauncher.start(remoteVmServiceUri: uri),
+      throwsA(
+        isA<DartDevelopmentServiceException>()
+            .having(
+              (e) => e.errorCode,
+              'errorCode',
+              DartDevelopmentServiceException.connectionError,
+            )
+            .having(
+              (e) => e.toString(),
+              'toString()',
+              contains('WebSocketChannelException'),
+            ),
+      ),
+    );
   });
 }

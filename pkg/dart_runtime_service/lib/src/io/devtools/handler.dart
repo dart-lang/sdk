@@ -40,7 +40,8 @@ const _allowedSecFetchSites = <String>{'same-origin', 'none'};
 /// service).
 ///
 /// If [appRoot] is `/` (or null), DevTools is not being served by a DDS instance
-/// and is served by a standalone server (see `package:dds/devtools_server.dart`).
+/// and is served by a standalone server (see
+/// `package:dart_runtime_service_dds/devtools_server.dart`).
 ///
 /// If DTD or its URI is null, the Dart Tooling Daemon is not available for
 /// this DevTools server connection.

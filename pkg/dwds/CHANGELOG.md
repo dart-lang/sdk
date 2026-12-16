@@ -1,3 +1,7 @@
+## 28.0.1-wip
+
+- Widen `package:dds` constraint to `>=6.0.0 <8.0.0`.
+
 ## 28.0.0
 
 - Add optional `originCheck` callback to `DebugSettings` to allow additional

@@ -4,14 +4,14 @@
 
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
 
 void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
   setUp(() async {
     process = await spawnDartProcess('smoke.dart');
   });
@@ -32,8 +32,8 @@ void main() {
     test('without authentication codes', () async {
       final port = await getAvailablePort();
       final serviceUri = Uri.parse('http://127.0.0.1:$port/');
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
+      dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
         serviceUri: serviceUri,
         enableAuthCodes: false,
       );
@@ -43,7 +43,7 @@ void main() {
         dds.sseUri,
         serviceUri.replace(
           scheme: 'sse',
-          pathSegments: ['\$debugHandler'],
+          pathSegments: [r'$debugHandler'],
         ),
       );
       expect(
@@ -58,8 +58,8 @@ void main() {
     test('with authentication codes', () async {
       final port = await getAvailablePort();
       final serviceUri = Uri.parse('http://127.0.0.1:$port/');
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
+      dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
         serviceUri: serviceUri,
       );
 
@@ -67,13 +67,13 @@ void main() {
       // just make sure that it's at the right address and port.
       expect(dds.uri.toString().contains(serviceUri.toString()), isTrue);
 
-      expect(dds.uri!.pathSegments, isNotEmpty);
-      final authCode = dds.uri!.pathSegments.first;
+      expect(dds.uri.pathSegments, isNotEmpty);
+      final authCode = dds.uri.pathSegments.first;
       expect(
         dds.sseUri,
         serviceUri.replace(
           scheme: 'sse',
-          pathSegments: [authCode, '\$debugHandler'],
+          pathSegments: [authCode, r'$debugHandler'],
         ),
       );
       expect(

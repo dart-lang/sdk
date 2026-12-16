@@ -5,7 +5,7 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
@@ -14,7 +14,7 @@ import 'common/test_helper.dart';
 
 void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
 
   setUp(() async {
     // We don't care what's actually running in the target process for this
@@ -35,27 +35,33 @@ void main() {
     required bool delay,
   }) async {
     await client.streamListen('Service');
-    await Future.delayed(
-      Duration(milliseconds: delay ? Random().nextInt(200) : 0),
+    await Future<void>.delayed(
+      Duration(milliseconds: delay ? Random().nextInt(20) : 0),
     );
     await client.streamCancel('Service');
   }
 
-  test('Ensure streamListen and streamCancel calls are handled atomically',
-      () async {
-    for (int i = 0; i < 100; ++i) {
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
+  test(
+    'Ensure streamListen and streamCancel calls are handled atomically',
+    () async {
+      dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
       );
-      expect(dds.isRunning, true);
       final connection1 = await vmServiceConnectUri(dds.wsUri.toString());
       final connection2 = await vmServiceConnectUri(dds.wsUri.toString());
 
-      await Future.wait([
-        streamSubscribeUnsubscribe(connection1, delay: true),
-        streamSubscribeUnsubscribe(connection2, delay: false),
-      ]);
-      await dds.shutdown();
-    }
-  });
+      // Issue #45569 was a race between concurrent `streamListen` and
+      // `streamCancel` calls from two clients on a running DDS instance; reuse
+      // the spawned DDS process across iterations rather than spawning 100
+      // subprocesses.
+      for (int i = 0; i < 100; ++i) {
+        await Future.wait([
+          streamSubscribeUnsubscribe(connection1, delay: true),
+          streamSubscribeUnsubscribe(connection2, delay: false),
+        ]);
+      }
+      await connection1.dispose();
+      await connection2.dispose();
+    },
+  );
 }

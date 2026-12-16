@@ -2,15 +2,15 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:vm_service/vm_service_io.dart';
 
 import '../test/common/test_helper.dart';
 
 Future<void> main() async {
   final process = await spawnDartProcess('../test/smoke.dart');
-  final dds = await DartDevelopmentService.startDartDevelopmentService(
-    remoteVmServiceUri,
+  final dds = await DartDevelopmentServiceLauncher.start(
+    remoteVmServiceUri: remoteVmServiceUri,
   );
 
   // Connect to the DDS instance and make a request using package:vm_service.

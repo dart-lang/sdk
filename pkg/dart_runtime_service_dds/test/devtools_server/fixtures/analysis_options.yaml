@@ -1,0 +1,1 @@
+# Standalone test fixtures use their own package_config.json without workspace lints.

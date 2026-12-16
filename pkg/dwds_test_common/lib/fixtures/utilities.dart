@@ -4,7 +4,7 @@
 
 // ignore_for_file: deprecated_member_use
 
-import 'package:dds/devtools_server.dart';
+import 'package:dart_runtime_service_dds/devtools_server.dart';
 import 'package:dwds/src/config/tool_configuration.dart';
 import 'package:dwds/src/loaders/strategy.dart';
 import 'package:dwds/src/servers/devtools.dart';

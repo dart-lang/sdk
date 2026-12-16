@@ -5,8 +5,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
-import 'package:dds/src/bazel_uri_converter.dart';
+import 'package:dds/dds_launcher.dart';
+import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
@@ -14,7 +14,7 @@ import 'common/test_helper.dart';
 
 void main() {
   late Process process;
-  DartDevelopmentService? dds;
+  DartDevelopmentServiceLauncher? dds;
 
   setUp(() async {
     process = await spawnDartProcess(
@@ -29,67 +29,21 @@ void main() {
   });
 
   test(
-    'DDS returns local paths with a converter',
-    () async {
-      Uri serviceUri = remoteVmServiceUri;
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
-        uriConverter: (uri) => uri == 'package:test/has_local.dart'
-            ? '/home/has_local.dart'
-            : null,
-      );
-      serviceUri = dds!.wsUri!;
-      expect(dds!.isRunning, true);
-      final service = await vmServiceConnectUri(serviceUri.toString());
-
-      IsolateRef isolate;
-      while (true) {
-        final vm = await service.getVM();
-        if (vm.isolates!.isNotEmpty) {
-          isolate = vm.isolates!.first;
-          try {
-            isolate = await service.getIsolate(isolate.id!);
-            if ((isolate as Isolate).runnable!) {
-              break;
-            }
-          } on SentinelException {
-            // ignore
-          }
-        }
-        await Future.delayed(const Duration(seconds: 1));
-      }
-      expect(isolate, isNotNull);
-
-      final unresolvedUris = <String>[
-        'dart:io', // dart:io -> org-dartlang-sdk:///sdk/lib/io/io.dart
-        'package:test/has_local.dart', // package:test/test.dart -> file:///has_local.dart
-        'package:does_not_exist/does_not_exist.dart', // invalid URI -> null
-      ];
-      final result = await service.lookupResolvedPackageUris(
-        isolate.id!,
-        unresolvedUris,
-        local: true,
-      );
-
-      expect(result.uris?[0], 'org-dartlang-sdk:///sdk/lib/io/io.dart');
-      expect(result.uris?[1], 'file:///home/has_local.dart');
-      expect(result.uris?[2], null);
-    },
-    timeout: Timeout.none,
-  );
-
-  test(
     'DDS can handle basic google3:// paths',
     () async {
-      Uri serviceUri = remoteVmServiceUri;
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
-        uriConverter: BazelUriConverter(
-          ['', 'workspace', 'root'].join(Platform.pathSeparator),
-        ).uriToPath,
+      final workspaceRoot = <String>[
+        '',
+        'workspace',
+        'root',
+      ].join(Platform.pathSeparator);
+      final expectedWorkspaceRoot = path.normalize(
+        path.absolute(workspaceRoot),
       );
-      serviceUri = dds!.wsUri!;
-      expect(dds!.isRunning, true);
+      dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
+        google3WorkspaceRoot: workspaceRoot,
+      );
+      final serviceUri = dds!.wsUri;
       final service = await vmServiceConnectUri(serviceUri.toString());
 
       IsolateRef isolate;
@@ -106,7 +60,7 @@ void main() {
             // ignore
           }
         }
-        await Future.delayed(const Duration(seconds: 1));
+        await Future<void>.delayed(const Duration(seconds: 1));
       }
       expect(isolate, isNotNull);
 
@@ -122,10 +76,29 @@ void main() {
         local: true,
       );
 
-      expect(result.uris?[0], 'file:///workspace/root/io');
-      expect(result.uris?[1], 'file:///workspace/root/my/script.dart');
-      expect(result.uris?[2],
-          'file:///workspace/root/third_party/dart/foo/lib/foo.dart');
+      expect(
+        result.uris?[0],
+        Uri.file(path.join(expectedWorkspaceRoot, 'io')).toString(),
+      );
+      expect(
+        result.uris?[1],
+        Uri.file(
+          path.join(expectedWorkspaceRoot, 'my', 'script.dart'),
+        ).toString(),
+      );
+      expect(
+        result.uris?[2],
+        Uri.file(
+          path.join(
+            expectedWorkspaceRoot,
+            'third_party',
+            'dart',
+            'foo',
+            'lib',
+            'foo.dart',
+          ),
+        ).toString(),
+      );
     },
     timeout: Timeout.none,
   );
