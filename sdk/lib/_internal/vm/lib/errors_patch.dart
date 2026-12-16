@@ -474,6 +474,7 @@ class NoSuchMethodError {
 @pragma("vm:entry-point")
 class _CompileTimeError extends Error {
   final String _errorMsg;
+  @pragma("vm:entry-point")
   _CompileTimeError(this._errorMsg);
   String toString() => _errorMsg;
 }
