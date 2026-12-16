@@ -5,7 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service_io.dart';
 
@@ -14,7 +14,7 @@ import 'common/test_helper.dart';
 void main() {
   group('DDS', () {
     late Process process;
-    late DartDevelopmentService dds;
+    late DartDevelopmentServiceLauncher dds;
 
     setUp(() async {
       process = await spawnDartProcess('smoke.dart');
@@ -26,10 +26,9 @@ void main() {
     });
 
     test('Bad Auth Code', () async {
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
+      dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
       );
-      expect(dds.isRunning, true);
 
       // Ensure basic websocket requests are forwarded correctly to the VM service.
       final service = await vmServiceConnectUri(dds.wsUri.toString());

@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 
@@ -12,7 +12,7 @@ import 'common/test_helper.dart';
 
 final tests = <VMTest>[
   (VmService service) async {
-    late DartDevelopmentService dds;
+    late DartDevelopmentServiceLauncher dds;
     final waitForDDS = Completer<void>();
     final serviceMessageCompleter = Completer<void>();
 
@@ -35,8 +35,8 @@ final tests = <VMTest>[
     // Start DDS, which should result in the original VM service client being
     // disconnected from the VM service.
     final remote = Uri.parse(service.wsUri!);
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remote.replace(
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remote.replace(
         scheme: 'http',
         pathSegments: remote.pathSegments.sublist(
           0,
@@ -45,7 +45,6 @@ final tests = <VMTest>[
       ),
     );
     waitForDDS.complete();
-    expect(dds.isRunning, true);
     await serviceMessageCompleter.future;
     await service.onDone;
     await dds.shutdown();

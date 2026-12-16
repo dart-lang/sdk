@@ -5,7 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service_io.dart';
 
@@ -14,7 +14,7 @@ import 'common/test_helper.dart';
 void main() {
   group('DDS', () {
     late Process process;
-    late DartDevelopmentService dds;
+    late DartDevelopmentServiceLauncher dds;
 
     setUp(() async {
       process = await spawnDartProcess('smoke.dart');
@@ -31,15 +31,20 @@ void main() {
         'Smoke Test with ${useAuthCodes ? "" : "no"} authentication codes '
         'with $protocol',
         () async {
-          dds = await DartDevelopmentService.startDartDevelopmentService(
-            remoteVmServiceUri,
+          dds = await DartDevelopmentServiceLauncher.start(
+            remoteVmServiceUri: remoteVmServiceUri,
             enableAuthCodes: useAuthCodes,
-            ipv6: ipv6,
+            serviceUri: Uri(
+              scheme: 'http',
+              host: ipv6
+                  ? InternetAddress.loopbackIPv6.address
+                  : InternetAddress.loopbackIPv4.address,
+              port: 0,
+            ),
           );
-          expect(dds.isRunning, true);
 
           try {
-            Uri.parseIPv6Address(dds.uri!.host);
+            Uri.parseIPv6Address(dds.uri.host);
             expect(ipv6, true);
           } on FormatException {
             expect(ipv6, false);
@@ -52,27 +57,30 @@ void main() {
           expect(version.minor! >= 0, true);
 
           expect(
-            dds.uri!.pathSegments,
+            dds.uri.pathSegments,
             useAuthCodes ? isNotEmpty : isEmpty,
           );
 
           // Ensure we can still make requests of the VM service via HTTP.
-          HttpClient client = HttpClient();
-          final request = await client.getUrl(remoteVmServiceUri.replace(
-            pathSegments: [
-              if (remoteVmServiceUri.pathSegments.isNotEmpty)
-                remoteVmServiceUri.pathSegments.first,
-              'getVersion',
-            ],
-          ));
+          final client = HttpClient();
+          final request = await client.getUrl(
+            remoteVmServiceUri.replace(
+              pathSegments: [
+                if (remoteVmServiceUri.pathSegments.isNotEmpty)
+                  remoteVmServiceUri.pathSegments.first,
+                'getVersion',
+              ],
+            ),
+          );
           final response = await request.close();
-          final Map<String, dynamic> jsonResponse = (await response
+          final jsonResponse = (await response
               .transform(utf8.decoder)
               .transform(json.decoder)
-              .single) as Map<String, dynamic>;
-          expect(jsonResponse['result']['type'], 'Version');
-          expect(jsonResponse['result']['major'] > 0, true);
-          expect(jsonResponse['result']['minor'] >= 0, true);
+              .single) as Map<String, Object?>;
+          final result = jsonResponse['result']! as Map<String, Object?>;
+          expect(result['type'], 'Version');
+          expect(result['major']! as int > 0, true);
+          expect(result['minor']! as int >= 0, true);
         },
       );
     }
@@ -80,40 +88,5 @@ void main() {
     createSmokeTest(true, false);
     createSmokeTest(false, false);
     createSmokeTest(true, true);
-  });
-
-  test('Invalid args test', () async {
-    // Non-HTTP VM Service URI scheme
-    expect(
-        () async => await DartDevelopmentService.startDartDevelopmentService(
-              Uri.parse('dart-lang://localhost:1234'),
-            ),
-        throwsA(TypeMatcher<ArgumentError>()));
-
-    // Non-HTTP VM Service URI scheme
-    expect(
-        () async => await DartDevelopmentService.startDartDevelopmentService(
-              Uri.parse('http://localhost:1234'),
-              serviceUri: Uri.parse('dart-lang://localhost:2345'),
-            ),
-        throwsA(TypeMatcher<ArgumentError>()));
-
-    // Protocol mismatch
-    expect(
-        () async => await DartDevelopmentService.startDartDevelopmentService(
-              Uri.parse('http://localhost:1234'),
-              serviceUri: Uri.parse('http://127.0.0.1:2345'),
-              ipv6: true,
-            ),
-        throwsA(TypeMatcher<ArgumentError>()));
-
-    // Protocol mismatch
-    expect(
-        () async => await DartDevelopmentService.startDartDevelopmentService(
-              Uri.parse('http://localhost:1234'),
-              serviceUri: Uri.parse('http://[::1]:2345'),
-              ipv6: false,
-            ),
-        throwsA(TypeMatcher<ArgumentError>()));
   });
 }

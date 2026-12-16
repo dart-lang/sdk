@@ -8,9 +8,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-import 'dds.dart' hide DartDevelopmentService;
-import 'src/arg_parser.dart';
-import 'src/dds_impl.dart';
+import 'dds.dart';
 
 /// Spawns a Dart Development Service instance which will communicate with a
 /// VM service. Requires the target VM service to have no other connected
@@ -46,6 +44,12 @@ import 'src/dds_impl.dart';
 /// should be used to spawn the DDS instance. By default, `Platform.executable`
 /// is used.
 ///
+/// If provided, [google3WorkspaceRoot] sets the workspace root used for
+/// resolving google3 URIs.
+///
+/// If [disableServiceOriginCheck] is enabled, DDS will accept WebSocket
+/// connections from any origin.
+///
 /// If provided, [appName] is a short user focused description of the
 /// application, used to help identify it.
 ///
@@ -60,6 +64,20 @@ import 'src/dds_impl.dart';
 /// Each entry is `http(s)://host` or `http(s)://host:port`. DDS fails to start
 /// if an entry has another form.
 class DartDevelopmentServiceLauncher {
+  static const _vmServiceUriOption = 'vm-service-uri';
+  static const _bindAddressOption = 'bind-address';
+  static const _bindPortOption = 'bind-port';
+  static const _disableServiceAuthCodesFlag = 'disable-service-auth-codes';
+  static const _disableServiceOriginCheckFlag = 'disable-service-origin-check';
+  static const _allowedExternalUriOption = 'allowed-external-uri';
+  static const _allowedOriginOption = 'allowed-origin';
+  static const _serveDevToolsFlag = 'serve-devtools';
+  static const _devToolsServerAddressOption = 'devtools-server-address';
+  static const _enableServicePortFallbackFlag = 'enable-service-port-fallback';
+  static const _google3WorkspaceRootOption = 'google3-workspace-root';
+  static const _appNameOption = 'app-name';
+  static const _sseHandlerPath = r'$debugHandler';
+
   static Future<DartDevelopmentServiceLauncher> start({
     required Uri remoteVmServiceUri,
     String? appName,
@@ -71,30 +89,28 @@ class DartDevelopmentServiceLauncher {
     List<String> cachedUserTags = const <String>[],
     String? dartExecutable,
     String? google3WorkspaceRoot,
+    bool disableServiceOriginCheck = false,
     Set<Uri> allowedExternalUris = const <Uri>{},
     Set<Uri> allowedOrigins = const <Uri>{},
   }) async {
     var args = <String>[
-      '--${DartDevelopmentServiceOptions.vmServiceUriOption}=$remoteVmServiceUri',
+      '--$_vmServiceUriOption=$remoteVmServiceUri',
       if (serviceUri != null) ...<String>[
-        '--${DartDevelopmentServiceOptions.bindAddressOption}=${serviceUri.host}',
-        '--${DartDevelopmentServiceOptions.bindPortOption}=${serviceUri.port}',
+        '--$_bindAddressOption=${serviceUri.host}',
+        '--$_bindPortOption=${serviceUri.port}',
       ],
-      if (!enableAuthCodes)
-        '--${DartDevelopmentServiceOptions.disableServiceAuthCodesFlag}',
+      if (!enableAuthCodes) '--$_disableServiceAuthCodesFlag',
+      if (disableServiceOriginCheck) '--$_disableServiceOriginCheckFlag',
       for (final uri in allowedExternalUris)
-        '--${DartDevelopmentServiceOptions.allowedExternalUriOption}=$uri',
-      for (final origin in allowedOrigins)
-        '--${DartDevelopmentServiceOptions.allowedOriginOption}=$origin',
-      if (serveDevTools) '--${DartDevelopmentServiceOptions.serveDevToolsFlag}',
+        '--$_allowedExternalUriOption=$uri',
+      for (final origin in allowedOrigins) '--$_allowedOriginOption=$origin',
+      if (serveDevTools) '--$_serveDevToolsFlag',
       if (devToolsServerAddress != null)
-        '--${DartDevelopmentServiceOptions.devToolsServerAddressOption}=$devToolsServerAddress',
-      if (enableServicePortFallback)
-        '--${DartDevelopmentServiceOptions.enableServicePortFallbackFlag}',
+        '--$_devToolsServerAddressOption=$devToolsServerAddress',
+      if (enableServicePortFallback) '--$_enableServicePortFallbackFlag',
       if (google3WorkspaceRoot != null)
-        '--${DartDevelopmentServiceOptions.google3WorkspaceRootOption}=$google3WorkspaceRoot',
-      if (appName != null)
-        '--${DartDevelopmentServiceOptions.appNameOption}=$appName',
+        '--$_google3WorkspaceRootOption=$google3WorkspaceRoot',
+      if (appName != null) '--$_appNameOption=$appName',
     ];
     late String executable;
     if (dartExecutable == null) {
@@ -287,7 +303,7 @@ class DartDevelopmentServiceLauncher {
       scheme: isSecure ? 'sses' : 'sse',
       pathSegments: <String>[
         ..._cleanupPathSegments(uri),
-        DartDevelopmentServiceImpl.kSseHandlerPath,
+        _sseHandlerPath,
       ],
     );
   }

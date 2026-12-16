@@ -5,16 +5,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
-
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
+
 import 'common/test_helper.dart';
 
 // Regression test for https://github.com/dart-lang/sdk/issues/45933.
 
 void main() {
   Process? process;
-  DartDevelopmentService? dds;
+  DartDevelopmentServiceLauncher? dds;
 
   setUp(() async {
     // We don't care what's actually running in the target process for this
@@ -33,29 +33,29 @@ void main() {
     process = null;
   });
 
-  defineTest({required bool authCodesEnabled}) {
+  void defineTest({required bool authCodesEnabled}) {
     test(
-        'Ensure DevTools assets are available with '
-        '${authCodesEnabled ? '' : 'no'} auth codes', () async {
-      dds = await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
-        devToolsConfiguration: DevToolsConfiguration(
-          enable: true,
-          customBuildDirectoryPath: devtoolsAppUri(),
-        ),
-      );
-      expect(dds!.isRunning, true);
+      'Ensure DevTools assets are available with '
+      '${authCodesEnabled ? '' : 'no '}auth codes',
+      () async {
+        dds = await DartDevelopmentServiceLauncher.start(
+          remoteVmServiceUri: remoteVmServiceUri,
+          enableAuthCodes: authCodesEnabled,
+          serveDevTools: true,
+        );
 
-      final client = HttpClient();
+        final client = HttpClient();
+        addTearDown(client.close);
 
-      // Check that DevTools assets are accessible.
-      final devtoolsRequest = await client.getUrl(dds!.devToolsUri!);
-      final devtoolsResponse = await devtoolsRequest.close();
-      expect(devtoolsResponse.statusCode, 200);
-      final devtoolsContent =
-          await devtoolsResponse.transform(utf8.decoder).join();
-      expect(devtoolsContent, startsWith('<!DOCTYPE html>'));
-    });
+        // Check that DevTools assets are accessible.
+        final devtoolsRequest = await client.getUrl(dds!.devToolsUri!);
+        final devtoolsResponse = await devtoolsRequest.close();
+        expect(devtoolsResponse.statusCode, 200);
+        final devtoolsContent =
+            await devtoolsResponse.transform(utf8.decoder).join();
+        expect(devtoolsContent, startsWith('<!DOCTYPE html>'));
+      },
+    );
   }
 
   defineTest(authCodesEnabled: true);

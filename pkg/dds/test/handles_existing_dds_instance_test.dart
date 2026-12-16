@@ -10,9 +10,9 @@ import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
 
-void main() async {
+void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
 
   setUp(() async {
     process = await spawnDartProcess(
@@ -27,32 +27,11 @@ void main() async {
 
   test('Handle the VM already having an existing DDS instance', () async {
     // Connect a first DDS instance to the VM Service.
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
 
-    // Trying to connect a second DDS instance should fail, and provide the
-    // URI of the first.
-    try {
-      await DartDevelopmentService.startDartDevelopmentService(
-        remoteVmServiceUri,
-      );
-      fail('Unexpected successful connection.');
-    } on ExistingDartDevelopmentServiceException catch (e) {
-      expect(
-        e.errorCode,
-        DartDevelopmentServiceException.existingDdsInstanceError,
-      );
-      expect(e.ddsUri, isNotNull);
-      // Expect the base VM Service URL, not the WS version.
-      expect(e.ddsUri!.scheme, anyOf('http', 'https'));
-      expect(e.ddsUri!.path, isNot(endsWith('/ws')));
-      // And expect it to match the original instance we spawned.
-      expect(e.ddsUri, dds.uri);
-      expect(e.toString(), contains('A DDS instance is already connected'));
-    }
-
-    // Trying to launch a second DDS instance via the CLI launcher should also
+    // Trying to launch a second DDS instance via the CLI launcher should
     // throw ExistingDartDevelopmentServiceException with the first DDS URI.
     await expectLater(
       DartDevelopmentServiceLauncher.start(
@@ -64,6 +43,17 @@ void main() async {
               (e) => e.errorCode,
               'errorCode',
               DartDevelopmentServiceException.existingDdsInstanceError,
+            )
+            .having((e) => e.ddsUri, 'ddsUri', isNotNull)
+            .having(
+              (e) => e.ddsUri!.scheme,
+              'ddsUri.scheme',
+              anyOf('http', 'https'),
+            )
+            .having(
+              (e) => e.ddsUri!.path,
+              'ddsUri.path',
+              isNot(endsWith('/ws')),
             )
             .having((e) => e.ddsUri, 'ddsUri', dds.uri)
             .having(

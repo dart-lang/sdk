@@ -13,7 +13,7 @@ import 'package:vm_service/vm_service.dart';
 
 import '../../dart_runtime_service.dart';
 
-/// Manages the lifecycle of the [DartDevelopmentService] (DDS).
+/// Manages the lifecycle of the Dart Development Service (DDS).
 ///
 /// Services can use this class to either launch their own DDS instance using
 /// [start], or wait for an external DDS connection (e.g., from Flutter Tools).

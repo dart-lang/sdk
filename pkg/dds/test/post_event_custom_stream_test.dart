@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service.dart';
 import 'package:vm_service/vm_service_io.dart';
@@ -15,7 +15,7 @@ import 'post_event_custom_stream_script.dart' as script;
 
 void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
 
   setUp(() async {
     process = await spawnDartProcess(
@@ -50,10 +50,9 @@ void main() {
 
   test('sends a postEvent over a custom stream to multiple listeners',
       () async {
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
-    expect(dds.isRunning, true);
 
     final service1 = await vmServiceConnectUri(dds.wsUri.toString());
     final service2 = await vmServiceConnectUri(dds.wsUri.toString());
@@ -83,10 +82,9 @@ void main() {
   });
 
   test('can cancel custom stream listeners', () async {
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
-    expect(dds.isRunning, true);
     final service1 = await vmServiceConnectUri(dds.wsUri.toString());
     (await getIsolate(service1)).id!;
 
@@ -95,22 +93,22 @@ void main() {
     // We should be able to cancel
     await service1.streamCancel(script.customStreamId);
 
-    try {
-      await service1.streamCancel(script.customStreamId);
-      fail('Re-Canceling the custom stream should have failed');
-    } on RPCError catch (e) {
-      expect(
-        e.message,
-        'Stream not subscribed',
-      );
-    }
+    await expectLater(
+      service1.streamCancel(script.customStreamId),
+      throwsA(
+        isA<RPCError>().having(
+          (e) => e.message,
+          'message',
+          'Stream not subscribed',
+        ),
+      ),
+    );
   });
 
   test('canceling a custom stream does not cancel other listeners', () async {
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
-    expect(dds.isRunning, true);
     final service1 = await vmServiceConnectUri(dds.wsUri.toString());
     final isolateId = (await getIsolate(service1)).id!;
     final extensionCompleter = Completer<Event>();
@@ -132,10 +130,9 @@ void main() {
   });
 
   test('Canceling a normal stream does not cancel custom listeners', () async {
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
-    expect(dds.isRunning, true);
     final service1 = await vmServiceConnectUri(dds.wsUri.toString());
     final isolateId = (await getIsolate(service1)).id!;
     final customStreamCompleter = Completer<Event>();

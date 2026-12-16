@@ -5,14 +5,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
 
 void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
 
   setUp(() async {
     process = await spawnDartProcess(
@@ -37,10 +37,9 @@ void main() {
     // Before the fix for b/323386606, this call would hang as the isolate
     // waiting on the sleep(...) call would never respond to a service request,
     // preventing DDS initialization from completing.
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
     print('DDS started');
-    expect(dds.isRunning, true);
   });
 }

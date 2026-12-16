@@ -95,11 +95,6 @@ Future<void> executeUntilNextPause(VmService service) async {
   await completer.future;
 }
 
-/// Returns the resolved URI to the pre-built devtools app.
-Uri devtoolsAppUri() {
-  return resolveTestRelativePath('../../../third_party/devtools/web');
-}
-
 bool _isTestee() {
   return io.Platform.environment.containsKey(_TESTEE_ENV_KEY);
 }

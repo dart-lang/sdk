@@ -4,7 +4,7 @@
 
 import 'dart:io';
 
-import 'package:dds/dds.dart';
+import 'package:dds/dds_launcher.dart';
 import 'package:dds_service_extensions/dds_service_extensions.dart';
 import 'package:test/test.dart';
 import 'package:vm_service/vm_service_io.dart';
@@ -12,7 +12,7 @@ import 'common/test_helper.dart';
 
 void main() {
   late Process process;
-  late DartDevelopmentService dds;
+  late DartDevelopmentServiceLauncher dds;
 
   setUp(() async {
     process = await spawnDartProcess(
@@ -26,10 +26,9 @@ void main() {
   });
 
   test('getStreamHistory returns log history', () async {
-    dds = await DartDevelopmentService.startDartDevelopmentService(
-      remoteVmServiceUri,
+    dds = await DartDevelopmentServiceLauncher.start(
+      remoteVmServiceUri: remoteVmServiceUri,
     );
-    expect(dds.isRunning, true);
     final service = await vmServiceConnectUri(dds.wsUri.toString());
 
     // Wait until the test script has finished writing logs.

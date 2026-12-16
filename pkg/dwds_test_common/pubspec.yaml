@@ -8,7 +8,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  dds: any
+  dart_runtime_service_dds: any
   dwds: any
   file: any
   http: any
