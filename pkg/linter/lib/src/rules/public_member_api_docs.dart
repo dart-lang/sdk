@@ -113,7 +113,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
 
   /// Whether [node] overrides some other member.
   bool isOverridingMember(Declaration node) =>
-      node.declaredFragment?.element.overriddenMember != null;
+      _isOverridingElement(node.declaredFragment?.element);
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
@@ -272,7 +272,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
       if (element is! FieldFormalParameterElement || !element.isDeclaring) {
         continue;
       }
-      if (element.field?.overriddenMember != null) continue;
+      if (_isOverridingElement(element.field)) continue;
 
       if (parameter.documentationComment == null) {
         rule.reportAtToken(name);
@@ -297,6 +297,29 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
         check(variable);
       }
     }
+  }
+
+  /// Whether [element] overrides (or redeclares, for extension types) a member
+  /// from a superinterface.
+  bool _isOverridingElement(Element? element) {
+    var member = switch (element) {
+      FieldElement(:var getter) => getter,
+      MethodElement method => method,
+      PropertyAccessorElement accessor => accessor,
+      _ => null,
+    };
+    if (member == null || member.isStatic) return false;
+
+    var interfaceElement = member.enclosingElement;
+    if (interfaceElement is! InterfaceElement) return false;
+
+    var name = Name.forElement(member);
+    if (name == null) return false;
+
+    if (interfaceElement is ExtensionTypeElement) {
+      return interfaceElement.getInheritedMember(name) != null;
+    }
+    return interfaceElement.getOverridden(name) != null;
   }
 
   void _visitMembers(Declaration node, Token name, List<ClassMember> members) {

@@ -203,6 +203,50 @@ class C {
 ''');
   }
 
+  test_field_overriding_multipleInterfaces() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+abstract class A {
+  /// Doc.
+  void Function({String? a}) get f;
+}
+
+/// Doc.
+abstract class B {
+  /// Doc.
+  void Function({int? b}) get f;
+}
+
+/// Doc.
+class C implements A, B {
+  @override
+  final void Function({String? a, int? b}) f = ({String? a, int? b}) {};
+}
+''');
+  }
+
+  test_getter_overriding_multipleInterfaces() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+abstract class A {
+  /// Doc.
+  void Function({String? a}) get g;
+}
+
+/// Doc.
+abstract class B {
+  /// Doc.
+  void Function({int? b}) get g;
+}
+
+/// Doc.
+class C implements A, B {
+  @override
+  void Function({String? a, int? b}) get g => ({String? a, int? b}) {};
+}
+''');
+  }
+
   test_getterAndSetter_getterDoc_ok() async {
     await assertNoDiagnostics(r'''
 /// Doc.
@@ -344,12 +388,63 @@ class C {
 ''');
   }
 
+  test_method_overriding_multipleInterfaces() async {
+    await assertNoDiagnostics(r'''
+/// Doc.
+abstract class A {
+  /// Doc.
+  void m({String? a});
+}
+
+/// Doc.
+abstract class B {
+  /// Doc.
+  void m({int? b});
+}
+
+/// Doc.
+class C implements A, B {
+  @override
+  void m({String? a, int? b}) {}
+}
+''');
+  }
+
   test_mixin_method() async {
     await assertDiagnosticsFromMarkup(r'''
 /// A mixin M.
 mixin M {
   String [!m!]() => '';
 }''');
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/59518
+  test_mixin_overridingMethod_multipleInterfaces() async {
+    await assertNoDiagnostics(r'''
+/// A format.
+class Format {
+  /// Is documented to do a thing.
+  void doThing() {}
+}
+
+/// A mixin that adds a method to [Format].
+mixin FormatMixin1 on Format {
+  @override
+  void doThing({String? optionalString}) {}
+}
+
+/// A mixin that adds a method to [Format].
+mixin FormatMixin2 on Format {
+  @override
+  void doThing({int? optionalInteger}) {}
+}
+
+/// A mixin that is both [FormatMixin1] and [FormatMixin2].
+mixin FormatMixins on Format implements FormatMixin1, FormatMixin2 {
+  @override
+  void doThing({String? optionalString, int? optionalInteger}) {}
+}
+''');
   }
 
   test_mixin_overridingMethod_OK() async {
@@ -499,6 +594,25 @@ abstract class A {
 
 /// Doc.
 class [!B!](final int x) implements A;
+''');
+  }
+
+  test_primaryConstructor_declaringParameterOverrideMultipleInterfaces() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Doc.
+abstract class A {
+  /// Doc.
+  void Function({String? a}) get x;
+}
+
+/// Doc.
+abstract class B {
+  /// Doc.
+  void Function({int? b}) get x;
+}
+
+/// Doc.
+class [!C!](final void Function({String? a, int? b}) x) implements A, B;
 ''');
   }
 
