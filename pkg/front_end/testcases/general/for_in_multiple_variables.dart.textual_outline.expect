@@ -1,0 +1,9 @@
+void assignBeforeReadStatement(List<int> it) {}
+
+List<Object?> assignBeforeReadElement(List<int> it) => [ for (int x, y in it) [x = 1, x], ];
+
+void assignInBothBranchesStatement(List<int> it, bool b) {}
+
+List<Object?> assignInBothBranchesElement(List<int> it, bool b) => [ for (int x, y in it) [b ? x = 1 : x = 2, x], ];
+
+main() {}

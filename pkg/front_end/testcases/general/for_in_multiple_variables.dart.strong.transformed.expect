@@ -1,0 +1,123 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:17:13: Error: Unexpected token ','.
+//   for (int x, y in it) [x = 1, x],
+//             ^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:32:13: Error: Unexpected token ','.
+//   for (int x, y in it) [b ? x = 1 : x = 2, x],
+//             ^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:10:15: Error: Unexpected token ','.
+//   for (final x, y in it) {
+//               ^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:10:8: Error: A for-in loop can't have more than one loop variable.
+//   for (final x, y in it) {
+//        ^^^^^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:17:8: Error: A for-in loop can't have more than one loop variable.
+//   for (int x, y in it) [x = 1, x],
+//        ^^^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:21:19: Error: Unexpected token ','.
+//   for (final int x, y in it) {
+//                   ^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:21:8: Error: A for-in loop can't have more than one loop variable.
+//   for (final int x, y in it) {
+//        ^^^^^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:32:8: Error: A for-in loop can't have more than one loop variable.
+//   for (int x, y in it) [b ? x = 1 : x = 2, x],
+//        ^^^
+//
+import self as self;
+import "dart:core" as core;
+
+static method assignBeforeReadStatement(core::List<core::int> it) → void {
+  {
+    invalid-expression "pkg/front_end/testcases/general/for_in_multiple_variables.dart:10:8: Error: A for-in loop can't have more than one loop variable.
+  for (final x, y in it) {
+       ^^^^^";
+    {
+      synthesized core::Iterator<core::int> :sync-for-iterator = it.{core::Iterable::iterator}{core::Iterator<core::int>};
+      for (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; ) {
+        final core::int #t1 = :sync-for-iterator.{core::Iterator::current}{core::int};
+        {
+          final dynamic x;
+          final dynamic y;
+          x = 1;
+          core::print(x);
+        }
+      }
+    }
+  }
+}
+static method assignBeforeReadElement(core::List<core::int> it) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t2 = core::_GrowableList::•<core::Object?>(0);
+    {
+      invalid-expression "pkg/front_end/testcases/general/for_in_multiple_variables.dart:17:8: Error: A for-in loop can't have more than one loop variable.
+  for (int x, y in it) [x = 1, x],
+       ^^^";
+      {
+        synthesized core::Iterator<core::int> :sync-for-iterator = it.{core::Iterable::iterator}{core::Iterator<core::int>};
+        for (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; ) {
+          final core::int #t3 = :sync-for-iterator.{core::Iterator::current}{core::int};
+          {
+            core::int x;
+            core::int y;
+            #t2.{core::List::add}{Invariant}(core::_GrowableList::_literal2<core::int>(x = 1, x)){(core::Object?) → void};
+          }
+        }
+      }
+    }
+  } =>#t2;
+static method assignInBothBranchesStatement(core::List<core::int> it, core::bool b) → void {
+  {
+    invalid-expression "pkg/front_end/testcases/general/for_in_multiple_variables.dart:21:8: Error: A for-in loop can't have more than one loop variable.
+  for (final int x, y in it) {
+       ^^^^^";
+    {
+      synthesized core::Iterator<core::int> :sync-for-iterator = it.{core::Iterable::iterator}{core::Iterator<core::int>};
+      for (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; ) {
+        final core::int #t4 = :sync-for-iterator.{core::Iterator::current}{core::int};
+        {
+          final core::int x;
+          final core::int y;
+          if(b) {
+            x = 1;
+          }
+          else {
+            x = 2;
+          }
+          core::print(x);
+        }
+      }
+    }
+  }
+}
+static method assignInBothBranchesElement(core::List<core::int> it, core::bool b) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t5 = core::_GrowableList::•<core::Object?>(0);
+    {
+      invalid-expression "pkg/front_end/testcases/general/for_in_multiple_variables.dart:32:8: Error: A for-in loop can't have more than one loop variable.
+  for (int x, y in it) [b ? x = 1 : x = 2, x],
+       ^^^";
+      {
+        synthesized core::Iterator<core::int> :sync-for-iterator = it.{core::Iterable::iterator}{core::Iterator<core::int>};
+        for (; :sync-for-iterator.{core::Iterator::moveNext}(){() → core::bool}; ) {
+          final core::int #t6 = :sync-for-iterator.{core::Iterator::current}{core::int};
+          {
+            core::int x;
+            core::int y;
+            #t5.{core::List::add}{Invariant}(core::_GrowableList::_literal2<core::int>(b ?{core::int} x = 1 : x = 2, x)){(core::Object?) → void};
+          }
+        }
+      }
+    }
+  } =>#t5;
+static method main() → dynamic {}

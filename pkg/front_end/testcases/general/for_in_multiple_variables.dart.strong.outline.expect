@@ -1,0 +1,25 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:17:13: Error: Unexpected token ','.
+//   for (int x, y in it) [x = 1, x],
+//             ^
+//
+// pkg/front_end/testcases/general/for_in_multiple_variables.dart:32:13: Error: Unexpected token ','.
+//   for (int x, y in it) [b ? x = 1 : x = 2, x],
+//             ^
+//
+import self as self;
+import "dart:core" as core;
+
+static method assignBeforeReadStatement(core::List<core::int> it) → void
+  ;
+static method assignBeforeReadElement(core::List<core::int> it) → core::List<core::Object?>
+  ;
+static method assignInBothBranchesStatement(core::List<core::int> it, core::bool b) → void
+  ;
+static method assignInBothBranchesElement(core::List<core::int> it, core::bool b) → core::List<core::Object?>
+  ;
+static method main() → dynamic
+  ;

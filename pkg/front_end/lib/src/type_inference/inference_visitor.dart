@@ -3256,6 +3256,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
   ForInData inferForInHeader({
     required InternalNode node,
     required InternalVariable? declaredVariable,
+    required List<InternalVariable> uninitializedVariables,
     required DartType elementTypeContext,
     required InternalExpression iterable,
     required DeclaredVariable Function(DartType) computeLoopVariable,
@@ -3283,6 +3284,18 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       _contextAllocationStrategy.handleDeclarationOfVariable(
         declaredVariable.astVariable,
         captureKind: captureKindForVariable(declaredVariable),
+      );
+    }
+
+    // These variables are declared in the body prologue (see
+    // [MultiVariableDeclarationForInElement]), so declare them to flow
+    // analysis, so that it has state for them when they're referred to in
+    // the body.
+    for (InternalVariable uninitializedVariable in uninitializedVariables) {
+      flowAnalysis.declare(
+        uninitializedVariable,
+        new SharedTypeView(uninitializedVariable.type),
+        initialized: false,
       );
     }
 

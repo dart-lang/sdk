@@ -5782,6 +5782,13 @@ sealed class _BaseForInElement({required super.fileOffset})
     extends InternalForInElement {
   InternalVariable? get _declaredVariable => null;
 
+  /// Variables declared in the for-in element, other than
+  /// [_declaredVariable], that aren't assigned by the loop.
+  ///
+  /// This only happens in erroneous code, such as
+  /// `for (var x, y in iterable)`.
+  List<InternalVariable> get _uninitializedVariables => const [];
+
   /// Computes the type context from the element. This is type context used for
   /// inferring the for-in iterable.
   DartType _computeElementTypeContext(InferenceVisitorBase visitor);
@@ -5831,6 +5838,7 @@ sealed class _BaseForInElement({required super.fileOffset})
     ForInData forInData = visitor.inferForInHeader(
       node: node,
       declaredVariable: _declaredVariable,
+      uninitializedVariables: _uninitializedVariables,
       elementTypeContext: elementTypeContext,
       iterable: iterable,
       computeLoopVariable: (type) =>
@@ -5973,6 +5981,13 @@ class MultiVariableDeclarationForInElement extends _BaseForInElement {
     required this.error,
     required super.fileOffset,
   });
+
+  @override
+  List<InternalVariable> get _uninitializedVariables => [
+    for (InternalVariableDeclaration variableDeclaration
+        in variableDeclarations)
+      variableDeclaration.variable,
+  ];
 
   @override
   // Coverage-ignore(suite): Not run.
