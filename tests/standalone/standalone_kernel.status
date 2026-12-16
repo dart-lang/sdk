@@ -20,6 +20,7 @@ no_support_debugger_test: Skip # kernel-service snapshot not compatible with fla
 
 [ $compiler == dartk && $system == windows ]
 io/dart_std_io_pipe_test: Slow, Pass
+io/process_windows_shell_escaping_test: Slow, Pass
 io/secure_builtin_roots_test: Skip # Issues 32137 and 32138.
 map_insert_remove_oom_test: Skip # Heap limit too low.
 

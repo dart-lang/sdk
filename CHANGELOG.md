@@ -158,6 +158,47 @@ of 3.15 or greater. For more details, see
 
 #### `dart:io`
 
+- **Breaking change** [#65014][]: On Windows, `Process.start`, `Process.run`,
+  and `Process.runSync` now harden `runInShell: true` and batch file (`*.bat`,
+  `*.cmd`) invocations against BatBadBut command injection:
+  - Batch files are now always spawned through
+    `%WINDIR%\System32\cmd.exe /d /e:ON /v:OFF /s /c` (so registry `AutoRun`
+    commands and default `DelayedExpansion` no longer apply) with their
+    arguments escaped as for `runInShell: true`. When `runInShell: false`, the
+    batch file is still located like before (relative to the parent's current
+    directory and `PATH`, ignoring `workingDirectory` and
+    `environment['PATH']`), and a missing batch file still fails with
+    `ProcessException`.
+  - Arguments passed to `runInShell: true` or batch files are escaped so that
+    `cmd.exe` does not interpret shell syntax (such as `%VAR%`, `&`, `|`, `>`)
+    and programs using the standard C runtime command-line parsing receive them
+    unchanged (batch files and `cmd.exe` built-ins see them quoted). Empty
+    arguments, arguments ending in `\`, and arguments containing anything other
+    than ASCII letters, digits, and `#$*+-./:?@\_` are now quoted. In
+    particular, `Process.run('start', [url], runInShell: true)` now quotes URLs
+    containing characters such as `&`, `=`, or `%`, which `start` interprets as
+    a window title; pass an empty title explicitly (`['', url]`).
+  - `executable` must not be quoted manually (e.g.
+    `'"C:\Program Files\tool.exe"'`); paths containing spaces are quoted
+    automatically, and an `executable` containing `"` now fails with
+    `ProcessException`.
+  - Passing a full command line as `executable` (e.g. `'dir /b'` or
+    `'powershell -command "..."'`) is no longer supported; pass arguments
+    separately instead.
+  - Inner `"` in shell/batch arguments are escaped as `""` (modern CRT rules),
+    which may mangle arguments forwarded to programs using pre-2008 CRT rules.
+  - Unsafe inputs now fail with `ProcessException`: `"` or `NUL` in
+    `executable`, dot-only/space-only trailing path components in `executable`
+    (e.g. `foo.bat\.` or `foo.bat\x\..`), trailing `.` (ignoring trailing
+    spaces) or `%`/`^`/`CR`/`LF` in a shell/batch `executable` (or in the
+    resolved path of a batch file), and `NUL`/`CR`/`LF` in shell/batch
+    `arguments`.
+  - To invoke `cmd.exe` directly without shell-argument escaping, pass
+    `cmd.exe` (or `%WINDIR%\System32\cmd.exe`) as `executable` with
+    `runInShell: false` (e.g. `Process.run('cmd.exe', ['/c', 'echo', 'a', '&',
+    'echo', 'b'])`). Arguments are then escaped with the regular (non-shell)
+    rules, which `cmd.exe` does not undo, so pass each shell token as a
+    separate argument.
 - **Breaking change** [#64806][]: On Windows, `SecurityContext.defaultContext`
   and `SecurityContext(withTrustedRoots: true)` now verify certificate chains
   with the Windows certificate verifier (CryptoAPI) instead of copying
@@ -216,6 +257,7 @@ of 3.15 or greater. For more details, see
 [#63916]: https://github.com/dart-lang/sdk/issues/63916
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
 [#65000]: https://github.com/dart-lang/sdk/issues/65000
+[#65014]: https://github.com/dart-lang/sdk/issues/65014
 
 #### `dart:math`
 

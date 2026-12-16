@@ -299,13 +299,14 @@ abstract interface class Process {
   /// completes with an exception.
   ///
   /// Using an absolute path for [executable] is recommended since resolving
-  /// the [executable] path is platform-specific. On Fuchsia and Windows,
-  /// both any `PATH` set in the [environment] map parameter and the path set in
-  /// [workingDirectory] parameter are ignored for the purposes of resolving
-  /// the [executable] path. On Mac, a relative [executable] path containing
-  /// a `/` (e.g. `./tool` or `bin/tool`) is resolved against
-  /// [workingDirectory], while an [executable] which is just a file name
-  /// (e.g. `tool`) is looked up using the `PATH` of the parent process.
+  /// the [executable] path is platform-specific. On Fuchsia, and on Windows
+  /// unless [runInShell] is `true`, both any `PATH` set in the [environment]
+  /// map parameter and the path set in [workingDirectory] parameter are
+  /// ignored for the purposes of resolving the [executable] path. On Mac, a
+  /// relative [executable] path containing a `/` (e.g. `./tool` or `bin/tool`)
+  /// is resolved against [workingDirectory], while an [executable] which is
+  /// just a file name (e.g. `tool`) is looked up using the `PATH` of the parent
+  /// process.
   ///
   /// Use [workingDirectory] to set the working directory for the process. Note
   /// that the change of directory occurs before executing the process on some
@@ -324,19 +325,36 @@ abstract interface class Process {
   ///
   /// If [runInShell] is `true`, the process will be spawned through a system
   /// shell. On Linux and OS X, `/bin/sh` is used, while
-  /// `%WINDIR%\system32\cmd.exe` is used on Windows.
+  /// `%WINDIR%\System32\cmd.exe` is used on Windows.
   ///
-  /// **NOTE**: On Windows, if [executable] is a batch file
-  /// ('*.bat' or '*.cmd'), it may be launched by the operating system in a
-  /// system shell regardless of the value of [runInShell]. This could result in
-  /// arguments being parsed according to shell rules. For example:
+  /// On Windows, batch files (`*.bat` and `*.cmd`) are always spawned through
+  /// `cmd.exe`, even if [runInShell] is `false`. When [runInShell] is `false`,
+  /// they are still located like any other [executable] (see above), while
+  /// their [arguments] are escaped the same way as with [runInShell] set to
+  /// `true`.
   ///
-  /// ```
-  /// void main() async {
-  ///   // Will launch notepad.
-  ///   Process.start('test.bat', ['test&notepad.exe']);
-  /// }
-  /// ```
+  /// When spawning through `cmd.exe`, [executable] is treated as a path or
+  /// command name (not a full command line), and [arguments] are escaped so
+  /// that `cmd.exe` does not interpret shell syntax (e.g. `%VAR%`, `&` or `>`)
+  /// and programs that parse their command line using the standard C runtime
+  /// rules receive them unchanged (batch files and `cmd.exe` built-ins see
+  /// them quoted). To invoke `cmd.exe` directly without this escaping, pass
+  /// `cmd.exe` as [executable] with [runInShell] set to `false` (regular
+  /// Windows argument quoting still applies, so pass each shell token as a
+  /// separate argument).
+  ///
+  /// On Windows, the returned future completes with a [ProcessException] if
+  /// [executable] contains `"` or `NUL` or ends with a dot-only or space-only
+  /// path component (such as `foo.bat\.` or `foo.bat\x\..`), or, when spawning
+  /// through `cmd.exe`, if [executable] (or, for batch files, the path it
+  /// resolves to) contains `%`, `^`, `CR` or `LF`, or ends with `.` (ignoring
+  /// trailing spaces), or if any of the [arguments] contains `NUL`, `CR` or
+  /// `LF`.
+  ///
+  /// Note: batch files and `cmd.exe` built-ins (such as `call`, `cmd`,
+  /// `start`, `for` or `if`) can still mishandle the arguments they receive
+  /// (e.g. via `%~1`, `call` or delayed expansion), so avoid passing untrusted
+  /// input to them.
   ///
   /// Users must read all data coming on the [stdout] and [stderr]
   /// streams of processes started with `Process.start`. If the user
@@ -386,13 +404,14 @@ abstract interface class Process {
   /// process run is [executable] with the specified [arguments].
   ///
   /// Using an absolute path for [executable] is recommended since resolving
-  /// the [executable] path is platform-specific. On Fuchsia and Windows,
-  /// both any `PATH` set in the [environment] map parameter and the path set in
-  /// [workingDirectory] parameter are ignored for the purposes of resolving
-  /// the [executable] path. On Mac, a relative [executable] path containing
-  /// a `/` (e.g. `./tool` or `bin/tool`) is resolved against
-  /// [workingDirectory], while an [executable] which is just a file name
-  /// (e.g. `tool`) is looked up using the `PATH` of the parent process.
+  /// the [executable] path is platform-specific. On Fuchsia, and on Windows
+  /// unless [runInShell] is `true`, both any `PATH` set in the [environment]
+  /// map parameter and the path set in [workingDirectory] parameter are
+  /// ignored for the purposes of resolving the [executable] path. On Mac, a
+  /// relative [executable] path containing a `/` (e.g. `./tool` or `bin/tool`)
+  /// is resolved against [workingDirectory], while an [executable] which is
+  /// just a file name (e.g. `tool`) is looked up using the `PATH` of the parent
+  /// process.
   ///
   /// Use [workingDirectory] to set the working directory for the process. Note
   /// that the change of directory occurs before executing the process on some
@@ -409,21 +428,38 @@ abstract interface class Process {
   /// include the parent process's environment, with [environment] taking
   /// precedence. Default is `true`.
   ///
-  /// If [runInShell] is true, the process will be spawned through a system
+  /// If [runInShell] is `true`, the process will be spawned through a system
   /// shell. On Linux and OS X, `/bin/sh` is used, while
-  /// `%WINDIR%\system32\cmd.exe` is used on Windows.
+  /// `%WINDIR%\System32\cmd.exe` is used on Windows.
   ///
-  /// **NOTE**: On Windows, if [executable] is a batch file
-  /// ('*.bat' or '*.cmd'), it may be launched by the operating system in a
-  /// system shell regardless of the value of [runInShell]. This could result in
-  /// arguments being parsed according to shell rules. For example:
+  /// On Windows, batch files (`*.bat` and `*.cmd`) are always spawned through
+  /// `cmd.exe`, even if [runInShell] is `false`. When [runInShell] is `false`,
+  /// they are still located like any other [executable] (see above), while
+  /// their [arguments] are escaped the same way as with [runInShell] set to
+  /// `true`.
   ///
-  /// ```
-  /// void main() async {
-  ///   // Will launch notepad.
-  ///   await Process.run('test.bat', ['test&notepad.exe']);
-  /// }
-  /// ```
+  /// When spawning through `cmd.exe`, [executable] is treated as a path or
+  /// command name (not a full command line), and [arguments] are escaped so
+  /// that `cmd.exe` does not interpret shell syntax (e.g. `%VAR%`, `&` or `>`)
+  /// and programs that parse their command line using the standard C runtime
+  /// rules receive them unchanged (batch files and `cmd.exe` built-ins see
+  /// them quoted). To invoke `cmd.exe` directly without this escaping, pass
+  /// `cmd.exe` as [executable] with [runInShell] set to `false` (regular
+  /// Windows argument quoting still applies, so pass each shell token as a
+  /// separate argument).
+  ///
+  /// On Windows, the returned future completes with a [ProcessException] if
+  /// [executable] contains `"` or `NUL` or ends with a dot-only or space-only
+  /// path component (such as `foo.bat\.` or `foo.bat\x\..`), or, when spawning
+  /// through `cmd.exe`, if [executable] (or, for batch files, the path it
+  /// resolves to) contains `%`, `^`, `CR` or `LF`, or ends with `.` (ignoring
+  /// trailing spaces), or if any of the [arguments] contains `NUL`, `CR` or
+  /// `LF`.
+  ///
+  /// Note: batch files and `cmd.exe` built-ins (such as `call`, `cmd`,
+  /// `start`, `for` or `if`) can still mishandle the arguments they receive
+  /// (e.g. via `%~1`, `call` or delayed expansion), so avoid passing untrusted
+  /// input to them.
   ///
   /// The encoding used for decoding `stdout` and `stderr` into text is
   /// controlled through [stdoutEncoding] and [stderrEncoding]. The
@@ -456,7 +492,9 @@ abstract interface class Process {
   /// Starts a process and runs it to completion. This is a synchronous
   /// call and will block until the child process terminates.
   ///
-  /// The arguments are the same as for [Process.run].
+  /// The arguments are the same as for [Process.run]. If the process cannot be
+  /// started (including when [executable] or [arguments] are rejected on
+  /// Windows), a [ProcessException] is thrown synchronously.
   ///
   /// Returns a [ProcessResult] with the result of running the process,
   /// i.e., exit code, standard out and standard error.
@@ -674,7 +712,7 @@ class ProcessException implements IOException {
   /// The arguments provided for the process.
   final List<String> arguments;
 
-  /// The system message for the process exception, if any.
+  /// The error message for the process exception, if any.
   ///
   /// The empty string if no message was available.
   final String message;

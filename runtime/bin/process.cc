@@ -261,6 +261,26 @@ void FUNCTION_NAME(Process_KillPid)(Dart_NativeArguments args) {
   Dart_SetBooleanReturnValue(args, success);
 }
 
+void FUNCTION_NAME(Process_ResolveExecutablePath)(Dart_NativeArguments args) {
+#if defined(DART_HOST_OS_WINDOWS)
+  const char* path = DartUtils::GetStringValue(Dart_GetNativeArgument(args, 0));
+  CStringUniquePtr resolved_path;
+  int error_code = Process::ResolveExecutablePath(path, &resolved_path);
+  if (error_code != 0) {
+    OSError os_error;
+    os_error.SetCodeAndMessage(OSError::kSystem, error_code);
+    Dart_SetReturnValue(args, DartUtils::NewDartOSError(&os_error));
+    return;
+  }
+  Dart_Handle result = DartUtils::NewString(resolved_path.get());
+  ThrowIfError(result);
+  Dart_SetReturnValue(args, result);
+#else
+  Dart_ThrowException(DartUtils::NewDartUnsupportedError(
+      "Process_ResolveExecutablePath is only supported on Windows"));
+#endif
+}
+
 void FUNCTION_NAME(Process_Exit)(Dart_NativeArguments args) {
   int64_t status = 0;
   // Ignore result if passing invalid argument and just exit 0.

@@ -109,6 +109,7 @@ namespace bin {
   V(Process_Start, 12)                                                         \
   V(Process_Wait, 5)                                                           \
   V(Process_KillPid, 2)                                                        \
+  V(Process_ResolveExecutablePath, 1)                                          \
   V(Process_SetExitCode, 1)                                                    \
   V(Process_GetExitCode, 0)                                                    \
   V(Process_Exit, 1)                                                           \

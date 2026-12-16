@@ -135,6 +135,15 @@ class Process {
   // Kill a process with a given pid.
   static bool Kill(intptr_t id, int signal);
 
+#if defined(DART_HOST_OS_WINDOWS)
+  // Resolves |path| via SearchPathW(nullptr, ...), which by default finds the
+  // same file as CreateProcessW for names with an extension. Returns 0 and
+  // sets |resolved_path| if found and not a directory, or a Win32 error code
+  // otherwise.
+  static int ResolveExecutablePath(const char* path,
+                                   CStringUniquePtr* resolved_path);
+#endif
+
   // Terminate the exit code handler thread. Does not return before
   // the thread has terminated.
   static void TerminateExitCodeHandler();

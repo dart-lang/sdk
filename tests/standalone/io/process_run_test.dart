@@ -56,10 +56,11 @@ void testProcessPathWithSpace() {
     var result = Process.runSync(processTest.path, []);
     // Kill the isolate because next test reuse the exe file.
     Process.killPid(result.pid);
-    // Manually escape the path
+    // Quotes in executable paths are rejected on Windows.
     if (Platform.isWindows) {
-      result = Process.runSync('"${processTest.path}"', []);
-      Process.killPid(result.pid);
+      Expect.throws<ProcessException>(
+        () => Process.runSync('"${processTest.path}"', []),
+      );
     }
     result = Process.runSync('${processTest.path}', []);
     Process.killPid(result.pid);
