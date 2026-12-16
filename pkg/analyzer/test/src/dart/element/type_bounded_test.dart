@@ -3,6 +3,8 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/well_bounded.dart';
+import 'package:analyzer/src/test_utilities/test_library_builder.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -13,6 +15,7 @@ main() {
     defineReflectiveTests(DynamicBoundedTest);
     defineReflectiveTests(FunctionBoundedTest);
     defineReflectiveTests(InvalidBoundedTest);
+    defineReflectiveTests(WellBoundedTest);
   });
 }
 
@@ -221,5 +224,82 @@ class InvalidBoundedTest extends AbstractTypeSystemTest {
 
   void _assertNotInvalidBounded(DartType type) {
     expect(typeSystem.isInvalidBounded(type), isFalse);
+  }
+}
+
+@reflectiveTest
+class WellBoundedTest extends AbstractTypeSystemTest {
+  test_notWellBounded() {
+    buildTestLibrary(classes: [ClassSpec('class Box<X extends num>')]);
+
+    expect(
+      typeSystem.isWellBounded(
+        parseType('Box<String>'),
+        allowSuperBounded: true,
+      ),
+      isA<NotWellBoundedTypeResult>(),
+    );
+    expect(
+      typeSystem.isWellBounded(
+        parseType('Box<String>'),
+        allowSuperBounded: false,
+      ),
+      isA<NotWellBoundedTypeResult>(),
+    );
+  }
+
+  test_regularBounded_contravariantTypedef() {
+    // Explicitly supplies the inferred contravariance because
+    // `TestLibraryBuilder` does not infer type alias variance from its RHS.
+    buildTestLibrary(
+      typeAliases: [
+        TypeAliasSpec('typedef F<in X extends Never> = void Function(X)'),
+      ],
+    );
+
+    expect(
+      typeSystem.isWellBounded(parseType('F<Never>'), allowSuperBounded: true),
+      isA<RegularBoundedTypeResult>(),
+    );
+    expect(
+      typeSystem.isWellBounded(parseType('F<Never>'), allowSuperBounded: false),
+      isA<RegularBoundedTypeResult>(),
+    );
+  }
+
+  test_regularBounded_interfaceType() {
+    buildTestLibrary(classes: [ClassSpec('class Box<X extends num>')]);
+
+    expect(
+      typeSystem.isWellBounded(parseType('int'), allowSuperBounded: true),
+      isA<RegularBoundedTypeResult>(),
+    );
+    expect(
+      typeSystem.isWellBounded(parseType('Box<int>'), allowSuperBounded: true),
+      isA<RegularBoundedTypeResult>(),
+    );
+    expect(
+      typeSystem.isWellBounded(parseType('Box<int>'), allowSuperBounded: false),
+      isA<RegularBoundedTypeResult>(),
+    );
+  }
+
+  test_superBounded() {
+    buildTestLibrary(classes: [ClassSpec('class Box<X extends num>')]);
+
+    expect(
+      typeSystem.isWellBounded(
+        parseType('Box<Object?>'),
+        allowSuperBounded: true,
+      ),
+      isA<SuperBoundedTypeResult>(),
+    );
+    expect(
+      typeSystem.isWellBounded(
+        parseType('Box<Object?>'),
+        allowSuperBounded: false,
+      ),
+      isA<NotWellBoundedTypeResult>(),
+    );
   }
 }

@@ -26,4 +26,26 @@ enum E<T extends A<T>, U> {
 }
 ''');
   }
+
+  test_regularBounded_contravariant_extendsNever() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E<in X extends Never> { v }
+''');
+  }
+
+  test_regularBounded_contravariant_extendsTypeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E<in X extends Y, Y extends Never> { v }
+''');
+  }
+
+  test_regularBounded_invariantTypedef() async {
+    await resolveTestCodeWithDiagnostics(r'''
+typedef Inv<Y> = Y Function(Y);
+
+enum E1<X extends Inv<Object?>> { v }
+
+enum E2<X extends Inv<dynamic>> { v }
+''');
+  }
 }
