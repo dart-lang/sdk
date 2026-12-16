@@ -1317,6 +1317,57 @@ class ARM64Decoder {
   }
 
   void decodeDPSimd1(Instr instr) {
+    // SSHR Vd.4S, Vn.4S, #shift (Q=1, U=0, immh=01xx shift-right-immediate form).
+    if ((instr.value & 0xFFE0FC00) == 0x4F200400) {
+      final shift = 64 - instr.bits(16, 7);
+      format(instr, "vsshrs 'vd, 'vn");
+      print(", #");
+      printInt(shift);
+      return;
+    }
+    // USHR Vd.4S, Vn.4S, #shift (Q=1, U=1, immh=01xx shift-right-immediate form).
+    if ((instr.value & 0xFFE0FC00) == 0x6F200400) {
+      final shift = 64 - instr.bits(16, 7);
+      format(instr, "vushrs 'vd, 'vn");
+      print(", #");
+      printInt(shift);
+      return;
+    }
+    // SHL Vd.4S, Vn.4S, #shift (Q=1, U=0, immh=01xx shift-left-immediate form).
+    if ((instr.value & 0xFFE0FC00) == 0x4F205400) {
+      final shift = instr.bits(16, 7) - 32;
+      format(instr, "vshls 'vd, 'vn");
+      print(", #");
+      printInt(shift);
+      return;
+    }
+    // UMAXP Vd.4S, Vn.4S, Vm.4S (Q=1, U=1, size=10, three-same MAXP form).
+    if ((instr.value & 0xFFE0FC00) == 0x6EA0A400) {
+      format(instr, "vumaxp 'vd, 'vn, 'vm");
+      return;
+    }
+    // UMINV Sd, Vn.4S (Q=1, U=1, size=10, across-lanes MINV form).
+    if ((instr.value & 0xFFFFFC00) == 0x6EB1A800) {
+      format(instr, "vuminv 'vd, 'vn");
+      return;
+    }
+    // REV64 Vd.4S, Vn.4S.
+    if ((instr.value & 0xFFFFFC00) == 0x4EA00800) {
+      format(instr, "vrev64s 'vd, 'vn");
+      return;
+    }
+    // EXT Vd.16B, Vn.16B, Vm.16B, #index.
+    if ((instr.value & 0xFFE08400) == 0x6E000000) {
+      format(instr, "vext 'vd, 'vn, 'vm");
+      print(", #");
+      printInt(instr.bits(11, 4));
+      return;
+    }
+    // TBL Vd.16B, {Vn.16B}, Vm.16B (Q=1, len=0, op=0 table lookup form).
+    if ((instr.value & 0xFFE0FC00) == 0x4E000000) {
+      format(instr, "vtbl1 'vd, 'vn, 'vm");
+      return;
+    }
     if (instr.isSIMDCopyOp()) {
       decodeSIMDCopy(instr);
     } else if (instr.isSIMDThreeSameOp()) {
@@ -1903,6 +1954,10 @@ class ARM64Decoder {
       format(instr, "veor 'vd, 'vn, 'vm");
     } else if ((bitU == 1) && (opcode == 0x11)) {
       format(instr, "vceq'vsz 'vd, 'vn, 'vm");
+    } else if ((bitU == 0) && (opcode == 0x6)) {
+      format(instr, "vcgt'vsz 'vd, 'vn, 'vm");
+    } else if ((bitU == 0) && (opcode == 0x7)) {
+      format(instr, "vcge'vsz 'vd, 'vn, 'vm");
     } else if ((bitU == 0) && (opcode == 0x8)) {
       format(instr, "vsshl'vsz 'vd, 'vn, 'vm");
     } else if ((bitU == 1) && (opcode == 0x8)) {
@@ -1911,6 +1966,8 @@ class ARM64Decoder {
       format(instr, "vadd'vsz 'vd, 'vn, 'vm");
     } else if ((bitU == 1) && (opcode == 0x10)) {
       format(instr, "vsub'vsz 'vd, 'vn, 'vm");
+    } else if ((bitU == 0) && (opcode == 0x13)) {
+      format(instr, "vmul'vsz 'vd, 'vn, 'vm");
     } else if ((bitU == 0) && (opcode == 0x1a)) {
       if (instr.bit(23) == 0) {
         format(instr, "vadd'vsz 'vd, 'vn, 'vm");
@@ -1929,6 +1986,10 @@ class ARM64Decoder {
       } else {
         format(instr, "vcge'vsz 'vd, 'vn, 'vm");
       }
+    } else if ((bitU == 0) && (opcode == 0xc)) {
+      format(instr, "vsmax'vsz 'vd, 'vn, 'vm");
+    } else if ((bitU == 0) && (opcode == 0xd)) {
+      format(instr, "vsmin'vsz 'vd, 'vn, 'vm");
     } else if ((bitU == 0) && (opcode == 0x1e)) {
       if (instr.bit(23) == 1) {
         format(instr, "vmin'vsz 'vd, 'vn, 'vm");
@@ -1946,7 +2007,71 @@ class ARM64Decoder {
     }
   }
 
-  void decodeSIMDTwoReg(Instr instr) => unknown(instr);
+  void decodeSIMDTwoReg(Instr instr) {
+    final bitQ = instr.bit(30);
+    final bitU = instr.bit(29);
+    final op = instr.bits(12, 5);
+    final sz = instr.bits(22, 2);
+
+    if (bitQ == 0) {
+      unknown(instr);
+      return;
+    }
+
+    if ((bitU == 1) && (op == 0x5)) {
+      format(instr, "vnot 'vd, 'vn");
+    } else if ((bitU == 0) && (op == 0xf)) {
+      if (sz == 2) {
+        format(instr, "vabss 'vd, 'vn");
+      } else if (sz == 3) {
+        format(instr, "vabsd 'vd, 'vn");
+      } else {
+        unknown(instr);
+      }
+    } else if ((bitU == 0) && (op == 0xb)) {
+      if (sz == 2) {
+        format(instr, "vabsw 'vd, 'vn");
+      } else {
+        unknown(instr);
+      }
+    } else if ((bitU == 1) && (op == 0xf)) {
+      if (sz == 2) {
+        format(instr, "vnegs 'vd, 'vn");
+      } else if (sz == 3) {
+        format(instr, "vnegd 'vd, 'vn");
+      } else {
+        unknown(instr);
+      }
+    } else if ((bitU == 1) && (op == 0xb)) {
+      if (sz == 2) {
+        format(instr, "vnegw 'vd, 'vn");
+      } else {
+        unknown(instr);
+      }
+    } else if ((bitU == 1) && (op == 0x1f)) {
+      if (sz == 2) {
+        format(instr, "vsqrts 'vd, 'vn");
+      } else if (sz == 3) {
+        format(instr, "vsqrtd 'vd, 'vn");
+      } else {
+        unknown(instr);
+      }
+    } else if ((bitU == 0) && (op == 0x1d)) {
+      if (sz != 2) {
+        unknown(instr);
+        return;
+      }
+      format(instr, "vrecpes 'vd, 'vn");
+    } else if ((bitU == 1) && (op == 0x1d)) {
+      if (sz != 2) {
+        unknown(instr);
+        return;
+      }
+      format(instr, "vrsqrtes 'vd, 'vn");
+    } else {
+      unknown(instr);
+    }
+  }
 
   void decodeFP(Instr instr) {
     if (instr.isFPImmOp()) {

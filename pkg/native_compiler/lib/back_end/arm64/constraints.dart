@@ -642,35 +642,55 @@ final class Arm64Constraints extends Constraints {
   InstructionConstraints? visitUnboxSimd(UnboxSimd instr) =>
       const InstructionConstraints(anyFpuRegister, [anyCpuRegister]);
 
-  @override
-  InstructionConstraints? visitSimdOp(SimdOp instr) => switch (instr.op) {
-    .float32x4Factory => const InstructionConstraints(anyFpuRegister, [
-      anyFpuRegister,
-      anyFpuRegister,
-      anyFpuRegister,
-      anyFpuRegister,
-    ]),
-    .float64x2Factory => const InstructionConstraints(anyFpuRegister, [
-      anyFpuRegister,
-      anyFpuRegister,
-    ]),
-    .int32x4Factory => const InstructionConstraints(anyFpuRegister, [
-      anyCpuRegister,
-      anyCpuRegister,
-      anyCpuRegister,
-      anyCpuRegister,
-    ]),
-    .float32x4GetX ||
-    .float32x4GetY ||
-    .float32x4GetZ ||
-    .float32x4GetW ||
-    .float64x2GetX ||
-    .float64x2GetY => const InstructionConstraints(anyFpuRegister, [
-      anyFpuRegister,
-    ]),
-    .int32x4GetX || .int32x4GetY || .int32x4GetZ || .int32x4GetW =>
-      const InstructionConstraints(anyCpuRegister, [anyFpuRegister]),
+  static Constraint _simdRegConstraint(CType type) => switch (type) {
+    IntType() || BoolType() => anyCpuRegister,
+    DoubleType() || SimdType() => anyFpuRegister,
+    _ => throw 'Unexpected SIMD operand type $type',
   };
+
+  @override
+  InstructionConstraints? visitSimdOp(SimdOp instr) {
+    final op = instr.op;
+    final result = _simdRegConstraint(op.resultType);
+    switch (op) {
+      case .float32x4Reciprocal || .float32x4ReciprocalSqrt:
+        return InstructionConstraints(
+          result,
+          const [anyFpuRegister],
+          const [anyFpuRegister],
+        );
+      case .int32x4Select:
+        return InstructionConstraints(
+          result,
+          const [anyFpuRegister, anyFpuRegister, anyFpuRegister],
+          const [anyFpuRegister],
+        );
+      case .int32x4Shl || .int32x4ShrS || .int32x4ShrU:
+        return InstructionConstraints(result, [
+          anyFpuRegister,
+          instr.constantShiftCount != null ? null : anyCpuRegister,
+        ]);
+      case .float32x4Shuffle || .int32x4Shuffle:
+        final isConstMask = instr.constantShuffleMask != null;
+        return InstructionConstraints(result, [
+          anyFpuRegister,
+          isConstMask ? null : anyCpuRegister,
+        ], isConstMask ? const [] : const [anyCpuRegister, anyCpuRegister]);
+      case .float32x4ShuffleMix || .int32x4ShuffleMix:
+        final isConstMask = instr.constantShuffleMask != null;
+        return InstructionConstraints(
+          result,
+          [anyFpuRegister, anyFpuRegister, isConstMask ? null : anyCpuRegister],
+          isConstMask
+              ? const []
+              : const [anyCpuRegister, anyCpuRegister, anyFpuRegister],
+        );
+      default:
+        return InstructionConstraints(result, [
+          for (final type in op.inputTypes) _simdRegConstraint(type),
+        ]);
+    }
+  }
 
   @override
   InstructionConstraints? visitBinaryIntOp(BinaryIntOp instr) =>

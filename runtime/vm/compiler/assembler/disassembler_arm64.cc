@@ -1436,6 +1436,12 @@ void ARM64Decoder::DecodeSIMDCopy(Instr* instr) {
     } else {
       Format(instr, "vmovrd 'rd, 'vn'idx5");
     }
+  } else if ((op == 0) && (imm4 == 5)) {
+    if (Q == 0) {
+      Format(instr, "smovrs 'rd, 'vn'idx5");
+    } else {
+      Format(instr, "smovrd 'rd, 'vn'idx5");
+    }
   } else if ((Q == 1) && (op == 0) && (imm4 == 0)) {
     Format(instr, "vdup'csz 'vd, 'vn'idx5");
   } else if ((Q == 1) && (op == 0) && (imm4 == 3)) {
@@ -1612,6 +1618,22 @@ void ARM64Decoder::DecodeDPSimd1(Instr* instr) {
   if ((instr->InstructionBits() & 0xFFE0FC00) == 0x4F200400) {
     const int shift = 64 - ((instr->InstructionBits() >> 16) & 0x7F);
     Format(instr, "vsshrs 'vd, 'vn");
+    buffer_pos_ += Utils::SNPrint(current_position_in_buffer(),
+                                  remaining_size_in_buffer(), ", #%d", shift);
+    return;
+  }
+  // USHR Vd.4S, Vn.4S, #shift (Q=1, U=1, immh=01xx shift-right-immediate form).
+  if ((instr->InstructionBits() & 0xFFE0FC00) == 0x6F200400) {
+    const int shift = 64 - ((instr->InstructionBits() >> 16) & 0x7F);
+    Format(instr, "vushrs 'vd, 'vn");
+    buffer_pos_ += Utils::SNPrint(current_position_in_buffer(),
+                                  remaining_size_in_buffer(), ", #%d", shift);
+    return;
+  }
+  // SHL Vd.4S, Vn.4S, #shift (Q=1, U=0, immh=01xx shift-left-immediate form).
+  if ((instr->InstructionBits() & 0xFFE0FC00) == 0x4F205400) {
+    const int shift = ((instr->InstructionBits() >> 16) & 0x7F) - 32;
+    Format(instr, "vshls 'vd, 'vn");
     buffer_pos_ += Utils::SNPrint(current_position_in_buffer(),
                                   remaining_size_in_buffer(), ", #%d", shift);
     return;

@@ -9,6 +9,7 @@ import 'package:cfg/ir/field.dart';
 import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/instructions.dart';
+import 'package:cfg/ir/simd_operations.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/misc.dart';
 import 'package:kernel/ast.dart' as ast;
@@ -3321,6 +3322,92 @@ final class Arm64CodeGenerator extends CodeGenerator {
     );
   }
 
+  void _emitConstLaneShuffle(
+    FPRegister resultReg,
+    FPRegister loReg,
+    FPRegister hiReg,
+    int mask,
+  ) {
+    final srcs = [loReg, loReg, hiReg, hiReg];
+    final lanes = [mask & 3, (mask >> 2) & 3, (mask >> 4) & 3, (mask >> 6) & 3];
+    // If resultReg does not alias either input, copying an input that already
+    // has at least 2 lanes in their target positions saves instructions.
+    if (resultReg != loReg && resultReg != hiReg) {
+      var loMatches = 0;
+      var hiMatches = 0;
+      for (var i = 0; i < 4; ++i) {
+        if (lanes[i] == i) {
+          if (srcs[i] == loReg) ++loMatches;
+          if (srcs[i] == hiReg) ++hiMatches;
+        }
+      }
+      if (loMatches >= 2 || hiMatches >= 2) {
+        final copyReg = loMatches >= hiMatches ? loReg : hiReg;
+        _asm.vmov(resultReg, copyReg);
+        for (var i = 0; i < 4; ++i) {
+          if (srcs[i] != copyReg || lanes[i] != i) {
+            _asm.ins(
+              VectorElement(resultReg, i, .s32),
+              VectorElement(srcs[i], lanes[i], .s32),
+            );
+          }
+        }
+        return;
+      }
+      for (var i = 0; i < 4; ++i) {
+        _asm.ins(
+          VectorElement(resultReg, i, .s32),
+          VectorElement(srcs[i], lanes[i], .s32),
+        );
+      }
+      return;
+    }
+
+    // resultReg aliases at least one input. Check whether writing a lane of
+    // resultReg would clobber a lane that a later instruction needs to read.
+    bool isInPlace(int i) => srcs[i] == resultReg && lanes[i] == i;
+    var needsTemp = false;
+    for (var i = 0; i < 4 && !needsTemp; ++i) {
+      if (!isInPlace(i)) {
+        for (var j = i + 1; j < 4; ++j) {
+          if (!isInPlace(j) && srcs[j] == resultReg && lanes[j] == i) {
+            needsTemp = true;
+            break;
+          }
+        }
+      }
+    }
+    if (needsTemp) {
+      _asm.vmov(fpTempReg, resultReg);
+    }
+    for (var i = 0; i < 4; ++i) {
+      if (!isInPlace(i)) {
+        final srcReg = (needsTemp && srcs[i] == resultReg)
+            ? fpTempReg
+            : srcs[i];
+        _asm.ins(
+          VectorElement(resultReg, i, .s32),
+          VectorElement(srcReg, lanes[i], .s32),
+        );
+      }
+    }
+  }
+
+  void _buildDynamicShuffleTableIndices(
+    FPRegister dst,
+    Register maskReg,
+    Register scratch1,
+    Register scratch2,
+  ) {
+    _asm.loadImmediate(scratch1, 0x04040404);
+    _asm.loadImmediate(scratch2, 0x03020100);
+    for (var i = 0; i < 4; ++i) {
+      _asm.ubfx(tempReg, maskReg, i * 2, 2);
+      _asm.madd(tempReg, tempReg, scratch1, scratch2, .s32);
+      _asm.ins(VectorElement(dst, i, .s32), tempReg);
+    }
+  }
+
   @override
   void visitSimdOp(SimdOp instr) {
     switch (instr.op) {
@@ -3350,6 +3437,286 @@ final class Arm64CodeGenerator extends CodeGenerator {
             );
           }
         }
+      case .float32x4Zero || .float64x2Zero:
+        final resultReg = outputFPReg(instr);
+        _asm.veor(resultReg, resultReg, resultReg);
+      case .float32x4Splat:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        _asm.fcvt(fpTempReg, operandReg, .s64, .s32);
+        _asm.dup(resultReg, VectorElement(fpTempReg, 0, .s32));
+      case .float32x4FromInt32x4Bits || .int32x4FromFloat32x4Bits:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        if (resultReg != operandReg) {
+          _asm.vmov(resultReg, operandReg);
+        }
+      case .float32x4FromFloat64x2:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        // Convert lane 1 first into fpTempReg before writing resultReg,
+        // so operandReg == resultReg works without clobbering lane 1.
+        _asm.ins(
+          VectorElement(fpTempReg, 0, .s64),
+          VectorElement(operandReg, 1, .s64),
+        );
+        _asm.fcvt(fpTempReg, fpTempReg, .s64, .s32);
+        // Scalar fcvt writes lane 0 and zeroes bits 32..127 (z=0.0, w=0.0).
+        _asm.fcvt(resultReg, operandReg, .s64, .s32);
+        _asm.ins(
+          VectorElement(resultReg, 1, .s32),
+          VectorElement(fpTempReg, 0, .s32),
+        );
+      case .float32x4Add:
+        _asm.vfadd(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Sub:
+        _asm.vfsub(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Mul:
+        _asm.vfmul(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Div:
+        _asm.vfdiv(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Negate:
+        _asm.vfneg(outputFPReg(instr), inputFPReg(instr, 0), .s32);
+      case .float32x4Abs:
+        _asm.vfabs(outputFPReg(instr), inputFPReg(instr, 0), .s32);
+      case .float32x4Sqrt:
+        _asm.vfsqrt(outputFPReg(instr), inputFPReg(instr, 0), .s32);
+      case .float32x4Reciprocal:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        final temp = tempFPReg(instr, 0);
+        // Compute estimate in temp so operandReg stays intact when resultReg == operandReg.
+        _asm.vfrecpe(temp, operandReg, .s32);
+        // 2 Newton-Raphson steps.
+        _asm.vfrecps(fpTempReg, operandReg, temp, .s32);
+        _asm.vfmul(temp, temp, fpTempReg, .s32);
+        _asm.vfrecps(fpTempReg, operandReg, temp, .s32);
+        _asm.vfmul(resultReg, temp, fpTempReg, .s32);
+      case .float32x4ReciprocalSqrt:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        final temp = tempFPReg(instr, 0);
+        // Compute estimate in temp so operandReg stays intact when resultReg == operandReg.
+        _asm.vfrsqrte(temp, operandReg, .s32);
+        // 2 Newton-Raphson steps: x_{n+1} = x_n * (3 - a * x_n^2) / 2.
+        _asm.vfmul(fpTempReg, temp, temp, .s32);
+        _asm.vfrsqrts(fpTempReg, operandReg, fpTempReg, .s32);
+        _asm.vfmul(temp, temp, fpTempReg, .s32);
+        _asm.vfmul(fpTempReg, temp, temp, .s32);
+        _asm.vfrsqrts(fpTempReg, operandReg, fpTempReg, .s32);
+        _asm.vfmul(resultReg, temp, fpTempReg, .s32);
+      case .float32x4Scale:
+        final resultReg = outputFPReg(instr);
+        final leftReg = inputFPReg(instr, 0);
+        final rightReg = inputFPReg(instr, 1);
+        _asm.fcvt(fpTempReg, rightReg, .s64, .s32);
+        _asm.dup(fpTempReg, VectorElement(fpTempReg, 0, .s32));
+        _asm.vfmul(resultReg, leftReg, fpTempReg, .s32);
+      case .float32x4Min:
+        _asm.vfmin(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Max:
+        _asm.vfmax(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4Equal:
+        _asm.vfcmeq(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4NotEqual:
+        final resultReg = outputFPReg(instr);
+        _asm.vfcmeq(
+          resultReg,
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+        _asm.vnot(resultReg, resultReg);
+      case .float32x4GreaterThan:
+        _asm.vfcmgt(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4GreaterThanOrEqual:
+        _asm.vfcmge(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .float32x4LessThan:
+        _asm.vfcmgt(
+          outputFPReg(instr),
+          inputFPReg(instr, 1),
+          inputFPReg(instr, 0),
+          .s32,
+        );
+      case .float32x4LessThanOrEqual:
+        _asm.vfcmge(
+          outputFPReg(instr),
+          inputFPReg(instr, 1),
+          inputFPReg(instr, 0),
+          .s32,
+        );
+      case .float32x4GetX || .float32x4GetY || .float32x4GetZ || .float32x4GetW:
+        final resultReg = outputFPReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        final index = instr.op.laneIndex;
+        if (index == 0) {
+          _asm.fcvt(resultReg, operandReg, .s32, .s64);
+        } else {
+          _asm.ins(
+            VectorElement(resultReg, 0, .s32),
+            VectorElement(operandReg, index, .s32),
+          );
+          _asm.fcvt(resultReg, resultReg, .s32, .s64);
+        }
+      case .float32x4GetSignMask || .int32x4GetSignMask:
+        final resultReg = outputReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        // Extract sign bits of lanes 0 and 1 (bits 31 and 63 of d[0]).
+        _asm.umov(resultReg, VectorElement(operandReg, 0, .s64));
+        _asm.and(resultReg, resultReg, Immediate(0x80000000_80000000));
+        _asm.orr(resultReg, resultReg, ShiftedRegOperand(resultReg, .LSR, 31));
+        _asm.ubfx(resultReg, resultReg, 31, 2);
+        // Extract sign bits of lanes 2 and 3 (bits 31 and 63 of d[1]).
+        _asm.umov(tempReg, VectorElement(operandReg, 1, .s64));
+        _asm.and(tempReg, tempReg, Immediate(0x80000000_80000000));
+        _asm.orr(tempReg, tempReg, ShiftedRegOperand(tempReg, .LSR, 31));
+        _asm.ubfx(tempReg, tempReg, 31, 2);
+        _asm.orr(resultReg, resultReg, ShiftedRegOperand(tempReg, .LSL, 2));
+      case .float32x4WithX ||
+          .float32x4WithY ||
+          .float32x4WithZ ||
+          .float32x4WithW:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final laneReg = inputFPReg(instr, 1);
+        final index = instr.op.laneIndex;
+        // Convert laneReg first so resultReg == laneReg is preserved.
+        _asm.fcvt(fpTempReg, laneReg, .s64, .s32);
+        if (resultReg != valueReg) {
+          _asm.vmov(resultReg, valueReg);
+        }
+        _asm.ins(
+          VectorElement(resultReg, index, .s32),
+          VectorElement(fpTempReg, 0, .s32),
+        );
+      case .float32x4Shuffle || .int32x4Shuffle:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final mask = instr.constantShuffleMask;
+        if (mask != null) {
+          switch (mask) {
+            case 0x00: // xxxx
+              _asm.dup(resultReg, VectorElement(valueReg, 0, .s32));
+            case 0x55: // yyyy
+              _asm.dup(resultReg, VectorElement(valueReg, 1, .s32));
+            case 0xAA: // zzzz
+              _asm.dup(resultReg, VectorElement(valueReg, 2, .s32));
+            case 0xFF: // wwww
+              _asm.dup(resultReg, VectorElement(valueReg, 3, .s32));
+            case 0xE4: // xyzw
+              if (resultReg != valueReg) {
+                _asm.vmov(resultReg, valueReg);
+              }
+            case 0xB1: // yxwz
+              _asm.vrev64(resultReg, valueReg, .s32);
+            case 0x39: // yzwx
+              _asm.vext(resultReg, valueReg, valueReg, 4);
+            case 0x4E: // zwxy
+              _asm.vext(resultReg, valueReg, valueReg, 8);
+            case 0x93: // wxyz
+              _asm.vext(resultReg, valueReg, valueReg, 12);
+            default:
+              _emitConstLaneShuffle(resultReg, valueReg, valueReg, mask);
+          }
+        } else {
+          _buildDynamicShuffleTableIndices(
+            fpTempReg,
+            inputReg(instr, 1),
+            temporaryReg(instr, 0),
+            temporaryReg(instr, 1),
+          );
+          _asm.vtbl1(resultReg, valueReg, fpTempReg);
+        }
+      case .float32x4ShuffleMix || .int32x4ShuffleMix:
+        final resultReg = outputFPReg(instr);
+        final leftReg = inputFPReg(instr, 0);
+        final rightReg = inputFPReg(instr, 1);
+        final mask = instr.constantShuffleMask;
+        if (mask != null) {
+          switch (mask) {
+            case 0x4E: // zwxy
+              _asm.vext(resultReg, leftReg, rightReg, 8);
+            case 0xE4: // xyzw
+              if (resultReg == rightReg) {
+                if (resultReg != leftReg) {
+                  _asm.ins(
+                    VectorElement(resultReg, 0, .s64),
+                    VectorElement(leftReg, 0, .s64),
+                  );
+                }
+              } else {
+                if (resultReg != leftReg) {
+                  _asm.vmov(resultReg, leftReg);
+                }
+                _asm.ins(
+                  VectorElement(resultReg, 1, .s64),
+                  VectorElement(rightReg, 1, .s64),
+                );
+              }
+            default:
+              _emitConstLaneShuffle(resultReg, leftReg, rightReg, mask);
+          }
+        } else {
+          final indicesReg = tempFPReg(instr, 2);
+          _buildDynamicShuffleTableIndices(
+            indicesReg,
+            inputReg(instr, 2),
+            temporaryReg(instr, 0),
+            temporaryReg(instr, 1),
+          );
+          // Read rightReg first so resultReg == rightReg is preserved.
+          _asm.vtbl1(fpTempReg, rightReg, indicesReg);
+          _asm.vtbl1(resultReg, leftReg, indicesReg);
+          _asm.ins(
+            VectorElement(resultReg, 1, .s64),
+            VectorElement(fpTempReg, 1, .s64),
+          );
+        }
       case .float64x2Factory:
         final resultReg = outputFPReg(instr);
         // No need to insert operand 0 if it is allocated to the same register.
@@ -3368,38 +3735,356 @@ final class Arm64CodeGenerator extends CodeGenerator {
             );
           }
         }
-      case .int32x4Factory:
-        final resultReg = outputFPReg(instr);
-        for (var i = 0; i < 4; ++i) {
-          _asm.ins(VectorElement(resultReg, i, .s32), inputReg(instr, i));
-        }
-      case .float32x4GetX || .float32x4GetY || .float32x4GetZ || .float32x4GetW:
+      case .float64x2Splat:
+        _asm.dup(
+          outputFPReg(instr),
+          VectorElement(inputFPReg(instr, 0), 0, .s64),
+        );
+      case .float64x2FromFloat32x4:
         final resultReg = outputFPReg(instr);
         final operandReg = inputFPReg(instr, 0);
-        final index = instr.op.index - SimdOpcode.float32x4GetX.index;
-        if (index == 0) {
-          _asm.fcvt(resultReg, operandReg, .s32, .s64);
-        } else {
-          _asm.ins(
-            VectorElement(resultReg, 0, .s32),
-            VectorElement(operandReg, index, .s32),
-          );
-          _asm.fcvt(resultReg, resultReg, .s32, .s64);
-        }
+        // Convert lane 1 first into fpTempReg before writing resultReg,
+        // so operandReg == resultReg works without clobbering lane 1.
+        _asm.ins(
+          VectorElement(fpTempReg, 0, .s32),
+          VectorElement(operandReg, 1, .s32),
+        );
+        _asm.fcvt(fpTempReg, fpTempReg, .s32, .s64);
+        _asm.fcvt(resultReg, operandReg, .s32, .s64);
+        _asm.ins(
+          VectorElement(resultReg, 1, .s64),
+          VectorElement(fpTempReg, 0, .s64),
+        );
+      case .float64x2Add:
+        _asm.vfadd(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
+      case .float64x2Sub:
+        _asm.vfsub(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
+      case .float64x2Mul:
+        _asm.vfmul(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
+      case .float64x2Div:
+        _asm.vfdiv(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
+      case .float64x2Negate:
+        _asm.vfneg(outputFPReg(instr), inputFPReg(instr, 0), .s64);
+      case .float64x2Abs:
+        _asm.vfabs(outputFPReg(instr), inputFPReg(instr, 0), .s64);
+      case .float64x2Sqrt:
+        _asm.vfsqrt(outputFPReg(instr), inputFPReg(instr, 0), .s64);
+      case .float64x2Scale:
+        final resultReg = outputFPReg(instr);
+        final leftReg = inputFPReg(instr, 0);
+        final rightReg = inputFPReg(instr, 1);
+        _asm.dup(fpTempReg, VectorElement(rightReg, 0, .s64));
+        _asm.vfmul(resultReg, leftReg, fpTempReg, .s64);
+      case .float64x2Min:
+        _asm.vfmin(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
+      case .float64x2Max:
+        _asm.vfmax(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s64,
+        );
       case .float64x2GetX || .float64x2GetY:
         final resultReg = outputFPReg(instr);
         final operandReg = inputFPReg(instr, 0);
-        final index = instr.op.index - SimdOpcode.float64x2GetX.index;
+        final index = instr.op.laneIndex;
         if (index != 0 || resultReg != operandReg) {
           _asm.ins(
             VectorElement(resultReg, 0, .s64),
             VectorElement(operandReg, index, .s64),
           );
         }
+      case .float64x2GetSignMask:
+        final resultReg = outputReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        _asm.umov(resultReg, VectorElement(operandReg, 0, .s64));
+        _asm.lsr(resultReg, resultReg, 63);
+        _asm.umov(tempReg, VectorElement(operandReg, 1, .s64));
+        _asm.lsr(tempReg, tempReg, 63);
+        _asm.orr(resultReg, resultReg, ShiftedRegOperand(tempReg, .LSL, 1));
+      case .float64x2WithX || .float64x2WithY:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final laneReg = inputFPReg(instr, 1);
+        final index = instr.op.laneIndex;
+        if (resultReg == valueReg) {
+          if (index != 0 || resultReg != laneReg) {
+            _asm.ins(
+              VectorElement(resultReg, index, .s64),
+              VectorElement(laneReg, 0, .s64),
+            );
+          }
+        } else if (resultReg == laneReg) {
+          if (index == 0) {
+            _asm.ins(
+              VectorElement(resultReg, 1, .s64),
+              VectorElement(valueReg, 1, .s64),
+            );
+          } else {
+            _asm.ins(
+              VectorElement(resultReg, 1, .s64),
+              VectorElement(resultReg, 0, .s64),
+            );
+            _asm.ins(
+              VectorElement(resultReg, 0, .s64),
+              VectorElement(valueReg, 0, .s64),
+            );
+          }
+        } else {
+          _asm.vmov(resultReg, valueReg);
+          _asm.ins(
+            VectorElement(resultReg, index, .s64),
+            VectorElement(laneReg, 0, .s64),
+          );
+        }
+      case .int32x4Factory:
+        final resultReg = outputFPReg(instr);
+        for (var i = 0; i < 4; ++i) {
+          _asm.ins(VectorElement(resultReg, i, .s32), inputReg(instr, i));
+        }
+      case .int32x4BoolFactory:
+        final resultReg = outputFPReg(instr);
+        final boolValueBit = boolValueBitPosition(log2wordSize);
+        for (var i = 0; i < 4; ++i) {
+          // boolValueBit is 0 for true and 1 for false -> subtracting 1 gives -1 / 0.
+          _asm.ubfx(tempReg, inputReg(instr, i), boolValueBit, 1);
+          _asm.sub(tempReg, tempReg, Immediate(1));
+          _asm.ins(VectorElement(resultReg, i, .s32), tempReg);
+        }
+      case .int32x4Splat:
+        _asm.dup(outputFPReg(instr), inputReg(instr, 0), elemSz: .s32);
+      case .int32x4Add:
+        _asm.vadd(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4Sub:
+        _asm.vsub(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4Mul:
+        _asm.vmul(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4BitAnd:
+        _asm.vand(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+        );
+      case .int32x4BitOr:
+        _asm.vorr(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+        );
+      case .int32x4BitXor:
+        _asm.veor(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+        );
+      case .int32x4AndNot:
+        _asm.vbic(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+        );
+      case .int32x4Not:
+        _asm.vnot(outputFPReg(instr), inputFPReg(instr, 0));
+      case .int32x4Negate:
+        _asm.vneg(outputFPReg(instr), inputFPReg(instr, 0), .s32);
+      case .int32x4Abs:
+        _asm.vabs(outputFPReg(instr), inputFPReg(instr, 0), .s32);
+      case .int32x4Shl || .int32x4ShrS || .int32x4ShrU:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final count = instr.constantShiftCount;
+        if (count != null) {
+          if (count == 0) {
+            if (resultReg != valueReg) {
+              _asm.vmov(resultReg, valueReg);
+            }
+          } else {
+            switch (instr.op) {
+              case .int32x4Shl:
+                _asm.vshl(resultReg, valueReg, count, .s32);
+              case .int32x4ShrS:
+                _asm.vsshr(resultReg, valueReg, count, .s32);
+              case .int32x4ShrU:
+                _asm.vushr(resultReg, valueReg, count, .s32);
+              default:
+                throw 'Unexpected shift op ${instr.op}';
+            }
+          }
+        } else {
+          final shiftReg = inputReg(instr, 1);
+          _asm.and(tempReg, shiftReg, Immediate(31));
+          if (instr.op != .int32x4Shl) {
+            // SSHL and USHL shift right when the per-lane count is negative.
+            _asm.neg(tempReg, tempReg);
+          }
+          _asm.dup(fpTempReg, tempReg, elemSz: .s32);
+          if (instr.op == .int32x4ShrU) {
+            _asm.vushl(resultReg, valueReg, fpTempReg, .s32);
+          } else {
+            _asm.vsshl(resultReg, valueReg, fpTempReg, .s32);
+          }
+        }
+      case .int32x4Min:
+        _asm.vsmin(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4Max:
+        _asm.vsmax(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4Equal:
+        _asm.vcmeq(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4NotEqual:
+        final resultReg = outputFPReg(instr);
+        _asm.vcmeq(resultReg, inputFPReg(instr, 0), inputFPReg(instr, 1), .s32);
+        _asm.vnot(resultReg, resultReg);
+      case .int32x4GreaterThan:
+        _asm.vcmgt(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4GreaterThanOrEqual:
+        _asm.vcmge(
+          outputFPReg(instr),
+          inputFPReg(instr, 0),
+          inputFPReg(instr, 1),
+          .s32,
+        );
+      case .int32x4LessThan:
+        _asm.vcmgt(
+          outputFPReg(instr),
+          inputFPReg(instr, 1),
+          inputFPReg(instr, 0),
+          .s32,
+        );
+      case .int32x4LessThanOrEqual:
+        _asm.vcmge(
+          outputFPReg(instr),
+          inputFPReg(instr, 1),
+          inputFPReg(instr, 0),
+          .s32,
+        );
       case .int32x4GetX || .int32x4GetY || .int32x4GetZ || .int32x4GetW:
         final resultReg = outputReg(instr);
-        final index = instr.op.index - SimdOpcode.int32x4GetX.index;
-        _asm.smov(resultReg, VectorElement(inputFPReg(instr, 0), index, .s32));
+        _asm.smov(
+          resultReg,
+          VectorElement(inputFPReg(instr, 0), instr.op.laneIndex, .s32),
+        );
+      case .int32x4GetFlagX ||
+          .int32x4GetFlagY ||
+          .int32x4GetFlagZ ||
+          .int32x4GetFlagW:
+        final resultReg = outputReg(instr);
+        _asm.umov(
+          resultReg,
+          VectorElement(inputFPReg(instr, 0), instr.op.laneIndex, .s32),
+        );
+        _asm.tst(resultReg, resultReg);
+        _asm.loadConstant(resultReg, ConstantValue.fromBool(true));
+        _asm.loadConstant(tempReg, ConstantValue.fromBool(false));
+        _asm.csel(resultReg, tempReg, resultReg, .equal);
+      case .int32x4AnyTrue:
+        final resultReg = outputReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        _asm.vumaxp(fpTempReg, operandReg, operandReg, .s32);
+        _asm.umov(resultReg, VectorElement(fpTempReg, 0, .s64));
+        _asm.tst(resultReg, resultReg);
+        _asm.loadConstant(resultReg, ConstantValue.fromBool(true));
+        _asm.loadConstant(tempReg, ConstantValue.fromBool(false));
+        _asm.csel(resultReg, tempReg, resultReg, .equal);
+      case .int32x4AllTrue:
+        final resultReg = outputReg(instr);
+        final operandReg = inputFPReg(instr, 0);
+        _asm.vuminv(fpTempReg, operandReg, .s32);
+        _asm.umov(resultReg, VectorElement(fpTempReg, 0, .s32));
+        _asm.tst(resultReg, resultReg);
+        _asm.loadConstant(resultReg, ConstantValue.fromBool(true));
+        _asm.loadConstant(tempReg, ConstantValue.fromBool(false));
+        _asm.csel(resultReg, tempReg, resultReg, .equal);
+      case .int32x4WithX || .int32x4WithY || .int32x4WithZ || .int32x4WithW:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final laneReg = inputReg(instr, 1);
+        if (resultReg != valueReg) {
+          _asm.vmov(resultReg, valueReg);
+        }
+        _asm.ins(VectorElement(resultReg, instr.op.laneIndex, .s32), laneReg);
+      case .int32x4WithFlagX ||
+          .int32x4WithFlagY ||
+          .int32x4WithFlagZ ||
+          .int32x4WithFlagW:
+        final resultReg = outputFPReg(instr);
+        final valueReg = inputFPReg(instr, 0);
+        final flagReg = inputReg(instr, 1);
+        if (resultReg != valueReg) {
+          _asm.vmov(resultReg, valueReg);
+        }
+        _asm.ubfx(tempReg, flagReg, boolValueBitPosition(log2wordSize), 1);
+        _asm.sub(tempReg, tempReg, Immediate(1));
+        _asm.ins(VectorElement(resultReg, instr.op.laneIndex, .s32), tempReg);
+      case .int32x4Select:
+        final resultReg = outputFPReg(instr);
+        final maskReg = inputFPReg(instr, 0);
+        final trueValReg = inputFPReg(instr, 1);
+        final falseValReg = inputFPReg(instr, 2);
+        final temp = tempFPReg(instr, 0);
+        // Compute both halves into temps so any input aliasing resultReg is safe.
+        _asm.vand(temp, maskReg, trueValReg);
+        _asm.vbic(fpTempReg, falseValReg, maskReg);
+        _asm.vorr(resultReg, temp, fpTempReg);
     }
   }
 
@@ -4373,6 +5058,40 @@ extension on ArrayKind {
     .float32x4ByteData ||
     .float64x2ByteData ||
     .int32x4ByteData => throw 'Unexpected array kind ${this}',
+  };
+}
+
+extension on SimdOpcode {
+  int get laneIndex => switch (this) {
+    .float32x4GetX ||
+    .float32x4WithX ||
+    .float64x2GetX ||
+    .float64x2WithX ||
+    .int32x4GetX ||
+    .int32x4GetFlagX ||
+    .int32x4WithX ||
+    .int32x4WithFlagX => 0,
+    .float32x4GetY ||
+    .float32x4WithY ||
+    .float64x2GetY ||
+    .float64x2WithY ||
+    .int32x4GetY ||
+    .int32x4GetFlagY ||
+    .int32x4WithY ||
+    .int32x4WithFlagY => 1,
+    .float32x4GetZ ||
+    .float32x4WithZ ||
+    .int32x4GetZ ||
+    .int32x4GetFlagZ ||
+    .int32x4WithZ ||
+    .int32x4WithFlagZ => 2,
+    .float32x4GetW ||
+    .float32x4WithW ||
+    .int32x4GetW ||
+    .int32x4GetFlagW ||
+    .int32x4WithW ||
+    .int32x4WithFlagW => 3,
+    _ => throw 'No lane index for $this',
   };
 }
 

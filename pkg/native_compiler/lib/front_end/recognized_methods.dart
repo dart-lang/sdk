@@ -10,6 +10,7 @@ import 'package:cfg/ir/functions.dart';
 import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/instructions.dart';
 import 'package:cfg/ir/local_variable.dart';
+import 'package:cfg/ir/simd_operations.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:kernel/ast.dart' as ast;
 import 'package:kernel/external_name.dart' show getExternalName;
@@ -87,6 +88,19 @@ void buildComparisonOp(FlowGraphBuilder builder, ComparisonOpcode op) {
 
 /// Build IR for SIMD operations
 void buildSimdOp(FlowGraphBuilder builder, SimdOpcode op) {
+  switch (op) {
+    case .float32x4Shuffle ||
+        .float32x4ShuffleMix ||
+        .int32x4Shuffle ||
+        .int32x4ShuffleMix:
+      // Intentionally reuse IndexCheck to verify `0 <= mask < 256`. On failure
+      // this throws a RangeError via RangeErrorUnboxedInt64 (with argument name
+      // "length" rather than "mask").
+      builder.addIntConstant(256);
+      builder.addIndexCheck();
+    default:
+      break;
+  }
   builder.addSimdOp(op);
 }
 
@@ -1180,22 +1194,167 @@ extension on ArrayKind {
 
 extension on SimdOpcode {
   String get className => switch (this) {
-    .float32x4Factory => 'Float32x4',
-    .float64x2Factory => 'Float64x2',
-    .int32x4Factory => 'Int32x4',
+    .float32x4Factory ||
+    .float32x4Zero ||
+    .float32x4Splat ||
+    .float32x4FromInt32x4Bits ||
+    .float32x4FromFloat64x2 => 'Float32x4',
+    .float64x2Factory ||
+    .float64x2Zero ||
+    .float64x2Splat ||
+    .float64x2FromFloat32x4 => 'Float64x2',
+    .int32x4Factory ||
+    .int32x4BoolFactory ||
+    .int32x4Splat ||
+    .int32x4FromFloat32x4Bits => 'Int32x4',
+    .float32x4Add ||
+    .float32x4Sub ||
+    .float32x4Mul ||
+    .float32x4Div ||
+    .float32x4Negate ||
+    .float32x4Abs ||
+    .float32x4Sqrt ||
+    .float32x4Reciprocal ||
+    .float32x4ReciprocalSqrt ||
+    .float32x4Scale ||
+    .float32x4Min ||
+    .float32x4Max ||
+    .float32x4Equal ||
+    .float32x4NotEqual ||
+    .float32x4GreaterThan ||
+    .float32x4GreaterThanOrEqual ||
+    .float32x4LessThan ||
+    .float32x4LessThanOrEqual ||
     .float32x4GetX ||
     .float32x4GetY ||
     .float32x4GetZ ||
-    .float32x4GetW => '_Float32x4',
-    .float64x2GetX || .float64x2GetY => '_Float64x2',
-    .int32x4GetX || .int32x4GetY || .int32x4GetZ || .int32x4GetW => '_Int32x4',
+    .float32x4GetW ||
+    .float32x4GetSignMask ||
+    .float32x4WithX ||
+    .float32x4WithY ||
+    .float32x4WithZ ||
+    .float32x4WithW ||
+    .float32x4Shuffle ||
+    .float32x4ShuffleMix => '_Float32x4',
+    .float64x2Add ||
+    .float64x2Sub ||
+    .float64x2Mul ||
+    .float64x2Div ||
+    .float64x2Negate ||
+    .float64x2Abs ||
+    .float64x2Sqrt ||
+    .float64x2Scale ||
+    .float64x2Min ||
+    .float64x2Max ||
+    .float64x2GetX ||
+    .float64x2GetY ||
+    .float64x2GetSignMask ||
+    .float64x2WithX ||
+    .float64x2WithY => '_Float64x2',
+    .int32x4Add ||
+    .int32x4Sub ||
+    .int32x4Mul ||
+    .int32x4BitAnd ||
+    .int32x4BitOr ||
+    .int32x4BitXor ||
+    .int32x4AndNot ||
+    .int32x4Not ||
+    .int32x4Negate ||
+    .int32x4Abs ||
+    .int32x4Shl ||
+    .int32x4ShrS ||
+    .int32x4ShrU ||
+    .int32x4Min ||
+    .int32x4Max ||
+    .int32x4Equal ||
+    .int32x4NotEqual ||
+    .int32x4GreaterThan ||
+    .int32x4GreaterThanOrEqual ||
+    .int32x4LessThan ||
+    .int32x4LessThanOrEqual ||
+    .int32x4GetX ||
+    .int32x4GetY ||
+    .int32x4GetZ ||
+    .int32x4GetW ||
+    .int32x4GetFlagX ||
+    .int32x4GetFlagY ||
+    .int32x4GetFlagZ ||
+    .int32x4GetFlagW ||
+    .int32x4GetSignMask ||
+    .int32x4AnyTrue ||
+    .int32x4AllTrue ||
+    .int32x4WithX ||
+    .int32x4WithY ||
+    .int32x4WithZ ||
+    .int32x4WithW ||
+    .int32x4WithFlagX ||
+    .int32x4WithFlagY ||
+    .int32x4WithFlagZ ||
+    .int32x4WithFlagW ||
+    .int32x4Shuffle ||
+    .int32x4ShuffleMix ||
+    .int32x4Select => '_Int32x4',
   };
   String get memberName => switch (this) {
     .float32x4Factory || .float64x2Factory || .int32x4Factory => '',
+    .int32x4BoolFactory => 'bool',
+    .float32x4Zero || .float64x2Zero => 'zero',
+    .float32x4Splat || .float64x2Splat || .int32x4Splat => 'splat',
+    .float32x4FromInt32x4Bits => 'fromInt32x4Bits',
+    .float32x4FromFloat64x2 => 'fromFloat64x2',
+    .float64x2FromFloat32x4 => 'fromFloat32x4',
+    .int32x4FromFloat32x4Bits => 'fromFloat32x4Bits',
+    .float32x4Add || .float64x2Add || .int32x4Add => '+',
+    .float32x4Sub || .float64x2Sub || .int32x4Sub => '-',
+    .float32x4Mul || .float64x2Mul || .int32x4Mul => '*',
+    .float32x4Div || .float64x2Div => '/',
+    .int32x4BitAnd => '&',
+    .int32x4BitOr => '|',
+    .int32x4BitXor => '^',
+    .int32x4AndNot => 'andNot',
+    .int32x4Not => '~',
+    .float32x4Negate || .float64x2Negate || .int32x4Negate => 'unary-',
+    .float32x4Abs || .float64x2Abs || .int32x4Abs => 'abs',
+    .float32x4Sqrt || .float64x2Sqrt => 'sqrt',
+    .float32x4Reciprocal => 'reciprocal',
+    .float32x4ReciprocalSqrt => 'reciprocalSqrt',
+    .float32x4Scale || .float64x2Scale => 'scale',
+    .int32x4Shl => '<<',
+    .int32x4ShrS => '>>',
+    .int32x4ShrU => '>>>',
+    .float32x4Min || .float64x2Min || .int32x4Min => 'min',
+    .float32x4Max || .float64x2Max || .int32x4Max => 'max',
+    .float32x4Equal || .int32x4Equal => 'equal',
+    .float32x4NotEqual || .int32x4NotEqual => 'notEqual',
+    .float32x4GreaterThan || .int32x4GreaterThan => 'greaterThan',
+    .float32x4GreaterThanOrEqual ||
+    .int32x4GreaterThanOrEqual => 'greaterThanOrEqual',
+    .float32x4LessThan || .int32x4LessThan => 'lessThan',
+    .float32x4LessThanOrEqual || .int32x4LessThanOrEqual => 'lessThanOrEqual',
     .float32x4GetX || .float64x2GetX || .int32x4GetX => 'get:x',
     .float32x4GetY || .float64x2GetY || .int32x4GetY => 'get:y',
     .float32x4GetZ || .int32x4GetZ => 'get:z',
     .float32x4GetW || .int32x4GetW => 'get:w',
+    .int32x4GetFlagX => 'get:flagX',
+    .int32x4GetFlagY => 'get:flagY',
+    .int32x4GetFlagZ => 'get:flagZ',
+    .int32x4GetFlagW => 'get:flagW',
+    .float32x4GetSignMask ||
+    .float64x2GetSignMask ||
+    .int32x4GetSignMask => 'get:signMask',
+    .int32x4AnyTrue => 'get:anyTrue',
+    .int32x4AllTrue => 'get:allTrue',
+    .float32x4WithX || .float64x2WithX || .int32x4WithX => 'withX',
+    .float32x4WithY || .float64x2WithY || .int32x4WithY => 'withY',
+    .float32x4WithZ || .int32x4WithZ => 'withZ',
+    .float32x4WithW || .int32x4WithW => 'withW',
+    .int32x4WithFlagX => 'withFlagX',
+    .int32x4WithFlagY => 'withFlagY',
+    .int32x4WithFlagZ => 'withFlagZ',
+    .int32x4WithFlagW => 'withFlagW',
+    .float32x4Shuffle || .int32x4Shuffle => 'shuffle',
+    .float32x4ShuffleMix || .int32x4ShuffleMix => 'shuffleMix',
+    .int32x4Select => 'select',
   };
 }
 
@@ -2587,25 +2746,11 @@ final class VmRecognizedMethods(
         buildTypedDataMemMove(builder, arrayKind);
       },
 
-    for (SimdOpcode op in const [
-      .float32x4Factory,
-      .float64x2Factory,
-      .int32x4Factory,
-      .float32x4GetX,
-      .float32x4GetY,
-      .float32x4GetZ,
-      .float32x4GetW,
-      .float64x2GetX,
-      .float64x2GetY,
-      .int32x4GetX,
-      .int32x4GetY,
-      .int32x4GetZ,
-      .int32x4GetW,
-    ])
+    for (SimdOpcode op in SimdOpcode.values)
       index.getProcedure(
         'dart:typed_data',
-        '${op.className}',
-        '${op.memberName}',
+        op.className,
+        op.memberName,
       ): (FlowGraphBuilder builder) {
         buildSimdOp(builder, op);
       },
