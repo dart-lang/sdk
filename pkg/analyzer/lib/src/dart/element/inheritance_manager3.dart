@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:_fe_analyzer_shared/src/base/analyzer_public_api.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -136,6 +138,79 @@ class InheritanceManager3 {
       typeSystem: typeSystem,
       validOverrides: validOverrides,
     );
+  }
+
+  /// Returns the concrete instance members with [name] declared in the
+  /// superclass chain of [element].
+  ///
+  /// The chain consists of [element]'s superclass and applied mixins (including
+  /// any mixins applied by those mixins), recursively. If [forMixinIndex] is
+  /// non-negative, it indexes `element.mixins` and selects the superclass chain
+  /// of that mixin application (the nominal superclass `S` and the mixins
+  /// before [forMixinIndex]: `S&M0&…&M{k-1}` where `k = forMixinIndex`).
+  ///
+  /// Only concrete members declared in the chain are included (no
+  /// `noSuchMethod` forwarders and no abstract members). Members are returned
+  /// without type substitution and in unspecified order. The result is empty
+  /// for [MixinElement]s and [ExtensionTypeElement]s.
+  List<InternalExecutableElement> getConcreteMembersInSuperclassChain(
+    InterfaceElement element,
+    Name name, {
+    int forMixinIndex = -1,
+  }) {
+    element as InterfaceElementImpl; // TODO(scheglov): remove cast
+    if (element is MixinElementImpl || element is ExtensionTypeElementImpl) {
+      return const [];
+    }
+
+    var result = <InternalExecutableElement>[];
+    var visited = <InterfaceElementImpl>{element};
+
+    bool collectTarget(InterfaceElementImpl target) {
+      if (!visited.add(target)) {
+        return false;
+      }
+      if (getMember(target, name, concrete: true) == null) {
+        return false;
+      }
+      var member = _getInterface(target).declared[name];
+      if (member != null && !member.isAbstract) {
+        result.add(member);
+      }
+      return true;
+    }
+
+    void collectMixin(InterfaceElementImpl mixinElement) {
+      if (!collectTarget(mixinElement)) {
+        return;
+      }
+      for (var nestedMixin in mixinElement.mixins) {
+        collectMixin(nestedMixin.element);
+      }
+    }
+
+    InterfaceElementImpl? current = element;
+    var mixinIndexLimit = forMixinIndex;
+
+    while (current != null) {
+      var mixins = current.mixins;
+      var limit = mixinIndexLimit >= 0
+          ? math.min(mixinIndexLimit, mixins.length)
+          : mixins.length;
+      mixinIndexLimit = -1;
+
+      for (var i = 0; i < limit; i++) {
+        collectMixin(mixins[i].element);
+      }
+
+      var superElement = current.supertype?.element;
+      if (superElement == null || !collectTarget(superElement)) {
+        break;
+      }
+      current = superElement;
+    }
+
+    return result;
   }
 
   /// Returns the most specific signature of the member with the given [name]

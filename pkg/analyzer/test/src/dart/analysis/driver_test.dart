@@ -12532,6 +12532,8 @@ abstract class B extends A {
               f: <null>
               foo: <null>
               foo=: <null>
+            implementedMethods
+              f: <null>
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -12648,6 +12650,8 @@ class A {
             requestedConstructors
               new: #M7
             methods
+              f: <null>
+            implementedMethods
               f: <null>
 [status] idle
 [future] getErrors T2
@@ -15103,6 +15107,8 @@ abstract class B extends A {
             methods
               f: <null>
               foo: #M1
+            implementedMethods
+              f: <null>
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -15219,6 +15225,8 @@ abstract class A {
             requestedConstructors
               new: #M8
             methods
+              f: <null>
+            implementedMethods
               f: <null>
 [status] idle
 [future] getErrors T2
@@ -15339,6 +15347,8 @@ abstract class B extends A {
               f: <null>
               foo: <null>
               foo=: <null>
+            implementedMethods
+              f: <null>
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -15541,6 +15551,8 @@ abstract class B extends A {
             requestedConstructors
               new: #M9
             methods
+              f: <null>
+            implementedMethods
               f: <null>
 [status] idle
 [future] getErrors T1
@@ -18953,6 +18965,8 @@ abstract class B extends A {
               new: #M8
             methods
               f: <null>
+            implementedMethods
+              f: <null>
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -19031,6 +19045,8 @@ class A {
             requestedConstructors
               new: #M8
             methods
+              f: <null>
+            implementedMethods
               f: <null>
 [status] idle
 [future] getErrors T2
@@ -47501,11 +47517,15 @@ abstract class B extends A with M {
               f: <null>
               foo: <null>
               foo=: <null>
+            implementedMethods
+              f: <null>
           M
             methods
               f: <null>
               foo: <null>
               foo=: <null>
+            implementedMethods
+              f: <null>
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -47644,8 +47664,13 @@ mixin M {
             methods
               f: <null>
               foo: <null>
+            implementedMethods
+              f: <null>
+              foo: <null>
           M
             methods
+              f: <null>
+            implementedMethods
               f: <null>
 [status] idle
 [future] getErrors T2

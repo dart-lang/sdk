@@ -72,6 +72,258 @@ class InheritanceManager3NameTest {
 
 @reflectiveTest
 class InheritanceManager3Test extends _InheritanceManager3Base {
+  test_getConcreteMembersInSuperclassChain_classChain() async {
+    var result = await resolveTestCode('''
+class A {
+  void m() {}
+}
+abstract class B extends A {
+  void m();
+}
+class C extends B {
+  void m() {}
+}
+class D extends C {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('D'),
+      name: 'm',
+      expected: '''
+A.m: void Function()
+C.m: void Function()
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_enum() async {
+    var result = await resolveTestCode('''
+mixin M {
+  void m() {}
+}
+enum E with M {
+  a;
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.libraryElement.getEnum('E')!,
+      name: 'm',
+      expected: '''
+M.m: void Function()
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_excludesImplements() async {
+    var result = await resolveTestCode('''
+class A {
+  void m() {}
+}
+class B implements A {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+class C extends B {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('C'),
+      name: 'm',
+      expected: '',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_extensionType_empty() async {
+    var result = await resolveTestCode('''
+class A {
+  void m() {}
+}
+extension type E(A it) implements A {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.libraryElement.getExtensionType('E')!,
+      name: 'm',
+      expected: '',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_forMixinIndex() async {
+    var result = await resolveTestCode('''
+class A {
+  void m() {}
+}
+mixin M1 {
+  void m() {}
+}
+mixin M2 {
+  void m() {}
+}
+class B extends A with M1, M2 {
+  void m() {}
+}
+''');
+    var element = result.findElement.classOrMixin('B');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: element,
+      name: 'm',
+      forMixinIndex: 0,
+      expected: '''
+A.m: void Function()
+''',
+    );
+    _assertGetConcreteMembersInSuperclassChain(
+      element: element,
+      name: 'm',
+      forMixinIndex: 1,
+      expected: '''
+A.m: void Function()
+M1.m: void Function()
+''',
+    );
+    _assertGetConcreteMembersInSuperclassChain(
+      element: element,
+      name: 'm',
+      expected: '''
+A.m: void Function()
+M1.m: void Function()
+M2.m: void Function()
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_ignoresStatic() async {
+    var result = await resolveTestCode('''
+class A {
+  static void m() {}
+}
+class B extends A {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('B'),
+      name: 'm',
+      expected: '',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_mixin_empty() async {
+    var result = await resolveTestCode('''
+class A {
+  void m() {}
+}
+mixin M on A {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('M'),
+      name: 'm',
+      expected: '',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_mixinClassApplication() async {
+    var result = await resolveTestCode('''
+mixin M1 {
+  void m() {}
+}
+mixin M2 {
+  void m() {}
+}
+mixin class X = Object with M1, M2;
+mixin class Y = Object with X;
+class B with Y {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('B'),
+      name: 'm',
+      expected: '''
+M1.m: void Function()
+M2.m: void Function()
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_noTypeSubstitution() async {
+    var result = await resolveTestCode('''
+class A<T> {
+  void m(T x) {}
+}
+class B extends A<int> {
+  void m(int x) {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('B'),
+      name: 'm',
+      expected: '''
+A.m: void Function(T)
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_repeatedMixin() async {
+    var result = await resolveTestCode('''
+mixin M {
+  void m() {}
+}
+class A with M {}
+class B extends A with M {
+  void m() {}
+}
+''');
+    var element = result.findElement.classOrMixin('B');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: element,
+      name: 'm',
+      forMixinIndex: 0,
+      expected: '''
+M.m: void Function()
+''',
+    );
+    _assertGetConcreteMembersInSuperclassChain(
+      element: element,
+      name: 'm',
+      expected: '''
+M.m: void Function()
+''',
+    );
+  }
+
+  test_getConcreteMembersInSuperclassChain_superclassMixins() async {
+    var result = await resolveTestCode('''
+class S {
+  void m() {}
+}
+mixin M1 {
+  void m() {}
+}
+mixin M2 {
+  void m();
+}
+class A extends S with M1 {}
+class B extends A with M2 {
+  void m() {}
+}
+''');
+    _assertGetConcreteMembersInSuperclassChain(
+      element: result.findElement.classOrMixin('B'),
+      name: 'm',
+      expected: '''
+M1.m: void Function()
+S.m: void Function()
+''',
+    );
+  }
+
   test_getInherited_closestSuper() async {
     var result = await resolveTestCode('''
 class A {
@@ -3519,6 +3771,21 @@ class _InheritanceManager3Base extends PubPackageResolutionTest {
                   '${typeString(element.type)}\n',
           ].sorted().join();
     expect(elementsString, expected);
+  }
+
+  void _assertGetConcreteMembersInSuperclassChain({
+    required InterfaceElement element,
+    required String name,
+    int forMixinIndex = -1,
+    required String expected,
+  }) {
+    var members = manager.getConcreteMembersInSuperclassChain(
+      element,
+      Name(null, name),
+      forMixinIndex: forMixinIndex,
+    );
+
+    _assertExecutableList(members, expected);
   }
 
   void _assertGetInherited({
