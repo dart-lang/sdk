@@ -38,6 +38,7 @@ import 'rules/avoid_init_to_null.dart';
 import 'rules/avoid_js_rounded_ints.dart';
 import 'rules/avoid_multiple_declarations_per_line.dart';
 import 'rules/avoid_null_checks_in_equality_operators.dart';
+import 'rules/avoid_parentheses_in_comment_references.dart';
 import 'rules/avoid_positional_boolean_parameters.dart';
 import 'rules/avoid_print.dart';
 import 'rules/avoid_private_typedef_functions.dart';
@@ -316,6 +317,7 @@ void registerLintRules() {
     ..registerLintRule(AvoidJsRoundedInts())
     ..registerLintRule(AvoidMultipleDeclarationsPerLine())
     ..registerLintRule(AvoidNullChecksInEqualityOperators())
+    ..registerLintRule(AvoidParenthesesInCommentReferences())
     ..registerLintRule(AvoidPositionalBooleanParameters())
     ..registerLintRule(AvoidPrint())
     ..registerLintRule(AvoidPrivateTypedefFunctions())

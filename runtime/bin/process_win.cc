@@ -249,9 +249,12 @@ static bool CreateProcessPipe(HANDLE handles[2],
       return false;
     }
 
+    // Do not set FILE_FLAG_OVERLAPPED on the child's inherited end: children
+    // expect standard synchronous stdio handles, while the parent end created
+    // above remains overlapped for IOCP.
     handles[kReadHandle] =
         CreateFileW(pipe_name, GENERIC_READ, 0, &inherit_handle, OPEN_EXISTING,
-                    FILE_READ_ATTRIBUTES | FILE_FLAG_OVERLAPPED, nullptr);
+                    FILE_READ_ATTRIBUTES, nullptr);
     if (handles[kReadHandle] == INVALID_HANDLE_VALUE) {
       int error = GetLastError();
       char buffer[1024];
@@ -278,10 +281,16 @@ static bool CreateProcessPipe(HANDLE handles[2],
       return false;
     }
 
-    handles[kWriteHandle] = CreateFileW(
-        pipe_name, GENERIC_WRITE, 0,
-        (type == kInheritWrite) ? &inherit_handle : nullptr, OPEN_EXISTING,
-        FILE_WRITE_ATTRIBUTES | FILE_FLAG_OVERLAPPED, nullptr);
+    // Only set FILE_FLAG_OVERLAPPED when both ends stay in the parent process
+    // (kInheritNone); child-inherited stdio ends should be synchronous.
+    DWORD write_flags = FILE_WRITE_ATTRIBUTES;
+    if (type == kInheritNone) {
+      write_flags |= FILE_FLAG_OVERLAPPED;
+    }
+    handles[kWriteHandle] =
+        CreateFileW(pipe_name, GENERIC_WRITE, 0,
+                    (type == kInheritWrite) ? &inherit_handle : nullptr,
+                    OPEN_EXISTING, write_flags, nullptr);
     if (handles[kWriteHandle] == INVALID_HANDLE_VALUE) {
       int error = GetLastError();
       char buffer[1024];

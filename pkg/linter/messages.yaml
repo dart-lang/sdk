@@ -2284,6 +2284,73 @@ LinterLintCode:
         operator ==(Object? other) => other is Person && name == other.name;
       }
       ```
+  avoidParenthesesInCommentReferences:
+    type: lint
+    parameters: none
+    problemMessage: "Comment references shouldn't have parentheses."
+    correctionMessage: "Try removing the parentheses, or using '.new' to reference an unnamed constructor."
+    state:
+      experimental: "3.15"
+    categories: [documentationCommentMaintenance]
+    hasPublishedDocs: false
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a reference in a
+      documentation comment has parentheses after the name, such as `()` in
+      `[foo()]` or `(int max)` in `[nextInt(int max)]`.
+
+      A comment reference names a declaration; it can't have an argument list
+      or a formal parameter list. The text between the parentheses isn't
+      checked.
+
+      #### Example
+
+      The following code produces this diagnostic because the reference to
+      `foo` has parentheses:
+
+      ```dart
+      /// Calls [foo[!()!]].
+      void f() {}
+
+      void foo() {}
+      ```
+
+      #### Common fixes
+
+      Remove the parentheses:
+
+      ```dart
+      /// Calls [foo].
+      void f() {}
+
+      void foo() {}
+      ```
+
+      If the reference is to a class, and the intent is to reference its
+      unnamed constructor, then use `.new`:
+
+      ```dart
+      /// Creates a [C.new].
+      C f() => C();
+
+      class C {}
+      ```
+    deprecatedDetails: |-
+      **DON'T** use parentheses in comment references.
+
+      A comment reference names a declaration, and parentheses are not part of
+      the name. To reference an unnamed constructor, use `.new`.
+
+      **BAD:**
+      ```dart
+      /// See [dispose()], and [Foo()] to create one.
+      ```
+
+      **GOOD:**
+      ```dart
+      /// See [dispose], and [Foo.new] to create one.
+      ```
   avoidPositionalBooleanParameters:
     type: lint
     parameters: none

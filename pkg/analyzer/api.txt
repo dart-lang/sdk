@@ -7925,19 +7925,19 @@ dart:core:
   int (referenced)
 dart:typed_data:
   Uint8List (referenced)
-package:_fe_analyzer_shared/src/base/errors.dart (^111.0.0):
+package:_fe_analyzer_shared/src/base/errors.dart (^112.0.0):
   DiagnosticCode (see above)
   DiagnosticSeverity (see above)
   DiagnosticType (see above)
-package:_fe_analyzer_shared/src/base/source.dart (^111.0.0):
+package:_fe_analyzer_shared/src/base/source.dart (^112.0.0):
   Source (see above)
-package:_fe_analyzer_shared/src/base/source_range.dart (^111.0.0):
+package:_fe_analyzer_shared/src/base/source_range.dart (^112.0.0):
   SourceRange (see above)
-package:_fe_analyzer_shared/src/base/syntactic_entity.dart (^111.0.0):
+package:_fe_analyzer_shared/src/base/syntactic_entity.dart (^112.0.0):
   SyntacticEntity (see above)
-package:_fe_analyzer_shared/src/base/timestamped_data.dart (^111.0.0):
+package:_fe_analyzer_shared/src/base/timestamped_data.dart (^112.0.0):
   TimestampedData (see above)
-package:_fe_analyzer_shared/src/scanner/token.dart (^111.0.0):
+package:_fe_analyzer_shared/src/scanner/token.dart (^112.0.0):
   CommentToken (see above)
   Keyword (see above)
   KeywordStyle (enum, referenced):
@@ -7991,7 +7991,7 @@ package:_fe_analyzer_shared/src/scanner/token.dart (^111.0.0):
     value (method: String Function())
   Token (see above)
   TokenType (see above)
-package:_fe_analyzer_shared/src/type_inference/nullability_suffix.dart (^111.0.0):
+package:_fe_analyzer_shared/src/type_inference/nullability_suffix.dart (^112.0.0):
   NullabilitySuffix (see above)
 package:path/src/context.dart (^1.9.0):
   Context (referenced)

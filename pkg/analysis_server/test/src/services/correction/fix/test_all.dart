@@ -60,6 +60,8 @@ import 'change_to_nearest_precise_value_test.dart'
 import 'change_to_static_access_test.dart' as change_to_static_access;
 import 'change_to_test.dart' as change_to;
 import 'change_type_annotation_test.dart' as change_type_annotation;
+import 'comment_reference_parentheses_test.dart'
+    as comment_reference_parentheses;
 import 'convert_class_to_enum_test.dart' as convert_class_to_enum;
 import 'convert_default_to_primary_constructor_test.dart'
     as convert_default_to_primary_constructor;
@@ -393,6 +395,7 @@ void main() {
     change_to_nearest_precise_value.main();
     change_to_static_access.main();
     change_type_annotation.main();
+    comment_reference_parentheses.main();
     convert_class_to_enum.main();
     convert_documentation_into_line.main();
     convert_default_to_primary_constructor.main();

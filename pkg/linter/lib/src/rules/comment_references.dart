@@ -5,9 +5,9 @@
 import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
-import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/src/dart/ast/ast.dart'; // ignore: implementation_imports
 
 import '../analyzer.dart';
 import '../diagnostic.dart' as diag;
@@ -102,12 +102,14 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   /// Whether [node] is written as the label of a Markdown link reference, so
   /// it is a link, not a reference to a Dart element.
   ///
-  /// The reference is compared as written, including type arguments and `?`,
-  /// which the V1 `expression` does not keep.
+  /// The reference is compared as written, including type arguments, `?`,
+  /// and parentheses, which the V1 `expression` and the node range don't
+  /// include.
   bool _isLinkReference(CommentReference node) {
     var content = context.currentUnit?.content;
     if (content == null) return false;
-    var text = content.substring(node.offset, node.end);
+    var end = (node as CommentReferenceImpl).parentheses?.right.end ?? node.end;
+    var text = content.substring(node.offset, end);
     return linkReferences.contains(_normalizeLinkLabel(text));
   }
 

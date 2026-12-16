@@ -256,12 +256,12 @@ class Handle : public ReferenceCounted<Handle>, public DescriptorInfoBase {
   DWORD last_error_ = NOERROR;
 
   HANDLE read_thread_ = INVALID_HANDLE_VALUE;
+  HANDLE read_cancel_event_ = INVALID_HANDLE_VALUE;
   bool read_thread_starting_ = false;
   bool read_thread_finished_ = false;
 
  private:
   void WaitForReadThreadStarted();
-  void NotifyReadThreadStarted();
   void WaitForReadThreadFinished();
   void NotifyReadThreadFinished();
 

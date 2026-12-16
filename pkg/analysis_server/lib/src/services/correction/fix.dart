@@ -1477,6 +1477,16 @@ abstract final class DartFixKind {
     DartFixKindPriority.standard,
     'Remove comment',
   );
+  static const removeCommentReferenceParentheses = FixKind(
+    'dart.fix.remove.commentReferenceParentheses',
+    DartFixKindPriority.standard,
+    'Remove the parentheses',
+  );
+  static const removeCommentReferenceParenthesesMulti = FixKind(
+    'dart.fix.remove.commentReferenceParentheses.multi',
+    DartFixKindPriority.inFile,
+    'Remove the parentheses from comment references in file',
+  );
   static const removeComparison = FixKind(
     'dart.fix.remove.comparison',
     DartFixKindPriority.standard,
@@ -2151,6 +2161,16 @@ abstract final class DartFixKind {
     'dart.fix.replace.colonWithIn.multi',
     DartFixKindPriority.inFile,
     "Replace ':' with 'in' in file",
+  );
+  static const replaceCommentReferenceParenthesesWithNew = FixKind(
+    'dart.fix.replace.commentReferenceParenthesesWithNew',
+    DartFixKindPriority.standard,
+    "Replace the parentheses with '.new'",
+  );
+  static const replaceCommentReferenceParenthesesWithNewMulti = FixKind(
+    'dart.fix.replace.commentReferenceParenthesesWithNew.multi',
+    DartFixKindPriority.inFile,
+    "Replace the parentheses with '.new' in comment references in file",
   );
   static const replaceConfigurationWithJsInterop = FixKind(
     'dart.fix.replace.configurationWithJsInterop',

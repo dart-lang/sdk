@@ -113,6 +113,9 @@ abstract final class LintNames {
   static const String avoid_null_checks_in_equality_operators =
       'avoid_null_checks_in_equality_operators';
 
+  static const String avoid_parentheses_in_comment_references =
+      'avoid_parentheses_in_comment_references';
+
   static const String avoid_positional_boolean_parameters =
       'avoid_positional_boolean_parameters';
 

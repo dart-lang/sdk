@@ -124,6 +124,33 @@ class C {}
 ''');
   }
 
+  test_markdown_referenceLink_shortcut_parentheses() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc()] hash function.
+///
+/// [rfc()]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_parentheses_arguments() async {
+    await assertNoDiagnostics(r'''
+/// A link to [rfc(sha)] hash function.
+///
+/// [rfc(sha)]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
+  test_markdown_referenceLink_shortcut_parentheses_otherLabel() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// A link to [[!rfc!]()] hash function.
+///
+/// [rfc]: http://tools.ietf.org/html/rfc6234
+class C {}
+''');
+  }
+
   test_markdown_referenceLink_shortcut_question() async {
     await assertNoDiagnostics(r'''
 /// A link to [rfc?] hash function.
@@ -382,6 +409,13 @@ class C {}
 ''');
   }
 
+  test_typeName_parentheses() async {
+    await assertNoDiagnostics(r'''
+/// Text [Future()].
+class C {}
+''');
+  }
+
   test_unclosedSquareBracket() async {
     await assertNoDiagnostics(r'''
 /// [
@@ -408,6 +442,13 @@ class C {}
     await assertDiagnosticsFromMarkup(r'''
 /// Parameter [[!y!]]: z.
 void f(int x) {}
+''');
+  }
+
+  test_unknownElement_parentheses() async {
+    await assertDiagnosticsFromMarkup(r'''
+/// Text [[!y!]()].
+class C {}
 ''');
   }
 

@@ -9952,6 +9952,9 @@ final class CommentReferenceImpl extends AstNodeImpl
   @override
   final bool isSynthetic;
 
+  /// The parentheses after the name, or `null` if there are none.
+  CommentReferenceParenthesesImpl? parentheses;
+
   @V1Ast()
   CommentReferableExpressionImpl? _expression;
 
@@ -10115,6 +10118,16 @@ final class CommentReferenceImpl extends AstNodeImpl
     return null;
   }
 }
+
+/// The parentheses after the name in a comment reference, such as `()` in
+/// `[foo()]` or `(int max)` in `[nextInt(int max)]`.
+///
+/// Not a node, and not public API. The parentheses are not part of the
+/// reference, and the tokens between them are not parsed.
+final class CommentReferenceParenthesesImpl({
+  required final Token left,
+  required final Token right,
+});
 
 /// The type arguments of a component of a documentation comment reference.
 ///

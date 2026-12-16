@@ -199,10 +199,19 @@ Handle::Handle(intptr_t handle,
     EventHandler::delegate()->AssociateWithCompletionPort(this);
   } else {
     flags_ |= 1 << kDoesNotSupportOverlappedIO;
+    read_cancel_event_ = CreateEventW(nullptr, /*bManualReset=*/TRUE,
+                                      /*bInitialState=*/FALSE, nullptr);
+    if (read_cancel_event_ == nullptr) {
+      FATAL("CreateEvent failed");
+    }
   }
 }
 
-Handle::~Handle() {}
+Handle::~Handle() {
+  if (read_cancel_event_ != INVALID_HANDLE_VALUE) {
+    CloseHandle(read_cancel_event_);
+  }
+}
 
 void Handle::Close() {
   MonitorLocker ml(&monitor_);
@@ -210,20 +219,38 @@ void Handle::Close() {
 }
 
 void Handle::CloseLocked(MonitorLocker* ml) {
-  if (!supports_overlapped_io()) {
-    // If the handle uses synchronous I/O (e.g. stdin), cancel any pending
-    // operation before closing the handle, so the read thread is not blocked.
-    BOOL result = CancelIoEx(handle_, nullptr);
-    ASSERT(result || (GetLastError() == ERROR_NOT_FOUND));
-  }
   if (!IsClosing()) {
     // Close the socket and set the closing state. This close method can be
     // called again if this socket has pending IO operations in flight.
     MarkClosing();
-    // Perform handle type specific closing.
-    DoCloseLocked(ml);
+    if (!supports_overlapped_io() && HasPendingRead()) {
+      // Cancel any pending synchronous read (e.g. stdin) without closing the
+      // OS handle while the read thread is still using it; DoCloseLocked runs
+      // in ReadComplete() once the read thread has been joined.
+      SetEvent(read_cancel_event_);
+      while (read_thread_starting_) {
+        ml->Wait();
+      }
+      while (!read_thread_finished_) {
+        if (CancelIoEx(handle_, nullptr)) {
+          break;
+        }
+        const DWORD error = GetLastError();
+        ASSERT(error == ERROR_NOT_FOUND);
+        if (error != ERROR_NOT_FOUND) {
+          break;
+        }
+        // Wait briefly for the read thread to either issue ReadFile (so
+        // CancelIoEx cancels its IRP) or finish on its own.
+        ml->Wait(1);
+      }
+    } else {
+      // Perform handle type specific closing.
+      DoCloseLocked(ml);
+    }
   }
-  ASSERT(IsHandleClosed());
+  ASSERT(!supports_overlapped_io() ? (HasPendingRead() || IsHandleClosed())
+                                   : IsHandleClosed());
 }
 
 void Handle::DoCloseLocked(MonitorLocker* ml) {
@@ -282,6 +309,12 @@ void Handle::ReadComplete(std::unique_ptr<OverlappedBuffer> buffer) {
     pending_read_ = nullptr;
   }
   WaitForReadThreadFinished();
+  if (!supports_overlapped_io()) {
+    MonitorLocker ml(&monitor_);
+    if (IsClosing() && !IsHandleClosed()) {
+      DoCloseLocked(&ml);
+    }
+  }
 }
 
 void Handle::WriteComplete(std::unique_ptr<OverlappedBuffer> buffer) {
@@ -302,43 +335,91 @@ static HANDLE GetCurrentThreadHandle() {
   return thread_handle;
 }
 
-void Handle::NotifyReadThreadStarted() {
-  MonitorLocker ml(&monitor_);
-  ASSERT(read_thread_starting_);
-  ASSERT(read_thread_ == INVALID_HANDLE_VALUE);
-  read_thread_ = GetCurrentThreadHandle();
-  read_thread_starting_ = false;
-  ml.Notify();
-}
-
 void Handle::NotifyReadThreadFinished() {
   MonitorLocker ml(&monitor_);
   ASSERT(!read_thread_finished_);
   ASSERT(read_thread_ != INVALID_HANDLE_VALUE);
   read_thread_finished_ = true;
-  ml.Notify();
+  ml.NotifyAll();
 }
 
 void Handle::ReadSyncCompleteAsync() {
-  NotifyReadThreadStarted();
-  ASSERT(HasPendingRead());
-  ASSERT(pending_read_->GetBufferSize() >= kStdOverlappedBufferSize);
+  HANDLE raw_handle = INVALID_HANDLE_VALUE;
+  OverlappedBuffer* pending = nullptr;
+  char* buffer_start = nullptr;
+  DWORD buffer_size = 0;
+  {
+    MonitorLocker ml(&monitor_);
+    ASSERT(read_thread_starting_);
+    ASSERT(read_thread_ == INVALID_HANDLE_VALUE);
+    ASSERT(HasPendingRead());
+    ASSERT(pending_read_->GetBufferSize() >= kStdOverlappedBufferSize);
+    read_thread_ = GetCurrentThreadHandle();
+    read_thread_starting_ = false;
+    pending = pending_read_;
+    if (!IsClosing()) {
+      raw_handle = handle_;
+      buffer_start = pending->GetBufferStart();
+      buffer_size = pending->GetBufferSize();
+    }
+    ml.NotifyAll();
+  }
 
-  DWORD buffer_size = pending_read_->GetBufferSize();
-  if (GetFileType(handle_) == FILE_TYPE_CHAR) {
-    buffer_size = kStdOverlappedBufferSize;
-  }
-  char* buffer_start = pending_read_->GetBufferStart();
   DWORD bytes_read = 0;
-  BOOL ok =
-      ::ReadFile(handle_, buffer_start, buffer_size, &bytes_read, nullptr);
-  if (!ok) {
-    bytes_read = 0;
+  if (raw_handle != INVALID_HANDLE_VALUE) {
+    const DWORD file_type = GetFileType(raw_handle);
+    if (file_type == FILE_TYPE_CHAR) {
+      buffer_size = kStdOverlappedBufferSize;
+    }
+    BOOL ok;
+    if (file_type == FILE_TYPE_PIPE) {
+      // An inherited pipe (or socket) may have been opened with
+      // FILE_FLAG_OVERLAPPED. Use a per-read manual-reset event rather than
+      // passing a null OVERLAPPED (which waits on the file object's internal
+      // event and violates ReadFile's contract for overlapped handles); this
+      // also works for synchronous pipes. Setting the low-order bit keeps
+      // completion off any completion port the handle may be associated with.
+      HANDLE event = CreateEventW(nullptr, /*bManualReset=*/TRUE,
+                                  /*bInitialState=*/FALSE, nullptr);
+      if (event == nullptr) {
+        FATAL("CreateEvent failed");
+      }
+      OVERLAPPED read_overlapped = {};
+      read_overlapped.hEvent =
+          reinterpret_cast<HANDLE>(reinterpret_cast<uintptr_t>(event) | 1);
+      ok = ::ReadFile(raw_handle, buffer_start, buffer_size, nullptr,
+                      &read_overlapped);
+      if (!ok && (GetLastError() == ERROR_IO_PENDING)) {
+        HANDLE wait_handles[2] = {event, read_cancel_event_};
+        DWORD wait_result =
+            WaitForMultipleObjects(2, wait_handles, FALSE, INFINITE);
+        if (wait_result == WAIT_OBJECT_0 + 1) {
+          CancelIoEx(raw_handle, &read_overlapped);
+          DWORD cancel_wait = WaitForSingleObject(event, INFINITE);
+          ASSERT(cancel_wait == WAIT_OBJECT_0);
+        } else {
+          ASSERT(wait_result == WAIT_OBJECT_0);
+        }
+        ok = GetOverlappedResult(raw_handle, &read_overlapped, &bytes_read,
+                                 FALSE);
+      } else if (ok) {
+        ok = GetOverlappedResult(raw_handle, &read_overlapped, &bytes_read,
+                                 TRUE);
+      }
+      CloseHandle(event);
+    } else {
+      ok = ::ReadFile(raw_handle, buffer_start, buffer_size, &bytes_read,
+                      nullptr);
+    }
+    if (!ok) {
+      bytes_read = 0;
+    }
   }
-  OVERLAPPED* overlapped = pending_read_->GetCleanOverlapped();
-  ok = PostQueuedCompletionStatus(EventHandler::delegate()->completion_port(),
-                                  bytes_read, reinterpret_cast<ULONG_PTR>(this),
-                                  overlapped);
+
+  OVERLAPPED* overlapped = pending->GetCleanOverlapped();
+  BOOL ok = PostQueuedCompletionStatus(
+      EventHandler::delegate()->completion_port(), bytes_read,
+      reinterpret_cast<ULONG_PTR>(this), overlapped);
   if (!ok) {
     FATAL("PostQueuedCompletionStatus failed");
   }
@@ -438,7 +519,8 @@ void Handle::HandleIssueError() {
 }
 
 bool FileHandle::IsClosed() {
-  return IsClosing() && !HasPendingRead() && !HasPendingWrite();
+  return IsClosing() && IsHandleClosed() && !HasPendingRead() &&
+         !HasPendingWrite();
 }
 
 void DirectoryWatchHandle::Start() {
