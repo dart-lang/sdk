@@ -1902,7 +1902,6 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
 }
 
 #if defined(DART_INTERPRETED_FFI_CALLBACKS)
-#if !defined(DART_PRECOMPILED_RUNTIME)
 static void CopyLocationFromCallbackContextStack(
     void* dst,
     const CallbackContext& ctxt,
@@ -2143,13 +2142,11 @@ static void PassFfiCallbackResult(Thread* thread,
   PRINT_IF_TRACING_INTERPRETER(
       "%s", ctxt->ToCString(zone, marshaller.StackTopInBytes()));
 }
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 extern "C" void DLRT_DoInterpretedFfiCallback(
     Thread* thread,
     CallbackContext* ctxt,
     const PersistentHandle* function_handle) {
-#if !defined(DART_PRECOMPILED_RUNTIME)
   ASSERT_EQUAL(thread->execution_state(), Thread::kThreadInVM);
   // Either this is a callback without an active zone (e.g., isolate
   // group bound callbacks) or avoid leaking handles in the caller's zone.
@@ -2229,20 +2226,19 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
       target = closure.function();
     }
     ASSERT(!target.IsNull());
+#if !defined(DART_PRECOMPILED_RUNTIME)
+    // Outside the AOT runtime, the target of an interpreted callback is
+    // always interpreted. In the AOT runtime, callbacks created at run time
+    // use the interpreted trampoline for any target, including functions
+    // compiled into the snapshot.
     ASSERT(target.IsInterpreted());
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
     PRINT_IF_TRACING_INTERPRETER("calling FFI callback target %s\n",
                                  target.ToFullyQualifiedCString());
 
-    auto& result = Object::Handle(zone);
-    {
-      // Interpreter::Current() ensures the current thread has an interpreter,
-      // which it may not if this is an isolate group bound callback with a
-      // fresh isolate.
-      ASSERT(thread == Thread::Current());
-      auto* const interpreter = Interpreter::Current();
-      TransitionVMToGenerated transition(thread);
-      result = interpreter->Call(target, argdesc, arguments, thread);
-    }
+    ASSERT(thread == Thread::Current());
+    auto& result = Object::Handle(
+        zone, DartEntry::InvokeFunction(target, arguments, argdesc));
     if (result.IsError()) {
       PRINT_IF_TRACING_INTERPRETER("FFI callback threw exception %s\n",
                                    Error::Cast(result).ToErrorCString());
@@ -2266,9 +2262,6 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
     PassFfiCallbackResult(thread, ctxt, marshaller, result);
   }
   // The first-level trampoline calls the epilogue after this returns.
-#else
-  UNIMPLEMENTED();  // Interpreted callbacks are not currently handled in AOT.
-#endif
 }
 #endif  // defined(DART_INTERPRETED_FFI_CALLBACKS)
 

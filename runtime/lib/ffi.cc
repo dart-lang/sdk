@@ -9,6 +9,8 @@
 #include "platform/globals.h"
 #include "vm/bootstrap_natives.h"
 #include "vm/exceptions.h"
+#include "vm/ffi/callback.h"
+#include "vm/ffi/marshaller.h"
 #include "vm/ffi/native_type.h"
 #include "vm/flags.h"
 #include "vm/heap/gc_shared.h"
@@ -23,8 +25,6 @@
 #if !defined(DART_PRECOMPILED_RUNTIME)
 #include "vm/compiler/assembler/assembler.h"
 #include "vm/compiler/jit/compiler.h"
-#include "vm/ffi/callback.h"
-#include "vm/ffi/marshaller.h"
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 namespace dart {
@@ -34,17 +34,16 @@ static FunctionPtr CreateFfiCallback(Zone* zone,
                                      const FunctionType& native_sig,
                                      const Function& target,
                                      const Instance& exceptional_return) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
-  {
-    DartFrameIterator iterator(Thread::Current(),
-                               StackFrameIterator::kNoCrossThreadIteration);
-    iterator.NextFrame();  // Skip the current frame for the native entry.
-    StackFrame* caller_frame = iterator.NextFrame();
-    ASSERT(caller_frame != nullptr);
-    if (!caller_frame->is_interpreted()) {
-      Exceptions::ThrowUnsupportedError(
-          "This function should be handled on call site.");
-    }
+#if defined(DART_DYNAMIC_MODULES) && (!defined(DART_PRECOMPILED_RUNTIME) ||    \
+                                      defined(DART_INTERPRETED_FFI_CALLBACKS))
+  DartFrameIterator iterator(Thread::Current(),
+                             StackFrameIterator::kNoCrossThreadIteration);
+  iterator.NextFrame();  // Skip the current frame for the native entry.
+  StackFrame* caller_frame = iterator.NextFrame();
+  ASSERT(caller_frame != nullptr);
+  if (!caller_frame->is_interpreted()) {
+    Exceptions::ThrowUnsupportedError(
+        "This function should be handled on call site.");
   }
 
   // AbiSpecificTypes can have an incomplete mapping.
