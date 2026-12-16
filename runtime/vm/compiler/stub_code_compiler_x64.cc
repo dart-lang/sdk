@@ -528,21 +528,28 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
   const intptr_t shared_stub_start = __ CodeSize();
 
   // Save THR, R12, R13 which are callee-saved. Push R10 to keep stack aligned.
+  // Then allocate two slots for the persistent handle to the FFI callback
+  // function and the entry point to DLRT_DoInterpretedFfiCallback, which are
+  // used by interpreted FFI callbacks.
   __ EnterFrame(0);
   __ pushq(THR);
   __ pushq(R12);
   __ pushq(R13);
   __ pushq(R10);
-  // 6 = return address, FP, THR, R12, R13, R10
-  COMPILE_ASSERT(6 == FfiCallbackMetadata::kNativeCallbackTrampolineStackDelta);
+  __ subq(RSP, Immediate(2 * target::kWordSize));
+  // 8 = return address, FP, THR, R12, R13, R10, function_handle,
+  //     DLRT_DoInterpretedFfiCallback entry point
+  COMPILE_ASSERT(8 == FfiCallbackMetadata::kNativeCallbackTrampolineStackDelta);
 
   // Load the thread, verify the callback ID and exit the safepoint.
   //
   // We exit the safepoint inside DLRT_GetFfiCallbackMetadata in order to save
   // code size of this shared stub.
   {
-    // Save all registers which might hold arguments.
-    __ PushRegistersAligned(kArgumentRegisterSet, 5 * target::kWordSize);
+    // Save all registers which might hold arguments, and reserve space for
+    // the CallbackMetadata.
+    const intptr_t extra_pushed = target::CallbackMetadata::InstanceSize();
+    __ PushRegistersAligned(kArgumentRegisterSet, extra_pushed);
     COMPILE_ASSERT(RAX != CallingConventions::kArg1Reg);
     __ movq(CallingConventions::kArg1Reg, RAX);
     __ movq(CallingConventions::kArg2Reg, RSP);
@@ -552,14 +559,17 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
     __ CallCFunction(RAX, /*restore_rsp=*/true);
     __ movq(THR, RAX);
 
-    __ movq(RAX, Address(RSP, 0 * target::kWordSize));  // entry_point
-    __ movq(TMP, Address(RSP, 1 * target::kWordSize));  // is_tail
-    __ movq(R12, Address(RSP, 2 * target::kWordSize));  // epilogue
-    __ movq(R13, Address(RSP, 3 * target::kWordSize));  // isolate
-    __ movq(R10, Address(RSP, 4 * target::kWordSize));  // isolate_group
+    __ movq(RAX, Address(RSP, target::CallbackMetadata::entry_point_offset()));
+    __ movq(TMP, Address(RSP, target::CallbackMetadata::type_offset()));
+    __ movq(R12, Address(RSP, target::CallbackMetadata::epilogue_offset()));
+    __ movq(R13,
+            Address(RSP, target::CallbackMetadata::caller_isolate_offset()));
+    __ movq(
+        R10,
+        Address(RSP, target::CallbackMetadata::caller_isolate_group_offset()));
 
     // Restore the arguments.
-    __ PopRegistersAligned(kArgumentRegisterSet, 5 * target::kWordSize);
+    __ PopRegistersAligned(kArgumentRegisterSet, extra_pushed);
 
     __ pushq(R10);  // save isolate_group
     __ pushq(R13);  // save isolate
@@ -588,6 +598,7 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
       __ CallCFunction(RAX, /*restore_rsp=*/true);  // dart_msan_unpoison_retval
     }
     __ PopRegistersAligned(return_registers, 0);
+    __ addq(RSP, Immediate(2 * target::kWordSize));
     __ popq(R10);
     __ popq(R13);
     __ popq(R12);
@@ -603,6 +614,7 @@ void StubCodeCompiler::GenerateFfiCallbackTrampolineStub() {
     __ popq(CallingConventions::kArg3Reg);  // restore isolate_group
     __ movq(CallingConventions::kArg1Reg, THR);
     __ movq(RAX, R12);
+    __ addq(RSP, Immediate(2 * target::kWordSize));
     __ popq(R10);
     __ popq(R13);
     __ popq(R12);
