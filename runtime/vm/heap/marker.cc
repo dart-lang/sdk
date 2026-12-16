@@ -768,7 +768,7 @@ void GCMarker::Prologue() {
 void GCMarker::Epilogue() {}
 
 enum RootSlices {
-  kIsolate = 0,
+  kIsolateGroup = 0,
   kNumFixedRootSlices = 1,
 };
 
@@ -776,35 +776,47 @@ void GCMarker::ResetSlices() {
   ASSERT(Thread::Current()->OwnsGCSafepoint());
 
   root_slices_started_ = 0;
-  root_slices_finished_ = 0;
-  root_slices_count_ = kNumFixedRootSlices;
+  root_visitors_entered_ = 0;
+  root_visitors_exited_ = 0;
+  pending_isolate_roots_.Reset(heap_->isolate_group()->IsolatesForRootWalk());
 
   weak_slices_started_ = 0;
 }
 
 void GCMarker::IterateRoots(ObjectPointerVisitor* visitor) {
+  root_visitors_entered_.fetch_add(1);
+
   for (;;) {
     intptr_t slice = root_slices_started_.fetch_add(1);
-    if (slice >= root_slices_count_) {
+    if (slice >= kNumFixedRootSlices) {
       break;  // No more slices.
     }
-
     switch (slice) {
-      case kIsolate: {
-        // TODO(gc): Split this by isolate?
+      case kIsolateGroup: {
         TIMELINE_FUNCTION_GC_DURATION(Thread::Current(),
                                       "ProcessIsolateGroupRoots");
-        isolate_group_->VisitObjectPointers(
+        isolate_group_->VisitObjectPointersNoIsolates(
             visitor, ValidationPolicy::kDontValidateFrames);
         break;
       }
     }
+  }
 
-    MonitorLocker ml(&root_slices_monitor_);
-    root_slices_finished_++;
-    if (root_slices_finished_ == root_slices_count_) {
-      ml.Notify();
+  {
+    TIMELINE_FUNCTION_GC_DURATION(Thread::Current(), "IterateIsolateRoots");
+    while (Isolate* isolate = pending_isolate_roots_.Next()) {
+      isolate->VisitObjectPointers(visitor);
+      isolate->VisitStackPointers(visitor,
+                                  ValidationPolicy::kDontValidateFrames);
     }
+  }
+
+  MonitorLocker ml(&root_slices_monitor_);
+  root_visitors_exited_++;
+  if (root_visitors_entered_ == root_visitors_exited_) {
+    // Will create a suprious extra notify if a worker starts after others
+    // have finished.
+    ml.Notify();
   }
 }
 
@@ -1181,7 +1193,7 @@ void GCMarker::StartConcurrentMark(PageSpace* page_space) {
 
   // Wait for roots to be marked before exiting safepoint.
   MonitorLocker ml(&root_slices_monitor_);
-  while (root_slices_finished_ != root_slices_count_) {
+  while (root_visitors_entered_ != root_visitors_exited_) {
     ml.Wait();
   }
 }

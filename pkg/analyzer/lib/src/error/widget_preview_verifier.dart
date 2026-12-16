@@ -56,7 +56,7 @@ class WidgetPreviewVerifier {
       InBodyConstructorDeclaration() => _isValidConstructorPreviewApplication(
         declaration: parent,
         name: parent.name?.lexeme,
-        parentDeclaration: parent.parent2?.parent2,
+        parentDeclaration: parent.enclosingDeclaration,
         isExternal: parent.externalKeyword != null,
         isFactory: parent.factoryKeyword != null,
         parameters: parent.formalParameters,
@@ -71,7 +71,7 @@ class WidgetPreviewVerifier {
         _isValidConstructorPreviewApplication(
           declaration: parent,
           name: parent.declaration?.constructorName?.name.lexeme,
-          parentDeclaration: parent.parent2?.parent2,
+          parentDeclaration: declaration.enclosingDeclaration,
           isExternal: false,
           isFactory: false,
           parameters: declaration.formalParameters,
@@ -147,7 +147,7 @@ class WidgetPreviewVerifier {
   bool _isValidConstructorPreviewApplication({
     required AstNode declaration,
     required String? name,
-    required AstNode? parentDeclaration,
+    required InstanceDeclaration parentDeclaration,
     required bool isExternal,
     required bool isFactory,
     required FormalParameterList parameters,

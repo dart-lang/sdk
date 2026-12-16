@@ -800,6 +800,7 @@ gain
 garbage
 gardening
 garner
+gated
 gathers
 gb
 gc

@@ -16464,6 +16464,219 @@ main() {
       });
     });
   });
+
+  group('Closure promotion soundness:', () {
+    /// Enables the "closure-creation-order" feature, and enables the
+    /// "closure-promotion-soundness" experiment if [enabled] is `true`.
+    void enable(bool enabled) {
+      h.enableClosureCreationOrder();
+      if (enabled) h.enableClosurePromotionSoundness();
+    }
+
+    /// Checks whether [x] (which was just promoted to `int` by the caller) is
+    /// promoted, as [isPromoted] dictates.
+    Expression checkPromotedIf(Var x, bool isPromoted) =>
+        isPromoted ? checkPromoted(x, 'int') : checkNotPromoted(x);
+
+    // In each of these tests, `x` is written after the closure is created, so
+    // the experiment prevents it from being promoted inside the closure.
+    // Suspension points (`await` and `yield`) don't affect that.
+    for (var enabled in [true, false]) {
+      var mode = enabled ? 'enabled' : 'disabled';
+      var isPromoted = !enabled;
+
+      test('write after closure: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('write after closure and await: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          await_(expr('Future<void>')),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('write after closure and yield: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          yield_(expr('int')),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('write after closure, followed by await: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          x.write(expr('Object?')),
+          await_(expr('Future<void>')),
+        ]);
+      });
+
+      test('write after closure, in a loop: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          while_(expr('bool'), [
+            localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+            x.write(expr('Object?')),
+            await_(expr('Future<void>')),
+          ]),
+        ]);
+      });
+
+      test('variable declared in a loop, written after closure: $mode', () {
+        // Each iteration has a fresh copy of `x`, but within an iteration, the
+        // write is still after the closure is created.
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          while_(expr('bool'), [
+            declare(x, initializer: expr('Object?')),
+            localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+            x.write(expr('Object?')),
+            await_(expr('Future<void>')),
+          ]),
+        ]);
+      });
+
+      test('await before closure: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          await_(expr('Future<void>')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('await in a nested closure: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+          localFunction([await_(expr('Future<void>'))]),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('await in a later arm: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          if_(
+            expr('bool'),
+            [
+              localFunction([x.as_('int'), checkPromotedIf(x, isPromoted)]),
+            ],
+            [await_(expr('Future<void>'))],
+          ),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('late initializer: $mode', () {
+        var x = Var('x');
+        var y = Var('y');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          declare(
+            y,
+            isLate: true,
+            initializer: second(
+              x.as_('int'),
+              second(checkPromotedIf(x, isPromoted), expr('int')),
+            ),
+          ),
+          x.write(expr('Object?')),
+        ]);
+      });
+    }
+
+    // In each of these tests, `x` can be promoted inside the closure whether
+    // or not the experiment is enabled.
+    for (var enabled in [true, false]) {
+      var mode = enabled ? 'enabled' : 'disabled';
+
+      test('write before closure: $mode', () {
+        var x = Var('x');
+        enable(enabled);
+        h.run([
+          declare(x, initializer: expr('Object?')),
+          x.write(expr('Object?')),
+          localFunction([x.as_('int'), checkPromoted(x, 'int')]),
+          await_(expr('Future<void>')),
+        ]);
+      });
+
+      test('late final variable: $mode', () {
+        var x = Var('x', isFinal: true);
+        enable(enabled);
+        h.run([
+          declare(x, type: 'Object?', isLate: true, isFinal: true),
+          localFunction([x.as_('int'), checkPromoted(x, 'int')]),
+          await_(expr('Future<void>')),
+          x.write(expr('Object?')),
+        ]);
+      });
+
+      test('late final variable, without inference-update-4: $mode', () {
+        // The exemption for final variables doesn't depend on the
+        // "inference-update-4" feature.
+        var x = Var('x', isFinal: true);
+        enable(enabled);
+        h.disableInferenceUpdate4();
+        h.run([
+          declare(x, type: 'Object?', isLate: true, isFinal: true),
+          localFunction([x.as_('int'), checkPromoted(x, 'int')]),
+          await_(expr('Future<void>')),
+          x.write(expr('Object?')),
+        ]);
+      });
+    }
+
+    test('enabled, without closure-creation-order', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.enableClosurePromotionSoundness();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        localFunction([x.as_('int'), checkNotPromoted(x)]),
+        x.write(expr('Object?')),
+      ]);
+    });
+
+    test('disabled, without closure-creation-order', () {
+      var x = Var('x');
+      h.disableClosureCreationOrder();
+      h.run([
+        declare(x, initializer: expr('Object?')),
+        localFunction([x.as_('int'), checkPromoted(x, 'int')]),
+        await_(expr('Future<void>')),
+        x.write(expr('Object?')),
+      ]);
+    });
+  });
 }
 
 /// Returns the appropriate matcher for expecting an assertion error to be

@@ -125,45 +125,6 @@ FieldFormalParameter
 ''');
   }
 
-  test_fieldFormalParameter_beforeFeature_final() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-class A {
-  final Function f;
-  A(final this.f());
-//  ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-// [diag.extraneousModifier] Can't have modifier 'final' here.
-}
-''');
-  }
-
-  test_fieldFormalParameter_beforeFeature_final_typeParameters() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-class A {
-  final Function f;
-  A(final this.f<T>(T t));
-//  ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-// [diag.extraneousModifier] Can't have modifier 'final' here.
-}
-''');
-  }
-
-  test_fieldFormalParameter_beforeFeature_primaryConstructor_final() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-class A(final this.f()) {
-//      ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-//            ^^^^
-// [diag.initializingDeclaringParameter] Declaring parameters can't be initializing.
-  final Function f;
-}
-''');
-  }
-
   test_fieldFormalParameter_const() {
     parseTestCodeWithDiagnostics(r'''
 class A {
@@ -190,6 +151,19 @@ class A {
 ''');
   }
 
+  test_fieldFormalParameter_final_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+class A {
+  final Function f;
+  A(final this.f());
+//  ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+// [diag.extraneousModifier] Can't have modifier 'final' here.
+}
+''');
+  }
+
   test_fieldFormalParameter_final_typeParameters() {
     parseTestCodeWithDiagnostics(r'''
 class A {
@@ -199,6 +173,19 @@ class A {
 // [diag.extraneousModifier] Can't have modifier 'final' here.
 //             ^
 // [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+}
+''');
+  }
+
+  test_fieldFormalParameter_final_typeParameters_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+class A {
+  final Function f;
+  A(final this.f<T>(T t));
+//  ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+// [diag.extraneousModifier] Can't have modifier 'final' here.
 }
 ''');
   }
@@ -242,6 +229,19 @@ class A(final this.f()) {
 // [diag.initializingDeclaringParameter] Declaring parameters can't be initializing.
 //                 ^
 // [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+  final Function f;
+}
+''');
+  }
+
+  test_fieldFormalParameter_primaryConstructor_final_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+class A(final this.f()) {
+//      ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+//            ^^^^
+// [diag.initializingDeclaringParameter] Declaring parameters can't be initializing.
   final Function f;
 }
 ''');
@@ -549,29 +549,6 @@ SuperFormalParameter
 ''');
   }
 
-  test_superFormalParameter_beforeFeature_final() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-class A {
-  A(final super.f());
-//  ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-// [diag.extraneousModifier] Can't have modifier 'final' here.
-}
-''');
-  }
-
-  test_superFormalParameter_beforeFeature_primaryConstructor_final() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-class A(final super.f()) extends B;
-//      ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-//            ^^^^^
-// [diag.superInitializingDeclaringParameter] Declaring parameters can't be super parameters.
-''');
-  }
-
   test_superFormalParameter_const() {
     parseTestCodeWithDiagnostics(r'''
 class A {
@@ -596,6 +573,18 @@ class A {
 ''');
   }
 
+  test_superFormalParameter_final_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+class A {
+  A(final super.f());
+//  ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+// [diag.extraneousModifier] Can't have modifier 'final' here.
+}
+''');
+  }
+
   test_superFormalParameter_primaryConstructor() {
     parseTestCodeWithDiagnostics(r'''
 class A(super.f()) extends B;
@@ -611,6 +600,17 @@ class A(final super.f()) extends B;
 // [diag.superInitializingDeclaringParameter] Declaring parameters can't be super parameters.
 //                  ^
 // [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+''');
+  }
+
+  test_superFormalParameter_primaryConstructor_final_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+class A(final super.f()) extends B;
+//      ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+//            ^^^^^
+// [diag.superInitializingDeclaringParameter] Declaring parameters can't be super parameters.
 ''');
   }
 
@@ -678,37 +678,10 @@ RegularFormalParameter
 ''');
   }
 
-  test_topLevelFunction_beforeFeature() {
+  test_topLevelFunction_beforeRemoveOldFunctionSyntax() {
     parseTestCodeWithDiagnostics(r'''
 // %before-language-feature: remove-old-function-syntax
 void foo(int f(String s)) {}
-''');
-  }
-
-  test_topLevelFunction_beforeFeature_final() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-void foo(final f()) {}
-//       ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-// [diag.extraneousModifier] Can't have modifier 'final' here.
-''');
-  }
-
-  test_topLevelFunction_beforeFeature_final_typeParameters() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-void foo(final f<T>(T t)) {}
-//       ^^^^^
-// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
-// [diag.extraneousModifier] Can't have modifier 'final' here.
-''');
-  }
-
-  test_topLevelFunction_beforeFeature_typeParameters() {
-    parseTestCodeWithDiagnostics(r'''
-// %before-language-feature: remove-old-function-syntax
-void foo(T f<T>(T t)) {}
 ''');
   }
 
@@ -732,6 +705,16 @@ void foo(final f()) {}
 ''');
   }
 
+  test_topLevelFunction_final_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+void foo(final f()) {}
+//       ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+// [diag.extraneousModifier] Can't have modifier 'final' here.
+''');
+  }
+
   test_topLevelFunction_final_typeParameters() {
     parseTestCodeWithDiagnostics(r'''
 void foo(final f<T>(T t)) {}
@@ -739,6 +722,16 @@ void foo(final f<T>(T t)) {}
 // [diag.extraneousModifier] Can't have modifier 'final' here.
 //             ^
 // [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+''');
+  }
+
+  test_topLevelFunction_final_typeParameters_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+void foo(final f<T>(T t)) {}
+//       ^^^^^
+// [diag.functionTypedParameterVar] Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.
+// [diag.extraneousModifier] Can't have modifier 'final' here.
 ''');
   }
 
@@ -787,6 +780,13 @@ void foo([int f(String s)? = null]) {}
 void foo(T f<T>(T t)) {}
 //         ^
 // [diag.oldFunctionTypedParameter] The old syntax for function-typed parameters is no longer supported.
+''');
+  }
+
+  test_topLevelFunction_typeParameters_beforeRemoveOldFunctionSyntax() {
+    parseTestCodeWithDiagnostics(r'''
+// %before-language-feature: remove-old-function-syntax
+void foo(T f<T>(T t)) {}
 ''');
   }
 

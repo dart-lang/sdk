@@ -201,6 +201,8 @@ class TypeInferrerImpl implements TypeInferrer {
             .isEnabled,
         closureCreationOrderEnabled:
             libraryBuilder.libraryFeatures.closureCreationOrder.isEnabled,
+        closurePromotionSoundnessEnabled:
+            libraryBuilder.libraryFeatures.closurePromotionSoundness.isEnabled,
       );
 
   bool get isClosureContextLoweringEnabled =>

@@ -137,82 +137,44 @@ class UseResultVerifier {
     return null;
   }
 
+  /// Most contexts use the value of [node]. Only handle contexts that discard
+  /// it or where the answer depends on how the enclosing expression is used.
   static bool _isUsed(AstNode node) {
     var parent = node.parent2;
-    if (parent == null) {
+    if (parent == null ||
+        parent is ExpressionStatement ||
+        parent is CascadeSection) {
       return false;
     }
 
-    if (parent is CascadeExpression) {
-      return parent.target2 == node;
+    if (parent is ForParts) {
+      // The initializer and updaters are evaluated for their side effects.
+      return parent.condition2 == node;
     }
 
-    // Null-checking a result is not a "use".
-    if (parent is NullAssertionExpression) {
-      return _isUsed(parent);
+    if (parent is ConditionalExpression) {
+      return parent.condition2 == node || _isUsed(parent);
+    }
+
+    if (parent is AnonymousExpressionBody || parent is SwitchExpressionCase) {
+      // The value is the value of the anonymous method invocation, or of the
+      // switch expression.
+      var enclosing = parent.parent2;
+      if (enclosing == null) return false;
+      return _isUsed(enclosing);
     }
 
     if (parent is AsExpression ||
         parent is AwaitExpression ||
-        parent is ConditionalExpression ||
-        parent is ForElement ||
-        parent is IfElement ||
+        parent is FunctionInstantiation ||
         parent is LogicalNot ||
+        parent is NullAssertionExpression ||
         parent is ParenthesizedExpression ||
-        (parent is IncrementOrDecrementExpression &&
-            parent.position == IncrementOrDecrementPosition.prefix) ||
-        parent is SpreadElement ||
         parent is UnaryOperatorInvocation) {
       return _isUsed(parent);
     }
 
-    if (parent is ForParts) {
-      // If [node] is the condition of a for-loop, it is used; if it is one of
-      // the updaters, it is not.
-      return parent.condition2 == node;
-    }
-
-    return parent is Annotation ||
-        parent is ArgumentList ||
-        parent is AssertInitializer ||
-        parent is AssertStatement ||
-        // Node should always be RHS so no need to check for a property
-        // assignment.
-        parent is DirectAssignment ||
-        parent is IfNullAssignment ||
-        parent is BinaryOperatorInvocation ||
-        parent is IfNull ||
-        parent is ConstructorFieldInitializer ||
-        parent is DoStatement ||
-        parent is ExpressionFunctionBody ||
-        parent is ForEachParts ||
-        parent is ForLoopParts ||
-        parent is CallInvocation ||
-        parent is IfStatement ||
-        parent is IndexAssignmentTarget ||
-        parent is IndexExpression2 ||
-        parent is InterpolationExpression ||
-        parent is ListLiteral ||
-        parent is LogicalAnd ||
-        parent is LogicalOr ||
-        parent is MapLiteralEntry ||
-        parent is NamedArgument ||
-        parent is PatternAssignment ||
-        parent is PatternVariableDeclaration ||
-        parent is PropertyExtraction ||
-        parent is RecordLiteral ||
-        parent is RecordLiteralNamedField ||
-        parent is ReceiverMethodInvocation ||
-        parent is ReturnStatement ||
-        parent is SetOrMapLiteral ||
-        parent is SwitchExpression ||
-        parent is SwitchExpressionCase ||
-        parent is SwitchStatement ||
-        parent is ThrowExpression ||
-        parent is VariableBindingImpl ||
-        parent is WhenClause ||
-        parent is WhileStatement ||
-        parent is YieldStatement;
+    return true;
   }
 }
 

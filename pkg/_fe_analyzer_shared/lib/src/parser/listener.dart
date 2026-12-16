@@ -655,6 +655,15 @@ abstract class Listener implements UnescapeErrorListener {
   /// [endForStatement] or [endForIn].
   void beginForStatement(Token token) {}
 
+  /// Marks the end of the condition of a for statement or for control flow
+  /// entry of the form `for` `(` initialization `;` condition `;` updaters
+  /// `)`, and the start of its updaters. [rightSeparator] is the `;` that
+  /// follows the condition.
+  ///
+  /// This is called even if the condition is empty. It's followed by the
+  /// updaters (if any), and then [handleForLoopParts].
+  void handleForLoopCondition(Token rightSeparator) {}
+
   /// Marks the end of parsing the control structure of a for statement
   /// or for control flow entry up to and including the closing parenthesis.
   /// `for` `(` initialization `;` condition `;` updaters `)`

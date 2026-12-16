@@ -42,6 +42,14 @@ enum ExperimentalFlag {
     experimentReleasedVersion: defaultLanguageVersion,
   ),
 
+  closurePromotionSoundness(
+    name: 'closure-promotion-soundness',
+    isEnabledByDefault: false,
+    isExpired: false,
+    experimentEnabledVersion: defaultLanguageVersion,
+    experimentReleasedVersion: defaultLanguageVersion,
+  ),
+
   constFunctions(
     name: 'const-functions',
     isEnabledByDefault: false,

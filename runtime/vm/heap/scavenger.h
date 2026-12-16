@@ -39,10 +39,39 @@ class SemiSpace : public MallocAllocated {
   SemiSpace(intptr_t gc_threshold_in_words, Cage* cage);
   ~SemiSpace();
 
-  Page* TryAllocatePageLocked(bool link);
-  void TryAllocateNewTLABLocked(Thread* thread, intptr_t alloc_size);
-  intptr_t AbandonRemainingTLABLocked(Thread* thread);
+  void AbandonRemainingTLABLocked(Thread* thread);
+
+  void RefillTLAB(Thread* thread, intptr_t size, Mutex* space_lock);
+  bool RefillTLABFromFreeListLocked(Thread* thread, intptr_t alloc_size);
   void AddFreeLocked(uword start, intptr_t size);
+
+  bool TryReservePageLocked() {
+    intptr_t new_capacity = capacity_in_words_ + Page::kPageSizeInWords;
+    if (new_capacity > gc_threshold_in_words_) {
+      return false;
+    }
+    capacity_in_words_ = new_capacity;
+    return true;
+  }
+  void UnreservePageLocked() {
+    ASSERT(capacity_in_words_ >= Page::kPageSizeInWords);
+    capacity_in_words_ -= Page::kPageSizeInWords;
+  }
+  bool TryReservePageUnlocked() {
+    intptr_t expected = capacity_in_words_.load();
+    intptr_t desired;
+    do {
+      desired = expected + Page::kPageSizeInWords;
+      if (desired > gc_threshold_in_words_) {
+        return false;
+      }
+    } while (!capacity_in_words_.compare_exchange_weak(expected, desired));
+    return true;
+  }
+  void UnreservePageUnlocked() {
+    ASSERT(capacity_in_words_ >= Page::kPageSizeInWords);
+    capacity_in_words_.fetch_sub(Page::kPageSizeInWords);
+  }
 
   bool Contains(uword addr) const;
   void WriteProtect(bool read_only);
@@ -59,6 +88,7 @@ class SemiSpace : public MallocAllocated {
 
   Page* head() const { return head_; }
 
+  void AddLocked(Page* page);
   void AddList(Page* head, Page* tail);
 
   void ResetForSweep() {
@@ -74,7 +104,7 @@ class SemiSpace : public MallocAllocated {
   intptr_t freed_in_words_ = 0;
 
   // Size of Pages in this semi-space.
-  intptr_t capacity_in_words_ = 0;
+  RelaxedAtomic<intptr_t> capacity_in_words_ = 0;
 
   // Size of Pages before we trigger a scavenge. Compare old-space's
   // hard_gc_threshold_in_words_.
@@ -158,7 +188,7 @@ class Scavenger {
     if (addr != 0) [[likely]] {
       return addr;
     }
-    TryAllocateNewTLAB(thread, size, true);
+    RefillTLAB(thread, size, /*can_safepoint=*/true);
     return TryAllocateFromTLAB(thread, size);
   }
   uword TryAllocateNoSafepoint(Thread* thread, intptr_t size) {
@@ -166,10 +196,10 @@ class Scavenger {
     if (addr != 0) [[likely]] {
       return addr;
     }
-    TryAllocateNewTLAB(thread, size, false);
+    RefillTLAB(thread, size, /*can_safepoint=*/false);
     return TryAllocateFromTLAB(thread, size);
   }
-  intptr_t AbandonRemainingTLAB(Thread* thread);
+  void AbandonRemainingTLAB(Thread* thread);
   void AbandonRemainingTLABForDebugging(Thread* thread);
 
   // Collect the garbage in this scavenger.
@@ -301,10 +331,11 @@ class Scavenger {
     thread->set_top(result + size);
     return result;
   }
-  void TryAllocateNewTLAB(Thread* thread, intptr_t size, bool can_safepoint);
+  void RefillTLAB(Thread* thread, intptr_t size, bool can_safepoint);
 
   SemiSpace* Prologue(GCReason reason);
   void ReverseScavenge(SemiSpace** from);
+  void IterateIsolateGroupRoots(ObjectPointerVisitor* visitor);
   void IterateIsolateRoots(ObjectPointerVisitor* visitor);
   void IterateStoreBuffers(ScavengerVisitor* visitor);
   void IterateRememberedCards(ScavengerVisitor* visitor);
@@ -332,6 +363,7 @@ class Scavenger {
   bool early_tenure_ = false;
   RelaxedAtomic<intptr_t> root_slices_started_ = {0};
   RelaxedAtomic<intptr_t> weak_slices_started_ = {0};
+  Isolate::WorkStealingIterator pending_isolate_roots_;
   StoreBufferBlock* blocks_ = nullptr;
   MarkingStackBlock* new_blocks_ = nullptr;
   MarkingStackBlock* deferred_blocks_ = nullptr;

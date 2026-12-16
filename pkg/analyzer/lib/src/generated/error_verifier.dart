@@ -1906,6 +1906,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       fieldDeclaration: null,
       primaryConstructor: node,
     );
+    _checkForWrongTypeParameterVarianceInPrimaryConstructor(
+      element.enclosingElement,
+      node,
+    );
   }
 
   @override
@@ -5202,7 +5206,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForExtensionDeclaresInstanceField(FieldsDeclarationImpl node) {
-    if (node.parent2?.parent2 is! ExtensionDeclaration2) {
+    if (node.enclosingDeclaration is! ExtensionDeclaration2) {
       return;
     }
 
@@ -7764,7 +7768,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     var constructor = parameter.parentFormalParameterList2.parent2;
     if (constructor is PrimaryConstructorDeclaration &&
-        constructor.parent2 is ExtensionTypeDeclaration2) {
+        constructor.enclosingDeclaration is ExtensionTypeDeclaration2) {
       return;
     }
     if (constructor is! InBodyConstructorDeclaration &&
@@ -7886,22 +7890,43 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var firstField = node.variables.first;
-    var element = firstField.declaredFragment!.element;
+    for (var field in node.variables) {
+      var element = field.declaredFragment!.element;
+      _checkForWrongTypeParameterVarianceInFieldElement(
+        enclosingElement,
+        element,
+        field.name,
+      );
+    }
+  }
 
+  void _checkForWrongTypeParameterVarianceInFieldElement(
+    InterfaceElementImpl enclosingElement,
+    FieldElementImpl field,
+    Token nameToken,
+  ) {
     for (var typeParameter in enclosingElement.typeParameters) {
-      if (!typeParameter.isLegacyCovariant) {
-        var fieldName = firstField.name;
-        Variance fieldVariance = typeParameter.computeVarianceInType(
-          element.type,
-        );
+      if (typeParameter.isLegacyCovariant) {
+        continue;
+      }
 
-        _checkForWrongVariancePosition(typeParameter, fieldVariance, fieldName);
-        if (node.finalKeyword == null && node.covariantKeyword == null) {
+      if (field.getter case var getter? when getter.isOriginVariable) {
+        _checkForWrongVariancePosition(
+          typeParameter,
+          typeParameter.computeVarianceInType(getter.returnType),
+          nameToken,
+        );
+      }
+
+      if (field.setter case var setter? when setter.isOriginVariable) {
+        var parameter = setter.valueFormalParameter;
+        if (!parameter.isCovariant) {
           _checkForWrongVariancePosition(
             typeParameter,
-            Variance.contravariant.combine(fieldVariance),
-            fieldName,
+            Variance.contravariant.combine(
+              typeParameter.computeVarianceInType(parameter.type),
+            ),
+            nameToken,
           );
         }
       }
@@ -7972,6 +7997,32 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           returnType,
         );
       }
+    }
+  }
+
+  void _checkForWrongTypeParameterVarianceInPrimaryConstructor(
+    InterfaceElementImpl enclosingElement,
+    PrimaryConstructorDeclarationImpl node,
+  ) {
+    if (!enclosingElement._hasVarianceConstrainedMembers) {
+      return;
+    }
+
+    for (var formalParameter in node.formalParameters.allFormalParameters) {
+      var element = formalParameter.declaredFragment?.element;
+      if (element is! FieldFormalParameterElementImpl || !element.isDeclaring) {
+        continue;
+      }
+      var nameToken = formalParameter.name;
+      var field = element.field;
+      if (nameToken == null || field == null) {
+        continue;
+      }
+      _checkForWrongTypeParameterVarianceInFieldElement(
+        enclosingElement,
+        field,
+        nameToken,
+      );
     }
   }
 

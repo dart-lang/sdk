@@ -8,6 +8,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -66,17 +67,60 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
     var value = right.value;
     if (value != 0 && value != 1) return;
-    var parentAssertInitializer = node
-        .thisOrAncestorOfType<AssertInitializer>();
-    if (parentAssertInitializer != null) {
-      var constructor = parentAssertInitializer.parent;
-      // `isEven` is not allowed in a const constructor assert initializer.
-      if (constructor is ConstructorDeclaration &&
-          constructor.constKeyword != null) {
-        return;
-      }
-    }
+    // `isEven` and `isOdd` are not constant expressions.
+    if (_requiresConstant(node)) return;
 
     rule.reportAtNode(node, arguments: [value == 0 ? 'isEven' : 'isOdd']);
+  }
+
+  /// The constructor whose initializers contain [node].
+  ///
+  /// Uses the element, and not the `const` keyword, because generative enum
+  /// constructors are const without it.
+  static ConstructorElement? _constructorOf(ConstructorInitializer node) {
+    var parent = node.parent;
+    if (parent is ConstructorDeclaration) {
+      return parent.declaredFragment?.element;
+    }
+    if (parent is PrimaryConstructorBody) {
+      return parent.declaration?.declaredFragment?.element;
+    }
+    return null;
+  }
+
+  /// Whether [element] has a generative const constructor, so that its
+  /// instance field initializers must be constant expressions.
+  static bool _hasGenerativeConstConstructor(InterfaceElement element) {
+    for (var constructor in element.constructors) {
+      if (constructor.isConst && constructor.isGenerative) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Whether [node] is in a position that requires a constant expression.
+  ///
+  /// These positions are not constant contexts, so
+  /// [Expression.inConstantContext] is `false` for them.
+  static bool _requiresConstant(Expression node) {
+    for (AstNode? current = node; current != null; current = current.parent) {
+      switch (current) {
+        case ConstructorInitializer():
+          var constructor = _constructorOf(current);
+          return constructor != null && constructor.isConst;
+        case FormalParameterDefaultClause():
+        case MapPatternEntry():
+        case RelationalPattern():
+          return true;
+        case FieldDeclaration():
+          if (current.isStatic) return false;
+          var field = current.fields.variables.first.declaredFragment?.element;
+          var enclosing = field?.enclosingElement;
+          if (enclosing is! InterfaceElement) return false;
+          return _hasGenerativeConstConstructor(enclosing);
+      }
+    }
+    return false;
   }
 }

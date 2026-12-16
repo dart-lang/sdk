@@ -12,6 +12,7 @@ const List<String> idTests = <String>[
   'pkg/front_end/test/id_testing/id_testing_test.dart',
   'pkg/front_end/test/id_tests/flow_analysis_pre_pass_test.dart',
   'pkg/front_end/test/id_tests/closure_creation_order_test.dart',
+  'pkg/front_end/test/id_tests/closure_promotion_soundness_test.dart',
   'pkg/front_end/test/id_tests/constant_test.dart',
   'pkg/front_end/test/id_tests/definite_assignment_test.dart',
   'pkg/front_end/test/id_tests/definite_unassignment_test.dart',

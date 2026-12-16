@@ -2001,6 +2001,8 @@ class Harness {
 
   bool? _closureCreationOrderEnabled;
 
+  bool _closurePromotionSoundnessEnabled = false;
+
   Type? _thisType;
 
   late final Map<String, _PropertyElement?> _members = {
@@ -2138,6 +2140,7 @@ class Harness {
         promotionChainIntersectionJoinEnabled:
             promotionChainIntersectionJoinEnabled,
         closureCreationOrderEnabled: closureCreationOrderEnabled,
+        closurePromotionSoundnessEnabled: _closurePromotionSoundnessEnabled,
       );
 
   void disableClosureCreationOrder() {
@@ -2188,6 +2191,11 @@ class Harness {
   void enableClosureCreationOrder() {
     assert(!_started);
     _closureCreationOrderEnabled = true;
+  }
+
+  void enableClosurePromotionSoundness() {
+    assert(!_started);
+    _closurePromotionSoundnessEnabled = true;
   }
 
   /// Attempts to look up a member named [memberName] in the given [type].  If

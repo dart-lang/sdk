@@ -76,9 +76,10 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 /// two sets to be equal (see the `requireEquality` parameter of [check]).
 /// This is deliberate: an extra variable (a precision bug) causes an
 /// exception just like a missing one (a soundness bug), even when the
-/// `closure-creation-order` experiment is disabled (and so `writtenAfter` is
-/// unused), so that regressions in the pre-traversal are caught by the
-/// SDK's tests, most of which run with the experiment disabled.
+/// experiments that use `writtenAfter` (`closure-creation-order` and
+/// `closure-promotion-soundness`) are disabled, so that regressions in the
+/// pre-traversal are caught by the SDK's tests, most of which run with the
+/// experiments disabled.
 class FlowAnalysisPrePassChecker<Info extends Object> {
   /// Every closure whose visit has ended, in the order in which their visits
   /// ended.

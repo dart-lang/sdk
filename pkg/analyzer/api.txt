@@ -1130,6 +1130,7 @@ package:analyzer/dart/analysis/features.dart:
     augmentations (static getter: ExperimentalFeature)
     class_modifiers (static getter: ExperimentalFeature)
     closure_creation_order (static getter: ExperimentalFeature, experimental)
+    closure_promotion_soundness (static getter: ExperimentalFeature, experimental)
     constant_update_2018 (static getter: ExperimentalFeature)
     constructor_tearoffs (static getter: ExperimentalFeature)
     control_flow_collections (static getter: ExperimentalFeature)
@@ -2113,6 +2114,7 @@ package:analyzer/dart/ast/ast.dart:
   ConstructorDeclaration2 (class extends Object implements FragmentDeclaringNode, sealed (immediate subtypes: InBodyConstructorDeclaration, PrimaryConstructorDeclaration), experimental):
     constKeyword (getter: Token?)
     declaredFragment (getter: ConstructorFragment?)
+    enclosingDeclaration (getter: InstanceDeclaration, experimental)
     errorRange (getter: SourceRange)
     formalParameters (getter: FormalParameterList)
   ConstructorFieldInitializer (class extends Object implements ConstructorInitializer, abstract, final):
@@ -2854,6 +2856,7 @@ package:analyzer/dart/ast/ast.dart:
     value (getter: DartPattern)
   MemberDeclaration (class extends Object implements AnnotatedNode, sealed (immediate subtypes: FieldsDeclaration, GetterDeclaration, InBodyConstructorDeclaration, MethodDeclaration2, OperatorDeclaration, PrimaryConstructorBody2, SetterDeclaration), experimental):
     augmentKeyword (getter: Token?)
+    enclosingDeclaration (getter: InstanceDeclaration, experimental)
     parent2 (getter: InstanceDeclarationBody?, experimental)
   MethodDeclaration (class extends Object implements ClassMember, abstract, final):
     augmentKeyword (getter: Token?)

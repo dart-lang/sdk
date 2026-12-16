@@ -17,7 +17,6 @@ import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/potentially_constant.dart';
 import 'package:analyzer/src/dart/constant/utilities.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
-import 'package:analyzer/src/utilities/extensions/ast.dart';
 
 /// Whether an instance field initializer in [members] has an invalid named
 /// read.
@@ -163,7 +162,9 @@ extension InBodyConstructorDeclarationExtension
     }
 
     var self = this as InBodyConstructorDeclarationImpl;
-    if (_hasInvalidNamedReadInFieldInitializers(self.parent2.classMembers2)) {
+    if (_hasInvalidNamedReadInFieldInitializers(
+      self.enclosingDeclaration.body.members,
+    )) {
       return false;
     }
 
@@ -190,7 +191,9 @@ extension PrimaryConstructorDeclarationExtension
     }
 
     var self = this as PrimaryConstructorDeclarationImpl;
-    if (_hasInvalidNamedReadInFieldInitializers(self.parent2.classMembers2)) {
+    if (_hasInvalidNamedReadInFieldInitializers(
+      self.enclosingDeclaration.body.members,
+    )) {
       return false;
     }
 

@@ -426,7 +426,7 @@ class AnnotationVerifier {
   void _checkNonVirtual(Annotation node) {
     var parent = node.parent2;
     if (parent is MethodDeclarationV1OriginImpl) {
-      if (parent.parent2?.parent2 is ExtensionTypeDeclaration2 ||
+      if (parent.enclosingDeclaration is ExtensionTypeDeclaration2 ||
           !parent.isComplete) {
         _diagnosticReporter.report(
           diag.invalidNonVirtualAnnotation.at(node.nameEntity),

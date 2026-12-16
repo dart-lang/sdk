@@ -91,6 +91,15 @@ class ExperimentalFlag {
     experimentReleasedVersion: defaultLanguageVersion,
   );
 
+  static const ExperimentalFlag closurePromotionSoundness =
+      const ExperimentalFlag(
+        name: 'closure-promotion-soundness',
+        isEnabledByDefault: false,
+        isExpired: false,
+        experimentEnabledVersion: defaultLanguageVersion,
+        experimentReleasedVersion: defaultLanguageVersion,
+      );
+
   static const ExperimentalFlag constFunctions = const ExperimentalFlag(
     name: 'const-functions',
     isEnabledByDefault: false,
@@ -547,6 +556,10 @@ class GlobalFeatures {
   GlobalFeature get closureCreationOrder => _closureCreationOrder ??=
       _computeGlobalFeature(ExperimentalFlag.closureCreationOrder);
 
+  GlobalFeature? _closurePromotionSoundness;
+  GlobalFeature get closurePromotionSoundness => _closurePromotionSoundness ??=
+      _computeGlobalFeature(ExperimentalFlag.closurePromotionSoundness);
+
   GlobalFeature? _constFunctions;
   GlobalFeature get constFunctions => _constFunctions ??= _computeGlobalFeature(
     ExperimentalFlag.constFunctions,
@@ -782,6 +795,14 @@ class LibraryFeatures {
   LibraryFeature get closureCreationOrder =>
       _closureCreationOrder ??= globalFeatures._computeLibraryFeature(
         ExperimentalFlag.closureCreationOrder,
+        canonicalUri,
+        libraryVersion,
+      );
+
+  LibraryFeature? _closurePromotionSoundness;
+  LibraryFeature get closurePromotionSoundness =>
+      _closurePromotionSoundness ??= globalFeatures._computeLibraryFeature(
+        ExperimentalFlag.closurePromotionSoundness,
         canonicalUri,
         libraryVersion,
       );
@@ -1167,6 +1188,8 @@ class LibraryFeatures {
         return classModifiers;
       case shared.ExperimentalFlag.closureCreationOrder:
         return closureCreationOrder;
+      case shared.ExperimentalFlag.closurePromotionSoundness:
+        return closurePromotionSoundness;
       case shared.ExperimentalFlag.constFunctions:
         return constFunctions;
       case shared.ExperimentalFlag.constantUpdate2018:
@@ -1275,6 +1298,8 @@ ExperimentalFlag? parseExperimentalFlag(String flag) {
       return ExperimentalFlag.classModifiers;
     case "closure-creation-order":
       return ExperimentalFlag.closureCreationOrder;
+    case "closure-promotion-soundness":
+      return ExperimentalFlag.closurePromotionSoundness;
     case "const-functions":
       return ExperimentalFlag.constFunctions;
     case "constant-update-2018":
@@ -1382,6 +1407,8 @@ final Map<ExperimentalFlag, bool> defaultExperimentalFlags = {
       ExperimentalFlag.classModifiers.isEnabledByDefault,
   ExperimentalFlag.closureCreationOrder:
       ExperimentalFlag.closureCreationOrder.isEnabledByDefault,
+  ExperimentalFlag.closurePromotionSoundness:
+      ExperimentalFlag.closurePromotionSoundness.isEnabledByDefault,
   ExperimentalFlag.constFunctions:
       ExperimentalFlag.constFunctions.isEnabledByDefault,
   ExperimentalFlag.constantUpdate2018:
@@ -1480,6 +1507,8 @@ ExperimentalFlag fromSharedExperimentalFlag(
   shared.ExperimentalFlag.classModifiers => ExperimentalFlag.classModifiers,
   shared.ExperimentalFlag.closureCreationOrder =>
     ExperimentalFlag.closureCreationOrder,
+  shared.ExperimentalFlag.closurePromotionSoundness =>
+    ExperimentalFlag.closurePromotionSoundness,
   shared.ExperimentalFlag.constFunctions => ExperimentalFlag.constFunctions,
   shared.ExperimentalFlag.constantUpdate2018 =>
     ExperimentalFlag.constantUpdate2018,

@@ -50,7 +50,6 @@ import 'package:analyzer/src/fasta/token_utils.dart' as util show findPrevious;
 import 'package:analyzer/src/generated/inference_log.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:analyzer/src/lint/constants.dart';
-import 'package:analyzer/src/utilities/extensions/ast.dart';
 import 'package:analyzer/src/utilities/extensions/object.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 import 'package:meta/meta.dart';
@@ -11952,6 +11951,14 @@ sealed class ConstructorDeclaration2 implements FragmentDeclaringNode {
   @override
   ConstructorFragment? get declaredFragment;
 
+  /// The declaration that contains this constructor.
+  ///
+  /// For an [InBodyConstructorDeclaration], it is the declaration whose body
+  /// contains it; for a [PrimaryConstructorDeclaration], the declaration whose
+  /// header contains it.
+  @experimental
+  InstanceDeclaration get enclosingDeclaration;
+
   /// The offset and length to use as an error range for this constructor
   /// declaration, accounting for named and unnamed constructors.
   SourceRange get errorRange;
@@ -11964,6 +11971,10 @@ sealed class ConstructorDeclaration2Impl
     implements AstNodeImpl, ConstructorDeclaration2 {
   @override
   ConstructorFragmentImpl? get declaredFragment;
+
+  @experimental
+  @override
+  InstanceDeclarationImpl get enclosingDeclaration;
 
   @override
   FormalParameterListImpl get formalParameters;
@@ -39914,6 +39925,12 @@ sealed class MemberDeclaration implements AnnotatedNode {
   /// ones that the specification doesn't allow to be augmented.
   Token? get augmentKeyword;
 
+  /// The declaration whose body contains this member.
+  ///
+  /// The member must be in a body, see [parent2].
+  @experimental
+  InstanceDeclaration get enclosingDeclaration;
+
   /// The body that contains this member.
   ///
   /// Is `null` for a member that is not in a body, such as a synthetic member
@@ -39927,6 +39944,10 @@ sealed class MemberDeclaration implements AnnotatedNode {
 sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
     implements MemberDeclaration {
   new({required super.comment, required super.metadata});
+
+  @experimental
+  @override
+  InstanceDeclarationImpl get enclosingDeclaration => parent2!.parent2;
 
   @experimental
   @override
@@ -48755,13 +48776,13 @@ final class PrimaryConstructorBody2Impl extends MemberDeclarationImpl
 
   @override
   PrimaryConstructorDeclarationImpl? get declaration {
-    switch (parent2?.parent2) {
-      case ClassDeclaration2Impl parent:
-        return parent.namePart.tryCast();
-      case EnumDeclaration2Impl parent:
-        return parent.namePart.tryCast();
-      case ExtensionTypeDeclaration2Impl parent:
-        return parent.namePart.tryCast();
+    switch (enclosingDeclaration) {
+      case ClassDeclaration2Impl enclosingDeclaration:
+        return enclosingDeclaration.namePart.tryCast();
+      case EnumDeclaration2Impl enclosingDeclaration:
+        return enclosingDeclaration.namePart.tryCast();
+      case ExtensionTypeDeclaration2Impl enclosingDeclaration:
+        return enclosingDeclaration.namePart.tryCast();
       default:
         return null;
     }
@@ -49176,7 +49197,7 @@ final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
 
   @experimental
   @override
-  PrimaryConstructorBody2Impl? get body2 => parent2.classMembers2
+  PrimaryConstructorBody2Impl? get body2 => enclosingDeclaration.body.members
       .whereType<PrimaryConstructorBody2Impl>()
       .firstOrNull;
 
@@ -49195,7 +49216,7 @@ final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
   /// extension type, the first regular formal parameter declares the
   /// representation field even without either keyword.
   List<RegularFormalParameterImpl> get declaringFormalParameters {
-    var isExtensionType = parent2 is ExtensionTypeDeclaration2Impl;
+    var isExtensionType = enclosingDeclaration is ExtensionTypeDeclaration2;
     return [
       for (var (i, formalParameter)
           in formalParameters.allFormalParameters.indexed)
@@ -49205,6 +49226,10 @@ final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
           formalParameter,
     ];
   }
+
+  @experimental
+  @override
+  InstanceDeclarationImpl get enclosingDeclaration => parent2;
 
   @generated
   @override
@@ -49236,7 +49261,7 @@ final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
       if (body.initializers.isNotEmpty) return true;
     }
 
-    if (parent2 is ExtensionTypeDeclaration2Impl) {
+    if (enclosingDeclaration is ExtensionTypeDeclaration2) {
       return true;
     }
 

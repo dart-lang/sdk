@@ -1711,6 +1711,11 @@ class ForwardingListener implements Listener {
   }
 
   @override
+  void handleForLoopCondition(Token rightSeparator) {
+    listener?.handleForLoopCondition(rightSeparator);
+  }
+
+  @override
   void handleForLoopParts(
     Token forKeyword,
     Token leftParen,

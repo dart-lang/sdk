@@ -366,6 +366,7 @@ void Thread::AssertEmptyThreadInvariants() {
   ASSERT(top() == 0);
   ASSERT(end_ == 0);
   ASSERT(true_end_ == 0);
+  ASSERT(marking_debt_ == 0);
   ASSERT(isolate_ == nullptr);
   ASSERT(isolate_group_ == nullptr);
   ASSERT(os_thread() == nullptr);
@@ -1074,12 +1075,14 @@ void Thread::AcquireMarkingStacks() {
   OldMarkingStackAcquire();
   NewMarkingStackAcquire();
   DeferredMarkingStackAcquire();
+  marking_debt_ = 0;
 }
 
 void Thread::ReleaseMarkingStacks() {
   OldMarkingStackRelease();
   NewMarkingStackRelease();
   DeferredMarkingStackRelease();
+  marking_debt_ = 0;
 }
 
 void Thread::FlushMarkingStacks() {
@@ -1641,6 +1644,7 @@ void Thread::SetupStateLocked(TaskKind kind) {
 void Thread::ResetStateLocked() {
   task_kind_ = kUnknownTask;
   vm_tag_ = VMTag::kInvalidTagId;
+  marking_debt_ = 0;
 }
 
 void Thread::SetupMutatorState() {

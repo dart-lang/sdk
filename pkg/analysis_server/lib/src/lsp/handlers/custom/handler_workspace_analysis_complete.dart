@@ -44,11 +44,16 @@ class WorkspaceAnalysisCompleteHandler
     // analyzing, or if the plugin manager knows there are not any plugins).
     await server.pluginManager.initializedCompleter.future;
 
-    // Now if plugins are analyzing, wait for them to complete.
-    if (server.notificationManager.pluginStatusAnalyzing) {
-      await server.notificationManager.pluginAnalysisStatusChanges.firstWhere(
-        (isAnalyzing) => !isAnalyzing,
-      );
+    // Wait for any in-flight plugin startups or root updates and for all
+    // running plugins to finish analyzing.
+    while (server.pluginManager.hasPendingPlugins ||
+        server.notificationManager.pluginStatusAnalyzing) {
+      await server.pluginManager.waitForPendingPlugins();
+      if (server.notificationManager.pluginStatusAnalyzing) {
+        await server.notificationManager.pluginAnalysisStatusChanges.firstWhere(
+          (isAnalyzing) => !isAnalyzing,
+        );
+      }
     }
 
     return success(null);

@@ -2813,8 +2813,7 @@ intptr_t Isolate::pending_shutdowns_ = 0;
 RwLock* IsolateGroup::isolate_groups_rwlock_ = nullptr;
 IntrusiveDList<IsolateGroup>* IsolateGroup::isolate_groups_ = nullptr;
 
-void Isolate::VisitObjectPointers(ObjectPointerVisitor* visitor,
-                                  ValidationPolicy validate_frames) {
+void Isolate::VisitObjectPointers(ObjectPointerVisitor* visitor) {
   ASSERT(visitor != nullptr);
 
   // Visit objects in the field table.
@@ -3017,9 +3016,16 @@ void IsolateGroup::VisitObjectPointers(ObjectPointerVisitor* visitor,
                                        ValidationPolicy validate_frames) {
   VisitSharedPointers(visitor);
   for (Isolate* isolate : isolates_) {
-    isolate->VisitObjectPointers(visitor, validate_frames);
+    isolate->VisitObjectPointers(visitor);
   }
   VisitStackPointers(visitor, validate_frames);
+}
+
+void IsolateGroup::VisitObjectPointersNoIsolates(
+    ObjectPointerVisitor* visitor,
+    ValidationPolicy validate_frames) {
+  VisitSharedPointers(visitor);
+  thread_registry()->VisitObjectPointers(this, visitor, validate_frames);
 }
 
 void IsolateGroup::VisitSharedPointers(ObjectPointerVisitor* visitor,

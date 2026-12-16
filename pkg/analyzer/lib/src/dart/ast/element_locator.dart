@@ -532,7 +532,7 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   Element? visitPrimaryConstructorDeclaration(
     PrimaryConstructorDeclaration node,
   ) {
-    return node.parent2.declaredFragment?.element;
+    return node.enclosingDeclaration.declaredFragment?.element;
   }
 
   @override

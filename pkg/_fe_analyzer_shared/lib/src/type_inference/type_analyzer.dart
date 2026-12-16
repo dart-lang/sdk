@@ -3634,6 +3634,13 @@ class TypeAnalyzerOptions {
   /// function.
   final bool closureCreationOrderEnabled;
 
+  /// Indicates whether the `closure-promotion-soundness` experiment is enabled
+  /// (https://github.com/dart-lang/language/issues/4778). When enabled, entry
+  /// to a closure, local function, or late variable initializer marks every
+  /// non-final variable that might be written after it is created as write
+  /// captured, so that it can't be promoted inside it.
+  final bool closurePromotionSoundnessEnabled;
+
   new({
     required this.patternsEnabled,
     required this.inferenceUpdate3Enabled,
@@ -3644,5 +3651,6 @@ class TypeAnalyzerOptions {
     required this.soundFlowAnalysisEnabled,
     required this.promotionChainIntersectionJoinEnabled,
     required this.closureCreationOrderEnabled,
+    required this.closurePromotionSoundnessEnabled,
   });
 }

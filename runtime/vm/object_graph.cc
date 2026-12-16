@@ -1679,8 +1679,7 @@ void HeapSnapshotWriter::Write() {
       isolate_group()->ForEachIsolate(
           [&](Isolate* isolate) {
             ++object_count_;
-            isolate->VisitObjectPointers(&visitor,
-                                         ValidationPolicy::kDontValidateFrames);
+            isolate->VisitObjectPointers(&visitor);
             isolate->VisitStackPointers(&visitor,
                                         ValidationPolicy::kDontValidateFrames);
             ++num_isolates;
@@ -1754,13 +1753,11 @@ void HeapSnapshotWriter::Write() {
           WriteUtf8(
               OS::SCreate(thread()->zone(), "%" Pd64, isolate->main_port()));
           visitor.DoCount();
-          isolate->VisitObjectPointers(&visitor,
-                                       ValidationPolicy::kDontValidateFrames);
+          isolate->VisitObjectPointers(&visitor);
           isolate->VisitStackPointers(&visitor,
                                       ValidationPolicy::kDontValidateFrames);
           visitor.DoWrite();
-          isolate->VisitObjectPointers(&visitor,
-                                       ValidationPolicy::kDontValidateFrames);
+          isolate->VisitObjectPointers(&visitor);
           isolate->VisitStackPointers(&visitor,
                                       ValidationPolicy::kDontValidateFrames);
         },

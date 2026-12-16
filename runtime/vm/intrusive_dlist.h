@@ -5,6 +5,8 @@
 #ifndef RUNTIME_VM_INTRUSIVE_DLIST_H_
 #define RUNTIME_VM_INTRUSIVE_DLIST_H_
 
+#include <atomic>
+
 #include "platform/assert.h"
 #include "platform/globals.h"
 
@@ -170,6 +172,37 @@ class IntrusiveDList {
 
     IntrusiveDList<ContainerType, I>* head_;
     IntrusiveDListEntry<ContainerType, I>* entry_;
+  };
+
+  // Concurrent iterator; assumes the list does not change during iteration.
+  template <typename ContainerType, int I = 1>
+  class WorkStealingIterator {
+   public:
+    void Reset(IntrusiveDList& list) {
+      head_ = &list.head_;
+      next_ = head_->Next();
+    }
+
+    inline ContainerType* Next() {
+      IntrusiveDListEntry<ContainerType, I>* expected =
+          next_.load(std::memory_order_relaxed);
+      IntrusiveDListEntry<ContainerType, I>* desired;
+      IntrusiveDListEntry<ContainerType, I>* result;
+      do {
+        if (expected == head_) {
+          return nullptr;
+        }
+        result = expected;
+        desired = expected->Next();
+      } while (!next_.compare_exchange_weak(expected, desired,
+                                            std::memory_order_relaxed,
+                                            std::memory_order_relaxed));
+      return result->container();
+    }
+
+   private:
+    IntrusiveDListEntry<ContainerType, I>* head_;
+    std::atomic<IntrusiveDListEntry<ContainerType, I>*> next_;
   };
 
   inline IntrusiveDList() { head_.MakeHead(); }
