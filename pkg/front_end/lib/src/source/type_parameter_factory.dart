@@ -121,9 +121,7 @@ class TypeParameterFactory {
             ),
             variableVariance: oldVariable.parameter.isLegacyCovariant
                 ? null
-                :
-                  // Coverage-ignore(suite): Not run.
-                  oldVariable.variance,
+                : oldVariable.variance,
           );
       newVariableBuilders.add(newVariable);
       newToOldVariableMap[newVariable] = oldVariable;

@@ -23,6 +23,7 @@ import '../kernel/kernel_helper.dart';
 import 'name_scheme.dart';
 import 'name_space_builder.dart';
 import 'source_builder_mixins.dart';
+import 'source_factory_builder.dart';
 import 'source_library_builder.dart';
 import 'source_member_builder.dart';
 import 'source_method_builder.dart';
@@ -360,7 +361,29 @@ class SourceExtensionBuilder extends ExtensionBuilderImpl
 
   @override
   int resolveConstructors(SourceLibraryBuilder library) {
-    return 0;
+    if (library.libraryFeatures.staticExtensions.isEnabled) {
+      int count = _introductory.resolveConstructors(library);
+      for (ExtensionDeclaration augmentation in _augmentations) {
+        // Coverage-ignore-block(suite): Not run.
+        count += augmentation.resolveConstructors(library);
+      }
+      if (count > 0) {
+        Iterator<SourceFactoryBuilder> iterator = filteredConstructorsIterator(
+          includeDuplicates: true,
+        );
+        while (iterator.moveNext()) {
+          SourceFactoryBuilder factoryBuilder = iterator.current;
+          assert(
+            factoryBuilder.declarationBuilder == this,
+            "Unexpected builder $factoryBuilder in $this.",
+          );
+          factoryBuilder.resolveRedirectingFactory();
+        }
+      }
+      return count;
+    } else {
+      return 0;
+    }
   }
 
   @override

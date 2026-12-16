@@ -11,12 +11,12 @@ import 'library_builder.dart';
 import 'nullability_builder.dart';
 import 'type_builder.dart';
 
-// Coverage-ignore(suite): Not run.
 class FutureOrTypeDeclarationBuilder extends BuiltinTypeDeclarationBuilder {
   new(DartType type, LibraryBuilder compilationUnit)
     : super("FutureOr", type, compilationUnit, dartAsyncUriOffset);
 
   @override
+  // Coverage-ignore(suite): Not run.
   DartType buildAliasedType(
     LibraryBuilder library,
     NullabilityBuilder nullabilityBuilder,
@@ -34,6 +34,7 @@ class FutureOrTypeDeclarationBuilder extends BuiltinTypeDeclarationBuilder {
   }
 
   @override
+  // Coverage-ignore(suite): Not run.
   DartType buildAliasedTypeWithBuiltArguments(
     LibraryBuilder library,
     Nullability nullability,
@@ -47,6 +48,7 @@ class FutureOrTypeDeclarationBuilder extends BuiltinTypeDeclarationBuilder {
   }
 
   @override
+  // Coverage-ignore(suite): Not run.
   Nullability computeNullabilityWithArguments(
     List<TypeBuilder>? typeArguments, {
     required Map<TypeParameterBuilder, TraversalState>

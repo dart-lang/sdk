@@ -476,6 +476,10 @@ class FactoryEncoding implements InferredTypeListener {
                 targetBuilder.parent as ExtensionTypeDeclarationBuilder;
             typeArgumentCount =
                 extensionTypeDeclarationBuilder.typeParametersCount;
+          } else if (targetBuilder.isExtensionMember) {
+            ExtensionBuilder extensionBuilder =
+                targetBuilder.parent as ExtensionBuilder;
+            typeArgumentCount = extensionBuilder.typeParametersCount;
           } else {
             typeArgumentCount =
                 targetNode.enclosingClass!.typeParameters.length;

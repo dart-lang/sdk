@@ -1069,10 +1069,7 @@ class OutlineBuilder extends StackListenerImpl {
     pop() as int;
     pop() as String;
     List<MetadataBuilder>? metadata = pop() as List<MetadataBuilder>?;
-    _builderFactory.addLibraryDirective(
-      libraryName: null,
-      metadata: metadata,
-    );
+    _builderFactory.addLibraryDirective(libraryName: null, metadata: metadata);
   }
 
   @override
@@ -3962,9 +3959,12 @@ class OutlineBuilder extends StackListenerImpl {
       typeParameters = pop(NullValues.NominalParameters) as NominalParameters?;
       name = pop();
       if (name is ParserRecovery) {
-        // Coverage-ignore-block(suite): Not run.
         pop(NullValues.Metadata); // Metadata.
-        _builderFactory.endTypedefForParserRecovery(typeParameters?.fragments);
+        _builderFactory.endTypedefForParserRecovery(
+          typeParameters
+              // Coverage-ignore(suite): Not run.
+              ?.fragments,
+        );
         popDeclarationContext(DeclarationContext.Typedef);
         return;
       }
