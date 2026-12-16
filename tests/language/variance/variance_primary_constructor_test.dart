@@ -50,6 +50,14 @@ class InoutCovariantVarInv<inout T>(covariant var Invariant<T> x);
 
 class InoutPlainInv<inout T>(Invariant<T> x);
 
+// The induced setter inherits `covariant` from `InheritedCovariantBase.x=`.
+class OutInheritedCovariantVar<out T>(var T x)
+    implements InheritedCovariantBase;
+
+// The induced setter inherits `covariant` from `InheritedCovariantBase.x=`.
+class InInheritedCovariantVarContra<in T>(var void Function(T) x)
+    implements InheritedCovariantBase;
+
 void main() {
   Expect.equals(1, OutFinal<int>(1).x);
 
@@ -96,4 +104,14 @@ void main() {
   Expect.identical(secondInvariant, inoutCovariantVarInv.x);
 
   InoutPlainInv<int>(firstInvariant);
+
+  var outInheritedCovariantVar = OutInheritedCovariantVar<int>(1);
+  outInheritedCovariantVar.x = 2;
+  Expect.equals(2, outInheritedCovariantVar.x);
+
+  var inInheritedCovariantVarContra = InInheritedCovariantVarContra<int>(
+    (int _) {},
+  );
+  inInheritedCovariantVarContra.x = (int _) {};
+  inInheritedCovariantVarContra.x(1);
 }

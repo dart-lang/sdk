@@ -49,3 +49,7 @@ class Upper;
 class Middle extends Upper;
 
 class Lower extends Middle;
+
+abstract class InheritedCovariantBase {
+  set x(covariant Object? value);
+}

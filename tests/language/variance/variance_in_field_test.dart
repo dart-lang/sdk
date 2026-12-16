@@ -8,6 +8,8 @@
 
 import "package:expect/expect.dart";
 
+import "variance_helper.dart";
+
 typedef Int2Void = void Function(int);
 
 class A<in T> {
@@ -28,6 +30,12 @@ mixin BMixin<in T> {
 }
 
 class B with BMixin<int> {}
+
+// The induced setter inherits `covariant` from `InheritedCovariantBase.x=`.
+class C<in T> implements InheritedCovariantBase {
+  void Function(T) x;
+  C(this.x);
+}
 
 void testClass() {
   A<int> a = new A();
@@ -55,7 +63,14 @@ void testMixin() {
   b.c.a = 2;
 }
 
+void testInheritedCovariant() {
+  C<int> c = C<int>((int _) {});
+  c.x = (int _) {};
+  c.x(2);
+}
+
 main() {
   testClass();
   testMixin();
+  testInheritedCovariant();
 }
