@@ -2178,12 +2178,11 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
   const char* error = nullptr;
   auto* const marshaller_ptr =
       ffi::CallbackMarshaller::FromFunction(zone, function, &error);
-  // AbiSpecificTypes can have an incomplete mapping.
+  // The C signature was checked when the trampoline function was created, in
+  // CreateFfiCallback for callbacks created from interpreted code, so this
+  // can't fail. Throwing here would unwind through native frames.
   if (error != nullptr) {
-    const auto& language_error = LanguageError::Handle(
-        LanguageError::New(String::Handle(String::New(error, Heap::kOld)),
-                           Report::kError, Heap::kOld));
-    Exceptions::ThrowCompileTimeError(language_error);
+    FATAL("Cannot marshal FFI callback %s: %s", function.ToCString(), error);
   }
   RELEASE_ASSERT(marshaller_ptr != nullptr);
   const auto& marshaller = *marshaller_ptr;
