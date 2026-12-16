@@ -806,32 +806,90 @@ static TypeArgumentsPtr ExtractOwnTypeArguments(
   return slice.Canonicalize(thread);
 }
 
+static ObjectPtr NormalizeInterfaceTA(const TypeArguments& ta) {
+  if (ta.IsNull()) {
+    return Object::null();
+  }
+  if (ta.Length() > 0 && ta.IsUninstantiatedIdentity()) {
+    return Object::sentinel().ptr();
+  }
+  return ta.ptr();
+}
+
+static ObjectPtr InstantiateSuperInterfaceTAEntry(Thread* thread,
+                                                  Zone* zone,
+                                                  ClassTable* class_table,
+                                                  const Class& cls,
+                                                  classid_t iface_cid,
+                                                  const Object& entry,
+                                                  const TypeArguments& cls_ta) {
+  if (entry.IsNull()) {
+    return Object::null();
+  }
+  HANDLESCOPE(thread);
+  if (entry.ptr() == Object::sentinel().ptr()) {
+    // Sentinel represents the uninstantiated identity vector
+    // [T@0, ..., T@(n-1)] where n == iface_cls.NumTypeParameters().
+    // Instantiating it with `cls_ta` yields `cls_ta[0..n)` (or null if
+    // `cls_ta` is null).
+    if (cls_ta.IsNull()) {
+      return Object::null();
+    }
+    if (cls.NumTypeArguments() == cls.NumTypeParameters(thread)) {
+      // `cls_ta` is the uninstantiated identity vector for `cls`, so its
+      // prefix `cls_ta[0..n)` is also an uninstantiated identity vector.
+      return Object::sentinel().ptr();
+    }
+    const Class& iface_cls = Class::Handle(zone, class_table->At(iface_cid));
+    const intptr_t n = iface_cls.NumTypeParameters(thread);
+    ASSERT(n > 0);
+    ASSERT(cls_ta.Length() >= n);
+    ASSERT(cls_ta.IsCanonical());
+    const TypeArguments& instantiated = TypeArguments::Handle(
+        zone, cls_ta.Length() == n ? cls_ta.ptr() : cls_ta.TruncatedTo(n));
+    ASSERT(instantiated.IsNull() || !instantiated.IsUninstantiatedIdentity());
+    return instantiated.ptr();
+  }
+  const TypeArguments& ta = TypeArguments::Cast(entry);
+  if (ta.IsInstantiated()) {
+    return ta.ptr();
+  }
+  TypeArguments& instantiated = TypeArguments::Handle(
+      zone, ta.InstantiateFrom(cls_ta, Object::null_type_arguments(), kNoneFree,
+                               Heap::kOld));
+  instantiated = instantiated.Canonicalize(thread);
+  return NormalizeInterfaceTA(instantiated);
+}
+
 static ArrayPtr InstantiateSuperInterfacesTA(Thread* thread,
                                              Zone* zone,
+                                             ClassTable* class_table,
+                                             const Class& cls,
+                                             const classid_t* super_interfaces,
                                              const Array& super_interfaces_ta,
                                              const TypeArguments& cls_ta) {
   HANDLESCOPE(thread);
   const intptr_t length = super_interfaces_ta.Length();
+  ASSERT(super_interfaces[ClassTable::kInterfacesLengthIndex] == length);
   Array& result = Array::Handle(zone, super_interfaces_ta.ptr());
-  TypeArguments& entry = TypeArguments::Handle(zone);
-  TypeArguments& instantiated = TypeArguments::Handle(zone);
+  Object& entry = Object::Handle(zone);
+  Object& instantiated = Object::Handle(zone);
   for (intptr_t i = 0; i < length; i++) {
-    entry ^= super_interfaces_ta.At(i);
-    if (!entry.IsNull() && !entry.IsInstantiated()) {
-      instantiated = entry.InstantiateFrom(
-          cls_ta, Object::null_type_arguments(), kNoneFree, Heap::kOld);
-      instantiated = instantiated.Canonicalize(thread);
-      if (instantiated.ptr() != entry.ptr()) {
-        if (result.ptr() == super_interfaces_ta.ptr()) {
-          result = Array::New(length, Heap::kOld);
-          for (intptr_t j = 0; j < i; j++) {
-            entry ^= super_interfaces_ta.At(j);
-            result.SetAt(j, entry);
-          }
+    const classid_t iface_cid =
+        super_interfaces[ClassTable::kInterfacesFirstElementIndex + i];
+    entry = super_interfaces_ta.At(i);
+    instantiated = InstantiateSuperInterfaceTAEntry(
+        thread, zone, class_table, cls, iface_cid, entry, cls_ta);
+    if (instantiated.ptr() != entry.ptr()) {
+      if (result.ptr() == super_interfaces_ta.ptr()) {
+        result = Array::New(length, Heap::kOld);
+        for (intptr_t j = 0; j < i; j++) {
+          entry = super_interfaces_ta.At(j);
+          result.SetAt(j, entry);
         }
-        result.SetAt(i, instantiated);
-        continue;
       }
+      result.SetAt(i, instantiated);
+      continue;
     }
     if (result.ptr() != super_interfaces_ta.ptr()) {
       result.SetAt(i, entry);
@@ -873,18 +931,15 @@ class InterfaceAggregator : public ValueObject {
       const intptr_t length =
           super_interfaces[ClassTable::kInterfacesLengthIndex];
       ASSERT(super_interfaces_ta.Length() == length);
-      TypeArguments& ta = TypeArguments::Handle(zone_);
+      Object& entry = Object::Handle(zone_);
+      Object& ta = Object::Handle(zone_);
       for (intptr_t i = 0; i < length; i++) {
         const classid_t cid =
             super_interfaces[ClassTable::kInterfacesFirstElementIndex + i];
-        ta ^= super_interfaces_ta.At(i);
-        if (!ta.IsNull() && !ta.IsInstantiated()) {
-          ta = ta.InstantiateFrom(root_ta, Object::null_type_arguments(),
-                                  kNoneFree, Heap::kOld);
-          ta = ta.Canonicalize(thread_);
-        }
-        ASSERT(ta.IsNull() || ta.IsCanonical());
-        AddInterface(cid, ta);
+        entry = super_interfaces_ta.At(i);
+        ta = InstantiateSuperInterfaceTAEntry(thread_, zone_, class_table_,
+                                              root, cid, entry, root_ta);
+        AddNormalizedInterface(cid, ta);
       }
     }
 
@@ -925,10 +980,20 @@ class InterfaceAggregator : public ValueObject {
   }
 
  private:
-  void AddInterface(classid_t cid, const TypeArguments& own_ta) {
+  void AddNormalizedInterface(classid_t cid, const Object& entry) {
+    ASSERT(entry.IsNull() || entry.ptr() == Object::sentinel().ptr() ||
+           (TypeArguments::Cast(entry).IsCanonical() &&
+            (TypeArguments::Cast(entry).Length() == 0 ||
+             !TypeArguments::Cast(entry).IsUninstantiatedIdentity())));
     visited_.Insert(cid, true);
     interfaces_.Add(cid);
-    interfaces_ta_.Add(own_ta);
+    interfaces_ta_.Add(entry);
+  }
+
+  void AddInterface(classid_t cid, const TypeArguments& own_ta) {
+    ASSERT(own_ta.IsNull() || own_ta.IsCanonical());
+    const Object& entry = Object::Handle(zone_, NormalizeInterfaceTA(own_ta));
+    AddNormalizedInterface(cid, entry);
   }
 
   void VisitSuperTypes(const Class& cls,
@@ -990,7 +1055,7 @@ class InterfaceAggregator : public ValueObject {
   ClassTable* class_table_;
   IntMap<bool> visited_;
   GrowableArray<classid_t> interfaces_;
-  GrowableHandlePtrArray<const TypeArguments> interfaces_ta_;
+  GrowableHandlePtrArray<const Object> interfaces_ta_;
 
   DISALLOW_COPY_AND_ASSIGN(InterfaceAggregator);
 };
@@ -1069,7 +1134,8 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
     if (super_interfaces != nullptr) {
       const Array& super_interfaces_ta =
           Array::Handle(zone, class_table->GetInterfacesTA(super.id()));
-      interfaces_ta = InstantiateSuperInterfacesTA(thread, zone,
+      interfaces_ta = InstantiateSuperInterfacesTA(thread, zone, class_table,
+                                                   cls, super_interfaces,
                                                    super_interfaces_ta, cls_ta);
       // All Dart heap allocations are complete; clone `super`'s interfaces.
       ASSERT(super_interfaces == class_table->GetInterfaces(super.id()));

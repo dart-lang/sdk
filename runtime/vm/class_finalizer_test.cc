@@ -614,8 +614,8 @@ TEST_CASE(SuperclassInterfaceTables_HierarchyAndEdges) {
       class_table->GetInterfaces(UserOfGen.id()),
       {ImplClass.id(), SBase.id(), SGrandBase.id(), I.id(), K.id(), J.id()});
   check_ta(UserOfGen,
-           "[<TypeParameter: X0>, <Type: List<X0>>, <Type: Set<List<X0>>>, "
-           "<Type: Set<List<X0>>>, <Type: List<X0>>, <TypeParameter: X0>]");
+           "[sentinel, <Type: List<X0>>, <Type: Set<List<X0>>>, "
+           "<Type: Set<List<X0>>>, <Type: List<X0>>, sentinel]");
 
   AssertClassIdsContent(
       class_table->GetInterfaces(UserOfNonGen.id()),
@@ -665,6 +665,113 @@ TEST_CASE(SuperclassInterfaceTables_HierarchyAndEdges) {
   AssertClassIdsContent(class_table->GetInterfaces(DLeaf.id()),
                         {DLeft.id(), I.id(), DRight.id()});
   check_ta(DLeaf, "[null, <Type: int>, null]");
+}
+
+TEST_CASE(SuperclassInterfaceTables_UninstantiatedIdentitySentinel) {
+  const char* kScriptChars =
+      "class I<T> {}\n"
+      "class J<T> {}\n"
+      "class PairI<T, U> {}\n"
+      "class IdBase<T> implements I<T> {}\n"
+      "class IdSameSub<U> extends IdBase<U> {}\n"
+      "class IdExtSub<U, V> extends IdBase<U> {}\n"
+      "class IdConcreteSub extends IdBase<int> {}\n"
+      "class IdRawSub extends IdBase {}\n"
+      "class IdRawPrefixSub<V> extends IdBase<dynamic> {}\n"
+      "class IdGenSub<U> extends IdBase<List<U>> {}\n"
+      "class IdWithDirect<U> extends IdBase<U> implements J<List<U>> {}\n"
+      "class IdConcreteWithDirect extends IdBase<int> implements J<String> {}\n"
+      "class IdGenWithDirect<U> extends IdBase<List<U>> implements J<U> {}\n"
+      "class IdRawWithDirect extends IdBase implements J<int> {}\n"
+      "class NullableId<T> implements I<T?> {}\n"
+      "class SwapBase<A, B> implements I<B> {}\n"
+      "class SwapSub<T> extends SwapBase<T, T> {}\n"
+      "class PairId<T, U> implements PairI<T, U> {}\n"
+      "class PairConcrete extends PairId<int, String> {}\n"
+      "class PairPartial<T> extends PairId<T, String> {}\n";
+
+  EXPECT_VALID(TestCase::LoadTestScript(kScriptChars, /*resolver=*/nullptr));
+  TransitionNativeToVM transition(thread);
+
+  Zone* zone = thread->zone();
+  auto isolate_group = thread->isolate_group();
+  auto class_table = isolate_group->class_table();
+
+  const String& name = String::Handle(zone, String::New(TestCase::url()));
+  const Library& lib =
+      Library::Handle(zone, Library::LookupLibrary(thread, name));
+  EXPECT(!lib.IsNull());
+
+  auto lookup = [&](const char* cls_name) -> Class& {
+    return Class::Handle(zone, lib.LookupClass(String::Handle(
+                                   zone, Symbols::New(thread, cls_name))));
+  };
+  Class& IdBase = lookup("IdBase");
+  Class& IdSameSub = lookup("IdSameSub");
+  Class& IdExtSub = lookup("IdExtSub");
+  Class& IdConcreteSub = lookup("IdConcreteSub");
+  Class& IdRawSub = lookup("IdRawSub");
+  Class& IdRawPrefixSub = lookup("IdRawPrefixSub");
+  Class& IdGenSub = lookup("IdGenSub");
+  Class& IdWithDirect = lookup("IdWithDirect");
+  Class& IdConcreteWithDirect = lookup("IdConcreteWithDirect");
+  Class& IdGenWithDirect = lookup("IdGenWithDirect");
+  Class& IdRawWithDirect = lookup("IdRawWithDirect");
+  Class& NullableId = lookup("NullableId");
+  Class& SwapBase = lookup("SwapBase");
+  Class& SwapSub = lookup("SwapSub");
+  Class& PairId = lookup("PairId");
+  Class& PairConcrete = lookup("PairConcrete");
+  Class& PairPartial = lookup("PairPartial");
+
+  {
+    SafepointWriteRwLocker ml(thread, isolate_group->program_lock());
+    ClassFinalizer::FinalizeClass(IdSameSub);
+    ClassFinalizer::FinalizeClass(IdExtSub);
+    ClassFinalizer::FinalizeClass(IdConcreteSub);
+    ClassFinalizer::FinalizeClass(IdRawSub);
+    ClassFinalizer::FinalizeClass(IdRawPrefixSub);
+    ClassFinalizer::FinalizeClass(IdGenSub);
+    ClassFinalizer::FinalizeClass(IdWithDirect);
+    ClassFinalizer::FinalizeClass(IdConcreteWithDirect);
+    ClassFinalizer::FinalizeClass(IdGenWithDirect);
+    ClassFinalizer::FinalizeClass(IdRawWithDirect);
+    ClassFinalizer::FinalizeClass(NullableId);
+    ClassFinalizer::FinalizeClass(SwapSub);
+    ClassFinalizer::FinalizeClass(PairConcrete);
+    ClassFinalizer::FinalizeClass(PairPartial);
+  }
+
+  auto check_ta = [&](const Class& cls, const char* expected) {
+    const Array& interfaces_ta =
+        Array::Handle(zone, class_table->GetInterfacesTA(cls.id()));
+    EXPECT_STREQ(expected,
+                 TypeArgumentsArrayToString(zone, interfaces_ta).c_str());
+  };
+
+  check_ta(IdBase, "[sentinel]");
+  check_ta(IdSameSub, "[sentinel]");
+  EXPECT(class_table->GetInterfacesTA(IdSameSub.id()) ==
+         class_table->GetInterfacesTA(IdBase.id()));
+  check_ta(IdExtSub, "[sentinel]");
+  EXPECT(class_table->GetInterfacesTA(IdExtSub.id()) ==
+         class_table->GetInterfacesTA(IdBase.id()));
+  check_ta(IdConcreteSub, "[<Type: int>]");
+  check_ta(IdRawSub, "[null]");
+  check_ta(IdRawPrefixSub, "[null]");
+  check_ta(IdGenSub, "[<Type: List<C1X0>>]");
+  check_ta(IdWithDirect, "[sentinel, <Type: List<X0>>]");
+  check_ta(IdConcreteWithDirect, "[<Type: int>, <Type: String>]");
+  check_ta(IdGenWithDirect, "[<Type: List<C1X0>>, <TypeParameter: C1X0>]");
+  check_ta(IdRawWithDirect, "[null, <Type: int>]");
+  check_ta(NullableId, "[<TypeParameter: X0?>]");
+  check_ta(SwapBase, "[<TypeParameter: X1>]");
+  // `T` in `SwapSub<T> extends SwapBase<T, T>` sits at index 1 (`C1X0`),
+  // so it is not an uninstantiated identity from index 0.
+  check_ta(SwapSub, "[<TypeParameter: C1X0>]");
+  check_ta(PairId, "[sentinel]");
+  check_ta(PairConcrete, "[<Type: int, Type: String>]");
+  check_ta(PairPartial, "[<TypeParameter: C2X0, Type: String>]");
 }
 
 ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_CoreClasses) {
@@ -739,12 +846,15 @@ ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_CoreClasses) {
         EXPECT(seen_cids.insert(iface_cid).second);
         iface_cls = class_table->At(iface_cid);
         elem = interfaces_ta.At(i);
-        if (!elem.IsNull()) {
+        if (elem.ptr() == Object::sentinel().ptr()) {
+          EXPECT_GT(iface_cls.NumTypeParameters(thread), 0);
+        } else if (!elem.IsNull()) {
           EXPECT(elem.IsTypeArguments());
           tas ^= elem.ptr();
           EXPECT(tas.IsOld());
           EXPECT(tas.IsCanonical());
           EXPECT_EQ(iface_cls.NumTypeParameters(thread), tas.Length());
+          EXPECT(tas.IsInstantiated() || !tas.IsUninstantiatedIdentity());
         }
       }
     }
