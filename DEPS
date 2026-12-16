@@ -55,7 +55,7 @@ vars = {
   # choose which SHA to place here is to choose a release from
   # https://dart.dev/get-dart/archive, and then look up the version SHA from
   # the tag. Prefer using the stable channel when possible.
-  "sdk_tag": "git_revision:5521341774cb336e5b4c39c9c970dab2cd666854",
+  "sdk_tag": "git_revision:4d34453639d9ea3cd049abcfd320555579727a14",
 
   # co19 is a cipd package automatically generated for each co19 commit.
   # Use tests/co19/update.sh to update this hash.

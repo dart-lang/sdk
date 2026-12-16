@@ -86,6 +86,20 @@ void patternForInLaterWrite(List<List<int>> list) {
   }
 }
 
+void forLoopVariableWriteInUpdater() {
+  var i = 0;
+  for (Object x = 0; i++ < 1; x = 'a') {
+    if (x is int) {
+      () {
+        // Without the feature, a `for` loop variable that is written in the
+        // updaters can't be promoted inside a closure in the loop, even though
+        // the updaters operate on the next iteration's copy of the variable.
+        x.expectStaticType<Exactly<Object>>();
+      };
+    }
+  }
+}
+
 main() {
   writeBeforeClosure(0);
   writeBeforeClosure_await(0);
@@ -99,4 +113,5 @@ main() {
   patternForInLaterWrite([
     [0],
   ]);
+  forLoopVariableWriteInUpdater();
 }

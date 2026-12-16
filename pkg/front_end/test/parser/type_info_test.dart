@@ -631,6 +631,14 @@ class SimpleTypeTest {
     expectInfo(simpleType, 'C Function<T>(int)', required: false);
     expectInfo(simpleType, 'C Function(int x)', required: false);
     expectInfo(simpleType, 'C Function<T>(int x)', required: false);
+    expectInfo(simpleType, 'C Function() async => 0;', required: false);
+    expectInfo(simpleType, 'C Function() async {}', required: false);
+    expectInfo(simpleType, 'C Function() async* => 0;', required: false);
+    expectInfo(simpleType, 'C Function() async* {}', required: false);
+    expectInfo(simpleType, 'C Function() sync => 0;', required: false);
+    expectInfo(simpleType, 'C Function() sync {}', required: false);
+    expectInfo(simpleType, 'C Function() sync* => 0;', required: false);
+    expectInfo(simpleType, 'C Function() sync* {}', required: false);
   }
 
   void test_simpleType() {
@@ -1660,6 +1668,46 @@ class TypeInfoTest {
       'C<T> Function<T>(int x) Function<T>(int x)',
       required: true,
     );
+    expectComplexInfo(
+      'Future<void> Function() async => 0;',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Future<void> Function() async {}',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Stream<int> Function() async* => 0;',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Stream<int> Function() async* {}',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Iterable<int> Function() sync => 0;',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Iterable<int> Function() sync {}',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Iterable<int> Function() sync* => 0;',
+      required: false,
+      expectedAfter: 'Function',
+    );
+    expectComplexInfo(
+      'Iterable<int> Function() sync* {}',
+      required: false,
+      expectedAfter: 'Function',
+    );
   }
 
   void test_computeType_identifierTypeArgRecovery() {
@@ -1969,6 +2017,24 @@ class TypeInfoTest {
       'void Function<T>(int x) Function<T>(int x)',
       required: true,
     );
+  }
+
+  void test_computeVariablePatternType_functionTypeNamedAsync() {
+    // Switch-expression case: variable pattern of type `int Function()` named
+    // `async`, followed by the case arrow `=> 0`.
+    Token start = scan('int Function() async => 0');
+    TypeInfo typeInfo = computeVariablePatternType(start);
+    expect(typeInfo, const TypeMatcher<ComplexTypeInfo>());
+    expectEnd('async', typeInfo.skipType(start));
+  }
+
+  void test_computeVariablePatternType_functionTypeNamedSync() {
+    // Switch-expression case: variable pattern of type `int Function()` named
+    // `sync`, followed by the case arrow `=> 0`.
+    Token start = scan('int Function() sync => 0');
+    TypeInfo typeInfo = computeVariablePatternType(start);
+    expect(typeInfo, const TypeMatcher<ComplexTypeInfo>());
+    expectEnd('sync', typeInfo.skipType(start));
   }
 }
 

@@ -245,6 +245,198 @@ main() {
     });
   });
 
+  group('for loop header variables:', () {
+    /// Mimics the way flow analysis visits `for (var x = D; E; U) S`, where
+    /// the callbacks visit `D`, `E`, `U`, and `S`.
+    void forLoop({
+      void Function()? initializer,
+      void Function()? condition,
+      void Function()? body,
+      void Function()? updaters,
+    }) {
+      checker.declare(x);
+      initializer?.call();
+      checker.potentialLoopBegin(isLoop: true);
+      condition?.call();
+      body?.call();
+      checker.forUpdatersBegin([x]);
+      updaters?.call();
+      checker.potentialLoopEnd();
+    }
+
+    test('closure in initializer, write in condition or body is after', () {
+      forLoop(
+        initializer: () => closure('C'),
+        condition: () => checker.write(x),
+        body: () => checker.write(x),
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('closure in initializer, write in updaters is not after', () {
+      forLoop(
+        initializer: () => closure('C'),
+        updaters: () => checker.write(x),
+      );
+      expect(observed(), isEmpty);
+    });
+
+    test('closure before the loop, write in updaters is not after', () {
+      closure('C');
+      forLoop(updaters: () => checker.write(x));
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in condition, earlier write in condition is not after', () {
+      forLoop(
+        condition: () {
+          checker.write(x);
+          closure('C');
+        },
+      );
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in condition, write in body is after', () {
+      forLoop(condition: () => closure('C'), body: () => checker.write(x));
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('closure in condition, write in updaters is not after', () {
+      forLoop(condition: () => closure('C'), updaters: () => checker.write(x));
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in body, write in condition is not after', () {
+      forLoop(condition: () => checker.write(x), body: () => closure('C'));
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in body, later write in body is after', () {
+      forLoop(
+        body: () {
+          closure('C');
+          checker.write(x);
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('closure in body, write in updaters is not after', () {
+      forLoop(body: () => closure('C'), updaters: () => checker.write(x));
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in updaters, write in condition or body is after', () {
+      forLoop(condition: () => checker.write(x), updaters: () => closure('C'));
+      forLoop(body: () => checker.write(x), updaters: () => closure('D'));
+      expect(observed(), {
+        'C': {x},
+        'D': {x},
+      });
+    });
+
+    test('closure in updaters, earlier write in updaters is not after', () {
+      forLoop(
+        updaters: () {
+          checker.write(x);
+          closure('C');
+        },
+      );
+      expect(observed(), isEmpty);
+    });
+
+    test('closure in updaters, later write in updaters is after', () {
+      forLoop(
+        updaters: () {
+          closure('C');
+          checker.write(x);
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('other variables are unaffected', () {
+      forLoop(
+        condition: () => checker.write(y),
+        body: () => closure('C'),
+        updaters: () => checker.write(y),
+      );
+      expect(observed(), {
+        'C': {y},
+      });
+    });
+
+    test('closure and earlier write in a nested loop in the body', () {
+      forLoop(
+        body: () {
+          checker.potentialLoopBegin(isLoop: true);
+          checker.write(x);
+          closure('C');
+          checker.potentialLoopEnd();
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('closure in a nested loop in the updaters, write in condition', () {
+      forLoop(
+        condition: () => checker.write(x),
+        updaters: () {
+          checker.potentialLoopBegin(isLoop: true);
+          closure('C');
+          checker.potentialLoopEnd();
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('closure and earlier write in a nested loop in the updaters', () {
+      forLoop(
+        updaters: () {
+          checker.potentialLoopBegin(isLoop: true);
+          checker.write(x);
+          closure('C');
+          checker.potentialLoopEnd();
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+
+    test('write to outer header variable in inner updaters', () {
+      // Mimics `for (var x = ...; ...; ...) { for (var y = ...; ...; x++) {
+      // () {}; } }`. The inner loop contains both the closure and the write,
+      // and `x` is not one of its header variables.
+      forLoop(
+        body: () {
+          checker.declare(y);
+          checker.potentialLoopBegin(isLoop: true);
+          closure('C');
+          checker.forUpdatersBegin([y]);
+          checker.write(x);
+          checker.potentialLoopEnd();
+        },
+      );
+      expect(observed(), {
+        'C': {x},
+      });
+    });
+  });
+
   group('check:', () {
     test('no mismatch when writtenAfter agrees', () {
       closure('C');

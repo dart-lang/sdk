@@ -300,6 +300,20 @@ extension FormalParameterExtension on FormalParameter {
   }
 }
 
+extension ForPartsImplExtension on ForPartsImpl {
+  /// The variables declared in the initializer part of the loop.
+  List<PromotableElementImpl> get headerVariables {
+    return switch (this) {
+      ForPartsWithDeclarationsImpl(:var variables2) => [
+        for (var variable in variables2.variables)
+          variable.declaredFragment!.element,
+      ],
+      ForPartsWithPatternImpl(:var variables) => variables.elements,
+      ForPartsWithExpressionImpl() => const [],
+    };
+  }
+}
+
 // TODO(scheglov): https://github.com/dart-lang/sdk/issues/43608
 @V1Ast('The V2 counterpart is NameExpression or NamedAssignmentTarget.')
 extension IdentifierExtension on Identifier {

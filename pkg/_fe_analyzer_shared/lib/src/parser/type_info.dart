@@ -155,11 +155,15 @@ bool isValidNonRecordTypeReference(Token token) {
 ///
 /// If [inDeclaration] is `true`, then this will more aggressively recover
 /// given unbalanced `<` `>` and invalid parameters or arguments.
+///
+/// If [inPattern] is `true`, then this is computing a type for a variable
+/// pattern, where `Function` cannot be the name of a function declaration.
 TypeInfo computeType(
   Token token,
   bool required, [
   bool inDeclaration = false,
   bool acceptKeywordForSimpleType = false,
+  bool inPattern = false,
 ]) {
   Token next = token.next!;
   if (!isValidNonRecordTypeReference(next) && !isPossibleRecordType(next)) {
@@ -175,6 +179,7 @@ TypeInfo computeType(
           return new ComplexTypeInfo(
             token,
             typeParamOrArg,
+            inPattern,
           ).computeBuiltinOrVarAsType(required)..recovered = true;
         }
       } else if (required || isGeneralizedFunctionType(next.next!)) {
@@ -187,6 +192,7 @@ TypeInfo computeType(
           return new ComplexTypeInfo(
             token,
             typeParamOrArg,
+            inPattern,
           ).computeBuiltinOrVarAsType(required)..recovered = true;
         }
       }
@@ -197,6 +203,7 @@ TypeInfo computeType(
         TypeInfo result = new ComplexTypeInfo(
           token,
           computeTypeParamOrArg(next, inDeclaration),
+          inPattern,
         ).computePrefixedType(required);
         if (result is ComplexTypeInfo) result.recovered = true;
         return result;
@@ -209,6 +216,7 @@ TypeInfo computeType(
         return new ComplexTypeInfo(
           token,
           computeTypeParamOrArg(next, inDeclaration),
+          inPattern,
         ).computeBuiltinOrVarAsType(required)..recovered = true;
       }
     }
@@ -222,6 +230,7 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         noTypeParamOrArg,
+        inPattern,
       ).computeVoidGFT(required);
     }
     // `void`
@@ -233,6 +242,7 @@ TypeInfo computeType(
     return new ComplexTypeInfo(
       token,
       noTypeParamOrArg,
+      inPattern,
     ).computeNoTypeGFT(token, required);
   }
 
@@ -244,6 +254,7 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         noTypeParamOrArg,
+        inPattern,
       ).computeRecordTypeGFT(required);
     }
     if (after.isA(TokenType.QUESTION) &&
@@ -252,11 +263,13 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         noTypeParamOrArg,
+        inPattern,
       ).computeRecordTypeQuestionGFT(required);
     }
     return new ComplexTypeInfo(
       token,
       noTypeParamOrArg,
+      inPattern,
     ).computeRecordType(required);
   }
 
@@ -298,6 +311,7 @@ TypeInfo computeType(
     return new ComplexTypeInfo(
       token,
       typeParamOrArg,
+      inPattern,
     ).computeSimpleWithTypeArguments(required);
   }
 
@@ -339,6 +353,7 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         typeParamOrArg,
+        inPattern,
       ).computePrefixedType(required);
     }
     // identifier `.` non-identifier
@@ -347,6 +362,7 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         typeParamOrArg,
+        inPattern,
       ).computePrefixedType(required);
     }
     return noType;
@@ -358,6 +374,7 @@ TypeInfo computeType(
     return new ComplexTypeInfo(
       token,
       noTypeParamOrArg,
+      inPattern,
     ).computeIdentifierGFT(required);
   }
 
@@ -368,6 +385,7 @@ TypeInfo computeType(
       return new ComplexTypeInfo(
         token,
         noTypeParamOrArg,
+        inPattern,
       ).computeIdentifierQuestionGFT(required);
     } else if (required || looksLikeName(next)) {
       // identifier `?`
@@ -390,7 +408,13 @@ TypeInfo computeType(
 /// ambiguity that arises in patterns due to the fact that `as` can either be
 /// an identifier or the operator in a castPattern.
 TypeInfo computeVariablePatternType(Token token, [bool required = false]) {
-  TypeInfo typeInfo = computeType(token, required);
+  TypeInfo typeInfo = computeType(
+    token,
+    required,
+    /* inDeclaration = */ false,
+    /* acceptKeywordForSimpleType = */ false,
+    /* inPattern = */ true,
+  );
   Token afterType = typeInfo.skipType(token);
   if (!identical(afterType, token)) {
     Token next = afterType.next!;

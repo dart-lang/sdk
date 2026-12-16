@@ -1,0 +1,47 @@
+Future<void> Function() async => 0;
+Future<void> Function() async {}
+Stream<int> Function() async* {}
+Stream<int> Function() async* => 0;
+Iterable<int> Function() sync* {}
+Iterable<int> Function() sync* => 0;
+int Function() sync {}
+int Function() sync => 0;
+
+class C {
+Future<void> Function() async => 0;
+Future<void> Function<T>(T x) async {}
+static Stream<int> Function() async* {}
+Iterable<int> Function(int x) sync* {}
+int Function() async = throw 0;
+int Function() sync = throw 0;
+}
+
+void f() {
+Future<void> Function() async => 0;
+Function() async => 0;
+}
+
+
+Future[StringToken]<[BeginToken]void[KeywordToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+Future[StringToken]<[BeginToken]void[KeywordToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] {[BeginToken]}[SimpleToken]
+Stream[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+Stream[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+Iterable[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+Iterable[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] {[BeginToken]}[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+
+class[KeywordToken] C[StringToken] {[BeginToken]
+Future[StringToken]<[BeginToken]void[KeywordToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+Future[StringToken]<[BeginToken]void[KeywordToken]>[SimpleToken] Function[KeywordToken]<[BeginToken]T[StringToken]>[SimpleToken]([BeginToken]T[StringToken] x[StringToken])[SimpleToken] async[KeywordToken] {[BeginToken]}[SimpleToken]
+static[KeywordToken] Stream[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+Iterable[StringToken]<[BeginToken]int[StringToken]>[SimpleToken] Function[KeywordToken]([BeginToken]int[StringToken] x[StringToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =[SimpleToken] throw[KeywordToken] 0[StringToken];[SimpleToken]
+int[StringToken] Function[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] =[SimpleToken] throw[KeywordToken] 0[StringToken];[SimpleToken]
+}[SimpleToken]
+
+void[KeywordToken] f[StringToken]([BeginToken])[SimpleToken] {[BeginToken]
+Future[StringToken]<[BeginToken]void[KeywordToken]>[SimpleToken] Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+Function[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+}[SimpleToken]
+[SimpleToken]

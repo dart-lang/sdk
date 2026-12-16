@@ -30,7 +30,7 @@ import '../api_prototype/experimental_flags.dart'
     show ExperimentalFeaturesFromVersion;
 import '../base/messages.dart' show Message;
 
-abstract class _Chunk implements Comparable<_Chunk> {
+abstract class _Chunk {
   late int originalPosition;
 
   List<_MetadataChunk>? metadata;
@@ -72,13 +72,6 @@ abstract class _Chunk implements Comparable<_Chunk> {
   /// The provided [sb] should be clean and be thought of as dirty after this
   /// call.
   void internalMergeAndSort(StringBuffer sb);
-
-  @override
-  int compareTo(_Chunk other) {
-    // Generally we compare according to the original position.
-    if (originalPosition < other.originalPosition) return -1;
-    return 1;
-  }
 
   /// Prints tokens from [fromToken] to [toToken] into [sb].
   ///
@@ -168,33 +161,6 @@ abstract class _TokenChunk extends _Chunk {
 
 abstract class _SortableChunk extends _TokenChunk {
   new(Token startToken, Token endToken) : super(startToken, endToken);
-
-  @override
-  int compareTo(_Chunk o) {
-    if (o is! _SortableChunk) {
-      // Coverage-ignore-block(suite): Not run.
-      return super.compareTo(o);
-    }
-
-    _SortableChunk other = o;
-
-    // Compare lexemes from startToken and at most the next 10 tokens.
-    // For valid code this should be more than enough. Note that this won't
-    // sort as a text-sort would as for instance "C<Foo>" and "C2<Foo>" will
-    // say "C" < "C2" where a text-sort would say "C<" > "C2". This doesn't
-    // really matter as long as the sorting is consistent (i.e. the textual
-    // outline always sorts like this).
-    Token thisToken = startToken;
-    Token otherToken = other.startToken;
-    int steps = 0;
-    while (thisToken.lexeme == otherToken.lexeme) {
-      if (steps++ > 10) break;
-      thisToken = thisToken.next!;
-      otherToken = otherToken.next!;
-    }
-    if (thisToken.lexeme == otherToken.lexeme) return super.compareTo(o);
-    return thisToken.lexeme.compareTo(otherToken.lexeme);
-  }
 }
 
 class _ImportExportChunk extends _Chunk {
@@ -230,7 +196,7 @@ class _ImportExportChunk extends _Chunk {
   @override
   void internalMergeAndSort(StringBuffer sb) {
     assert(sb.isEmpty);
-    content.sort();
+    _sortChunks(content);
   }
 }
 
@@ -251,10 +217,7 @@ abstract class _SingleImportExportChunk extends _SortableChunk {
       _NamespaceCombinator combinator = combinators![i];
       sb.write(combinator.isShow ? "show " : "hide ");
       List<String> sorted = combinator.names.toList()..sort();
-      for (int j = 0; j < sorted.length; j++) {
-        if (j > 0) sb.write(", ");
-        sb.write(sorted[j]);
-      }
+      sb.writeAll(sorted, ", ");
     }
     sb.write(";");
     sortedShowAndHide = sb.toString();
@@ -597,7 +560,7 @@ List<_Chunk> _mergeAndSort(List<_Chunk> chunks) {
     importExportChunks = null;
   }
 
-  result.sort();
+  _sortChunks(result);
   return result;
 }
 
@@ -1179,4 +1142,60 @@ class TextualOutlineInfoForTesting {
   bool get hasUnknownChunk => _unknownChunks.isNotEmpty;
 
   String get unknownChunks => _unknownChunks.join('\n');
+}
+
+/// Sorts chunks with unsortable chunks in source order,
+/// sortable chunks between them ordered lexically.
+void _sortChunks(List<_Chunk> chunks) {
+  // First order all chunks by original position.
+  chunks.sort((a, b) => a.originalPosition - b.originalPosition);
+
+  int compareSortable(_Chunk a, _Chunk b) {
+    // Compare lexemes from startToken and up most the next 11 tokens.
+    // For valid code this should be more than enough. Note that this won't
+    // sort as a text-sort would as for instance "C<Foo>" and "C2<Foo>" will
+    // say "C" < "C2" where a text-sort would say "C<" > "C2". This doesn't
+    // really matter as long as the sorting is consistent (i.e. the textual
+    // outline always sorts like this).
+    Token aToken = (a as _SortableChunk).startToken;
+    Token bToken = (b as _SortableChunk).startToken;
+    int steps = 12;
+    do {
+      int relation = aToken.lexeme.compareTo(bToken.lexeme);
+      if (relation != 0) return relation;
+      aToken = aToken.next!;
+      bToken = bToken.next!;
+    } while (--steps > 0);
+    // Fallback in case no difference is found.
+    return a.originalPosition - b.originalPosition;
+  }
+
+  // Find runs of `_SortableChunk`s and sort them lexically.
+  int sortableCount = 0;
+  for (int i = 0; i < chunks.length; i++) {
+    if (chunks[i] is _SortableChunk) {
+      sortableCount++;
+    } else {
+      if (sortableCount > 1) {
+        // Coverage-ignore-block(suite): Not run.
+        // Sort 2+ unsortable chunks between unsortable chunks.
+        int start = i - sortableCount;
+        // Platform libraries have no way to sort a range in-place.
+        chunks.setRange(
+          start,
+          i,
+          chunks.sublist(start, i)..sort(compareSortable),
+        );
+      }
+      sortableCount = 0;
+    }
+  }
+  if (sortableCount > 1) {
+    int start = chunks.length - sortableCount;
+    chunks.setRange(
+      start,
+      chunks.length,
+      chunks.sublist(start)..sort(compareSortable),
+    );
+  }
 }

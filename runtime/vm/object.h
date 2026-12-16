@@ -397,7 +397,10 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
   static DART_FORCE_INLINE intptr_t HandleTagOf(intptr_t cid) {
     ASSERT(cid != kFreeListElement);
     ASSERT(cid != kForwardingCorpse);
-    return cid >= kNumPredefinedCids ? kInstanceCid : builtin_handle_tags_[cid];
+    if (cid >= kNumPredefinedCids) {
+      return kInstanceCid;
+    }
+    return builtin_handle_tags_[cid];
   }
 
 #define DEFINE_LEAF_CHECK(clazz)                                               \

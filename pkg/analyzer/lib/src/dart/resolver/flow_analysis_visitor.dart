@@ -1488,8 +1488,14 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
         flowAnalysisPrePass.beginNode();
         forLoopParts.condition2?.accept2(this);
         body.accept2(this);
+        flowAnalysisPrePass.beginForLoopUpdaters();
         forLoopParts.updaters2.accept2(this);
+        flowAnalysisPrePass.endForLoopUpdaters();
         flowAnalysisPrePass.endNode(node, isLoop: true);
+        flowAnalysisPrePass.recordForLoopHeaderVariables(
+          flowAnalysisPrePass.getInfoForNode(node),
+          forLoopParts.headerVariables,
+        );
       case ForEachPartsImpl():
         var iterable = forLoopParts.iterable2;
 

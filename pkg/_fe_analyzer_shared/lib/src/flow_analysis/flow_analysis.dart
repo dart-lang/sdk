@@ -815,7 +815,17 @@ abstract class FlowAnalysis<
   /// code, flow analysis needs to know both ends of the source range they
   /// occupy, so that it can record the states it computes at the source offsets
   /// they belong to.
-  void for_updaterBegin({int offset = 0, int updaterEndOffset = 0});
+  ///
+  /// [headerVariables] are the variables declared in the initializers of the
+  /// loop (if any). Each iteration of the loop has a fresh copy of them, and
+  /// the updaters operate on the next iteration's copy, which affects the set
+  /// of variables that are written after a closure is created (see
+  /// [FlowAnalysisPrePass.recordForLoopHeaderVariables]).
+  void for_updaterBegin({
+    required Iterable<Variable> headerVariables,
+    int offset = 0,
+    int updaterEndOffset = 0,
+  });
 
   /// Call this method just before visiting the body of a "for-in" statement or
   /// collection element.
@@ -2596,11 +2606,16 @@ class FlowAnalysisDebug<
   }
 
   @override
-  void for_updaterBegin({int offset = 0, int updaterEndOffset = 0}) {
+  void for_updaterBegin({
+    required Iterable<Variable> headerVariables,
+    int offset = 0,
+    int updaterEndOffset = 0,
+  }) {
     _wrap(
-      'for_updaterBegin(offset: $offset, '
+      'for_updaterBegin(headerVariables: $headerVariables, offset: $offset, '
       'updaterEndOffset: $updaterEndOffset)',
       () => _wrapped.for_updaterBegin(
+        headerVariables: headerVariables,
         offset: offset,
         updaterEndOffset: updaterEndOffset,
       ),
@@ -7265,7 +7280,17 @@ class _FlowAnalysisImpl<
   }
 
   @override
-  void for_updaterBegin({int offset = 0, int updaterEndOffset = 0}) {
+  void for_updaterBegin({
+    required Iterable<Variable> headerVariables,
+    int offset = 0,
+    int updaterEndOffset = 0,
+  }) {
+    if (_prePassChecker case var prePassChecker?) {
+      prePassChecker.forUpdatersBegin([
+        for (Variable variable in headerVariables)
+          promotionKeyStore.keyForVariable(variable),
+      ]);
+    }
     // Considering source code order, the updater part of a for loop comes
     // before the loop body, but it's visited by flow analysis after. So the
     // updaters are recorded as an out of order region, which is closed by

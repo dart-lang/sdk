@@ -116,6 +116,19 @@ many_listener_callbacks_test: SkipSlow # Interpreter + simulator makes this very
 [ $compiler != dart2analyzer && $compiler != fasta && $runtime != dart_precompiled && $runtime != vm ]
 *: SkipByDesign # FFI is a VM-only feature. (This test suite is part of the default set.)
 
+[ $compiler == dart2bytecode && $runtime == dart_precompiled ]
+intptr_and_pointer_isolate_group_bound_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+isolate_group_bound_callback_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+isolate_group_bound_captured_local_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+isolate_group_bound_init_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+isolate_group_bound_lazy_deopt_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+isolate_group_bound_send_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+many_listener_callbacks_test/5: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+native_assets/*: SkipByDesign # Only intended to run from source.
+run_isolate_group_run_test: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+threading_*: SkipByDesign # The dynamic module runner snapshot doesn't use experimental-shared-data.
+vmspecific_ffi_native_test: SkipByDesign # The root library is the dynamic module runner, not the test.
+
 [ $arch == simarm || $arch == simarm64 || $arch == simarm_x64 || $arch == simriscv32 || $arch == simriscv64 ]
 *callables*: SkipByDesign # Callbacks not supported on simulator on x64 host.
 *callback*: SkipByDesign # Callbacks not supported on simulator on x64 host.

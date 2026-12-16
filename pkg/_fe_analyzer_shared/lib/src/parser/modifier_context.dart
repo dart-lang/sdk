@@ -9,6 +9,7 @@ import '../scanner/token.dart'
 import 'formal_parameter_kind.dart';
 import 'member_kind.dart' show MemberKind;
 import 'parser_impl.dart' show Parser;
+import 'util.dart' show looksLikeAsyncOrSyncFunctionBody;
 
 bool isModifier(Token token) {
   if (!token.isModifier) {
@@ -30,19 +31,17 @@ bool isModifier(Token token) {
       // Record type is a possibility.
       if (next.isA(TokenType.OPEN_PAREN)) {
         Token afterGroup = next.endGroup!.next!;
+        if (looksLikeAsyncOrSyncFunctionBody(afterGroup)) {
+          return false;
+        }
+        if (afterGroup.isA(TokenType.QUESTION)) {
+          afterGroup = afterGroup.next!;
+        }
         if (afterGroup.isIdentifier || _thisOrSuperWithDot(afterGroup)) {
           // We've seen either
-          // [modifier] [record type] [identifier], or
-          // [modifier] [record type] `this` `.`, or
-          // [modifier] [record type] `super` `.`
-          return true;
-        } else if (afterGroup.isA(TokenType.QUESTION) &&
-            (afterGroup.next!.isIdentifier ||
-                _thisOrSuperWithDot(afterGroup.next!))) {
-          // We've seen either
-          // [modifier] [record type] `?` [identifier], or
-          // [modifier] [record type] `?` `this` `.`, or
-          // [modifier] [record type] `?` `super` `.`
+          // [modifier] [record type] `?`? [identifier], or
+          // [modifier] [record type] `?`? `this` `.`, or
+          // [modifier] [record type] `?`? `super` `.`
           return true;
         }
       }

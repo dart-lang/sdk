@@ -25,6 +25,14 @@ import '../type_inference/promotion_key_store.dart';
 /// that any code visited after the end of an arm of an exclusive group (see
 /// [beginExclusiveGroup]), but before the end of the group, is code that
 /// can't execute after that arm during the same execution of the group.
+/// Finally, for a loop of the form `for (D; E; U) S`, the updaters `U` must be
+/// visited contiguously (either before or after `S`; see
+/// [beginForLoopUpdaters]). And since the variables declared in `D` are
+/// treated precisely (see [recordForLoopHeaderVariables]), `E` must be visited
+/// before `S`, and writes to those variables within each of `E`, `S`, and `U`
+/// must be visited in the same order relative to closures and late variable
+/// initializers as the order in which they are executed, even though they're
+/// inside the loop.
 ///
 /// A client that can't call [write] until after it has visited code that
 /// executes after the write may call [reserveWriteCount] at the point of the
@@ -68,7 +76,9 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   bool _hasErrors = false;
 
   /// The number of calls to [write] (without a `writeCount` argument) and
-  /// [reserveWriteCount] so far.
+  /// [reserveWriteCount] so far, plus two for each `for` loop whose updaters
+  /// have been visited (since [beginForLoopUpdaters] and [endForLoopUpdaters]
+  /// each advance it too).
   ///
   /// This is used to determine the order of writes relative to the ends of
   /// closures, late variable initializers, arms, and exclusive groups (see
@@ -88,6 +98,12 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
 
   /// Stack of arms that have been begun but not yet ended (see [beginArm]).
   final List<_Arm> _armStack = [];
+
+  /// For each variable declared in the initializer part `D` of a loop of the
+  /// form `for (D; E; U) S`, the info for the loop (see
+  /// [recordForLoopHeaderVariables]).
+  final Map<PromotionKey, FlowAnalysisPrePassNodeInfo>
+  _forLoopOfHeaderVariable = {};
 
   /// The [PromotionKeyStore], which assigns keys to everything in the control
   /// flow that might be promotable.
@@ -156,6 +172,27 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     _exclusiveGroupStack.add(new _ExclusiveGroup());
   }
 
+  /// This method should be called during pre-traversal, inside the node for a
+  /// loop of the form `for (D; E; U) S` (see [beginNode]), just before
+  /// visiting the updaters `U` (which should be visited contiguously, either
+  /// before or after `S`). The end of the updaters should be marked by a call
+  /// to [endForLoopUpdaters].
+  ///
+  /// This is called even if there are no updaters.
+  ///
+  /// [writtenAfter] uses this information to account for the fact that `U`
+  /// operates on the next iteration's copy of each variable declared in `D`
+  /// (see [recordForLoopHeaderVariables]), and, if the client visits `U` before
+  /// `S` (as the CFE does), to account for the fact that `U` executes after
+  /// `S` in each iteration, even for variables declared inside the loop.
+  void beginForLoopUpdaters() {
+    assert(!_isFinished);
+    // Advance the write count without recording a write, so that the end of
+    // a closure in the updaters can be distinguished from the end of a
+    // closure just before them, even if there are no writes in between.
+    _stack.last._writeCountAtUpdatersBegin = ++_writeCount;
+  }
+
   /// This method should be called during pre-traversal, to mark the start of a
   /// loop statement, switch statement, try statement, loop collection element,
   /// local function, closure, or late variable initializer which might need to
@@ -169,7 +206,11 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   /// switch expression should not.
   void beginNode() {
     assert(!_isFinished);
-    _stack.add(new FlowAnalysisPrePassNodeInfo().._parent = _stack.last);
+    _stack.add(
+      new FlowAnalysisPrePassNodeInfo()
+        .._parent = _stack.last
+        .._writeCountAtNodeBegin = _writeCount,
+    );
   }
 
   /// This method should be called after [finish], to record that the function
@@ -278,6 +319,7 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
       info._enclosingArm = _armStack.lastOrNull;
     }
     info._isLoop = isLoop;
+    info._writeCountAtNodeEnd = _writeCount;
     // If we have already deferred this info, something has gone horribly wrong.
     assert(_deferredInfos.add(info));
     return info;
@@ -329,6 +371,24 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
       'Arm not ended before ending its exclusive group',
     );
     group.end = _writeCount;
+  }
+
+  /// This method should be called during pre-traversal, to mark the end of
+  /// the updaters begun by the most recent call to [beginForLoopUpdaters].
+  /// The innermost node (see [beginNode]) must be the same as it was when
+  /// [beginForLoopUpdaters] was called.
+  void endForLoopUpdaters() {
+    assert(!_isFinished);
+    FlowAnalysisPrePassNodeInfo info = _stack.last;
+    assert(
+      info._writeCountAtUpdatersBegin != null,
+      'beginForLoopUpdaters was not called',
+    );
+    info._writeCountAtUpdatersEnd = _writeCount;
+    // Advance the write count without recording a write, so that the end of
+    // a closure in the updaters can be distinguished from the end of a
+    // closure just after them, even if there are no writes in between.
+    ++_writeCount;
   }
 
   /// This method should be called during pre-traversal, to mark the end of a
@@ -496,6 +556,52 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     anywhere.read.add(variableKey);
   }
 
+  /// This method should be called during pre-traversal, after the node for a
+  /// loop of the form `for (D; E; U) S` has been ended (see [deferNode] and
+  /// [endNode]), to record the [variables] declared in `D`. [loopInfo] is the
+  /// info for the loop.
+  ///
+  /// The language specification gives each iteration of such a loop a fresh
+  /// copy of each variable declared in `D`. The copy for the next iteration is
+  /// created just before `U` executes, so `U` operates on the next iteration's
+  /// copy. [writtenAfter] uses this information. For a closure that isn't in
+  /// `U`, it excludes writes to these variables in `U`, and doesn't treat
+  /// writes to them elsewhere in the loop as being written after the closure
+  /// just because they're in the loop (since writes in later iterations
+  /// operate on other copies). For a closure in `U`, it includes such a
+  /// variable if it's written in `E` or `S`, since those operate on the copy
+  /// captured by the closure.
+  ///
+  /// The variables should still be declared outside the loop node (see
+  /// [declare]), and writes to them inside the loop should still be recorded
+  /// in the loop node (see [write]), since flow analysis needs to account for
+  /// them at the top of the loop.
+  ///
+  /// [beginForLoopUpdaters] and [endForLoopUpdaters] must have been called for
+  /// the loop. (If they weren't, this asserts. Without assertions, it has no
+  /// effect, and [writtenAfter] treats the variables like any other variables,
+  /// which is imprecise but sound.)
+  void recordForLoopHeaderVariables(
+    FlowAnalysisPrePassNodeInfo loopInfo,
+    Iterable<Variable> variables,
+  ) {
+    assert(!_isFinished);
+    assert(loopInfo._writeCountAtNodeEnd != null, 'Loop not ended');
+    assert(
+      loopInfo._updaterRange != null,
+      'beginForLoopUpdaters and endForLoopUpdaters not called for the loop',
+    );
+    if (loopInfo._updaterRange == null) return;
+    for (Variable variable in variables) {
+      PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
+      assert(
+        !_forLoopOfHeaderVariable.containsKey(variableKey),
+        'Variable recorded as a header variable more than once',
+      );
+      _forLoopOfHeaderVariable[variableKey] = loopInfo;
+    }
+  }
+
   /// This method should be called during pre-traversal, at the end of an
   /// argument list, for each argument in the list that is a function literal
   /// (possibly parenthesized and/or named). [info] is the info for the
@@ -619,14 +725,37 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
   ///     can't execute if the node's arm executed, and
   ///   - writes later in the argument list of a deferred function literal
   ///     that is (or encloses) the node (see
-  ///     [confirmDeferredFunctionLiteralArgument]); and
+  ///     [confirmDeferredFunctionLiteralArgument]), and
+  ///   - if the node isn't in the updaters `U` of a loop of the form
+  ///     `for (D; E; U) S`, writes in `U` to variables declared in `D` (see
+  ///     [recordForLoopHeaderVariables]), and
+  ///   - if the node is in the updaters `U` of a loop of the form
+  ///     `for (D; E; U) S`, writes in the loop that are visited after `U`
+  ///     (i.e. in `S`, if the client visits `S` after `U`), since they execute
+  ///     before `U` in each iteration (writes in the loop to variables
+  ///     declared outside the loop, or in `D`, are accounted for below); and
+  /// - if the node is in the body `S` of a loop of the form `for (D; E; U) S`,
+  ///   and the client visited `U` before `S` (as the CFE does), variables
+  ///   written in `U`, since `U` executes after `S` in each iteration, except
+  ///   for variables declared in `D` (since `U` operates on the next
+  ///   iteration's copy of them), and subject to the exclusions above (e.g.
+  ///   writes in the updaters of a `for` loop nested in `U` to that loop's
+  ///   header variables); and
   /// - variables written anywhere in a loop that encloses the node (including
   ///   implicit writes recorded by [recordImplicitLoopWrite]), since a loop
-  ///   can execute its contents again after the node is created.
+  ///   can execute its contents again after the node is created, except for
+  ///   variables declared in `D`, if the loop has the form `for (D; E; U) S`;
+  ///   and
+  /// - if the node is in the updaters `U` of a loop of the form
+  ///   `for (D; E; U) S`, variables declared in `D` that are written in `E` or
+  ///   `S`.
   ///
   /// Variables declared inside a loop that encloses the node are only
   /// included if they are written after the node within the same loop
-  /// iteration, since each loop iteration has fresh copies of them.
+  /// iteration, since each loop iteration has fresh copies of them. The same
+  /// is true of variables declared in `D`, for a loop of the form
+  /// `for (D; E; U) S`, except that `U` operates on the copies for the next
+  /// iteration (see [recordForLoopHeaderVariables]).
   ///
   /// May only be called after [finish].
   Set<PromotionKey> writtenAfter(FlowAnalysisPrePassNodeInfo info) {
@@ -666,54 +795,142 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
             var end?,
           ))
             (start, end),
+      // Also gather, for each loop of the form `for (D; E; U) S` whose
+      // updaters `U` contain the node, the range of write counts corresponding
+      // to writes in the loop after `U`. If the client visited `S` after `U`
+      // (as the CFE does), these are the writes in `S`, which execute before
+      // `U` in each iteration. A write in `S` to a variable declared outside
+      // the loop is still accounted for by the loop rule below, and a write in
+      // `S` to a variable declared in `D` is accounted for by
+      // [_hasWriteInLoopOutsideUpdaters]; a variable declared inside the loop
+      // is fresh in each iteration, so writes to it in `S` can't affect `U`.
+      // (If the client visited `S` before `U`, the range contains no writes.)
+      for (
+        FlowAnalysisPrePassNodeInfo? ancestor = info._parent;
+        ancestor != null;
+        ancestor = ancestor._parent
+      )
+        if ((ancestor._updaterRange, ancestor._writeCountAtNodeEnd)
+            case (var updaterRange?, var loopEnd?)
+            when _isInUpdaters(writeCountAtEnd, updaterRange))
+          (updaterRange.$2, loopEnd),
     ];
-    bool isExcluded(int writeCount) {
-      for (var (start, end) in excludedRanges) {
-        if (start < writeCount && writeCount <= end) return true;
-      }
-      return false;
-    }
+    bool isExcluded(int writeCount) =>
+        excludedRanges.any((range) => _isWriteInRange(writeCount, range));
+
+    // Gather, for each loop of the form `for (D; E; U) S` whose body `S`
+    // contains the node, and whose updaters `U` the client visited before `S`
+    // (as the CFE does), the range of write counts corresponding to writes in
+    // `U`. These writes weren't visited after the node, but they execute
+    // after it in the same iteration, so they're treated as if they had been,
+    // except for writes to the loop's own header variables, which operate on
+    // the next iteration's copy (see [recordForLoopHeaderVariables]). (Writes
+    // in `U` to variables declared outside the loop are accounted for by the
+    // loop rule below anyway, so this only matters for variables declared
+    // inside `U`.) Since the node is inside the loop, it's in `S` and `U` was
+    // visited first exactly when `U` ended before the node did. Updaters
+    // containing no writes are skipped.
+    List<(FlowAnalysisPrePassNodeInfo, (int, int))> laterUpdaters = [
+      for (
+        FlowAnalysisPrePassNodeInfo? ancestor = info._parent;
+        ancestor != null;
+        ancestor = ancestor._parent
+      )
+        if (ancestor._updaterRange case var updaterRange?
+            when updaterRange.$1 < updaterRange.$2 &&
+                updaterRange.$2 < writeCountAtEnd)
+          (ancestor, updaterRange),
+    ];
 
     Set<PromotionKey> result = {};
     for (var MapEntry(key: promotionKey, value: writeCounts)
         in _writeCounts.entries) {
+      // If the variable is declared in the header of a `for` loop, and the
+      // node isn't in the loop's updaters, then writes in the updaters are
+      // excluded, since they operate on a different copy of the variable (see
+      // [recordForLoopHeaderVariables]).
+      (int, int)? excludedUpdaterRange;
+      FlowAnalysisPrePassNodeInfo? headerVariableLoop =
+          _forLoopOfHeaderVariable[promotionKey];
+      if (headerVariableLoop != null) {
+        (int, int) updaterRange = headerVariableLoop._updaterRange!;
+        if (!_isInUpdaters(writeCountAtEnd, updaterRange)) {
+          excludedUpdaterRange = updaterRange;
+        }
+      }
+      bool isCounted(int writeCount) =>
+          !isExcluded(writeCount) &&
+          (excludedUpdaterRange == null ||
+              !_isWriteInRange(writeCount, excludedUpdaterRange));
       // Scan the writes backwards, starting with the most recent one.
+      bool isWrittenAfter = false;
       for (int i = writeCounts.length - 1; i >= 0; i--) {
         int writeCount = writeCounts[i];
         if (writeCount <= writeCountAtEnd) {
-          // This write, and every earlier one, happened before the closure
+          // This write, and every earlier one, was visited before the closure
           // ended.
           break;
         }
-        if (!isExcluded(writeCount)) {
+        if (isCounted(writeCount)) {
           // This write comes after the closure and isn't in an excluded range.
-          result.add(promotionKey);
+          isWrittenAfter = true;
           break;
         }
       }
+      if (!isWrittenAfter) {
+        for (var (loop, updaterRange) in laterUpdaters) {
+          if (identical(headerVariableLoop, loop)) continue;
+          if (writeCounts.any(
+            (writeCount) =>
+                _isWriteInRange(writeCount, updaterRange) &&
+                isCounted(writeCount),
+          )) {
+            isWrittenAfter = true;
+            break;
+          }
+        }
+      }
+      if (isWrittenAfter) result.add(promotionKey);
     }
-    // TODO(paulberry): this is conservative for variables declared in the
-    // header of a C-style `for` loop. The language spec gives each loop
-    // iteration a fresh copy of such variables, so writes to them in later
-    // iterations, or in the updaters, can't affect a closure created in the
-    // initializer, condition, or body. We could record a loop's header
-    // variables and skip them here (and exclude writes to them in the
-    // updaters), except for closures in the updaters, since those capture the
-    // copy for the next iteration. (The variables of a for-in loop don't need
-    // this, since clients declare them inside the loop node; for a pattern
-    // for-in loop, only when the "closure-creation-order" feature is enabled.
-    // Without that feature, a pattern's variables are declared outside the
-    // loop node, so a write to one of them in the loop body counts as being
-    // after a closure in the body. That makes the "closure-promotion-soundness"
-    // feature imprecise, but still sound, when it's enabled without
-    // "closure-creation-order".)
+    // Writes in enclosing loops also count, since they may happen after the
+    // node in a later iteration, except as noted below for the header
+    // variables of a `for` loop. (The variables of a for-in loop don't need
+    // that special case, since clients declare them inside the loop node; for
+    // a pattern for-in loop, only when the "closure-creation-order" feature is
+    // enabled. Without that feature, a pattern's variables are declared
+    // outside the loop node, so a write to one of them in the loop body counts
+    // as being after a closure in the body. That makes the
+    // "closure-promotion-soundness" feature imprecise, but still sound, when
+    // it's enabled without "closure-creation-order".)
     for (
       FlowAnalysisPrePassNodeInfo? ancestor = info._parent;
       ancestor != null;
       ancestor = ancestor._parent
     ) {
       if (ancestor._isLoop) {
-        result.addAll(ancestor.written);
+        for (PromotionKey promotionKey in ancestor.written) {
+          if (identical(_forLoopOfHeaderVariable[promotionKey], ancestor)) {
+            // The variable is declared in the header of this `for` loop, so
+            // each iteration has a fresh copy of it (see
+            // [recordForLoopHeaderVariables]). If the node is in the updaters,
+            // it captures the copy for the next iteration, which is written
+            // by any writes in the loop outside the updaters. Otherwise, the
+            // only writes that can affect the copy captured by the node are
+            // those that follow it in the same iteration, which are accounted
+            // for above.
+            (int, int) updaterRange = ancestor._updaterRange!;
+            if (_isInUpdaters(writeCountAtEnd, updaterRange) &&
+                _hasWriteInLoopOutsideUpdaters(
+                  promotionKey,
+                  ancestor,
+                  updaterRange,
+                )) {
+              result.add(promotionKey);
+            }
+          } else {
+            result.add(promotionKey);
+          }
+        }
         if (ancestor._implicitLoopWrites case var implicitLoopWrites?) {
           result.addAll(implicitLoopWrites);
         }
@@ -722,10 +939,52 @@ class FlowAnalysisPrePass<Node extends Object, Variable extends Object> {
     return result;
   }
 
+  /// Whether [promotionKey] has a write inside [loop], other than in the
+  /// loop's updaters (described by [updaterRange]; see
+  /// [beginForLoopUpdaters]).
+  bool _hasWriteInLoopOutsideUpdaters(
+    PromotionKey promotionKey,
+    FlowAnalysisPrePassNodeInfo loop,
+    (int, int) updaterRange,
+  ) {
+    (int, int) loopRange = (
+      loop._writeCountAtNodeBegin!,
+      loop._writeCountAtNodeEnd!,
+    );
+    for (int writeCount in _writeCounts[promotionKey] ?? const <int>[]) {
+      if (_isWriteInRange(writeCount, loopRange) &&
+          !_isWriteInRange(writeCount, updaterRange)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void _printOn(StringBuffer sb) {
     sb.write('_info=$_info,');
     sb.write('_stack=$_stack,');
     sb.write('_anywhere=$anywhere');
+  }
+
+  /// Whether a closure (or local function or late variable initializer) whose
+  /// [FlowAnalysisPrePassNodeInfo._writeCountAtEnd] is [writeCountAtEnd] is
+  /// inside the updaters of a `for` loop, given the loop's [updaterRange] (see
+  /// [FlowAnalysisPrePassNodeInfo._updaterRange]).
+  ///
+  /// Since [beginForLoopUpdaters] and [endForLoopUpdaters] advance the write
+  /// count, a closure that ends just before or just after the updaters can be
+  /// distinguished from one that ends inside them.
+  static bool _isInUpdaters(int writeCountAtEnd, (int, int) updaterRange) {
+    var (start, end) = updaterRange;
+    return start <= writeCountAtEnd && writeCountAtEnd <= end;
+  }
+
+  /// Whether a write with the given [writeCount] is in the range described by
+  /// [range], which is a pair of write counts `(start, end)`, and includes the
+  /// write counts `c` satisfying `start < c <= end`.
+  static bool _isWriteInRange(int writeCount, (int, int) range) {
+    var (start, end) = range;
+    return start < writeCount && writeCount <= end;
   }
 }
 
@@ -833,17 +1092,53 @@ class FlowAnalysisPrePassNodeInfo {
   /// [FlowAnalysisPrePass.confirmDeferredFunctionLiteralArgument].
   bool _isDeferredFunctionLiteralArgument = false;
 
-  /// If this node is a function literal argument, the number of writes that
-  /// had been recorded at the end of the enclosing argument list. See
+  /// If this node is a function literal argument, the value of
+  /// [FlowAnalysisPrePass._writeCount] at the end of the enclosing argument
+  /// list. See
   /// [FlowAnalysisPrePass.recordFunctionLiteralArgument].
   int? _writeCountAtArgumentListEnd;
 
   /// If this node is a closure, local function, or late variable initializer,
-  /// the number of writes that had been recorded at the end of it.
+  /// the value of [FlowAnalysisPrePass._writeCount] at the end of it.
   int? _writeCountAtEnd;
+
+  /// The value of [FlowAnalysisPrePass._writeCount] when this node was begun
+  /// (see [FlowAnalysisPrePass.beginNode]), or `null` for the outermost node.
+  int? _writeCountAtNodeBegin;
+
+  /// The value of [FlowAnalysisPrePass._writeCount] when this node was ended
+  /// (see [FlowAnalysisPrePass.deferNode]), or `null` if it hasn't been ended
+  /// yet.
+  int? _writeCountAtNodeEnd;
+
+  /// If this node is a loop of the form `for (D; E; U) S`, the value of
+  /// [FlowAnalysisPrePass._writeCount] at the start of `U` (see
+  /// [FlowAnalysisPrePass.beginForLoopUpdaters]).
+  int? _writeCountAtUpdatersBegin;
+
+  /// If this node is a loop of the form `for (D; E; U) S`, the value of
+  /// [FlowAnalysisPrePass._writeCount] at the end of `U` (see
+  /// [FlowAnalysisPrePass.endForLoopUpdaters]).
+  int? _writeCountAtUpdatersEnd;
 
   /// Cached result of [FlowAnalysisPrePass.writtenAfter].
   Set<PromotionKey>? _writtenAfter;
+
+  /// If this node is a loop of the form `for (D; E; U) S`, and
+  /// [FlowAnalysisPrePass.beginForLoopUpdaters] and
+  /// [FlowAnalysisPrePass.endForLoopUpdaters] have been called for it, the
+  /// range of write counts corresponding to writes in `U`, as a pair
+  /// `(start, end)` (which includes write counts `c` satisfying
+  /// `start < c <= end`). Otherwise `null`.
+  (int, int)? get _updaterRange {
+    if ((_writeCountAtUpdatersBegin, _writeCountAtUpdatersEnd) case (
+      var start?,
+      var end?,
+    )) {
+      return (start, end);
+    }
+    return null;
+  }
 
   @override
   String toString() =>

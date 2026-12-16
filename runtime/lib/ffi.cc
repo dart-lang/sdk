@@ -9,6 +9,7 @@
 #include "platform/globals.h"
 #include "vm/bootstrap_natives.h"
 #include "vm/exceptions.h"
+#include "vm/ffi/native_type.h"
 #include "vm/flags.h"
 #include "vm/heap/gc_shared.h"
 #include "vm/log.h"
@@ -24,7 +25,6 @@
 #include "vm/compiler/jit/compiler.h"
 #include "vm/ffi/callback.h"
 #include "vm/ffi/marshaller.h"
-#include "vm/ffi/native_type.h"
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 namespace dart {
@@ -230,7 +230,7 @@ static ObjectPtr LoadStoreAbiSpecificInt(Zone* zone,
                                          NativeArguments* arguments,
                                          bool is_load,
                                          bool at_index) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_DYNAMIC_MODULES)
   const auto& type_args =
       TypeArguments::Handle(zone, arguments->NativeTypeArgs());
   const auto& base = Instance::CheckedHandle(zone, arguments->NativeArgAt(0));
@@ -339,7 +339,7 @@ static ObjectPtr LoadStoreAbiSpecificInt(Zone* zone,
   return is_load ? Integer::New(value) : Object::null();
 #else
   UNIMPLEMENTED();
-#endif  // defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 DEFINE_NATIVE_ENTRY(Ffi_loadAbiSpecificInt, 1, 2) {

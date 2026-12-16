@@ -1,0 +1,55 @@
+abstract() async {}
+abstract() async => 0;
+abstract() async* {}
+abstract() async* => 0;
+abstract() sync {}
+abstract() sync => 0;
+abstract() sync* {}
+abstract() sync* => 0;
+static() async => 0;
+external() sync* {}
+late() async {}
+required() async* {}
+
+external (int, int) async;
+late (int, int)? sync;
+
+class C {
+abstract() async* {}
+abstract() async* => 0;
+static() async => 0;
+external() async* {}
+late() sync* {}
+required() async {}
+static (int, int) async = (1, 2);
+static (int, int)? sync() => null;
+}
+
+
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] {[BeginToken]}[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] {[BeginToken]}[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+static[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+external[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+late[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] {[BeginToken]}[SimpleToken]
+required[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+
+external[KeywordToken] ([BeginToken]int[StringToken],[SimpleToken] int[StringToken])[SimpleToken] async[KeywordToken];[SimpleToken]
+late[KeywordToken] ([BeginToken]int[StringToken],[SimpleToken] int[StringToken])[SimpleToken]?[SimpleToken] sync[KeywordToken];[SimpleToken]
+
+class[KeywordToken] C[StringToken] {[BeginToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+abstract[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+static[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] =>[SimpleToken] 0[StringToken];[SimpleToken]
+external[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+late[KeywordToken]([BeginToken])[SimpleToken] sync[KeywordToken]*[SimpleToken] {[BeginToken]}[SimpleToken]
+required[KeywordToken]([BeginToken])[SimpleToken] async[KeywordToken] {[BeginToken]}[SimpleToken]
+static[KeywordToken] ([BeginToken]int[StringToken],[SimpleToken] int[StringToken])[SimpleToken] async[KeywordToken] =[SimpleToken] ([BeginToken]1[StringToken],[SimpleToken] 2[StringToken])[SimpleToken];[SimpleToken]
+static[KeywordToken] ([BeginToken]int[StringToken],[SimpleToken] int[StringToken])[SimpleToken]?[SimpleToken] sync[KeywordToken]([BeginToken])[SimpleToken] =>[SimpleToken] null[KeywordToken];[SimpleToken]
+}[SimpleToken]
+[SimpleToken]
