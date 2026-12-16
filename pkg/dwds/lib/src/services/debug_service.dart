@@ -28,6 +28,96 @@ int _clientId = 0;
 
 Logger _logger = Logger('DebugService');
 
+/// Resolves the bind port and DDS allowlists for
+/// [DebugService.startDartDevelopmentService].
+///
+/// Uses values from [ddsConfig] when provided or these fallbacks when they are
+/// `null`:
+/// - [DartDevelopmentServiceConfiguration.port]: returns a port from
+///   [findUnusedPort] when deriving external URIs through [urlEncoder], or 0
+///   otherwise.
+/// - [DartDevelopmentServiceConfiguration.allowedExternalUris]: encodes DDS's
+///   local address with [urlEncoder] if set.
+/// - [DartDevelopmentServiceConfiguration.allowedOrigins]: encodes
+///   [DartDevelopmentServiceConfiguration.devToolsServerAddress] with
+///   [urlEncoder] when set. When it is `null` and
+///   [DartDevelopmentServiceConfiguration.serveDevTools] is `true`, reuses the
+///   resolved external URIs.
+@visibleForTesting
+Future<({int port, Set<Uri> allowedExternalUris, Set<Uri> allowedOrigins})>
+resolveDdsLaunchOptions({
+  required String hostname,
+  required DartDevelopmentServiceConfiguration ddsConfig,
+  required UrlEncoder? urlEncoder,
+  Future<int> Function(String hostname) findUnusedPort = _findUnusedPort,
+}) async {
+  // DDS rejects requests whose `Host` it doesn't know. If [urlEncoder]
+  // maps DDS to another address, clients send requests there, so tell DDS to
+  // accept that address. It can depend on DDS's port, so the port is chosen
+  // here instead of letting DDS pick one.
+  var port = ddsConfig.port ?? 0;
+  var allowedExternalUris = ddsConfig.allowedExternalUris;
+  if (allowedExternalUris == null && urlEncoder != null) {
+    if (port == 0) port = await findUnusedPort(hostname);
+    final externalOrigin = await _externalOrigin(
+      Uri(scheme: 'http', host: hostname, port: port),
+      urlEncoder,
+    );
+    allowedExternalUris = {?externalOrigin};
+  }
+
+  // DDS also rejects requests whose `Origin` it doesn't know. If [urlEncoder]
+  // maps the DevTools server (external or served by DDS itself) to another
+  // origin, that is the `Origin` the browser sends, so tell DDS to accept it.
+  var allowedOrigins = ddsConfig.allowedOrigins;
+  final devToolsServerAddress = ddsConfig.devToolsServerAddress;
+  if (allowedOrigins == null) {
+    if (devToolsServerAddress != null) {
+      final externalOrigin = await _externalOrigin(
+        devToolsServerAddress,
+        urlEncoder,
+      );
+      allowedOrigins = {?externalOrigin};
+    } else if (ddsConfig.serveDevTools) {
+      allowedOrigins = allowedExternalUris;
+    }
+  }
+
+  return (
+    port: port,
+    allowedExternalUris: allowedExternalUris ?? const {},
+    allowedOrigins: allowedOrigins ?? const {},
+  );
+}
+
+/// Returns the origin of the URI that [urlEncoder] maps [uri] to.
+///
+/// Returns null if there is no [urlEncoder], if it leaves the scheme, host
+/// and port of [uri] unchanged, or if the result is not an HTTP(S) URI.
+Future<Uri?> _externalOrigin(Uri uri, UrlEncoder? urlEncoder) async {
+  if (urlEncoder == null) return null;
+  final externalUri = Uri.parse(await urlEncoder('$uri'));
+  if (!externalUri.isScheme('http') && !externalUri.isScheme('https')) {
+    return null;
+  }
+  if (externalUri.scheme == uri.scheme &&
+      externalUri.authority == uri.authority) {
+    return null;
+  }
+  return Uri.parse(externalUri.origin);
+}
+
+/// Returns a port on [hostname] that is probably, but not definitely, not in
+/// use.
+///
+/// Another process may bind the port at any time after this returns.
+Future<int> _findUnusedPort(String hostname) async {
+  final socket = await ServerSocket.bind(hostname, 0);
+  final port = socket.port;
+  await socket.close();
+  return port;
+}
+
 /// Common interface for debug services (Chrome or WebSocket based).
 abstract class DebugService<T extends ProxyService> {
   DebugService({
@@ -121,6 +211,15 @@ abstract class DebugService<T extends ProxyService> {
     // Note: DDS can handle both web socket and SSE connections with no
     // additional configuration.
     final hostname = _server.address.host;
+    final (
+      :port,
+      :allowedExternalUris,
+      :allowedOrigins,
+    ) = await resolveDdsLaunchOptions(
+      hostname: hostname,
+      ddsConfig: ddsConfig,
+      urlEncoder: urlEncoder,
+    );
     _dds = await DartDevelopmentServiceLauncher.start(
       appName: ddsConfig.appName ?? 'Unknown web app',
       remoteVmServiceUri: Uri(
@@ -129,14 +228,12 @@ abstract class DebugService<T extends ProxyService> {
         port: _server.port,
         path: authToken,
       ),
-      serviceUri: Uri(
-        scheme: 'http',
-        host: hostname,
-        port: ddsConfig.port ?? 0,
-      ),
+      serviceUri: Uri(scheme: 'http', host: hostname, port: port),
       devToolsServerAddress: ddsConfig.devToolsServerAddress,
       serveDevTools: ddsConfig.serveDevTools,
       dartExecutable: ddsConfig.dartExecutable,
+      allowedExternalUris: allowedExternalUris,
+      allowedOrigins: allowedOrigins,
     );
     return _dds!;
   }
