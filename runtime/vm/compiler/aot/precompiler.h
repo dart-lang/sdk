@@ -347,6 +347,12 @@ class Precompiler : public ValueObject {
                              ObjectStore* object_store);
   void DropTransitiveUserDefinedConstants();
   void TraceTypesFromRetainedClasses();
+#if defined(DART_DYNAMIC_MODULES)
+  // Keeps the pragmas that describe the native types of the retained
+  // structs, unions and ABI-specific integers, and traces them so the types
+  // and constants they refer to are retained. DropMetadata puts them back.
+  void RetainFfiTypePragmas();
+#endif  // defined(DART_DYNAMIC_MODULES)
   void DropMetadata();
   void DropLibraryEntries();
   void DropClasses();
@@ -387,6 +393,10 @@ class Precompiler : public ValueObject {
 
   compiler::ObjectPoolBuilder global_object_pool_builder_;
   GrowableObjectArray& libraries_;
+#if defined(DART_DYNAMIC_MODULES)
+  // Pairs of a class and an array of its pragmas, from RetainFfiTypePragmas.
+  GrowableObjectArray* ffi_type_pragmas_ = nullptr;
+#endif  // defined(DART_DYNAMIC_MODULES)
   const GrowableObjectArray& pending_functions_;
   SymbolSet sent_selectors_;
   FunctionSet functions_called_dynamically_;

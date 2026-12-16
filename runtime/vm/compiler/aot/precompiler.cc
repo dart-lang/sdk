@@ -582,6 +582,11 @@ void Precompiler::DoCompileAll() {
       {
         PRECOMPILER_TIMER_SCOPE(this, Drop);
 
+#if defined(DART_DYNAMIC_MODULES)
+        // Before dropping anything, so the constants and types the pragmas
+        // refer to count as retained.
+        RetainFfiTypePragmas();
+#endif  // defined(DART_DYNAMIC_MODULES)
         DropFunctions();
         DropFields();
         DropTransitiveUserDefinedConstants();
@@ -2722,6 +2727,97 @@ void Precompiler::TraceTypesFromRetainedClasses() {
   }
 }
 
+#if defined(DART_DYNAMIC_MODULES)
+void Precompiler::RetainFfiTypePragmas() {
+  HANDLESCOPE(T);
+  const auto& ffi_library = Library::Handle(Z, Library::FfiLibrary());
+  if (ffi_library.IsNull()) return;
+  auto* const object_store = IG->object_store();
+  const auto& struct_class = Class::Handle(Z, object_store->ffi_struct_class());
+  const auto& union_class = Class::Handle(Z, object_store->ffi_union_class());
+  const auto& abi_specific_integer_class =
+      Class::Handle(Z, ffi_library.LookupClass(Symbols::AbiSpecificInteger()));
+  const auto& struct_layout_class = Class::Handle(
+      Z, ffi_library.LookupClassAllowPrivate(Symbols::FfiStructLayout()));
+  const auto& abi_specific_mapping_class = Class::Handle(
+      Z, ffi_library.LookupClassAllowPrivate(Symbols::FfiAbiSpecificMapping()));
+  const auto& pragma_class = Class::Handle(Z, object_store->pragma_class());
+  const auto& pragma_name_field = Field::Handle(Z, object_store->pragma_name());
+  const auto& pragma_options_field =
+      Field::Handle(Z, object_store->pragma_options());
+
+  // Classes whose native types FFI calls can compute from pragmas.
+  const auto& candidates =
+      GrowableObjectArray::Handle(Z, GrowableObjectArray::New());
+  auto& lib = Library::Handle(Z);
+  auto& cls = Class::Handle(Z);
+  auto& super_class = Class::Handle(Z);
+  for (intptr_t i = 0; i < libraries_.Length(); i++) {
+    lib ^= libraries_.At(i);
+    ClassDictionaryIterator it(lib, ClassDictionaryIterator::kIteratePrivate);
+    while (it.HasNext()) {
+      cls = it.GetNextClass();
+      if (!cls.has_pragma()) continue;
+      super_class = cls.SuperClass();
+      if (super_class.IsNull()) continue;
+      if (super_class.ptr() == struct_class.ptr() ||
+          super_class.ptr() == union_class.ptr() ||
+          super_class.ptr() == abi_specific_integer_class.ptr()) {
+        candidates.Add(cls);
+      }
+    }
+  }
+
+  // Tracing the pragmas retains the types they refer to, such as field types
+  // and native integer types, which can be further structs, unions or
+  // ABI-specific integers. Repeat until no more candidates are retained.
+  ffi_type_pragmas_ =
+      &GrowableObjectArray::ZoneHandle(Z, GrowableObjectArray::New());
+  BitVector collected(Z, candidates.Length());
+  auto& metadata = Array::Handle(Z);
+  auto& obj = Object::Handle(Z);
+  auto& pragma = Instance::Handle(Z);
+  auto& options = Object::Handle(Z);
+  auto& options_class = Class::Handle(Z);
+  auto& class_pragmas = GrowableObjectArray::Handle(Z);
+  bool changed = true;
+  while (changed) {
+    changed = false;
+    for (intptr_t i = 0; i < candidates.Length(); i++) {
+      cls ^= candidates.At(i);
+      if (collected.Contains(i) || !classes_to_retain_.HasKey(&cls)) continue;
+      collected.Add(i);
+      changed = true;
+      lib = cls.library();
+      obj = lib.GetMetadata(cls);
+      if (!obj.IsArray()) continue;
+      metadata ^= obj.ptr();
+      class_pragmas = GrowableObjectArray::New();
+      for (intptr_t j = 0; j < metadata.Length(); j++) {
+        obj = metadata.At(j);
+        if (obj.clazz() != pragma_class.ptr()) continue;
+        pragma ^= obj.ptr();
+        obj = pragma.GetField(pragma_name_field);
+        options = pragma.GetField(pragma_options_field);
+        options_class = options.clazz();
+        // Only keep the pragmas that NativeType::FromAbstractType reads.
+        if ((obj.ptr() == Symbols::vm_ffi_struct_fields().ptr() &&
+             options_class.ptr() == struct_layout_class.ptr()) ||
+            (obj.ptr() == Symbols::vm_ffi_abi_specific_mapping().ptr() &&
+             options_class.ptr() == abi_specific_mapping_class.ptr())) {
+          class_pragmas.Add(pragma);
+          AddConstObject(pragma);
+        }
+      }
+      if (class_pragmas.Length() == 0) continue;
+      ffi_type_pragmas_->Add(cls);
+      ffi_type_pragmas_->Add(
+          Array::Handle(Z, Array::MakeFixedLength(class_pragmas)));
+    }
+  }
+}
+#endif  // defined(DART_DYNAMIC_MODULES)
+
 void Precompiler::DropMetadata() {
   HANDLESCOPE(T);
   SafepointWriteRwLocker ml(T, T->isolate_group()->program_lock());
@@ -2731,6 +2827,25 @@ void Precompiler::DropMetadata() {
     lib ^= libraries_.At(i);
     lib.set_metadata(Array::null_array());
   }
+
+#if defined(DART_DYNAMIC_MODULES)
+  // FFI calls from dynamic modules compute the native types of structs,
+  // unions and ABI-specific integers from pragmas on their classes. Put back
+  // the pragmas that RetainFfiTypePragmas kept for the classes of the host.
+  if (ffi_type_pragmas_ == nullptr) return;
+  auto& cls = Class::Handle(Z);
+  auto& pragmas = Array::Handle(Z);
+  for (intptr_t i = 0; i < ffi_type_pragmas_->Length(); i += 2) {
+    cls ^= ffi_type_pragmas_->At(i);
+    pragmas ^= ffi_type_pragmas_->At(i + 1);
+    lib = cls.library();
+    if (lib.metadata() == Array::null()) {
+      lib.set_metadata(
+          Array::Handle(Z, HashTables::New<MetadataMap>(4, Heap::kOld)));
+    }
+    lib.AddMetadata(cls, pragmas);
+  }
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 void Precompiler::DropLibraryEntries() {
