@@ -1510,7 +1510,8 @@
             "-nvm-aot-dyn-${system}-${mode}-${arch}",
             "corelib",
             "language",
-            "co19"
+            "co19",
+            "ffi"
           ],
           "fileset": "vm",
           "shards": 5
@@ -1552,7 +1553,8 @@
             "-nvm-aot-dyn-${system}-${mode}-${arch}",
             "corelib",
             "language",
-            "co19"
+            "co19",
+            "ffi"
           ],
           "fileset": "vm",
           "shards": 5
