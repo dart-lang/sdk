@@ -6528,17 +6528,13 @@ static void EmitInt32ShiftLeft(FlowGraphCompiler* compiler,
 LocationSummary* BinaryInt32OpInstr::MakeLocationSummary(Zone* zone,
                                                          bool opt) const {
   const intptr_t kNumInputs = 2;
-  // Calculate number of temporaries.
-  intptr_t num_temps = 0;
-  if (((op_kind() == Token::kSHL) && can_overflow()) ||
-      (op_kind() == Token::kSHR) || (op_kind() == Token::kUSHR) ||
-      (op_kind() == Token::kMUL)) {
-    num_temps = 1;
-  }
+  const Location in1 = LocationRegisterOrSmiConstant(right());
+  const intptr_t num_temps =
+      ((op_kind() == Token::kMUL) && in1.IsConstant()) ? 1 : 0;
   LocationSummary* summary = new (zone)
       LocationSummary(zone, kNumInputs, num_temps, LocationSummary::kNoCall);
   summary->set_in(0, Location::RequiresRegister());
-  summary->set_in(1, LocationRegisterOrSmiConstant(right()));
+  summary->set_in(1, in1);
   if (num_temps == 1) {
     summary->set_temp(0, Location::RequiresRegister());
   }
@@ -6617,7 +6613,41 @@ void BinaryInt32OpInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
         break;
       }
       case Token::kUSHR: {
-        UNIMPLEMENTED();
+        ASSERT((value > 0) && (value < 64));
+        // 64-bit representation of left operand value:
+        //
+        //       ss...sssss  s  xxxxxxxxxxxxx
+        //       |        |  |  |           |
+        //       63      32  31 30          0
+        //
+        // Where 's' is a sign bit.
+        //
+        // If left operand is negative (sign bit is set), then
+        // result will fit into Int32 range if and only if
+        // the shift amount > 32.
+        //
+        if (value <= 32) {
+          if (deopt != nullptr) {
+            __ bltz(left, deopt);
+          } else {
+            // Operation cannot overflow only if left value is always
+            // non-negative.
+            ASSERT(!can_overflow());
+          }
+          // At this point left operand is non-negative, so unsigned shift
+          // can't overflow.
+          if (value == 32) {
+            __ li(result, 0);
+          } else {
+            __ srli(result, left, value);
+          }
+        } else {
+          // Shift amount > 32.
+          // Low (Int32) part of the left operand is shifted out.
+          // Shift high part which is filled with sign bits.
+          __ srai(result, left, 31);
+          __ srli(result, result, value - 32);
+        }
         break;
       }
 
