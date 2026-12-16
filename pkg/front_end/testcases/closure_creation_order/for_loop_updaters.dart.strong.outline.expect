@@ -1,0 +1,10 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static method closureInUpdatersWriteInBody() → dynamic
+  ;
+static method closureInBodyWriteInUpdaters(core::int x) → dynamic
+  ;
+static method main() → dynamic
+  ;

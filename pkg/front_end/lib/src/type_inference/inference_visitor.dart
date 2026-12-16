@@ -3553,9 +3553,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
   ExpressionList _inferForUpdates({
     required InternalNode node,
+    required Iterable<InternalVariable> headerVariables,
     required List<InternalExpression> updates,
   }) {
-    flowAnalysis.for_updaterBegin();
+    flowAnalysis.for_updaterBegin(headerVariables: headerVariables);
     ExpressionList inferredUpdates = ExpressionList.mapped(updates, (
       InternalExpression update,
     ) {
@@ -3590,6 +3591,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
     ExpressionList updates = _inferForUpdates(
       node: node,
+      headerVariables: [
+        for (InternalVariableDeclaration declaration in node.variables)
+          declaration.variable,
+      ],
       updates: node.updates,
     );
 
@@ -3637,6 +3642,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
     ExpressionList updates = _inferForUpdates(
       node: node,
+      headerVariables: node.patternVariableDeclaration.pattern.patternVariables,
       updates: node.updates,
     );
 
@@ -4997,6 +5003,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
     ExpressionList updates = _inferForUpdates(
       node: node,
+      headerVariables: [
+        for (InternalVariableDeclaration declaration in node.variables)
+          declaration.variable,
+      ],
       updates: node.updates,
     );
 
@@ -5123,6 +5133,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
 
     ExpressionList updates = _inferForUpdates(
       node: node,
+      headerVariables: node.patternVariableDeclaration.pattern.patternVariables,
       updates: node.updates,
     );
 

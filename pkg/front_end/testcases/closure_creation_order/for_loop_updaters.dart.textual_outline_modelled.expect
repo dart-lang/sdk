@@ -1,0 +1,5 @@
+closureInBodyWriteInUpdaters(int x) {}
+
+closureInUpdatersWriteInBody() {}
+
+main() {}

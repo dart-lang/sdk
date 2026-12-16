@@ -3672,6 +3672,10 @@ class BodyBuilderImpl extends StackListenerImpl
         fileOffset: offsetForToken(forToken),
       );
       flowAnalysisPrePass.endNode(result, isLoop: true);
+      flowAnalysisPrePass.recordForLoopHeaderVariables(
+        flowAnalysisPrePassNodeInfo,
+        variableOrExpression.pattern.patternVariables,
+      );
       push(result);
     } else {
       List<InternalVariableDeclaration> variables =
@@ -3693,6 +3697,13 @@ class BodyBuilderImpl extends StackListenerImpl
         fileOffset: offsetForToken(forToken),
       );
       flowAnalysisPrePass.endNode(result, isLoop: true);
+      flowAnalysisPrePass.recordForLoopHeaderVariables(
+        flowAnalysisPrePassNodeInfo,
+        [
+          for (InternalVariableDeclaration declaration in variables)
+            declaration.variable,
+        ],
+      );
       push(result);
     }
   }
@@ -4258,6 +4269,10 @@ class BodyBuilderImpl extends StackListenerImpl
         continueTarget.resolveContinues(forStatement);
       }
       flowAnalysisPrePass.storeInfo(forStatement, flowAnalysisPrePassNodeInfo);
+      flowAnalysisPrePass.recordForLoopHeaderVariables(
+        flowAnalysisPrePassNodeInfo,
+        variableOrExpression.pattern.patternVariables,
+      );
       InternalStatement result = forStatement;
       exitLoopOrSwitch(result);
     } else {
@@ -4286,6 +4301,13 @@ class BodyBuilderImpl extends StackListenerImpl
         continueTarget.resolveContinues(forStatement);
       }
       flowAnalysisPrePass.storeInfo(forStatement, flowAnalysisPrePassNodeInfo);
+      flowAnalysisPrePass.recordForLoopHeaderVariables(
+        flowAnalysisPrePassNodeInfo,
+        [
+          for (InternalVariableDeclaration declaration in variables)
+            declaration.variable,
+        ],
+      );
       if (variableOrExpression is ParserRecovery) {
         problemInLoopOrSwitch ??= buildProblemStatement(
           diag.syntheticToken,
@@ -7223,6 +7245,14 @@ class BodyBuilderImpl extends StackListenerImpl
   }
 
   @override
+  void handleForLoopCondition(Token rightSeparator) {
+    debugEvent("ForLoopCondition");
+    // This is matched by the call to [endForLoopUpdaters] in
+    // [handleForLoopParts].
+    flowAnalysisPrePass.beginForLoopUpdaters();
+  }
+
+  @override
   void handleForLoopParts(
     Token forKeyword,
     Token leftParen,
@@ -7230,6 +7260,9 @@ class BodyBuilderImpl extends StackListenerImpl
     Token rightSeparator,
     int updateExpressionCount,
   ) {
+    // This is matched by the call to [beginForLoopUpdaters] in
+    // [handleForLoopCondition].
+    flowAnalysisPrePass.endForLoopUpdaters();
     push(forKeyword);
     // TODO(jensj): Seems like leftParen and leftSeparator are just popped and
     // thrown away. If that's the case there's no reason to push them.

@@ -389,6 +389,7 @@ container
 containers
 containment
 contextually
+contiguously
 continuable
 continuations
 contra
@@ -675,6 +676,7 @@ examines
 exceeds
 exchange
 exchanging
+exclusions
 exe
 executables
 execute
@@ -1028,6 +1030,7 @@ issuecomment
 issuing
 iterables
 iterating
+iteration's
 iterations
 iterators
 ith

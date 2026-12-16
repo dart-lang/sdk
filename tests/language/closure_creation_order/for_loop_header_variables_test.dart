@@ -20,6 +20,7 @@
 // write, and `expectStaticType` confirms the type that flow analysis assigns to
 // the variable.
 
+import 'package:expect/async_helper.dart';
 import 'package:expect/expect.dart';
 import 'package:expect/static_type_helper.dart';
 
@@ -48,7 +49,7 @@ void closureInBody_writeInUpdater() {
       savedClosure = () {
         // The write `x = 'str'` acts on the next iteration's copy.
         Expect.equals(0, x);
-        x.expectStaticType<Exactly<Object>>();
+        x.expectStaticType<Exactly<int>>();
       };
     } else {
       // Second iteration.
@@ -72,7 +73,7 @@ void closureInBody_writeEarlierInBody() {
     if (x is int) {
       savedClosure = () {
         Expect.equals(0, x);
-        x.expectStaticType<Exactly<Object>>();
+        x.expectStaticType<Exactly<int>>();
       };
     }
   }
@@ -86,7 +87,7 @@ void closureInBody_writeInCondition() {
     if (x is int) {
       savedClosure = () {
         Expect.equals(0, x);
-        x.expectStaticType<Exactly<Object>>();
+        x.expectStaticType<Exactly<int>>();
       };
     }
   }
@@ -102,7 +103,7 @@ void closureInCondition_writeInUpdater() {
         save(() {
           // The write `x = 'str'` acts on the next iteration's copy.
           Expect.equals(0, x);
-          x.expectStaticType<Exactly<Object>>();
+          x.expectStaticType<Exactly<int>>();
         });
     x = 'str', i++
   ) {}
@@ -119,7 +120,7 @@ void closureInCondition_writeEarlierInCondition() {
           // The write `x = 'str'` only happens in the second iteration, on the
           // second iteration's copy.
           Expect.equals(0, x);
-          x.expectStaticType<Exactly<Object>>();
+          x.expectStaticType<Exactly<int>>();
         });
   ) {}
   runSavedClosure();
@@ -134,7 +135,7 @@ void closureInInitializer_writeInUpdater() {
           save(() {
             // The write `x = 'str'` acts on the second iteration's copy.
             Expect.equals(0, x);
-            x.expectStaticType<Exactly<Object>>();
+            x.expectStaticType<Exactly<int>>();
           }),
         );
     i < 1;
@@ -150,7 +151,7 @@ void closureInPatternForLoopBody_writeInUpdater() {
     if (x is int) {
       savedClosure = () {
         Expect.equals(0, x);
-        x.expectStaticType<Exactly<Object>>();
+        x.expectStaticType<Exactly<int>>();
       };
     } else {
       Expect.equals('str', x);
@@ -165,10 +166,32 @@ void closureInForElementBody_writeInUpdater() {
     for (Object x = 0; x is int; x = 'str')
       () {
         Expect.equals(0, x);
-        x.expectStaticType<Exactly<Object>>();
+        x.expectStaticType<Exactly<int>>();
       },
   ];
   closures.single();
+}
+
+Future<void> closureInBody_writeInUpdater_async() async {
+  // The same as `closureInBody_writeInUpdater`, but in an `async` function,
+  // with an `await` in the body, since the fresh copy for each iteration has
+  // to survive the function being suspended.
+  for (Object x = 0; ; x = 'str') {
+    await null;
+    if (x is int) {
+      // First iteration.
+      savedClosure = () {
+        // The write `x = 'str'` acts on the next iteration's copy.
+        Expect.equals(0, x);
+        x.expectStaticType<Exactly<int>>();
+      };
+    } else {
+      // Second iteration.
+      Expect.equals('str', x);
+      runSavedClosure();
+      break;
+    }
+  }
 }
 
 class Node {
@@ -177,12 +200,11 @@ class Node {
   Node(this.value, this.next);
 }
 
-// The linked list example from the feature specification. (Under the precise
-// rule, `n!` will be replaced by `n`.)
+// The linked list example from the feature specification.
 List<int Function()> getters(Node? head) {
   var result = <int Function()>[];
   for (Node? n = head; n != null; n = n.next) {
-    result.add(() => n!.value);
+    result.add(() => n.value);
   }
   return result;
 }
@@ -191,8 +213,8 @@ List<int Function()> gettersWithStaticTypeCheck(Node? head) {
   var result = <int Function()>[];
   for (Node? n = head; n != null; n = n.next) {
     result.add(() {
-      n.expectStaticType<Exactly<Node?>>();
-      return n!.value;
+      n.expectStaticType<Exactly<Node>>();
+      return n.value;
     });
   }
   return result;
@@ -211,7 +233,7 @@ void closureInUpdater_writeEarlierInUpdater() {
         x is int &&
         save(() {
           Expect.equals(0, x);
-          x.expectStaticType<Exactly<Object>>();
+          x.expectStaticType<Exactly<int>>();
         }),
     i++
   ) {}
@@ -465,4 +487,5 @@ main() {
   closureInNestedLoopInBody_writeInUpdaterOfNestedLoop();
   closureInUpdater_writeLaterInUpdater();
   closureInNestedForElementInCondition_writeInLaterIterationOfElement();
+  asyncTest(closureInBody_writeInUpdater_async);
 }

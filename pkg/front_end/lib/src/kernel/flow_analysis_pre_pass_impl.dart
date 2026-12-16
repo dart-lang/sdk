@@ -76,6 +76,12 @@ class FlowAnalysisPrePassImpl
   }
 
   @override
+  void beginForLoopUpdaters() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.beginForLoopUpdaters();
+  }
+
+  @override
   void beginNode() {
     _delegate.beginNode();
     _insideAsserts?.beginNode();
@@ -164,6 +170,12 @@ class FlowAnalysisPrePassImpl
   }
 
   @override
+  void endForLoopUpdaters() {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.endForLoopUpdaters();
+  }
+
+  @override
   void endNode(
     InternalNode node, {
     bool isClosureOrLateVariableInitializer = false,
@@ -247,6 +259,15 @@ class FlowAnalysisPrePassImpl
     } else {
       _outsideAsserts?.read(variable);
     }
+  }
+
+  @override
+  void recordForLoopHeaderVariables(
+    FlowAnalysisPrePassNodeInfo loopInfo,
+    Iterable<InternalVariable> variables,
+  ) {
+    // [writtenAfter] only uses the info stored in [_delegate].
+    _delegate.recordForLoopHeaderVariables(loopInfo, variables);
   }
 
   @override

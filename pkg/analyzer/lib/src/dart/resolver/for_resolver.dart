@@ -305,6 +305,7 @@ class ForResolver {
     visitBody();
 
     _typeAnalyzer.flowAnalysis.flow?.for_updaterBegin(
+      headerVariables: forParts.headerVariables,
       offset: forParts.rightSeparator.offset,
       updaterEndOffset: rightParenOffset,
     );

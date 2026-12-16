@@ -223,12 +223,17 @@ Expression flowSkip(ProtoExpression inner, {bool hasErrors = false}) {
 /// Creates a conventional `for` statement.  Optional boolean [forCollection]
 /// indicates that this `for` statement is actually a collection element, so
 /// `null` should be passed to [FlowAnalysis.for_bodyBegin].
+///
+/// If [preVisitUpdaterLast] is `true`, the pre-traversal visits [updater]
+/// after [body] (as the analyzer does), rather than before it (as the CFE
+/// does). Either way, flow analysis visits [updater] after [body].
 Statement for_(
   ProtoStatement? initializer,
   ProtoExpression? condition,
   ProtoExpression? updater,
   List<ProtoStatement> body, {
   bool forCollection = false,
+  bool preVisitUpdaterLast = false,
 }) {
   var location = computeLocation();
   return new For._(
@@ -237,6 +242,7 @@ Statement for_(
     updater?.asExpression(location: location),
     Block._(body, location: location),
     forCollection,
+    preVisitUpdaterLast: preVisitUpdaterLast,
     location: location,
   );
 }
@@ -1773,8 +1779,13 @@ class For extends Statement {
   final Expression? updater;
   final Statement body;
   final bool forCollection;
+
+  /// Whether the pre-traversal should visit [updater] after [body] (as the
+  /// analyzer does), rather than before it (as the CFE does).
+  final bool preVisitUpdaterLast;
   int? _syntheticConditionBeginOffset;
   int? _syntheticUpdaterBeginOffset;
+  int? _syntheticUpdaterEndOffset;
   int? _syntheticBodyBeginOffset;
 
   new _(
@@ -1783,8 +1794,16 @@ class For extends Statement {
     this.updater,
     this.body,
     this.forCollection, {
+    this.preVisitUpdaterLast = false,
     required super.location,
   });
+
+  /// The variables declared by [initializer].
+  List<Var> get _headerVariables => switch (initializer) {
+    VariableDeclaration(:var variable) => [variable],
+    PatternVariableDeclaration(:var _variables) => _variables,
+    _ => const [],
+  };
 
   @override
   void preVisitInternal(PreVisitor visitor) {
@@ -1792,11 +1811,24 @@ class For extends Statement {
     visitor._flowAnalysisPrePass.beginNode();
     _syntheticConditionBeginOffset = visitor.generateSyntheticOffset();
     condition?.preVisit(visitor);
-    _syntheticUpdaterBeginOffset = visitor.generateSyntheticOffset();
-    updater?.preVisit(visitor);
+    if (!preVisitUpdaterLast) {
+      _syntheticUpdaterBeginOffset = visitor.generateSyntheticOffset();
+      _preVisitUpdater(visitor);
+    }
     _syntheticBodyBeginOffset = visitor.generateSyntheticOffset();
     body.preVisit(visitor);
+    if (preVisitUpdaterLast) {
+      _syntheticUpdaterBeginOffset = visitor.generateSyntheticOffset();
+      _preVisitUpdater(visitor);
+      _syntheticUpdaterEndOffset = visitor.generateSyntheticOffset();
+    } else {
+      _syntheticUpdaterEndOffset = _syntheticBodyBeginOffset;
+    }
     visitor._flowAnalysisPrePass.endNode(this, isLoop: true);
+    visitor._flowAnalysisPrePass.recordForLoopHeaderVariables(
+      visitor._flowAnalysisPrePass.getInfoForNode(this),
+      _headerVariables,
+    );
   }
 
   @override
@@ -1843,8 +1875,9 @@ class For extends Statement {
     );
     h.typeAnalyzer._visitLoopBody(this, body);
     h.flow.for_updaterBegin(
+      headerVariables: _headerVariables,
       offset: _syntheticUpdaterBeginOffset!,
-      updaterEndOffset: _syntheticBodyBeginOffset!,
+      updaterEndOffset: _syntheticUpdaterEndOffset!,
     );
     if (updater != null) {
       h.typeAnalyzer.analyzeExpression(updater!, h.operations.unknownType);
@@ -1859,6 +1892,12 @@ class For extends Statement {
       location: location,
     );
     return const StatementTypeAnalysisResult();
+  }
+
+  void _preVisitUpdater(PreVisitor visitor) {
+    visitor._flowAnalysisPrePass.beginForLoopUpdaters();
+    updater?.preVisit(visitor);
+    visitor._flowAnalysisPrePass.endForLoopUpdaters();
   }
 }
 
@@ -4816,6 +4855,9 @@ class PatternVariableDeclaration extends Statement {
   int? _syntheticBeforePatternOffset;
   int? _syntheticBeforeInitializerOffset;
 
+  /// The variables declared by [pattern], set during pre-visit.
+  late final List<Var> _variables;
+
   new _(
     this.pattern,
     this.initializer, {
@@ -4829,7 +4871,7 @@ class PatternVariableDeclaration extends Statement {
     var variableBinder = _VariableBinder(visitor);
     variableBinder.casePatternStart();
     pattern.preVisit(visitor, variableBinder, isInAssignment: false);
-    variableBinder.casePatternFinish();
+    _variables = variableBinder.casePatternFinish().values.toList();
     variableBinder.finish();
     _syntheticBeforeInitializerOffset = visitor.generateSyntheticOffset();
     initializer.preVisit(visitor);

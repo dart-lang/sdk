@@ -313,12 +313,12 @@ forClosureAfterLoop(Object? x, bool b) {
 
 /*member: forLoopVariable:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
 forLoopVariable(bool b) {
-  // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-  // of `i`, and `i++` writes the copy for the next iteration, so the closure's
-  // copy is never written after the closure is created.
+  // Each iteration gets a fresh copy of `i`, and `i++` writes the copy for the
+  // next iteration, so the closure's copy is never written after the closure
+  // is created.
   /*read={b, i}, readCaptured={i}, assigned={i}*/
   for (var i = 0; b; i++) {
-    /*read={i}, writtenAfter={i}*/
+    /*read={i}*/
     () => i;
   }
 }
@@ -328,20 +328,137 @@ forLoopVariableWriteBeforeClosure(bool b) {
   /*read={b, i}, readCaptured={i}, assigned={i}*/
   for (Object? i = 0; b;) {
     i = null;
-    // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-    // of `i`, so the write can't happen after the closure is created.
+    // Each iteration gets a fresh copy of `i`, so the write can't happen after
+    // the closure is created.
+    /*read={i}*/
+    () => i;
+  }
+}
+
+/*member: forLoopVariableWriteAfterClosure:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableWriteAfterClosure(bool b) {
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (Object? i = 0; b;) {
     /*read={i}, writtenAfter={i}*/
     () => i;
+    i = null;
   }
 }
 
 /*member: forLoopVariableClosureInInitializer:declared={b, i, j}, read={b, i}, readCaptured={i}, assigned={i}*/
 forLoopVariableClosureInInitializer(bool b) {
-  // TODO(paulberry): this is conservative. The closure captures the copy of
-  // `i` for the first iteration, and `i++` writes the copy for the next
-  // iteration.
+  // The closure captures the copy of `i` for the first iteration, and `i++`
+  // writes the copy for the next iteration.
   /*read={b, i}, assigned={i}*/
-  for (int i = 0, j = intFn(/*read={i}, writtenAfter={i}*/ () => i); b; i++) {}
+  for (int i = 0, j = intFn(/*read={i}*/ () => i); b; i++) {}
+}
+
+/*member: forLoopVariableClosureInInitializerWriteInBody:declared={b, i, j}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInInitializerWriteInBody(bool b) {
+  // The body writes the copy of `i` for the first iteration.
+  /*read={b}, assigned={i}*/
+  for (int i = 0, j = intFn(/*read={i}, writtenAfter={i}*/ () => i); b;) {
+    i = 1;
+  }
+}
+
+/*member: forLoopVariableClosureInCondition:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInCondition(bool b) {
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (
+    int i = 0;
+    b /*read={i}, readCaptured={i}*/ && boolFn(/*read={i}*/ () => i);
+    i++
+  ) {}
+}
+
+/*member: forLoopVariableClosureInUpdaterWriteInBody:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInUpdaterWriteInBody(bool b) {
+  // The closure captures the copy of `i` for the next iteration, which the
+  // body writes.
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (int i = 0; b; intFn(/*read={i}, writtenAfter={i}*/ () => i)) {
+    i++;
+  }
+}
+
+/*member: forLoopVariableClosureInUpdaterWriteInCondition:declared={i}, read={i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInUpdaterWriteInCondition() {
+  /*read={i}, readCaptured={i}, assigned={i}*/
+  for (int i = 0; i++ > 0; intFn(/*read={i}, writtenAfter={i}*/ () => i)) {}
+}
+
+/*member: forLoopVariableClosureInUpdaterWriteEarlierInUpdater:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInUpdaterWriteEarlierInUpdater(bool b) {
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (int i = 0; b; i++, intFn(/*read={i}*/ () => i)) {}
+}
+
+/*member: forLoopVariableClosureInUpdaterWriteLaterInUpdater:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableClosureInUpdaterWriteLaterInUpdater(bool b) {
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (int i = 0; b; intFn(/*read={i}, writtenAfter={i}*/ () => i), i++) {}
+}
+
+/*member: forLoopVariableNestedLoopInBody:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forLoopVariableNestedLoopInBody(bool b) {
+  // The nested loop can execute the write again after the closure is created.
+  /*read={b, i}, readCaptured={i}, assigned={i}*/
+  for (int i = 0; b; i++) {
+    /*read={b, i}, readCaptured={i}, assigned={i}*/
+    while (b) {
+      i++;
+      /*read={i}, writtenAfter={i}*/
+      () => i;
+    }
+  }
+}
+
+/*member: forLoopVariableCollectionForInCondition:declared={b, i}, read={b, i, j}, readCaptured={i}, assigned={i, j}*/
+forLoopVariableCollectionForInCondition(bool b) {
+  // The collection `for` element in the condition is a nested loop, which can
+  // execute the write again after the closure is created.
+  /*declared={j}, read={b, i}, readCaptured={i}, assigned={i}*/
+  for (
+    int i = 0;
+    [
+      /*read={b, i, j}, readCaptured={i}, assigned={i, j}*/
+      for (var j = 0; b; j++) (i++, /*read={i}, writtenAfter={i}*/ () => i),
+    ].isEmpty;
+  ) {}
+}
+
+/*member: forLoopVariablePattern:declared={b, i, j}, read={b, i, j}, readCaptured={i, j}, assigned={i, j}*/
+forLoopVariablePattern(bool b) {
+  /*read={b, i, j}, readCaptured={i, j}, assigned={i, j}*/
+  for (var (i, j) = (0, 0); b; i++, j++) {
+    /*read={i, j}*/
+    () => (i, j);
+  }
+}
+
+/*member: forElementLoopVariable:declared={b, i}, read={b, i}, readCaptured={i}, assigned={i}*/
+forElementLoopVariable(bool b) {
+  [
+    /*read={b, i}, readCaptured={i}, assigned={i}*/
+    for (var i = 0; b; i++) /*read={i}*/ () => i,
+  ];
+}
+
+/*member: forElementLoopVariableClosureInUpdater:declared={i}, read={i}, readCaptured={i}, assigned={i}*/
+forElementLoopVariableClosureInUpdater() {
+  [
+    /*read={i}, readCaptured={i}, assigned={i}*/
+    for (var i = 0; i++ > 0; intFn(/*read={i}, writtenAfter={i}*/ () => i)) 0,
+  ];
+}
+
+/*member: forElementPatternLoopVariable:declared={b, i, j}, read={b, i, j}, readCaptured={i, j}, assigned={i, j}*/
+forElementPatternLoopVariable(bool b) {
+  [
+    /*read={b, i, j}, readCaptured={i, j}, assigned={i, j}*/
+    for (var (i, j) = (0, 0); b; i++, j++) /*read={i, j}*/ () => (i, j),
+  ];
 }
 
 // Other loops.

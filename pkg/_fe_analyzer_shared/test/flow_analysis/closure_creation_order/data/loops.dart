@@ -154,12 +154,13 @@ void variableDeclaredInLoop_writeAfter() {
 }
 
 void forLoopVariable_writeInUpdater() {
-  // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-  // of `x`, and the updater writes the copy for the next iteration, so the
-  // closure's copy is never written after the closure is created.
+  // Each iteration gets a fresh copy of `x`, and the updater writes the copy
+  // for the next iteration, so the closure's copy is never written after the
+  // closure is created.
   for (Object x = 0; ; x = 'a') {
     if (x is int) {
       () {
+        /*int*/
         x;
       };
     }
@@ -167,16 +168,78 @@ void forLoopVariable_writeInUpdater() {
 }
 
 void forLoopVariable_writeInCondition() {
-  // TODO(paulberry): this is conservative. Each iteration gets a fresh copy
-  // of `x`, and the condition is evaluated before the body, so the closure's
-  // copy is never written after the closure is created.
+  // Each iteration gets a fresh copy of `x`, and the condition is evaluated
+  // before the body, so the closure's copy is never written after the closure
+  // is created.
   for (Object x = 0; (x = 'a') == '';) {
+    if (x is int) {
+      () {
+        /*int*/
+        x;
+      };
+    }
+  }
+}
+
+void forLoopVariable_writeInBodyAfterClosure() {
+  for (Object x = 0; ;) {
     if (x is int) {
       () {
         x;
       };
     }
+    x = 'a';
   }
+}
+
+void forLoopVariable_closureInUpdater_writeInBody() {
+  // The closure captures the copy of `x` for the next iteration, which the
+  // body writes.
+  for (Object x = 0; ; x is int ? () => x : null) {
+    x = 'a';
+  }
+}
+
+void forLoopVariable_closureInUpdater_writeEarlierInUpdater() {
+  for (Object x = 0; ; x = 0, x is int ? () => /*int*/ x : null) {}
+}
+
+void forLoopVariable_nestedLoopInBody() {
+  // The nested loop can execute the write again after the closure is created.
+  for (Object x = 0; ; x = 'a') {
+    while (true) {
+      x = 'a';
+      if (x is int) {
+        () {
+          x;
+        };
+      }
+    }
+  }
+}
+
+void forLoopVariable_pattern() {
+  for (var (Object x, Object y) = (0, 0); ; x = 'a', y = 'b') {
+    if (x is int && y is int) {
+      () {
+        /*int*/
+        x;
+        /*int*/
+        y;
+      };
+    }
+  }
+}
+
+void forLoopVariable_element() {
+  [
+    for (Object x = 0; ; x = 'a')
+      if (x is int)
+        () {
+          /*int*/
+          x;
+        },
+  ];
 }
 
 void forInLoopVariable_writeBefore(List<Object> list) {

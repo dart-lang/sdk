@@ -30,19 +30,28 @@ const bool forceFlowAnalysisPrePassCheck = const bool.fromEnvironment(
 /// visits the code); it never consults the data recorded by the pre-traversal.
 ///
 /// The rule implemented by this class is as follows. For each closure `C`, the
-/// checker collects a variable `v` as written after `C` if either:
+/// checker collects a variable `v` as written after `C` if any of the
+/// following holds:
 ///
 /// - A write to `v` is visited after the visit of `C` ends (which is the point
 ///   at which `C` is created), unless collection for `C` is paused. Collection
 ///   for `C` is paused from the end of each arm of an exclusive group that
 ///   contains `C` (see [armBegin]) to the end of that group (see [groupEnd]),
 ///   since code in a later arm of the group can't execute if the arm
-///   containing `C` executed.
+///   containing `C` executed. Also, if `v` is declared in `D` of a loop of the
+///   form `for (D; E; U) S`, writes in `U` aren't collected unless `C` is in
+///   `U` (see [forUpdatersBegin]).
 ///
 /// - A write to `v` is visited anywhere in a loop that contains `C` (see
 ///   [potentialLoopBegin]), and `v` isn't declared inside that loop, since the
 ///   loop can execute its contents again after `C` is created. (Variables
-///   declared inside the loop are fresh in each iteration.)
+///   declared inside the loop are fresh in each iteration.) This doesn't
+///   apply if the loop has the form `for (D; E; U) S` and `v` is declared in
+///   `D`, since each iteration has a fresh copy of `v` too.
+///
+/// - `C` is in `U` of a loop of the form `for (D; E; U) S`, `v` is declared in
+///   `D`, and a write to `v` is visited in `E` or `S`, since `C` captures the
+///   copy of `v` for the next iteration, which `E` and `S` operate on.
 ///
 /// Variables written inside any closure are excluded from this comparison.
 /// Such variables are "write captured", so flow analysis never promotes them
@@ -100,6 +109,10 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
 
   /// The arms of exclusive groups currently being visited, innermost last.
   final List<_Arm> _arms = [];
+
+  /// The number of potential loops in [_potentialLoops] whose updaters are
+  /// being visited (see [forUpdatersBegin]).
+  int _loopsInUpdaters = 0;
 
   /// The sets of variables collected for the code as a whole (see
   /// [checkNodes]).
@@ -322,6 +335,39 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
     _openNodes.lastOrNull?.declared.add(variable);
   }
 
+  /// Records that flow analysis is about to visit the updaters `U` of a loop
+  /// of the form `for (D; E; U) S`, which must be the innermost potential
+  /// loop (see [potentialLoopBegin]), after visiting `E` and `S`.
+  /// [headerVariables] are the variables declared in `D`.
+  ///
+  /// The language specification gives each iteration of such a loop a fresh
+  /// copy of each variable declared in `D`, and creates the copy for the next
+  /// iteration just before executing `U`. So:
+  ///
+  /// - A write to a header variable in `U` isn't collected for closures
+  ///   created before `U` (in `D`, `E`, or `S`, or before the loop), since
+  ///   they capture a different copy.
+  ///
+  /// - When the loop ends, writes to header variables in the loop aren't
+  ///   collected for the closures in the loop just because they're in the
+  ///   loop (see [potentialLoopEnd]), except that writes in `E` or `S` are
+  ///   collected for the closures created in `U`, since those closures
+  ///   capture the copy that `E` and `S` operate on in the next iteration.
+  ///   (Writes in `U` that are visited after a closure in `U` are collected
+  ///   in the usual way.)
+  void forUpdatersBegin(Iterable<PromotionKey> headerVariables) {
+    _PotentialLoop loop = _potentialLoops.last;
+    assert(loop.headerVariables == null, 'forUpdatersBegin called twice');
+    Set<PromotionKey> headerVariableSet = headerVariables.toSet();
+    loop.headerVariables = headerVariableSet;
+    loop.firstUpdaterClosureIndex = _closures.length;
+    loop.headerVariablesWrittenBeforeUpdaters = {
+      for (PromotionKey variable in headerVariableSet)
+        if (loop.writes[variable] case int offset) variable: offset,
+    };
+    _loopsInUpdaters++;
+  }
+
   /// Records that flow analysis has begun visiting an exclusive group (see
   /// [armBegin]).
   void groupBegin() {
@@ -388,16 +434,30 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
   /// loop.
   ///
   /// If it's actually a loop (see [potentialLoopBegin]), every variable
-  /// written in the loop (except those declared inside it) is collected as
-  /// written after every closure created in the loop.
+  /// written in the loop (except those declared inside it, or in the header
+  /// of a `for` loop; see [forUpdatersBegin]) is collected as written after
+  /// every closure created in the loop.
   void potentialLoopEnd() {
     _PotentialLoop loop = _potentialLoops.removeLast();
+    Set<PromotionKey>? headerVariables = loop.headerVariables;
+    if (headerVariables != null) _loopsInUpdaters--;
     if (loop.isLoop) {
       for (int i = loop.firstClosureIndex; i < _closures.length; i++) {
         _Closure<Info> closure = _closures[i];
         for (var MapEntry(key: variable, value: offset)
             in loop.writes.entries) {
-          if (!loop.declared.contains(variable)) {
+          if (!loop.declared.contains(variable) &&
+              !(headerVariables?.contains(variable) ?? false)) {
+            closure.writtenAfter.putIfAbsent(variable, () => offset);
+          }
+        }
+        if (headerVariables != null && i >= loop.firstUpdaterClosureIndex) {
+          // The closure is in the updaters, so it captures the copies of the
+          // header variables for the next iteration, which are written by
+          // any writes to them in the condition or body (see
+          // [forUpdatersBegin]).
+          for (var MapEntry(key: variable, value: offset)
+              in loop.headerVariablesWrittenBeforeUpdaters.entries) {
             closure.writtenAfter.putIfAbsent(variable, () => offset);
           }
         }
@@ -441,7 +501,21 @@ class FlowAnalysisPrePassChecker<Info extends Object> {
     // Only the innermost potential loop needs to record the write, since
     // [potentialLoopEnd] passes each loop's writes along to the enclosing loop.
     _potentialLoops.lastOrNull?.writes.putIfAbsent(variable, () => offset);
-    for (_Closure<Info> closure in _closures) {
+    // If the variable is declared in the header of a `for` loop whose updaters
+    // are being visited, closures created before the updaters capture a
+    // different copy of it (see [forUpdatersBegin]).
+    int firstClosureIndex = 0;
+    if (_loopsInUpdaters > 0) {
+      for (int i = _potentialLoops.length - 1; i >= 0; i--) {
+        _PotentialLoop loop = _potentialLoops[i];
+        if (loop.headerVariables?.contains(variable) ?? false) {
+          firstClosureIndex = loop.firstUpdaterClosureIndex;
+          break;
+        }
+      }
+    }
+    for (int i = firstClosureIndex; i < _closures.length; i++) {
+      _Closure<Info> closure = _closures[i];
       if (closure.pauseCount == 0) {
         closure.writtenAfter.putIfAbsent(variable, () => offset);
       }
@@ -742,6 +816,21 @@ class _PotentialLoop {
   /// Whether this potential loop is known to actually be a loop (see
   /// [FlowAnalysisPrePassChecker.potentialLoopBegin]).
   bool isLoop;
+
+  /// If this is a loop of the form `for (D; E; U) S`, and its updaters `U`
+  /// are being visited (see [FlowAnalysisPrePassChecker.forUpdatersBegin]),
+  /// the variables declared in `D`. Otherwise `null`.
+  Set<PromotionKey>? headerVariables;
+
+  /// If [headerVariables] is non-null, the index into
+  /// [FlowAnalysisPrePassChecker._closures] of the first closure that might
+  /// have been created inside `U`.
+  int firstUpdaterClosureIndex = 0;
+
+  /// If [headerVariables] is non-null, the variables in [headerVariables]
+  /// that were written in `E` or `S`, each mapped to the offset of the first
+  /// such write.
+  Map<PromotionKey, int> headerVariablesWrittenBeforeUpdaters = const {};
 
   new({required this.firstClosureIndex, required this.isLoop});
 }

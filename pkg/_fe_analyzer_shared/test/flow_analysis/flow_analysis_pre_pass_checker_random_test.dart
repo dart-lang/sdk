@@ -16,10 +16,17 @@
 // The trees model the constructs that both classes understand: nodes (plain
 // nodes and loops), switch statements (whose cases are the arms of an
 // exclusive group, inside a potential loop that turns out to be a loop if
-// any case is labeled), closures, exclusive groups (with arms, and code
-// outside the arms), and variable declarations, reads, and writes. Variables
-// are only read and written where they're in scope, and each is declared
-// once, as in valid code.
+// any case is labeled), `for` loops of the form `for (D; E; U) S` (whose
+// header variables, declared in `D`, get special treatment), closures,
+// exclusive groups (with arms, and code outside the arms), and variable
+// declarations, reads, and writes. Variables are only read and written where
+// they're in scope, and each is declared once, as in valid code.
+//
+// The events are sent to the checker in the order in which flow analysis
+// visits the code, which for a `for` loop is `D`, `E`, `S`, `U`. The pre-pass
+// allows the updaters `U` to be visited before `S` (as the CFE does), so for
+// each `for` loop, the events are sent to the pre-pass in one of the two
+// orders, chosen at random.
 //
 // Pre-pass features that have no direct checker equivalent aren't modeled
 // (e.g. `recordImplicitLoopWrite`, which flow analysis accounts for when it
@@ -170,6 +177,43 @@ main() {
       );
     });
 
+    test('for loops', () {
+      expect(count((item) => item is _ForLoopItem), greaterThan(0));
+    });
+
+    test('for loops whose updaters the pre-pass visits first', () {
+      expect(
+        count((item) => item is _ForLoopItem && item.updatersFirst),
+        greaterThan(0),
+      );
+    });
+
+    test('for loops with closures in the updaters', () {
+      expect(
+        count(
+          (item) =>
+              item is _ForLoopItem &&
+              item.updaters.allItems.any((inner) => inner is _ClosureItem),
+        ),
+        greaterThan(0),
+      );
+    });
+
+    test('for loops whose header variables are written', () {
+      expect(
+        count(
+          (item) =>
+              item is _ForLoopItem &&
+              item.children.any(
+                (inner) =>
+                    inner is _WriteItem &&
+                    item.headerVariables.contains(inner.variable),
+              ),
+        ),
+        greaterThan(0),
+      );
+    });
+
     test('non-trivial writtenAfter sets', () {
       // Variables written inside a closure are excluded from the `writtenAfter`
       // comparison (see `FlowAnalysisPrePassChecker.check`), so make sure that
@@ -260,6 +304,73 @@ class _DeclareItem extends _Item {
   List<String> toLines() => ['var $variable;'];
 }
 
+/// A loop of the form `for (D; E; U) S`.
+class _ForLoopItem extends _Item {
+  final int id;
+
+  /// The items in `D`, which are visited before the loop node begins. The
+  /// variables declared directly in `D` are the loop's header variables.
+  final List<_Item> header;
+
+  /// The condition `E`.
+  final _Block condition;
+
+  /// The body `S`.
+  final _Block body;
+
+  /// The updaters `U`.
+  final _Block updaters;
+
+  /// Whether the events for the updaters are sent to the pre-pass before
+  /// those for the body (as the CFE does), rather than after (as flow
+  /// analysis visits them).
+  final bool updatersFirst;
+
+  new(
+    this.id,
+    this.header,
+    this.condition,
+    this.body,
+    this.updaters, {
+    required this.updatersFirst,
+  });
+
+  @override
+  Iterable<_Item> get children sync* {
+    for (_Item item in header) {
+      yield item;
+      yield* item.children;
+    }
+    yield* condition.allItems;
+    yield* body.allItems;
+    yield* updaters.allItems;
+  }
+
+  /// The variables declared directly in `D`.
+  List<String> get headerVariables => [
+    for (_Item item in header)
+      if (item is _DeclareItem) item.variable,
+  ];
+
+  @override
+  List<String> toLines() => [
+    'for $id${updatersFirst ? ' (pre-pass visits U before S)' : ''} {',
+    '  D:',
+    for (_Item item in header)
+      for (String line in item.toLines()) '    $line',
+    '  E:',
+    for (String line in condition.indentedLines()) '  $line',
+    '  S:',
+    for (String line in body.indentedLines()) '  $line',
+    '  U:',
+    for (String line in updaters.indentedLines()) '  $line',
+    '}',
+  ];
+
+  @override
+  String toString() => 'for $id';
+}
+
 /// Generates random trees.
 class _Generator {
   final Random _random;
@@ -319,6 +430,36 @@ class _Generator {
     return new _ClosureItem(id, new _Block(items));
   }
 
+  _ForLoopItem _forLoop({required int depth}) {
+    int id = _nextNodeId++;
+    // The header variables are in scope in the whole loop.
+    _scopes.add([]);
+    List<_Item> header = [];
+    int numHeaderVariables = 1 + _random.nextInt(2);
+    for (int i = 0; i < numHeaderVariables; i++) {
+      _size++;
+      String variable = 'v${_nextVariable++}';
+      _scopes.last.add(variable);
+      header.add(new _DeclareItem(variable));
+    }
+    if (_random.nextInt(3) == 0 && _size < _maxSize) {
+      // Something else in `D` (e.g. a closure in an initializer).
+      header.add(_item(depth: depth + 1));
+    }
+    _Block condition = _block(depth: depth + 1);
+    _Block body = _block(depth: depth + 1);
+    _Block updaters = _block(depth: depth + 1);
+    _scopes.removeLast();
+    return new _ForLoopItem(
+      id,
+      header,
+      condition,
+      body,
+      updaters,
+      updatersFirst: _random.nextBool(),
+    );
+  }
+
   _GroupItem _group({required int depth}) {
     // Variables declared in code outside the arms (e.g. the pattern of an
     // if-case statement) are in scope in the rest of the group, but not after
@@ -344,9 +485,9 @@ class _Generator {
     // Compound items are only allowed up to a limited depth.
     bool allowCompound = depth < 5;
     // A declaration is generated if no variables are in scope; otherwise, one
-    // in 11 items (or one in 6, if compound items aren't allowed) is a
+    // in 12 items (or one in 6, if compound items aren't allowed) is a
     // declaration.
-    int choice = _random.nextInt(allowCompound ? 11 : 6);
+    int choice = _random.nextInt(allowCompound ? 12 : 6);
     if (!_hasVariables || choice == 0) {
       String variable = 'v${_nextVariable++}';
       _scopes.last.add(variable);
@@ -367,6 +508,8 @@ class _Generator {
         return _closure(depth: depth);
       case 9:
         return _switch(depth: depth);
+      case 10:
+        return _forLoop(depth: depth);
       default:
         return _group(depth: depth);
     }
@@ -496,14 +639,27 @@ class _ReadItem extends _Item {
   List<String> toLines() => ['read $variable;'];
 }
 
-/// Sends the events for a tree to a [FlowAnalysisPrePass] and a
-/// [FlowAnalysisPrePassChecker], the way their clients would.
+/// Sends the events for a tree to either a [FlowAnalysisPrePass] or a
+/// [FlowAnalysisPrePassChecker] (whichever is non-null), the way their clients
+/// would.
+///
+/// The two are sent their events in separate passes, since the order of the
+/// events for a `for` loop can differ (see [_ForLoopItem.updatersFirst]).
 class _Replayer {
-  final FlowAnalysisPrePass<_Item, String> prePass;
+  final FlowAnalysisPrePass<_Item, String>? prePass;
 
-  final FlowAnalysisPrePassChecker<_Item> checker;
+  final FlowAnalysisPrePassChecker<_Item>? checker;
 
-  new(this.prePass, this.checker);
+  /// Assigns the keys that identify variables to the checker. This must be
+  /// the pre-pass's key store, so that the two use the same keys.
+  final PromotionKeyStore<String> keys;
+
+  new checker(FlowAnalysisPrePassChecker<_Item> this.checker, this.keys)
+    : prePass = null;
+
+  new prePass(FlowAnalysisPrePass<_Item, String> this.prePass)
+    : checker = null,
+      keys = prePass.promotionKeyStore;
 
   void block(_Block block) {
     for (_Item item in block.items) {
@@ -514,65 +670,108 @@ class _Replayer {
   void item(_Item item) {
     switch (item) {
       case _DeclareItem(:String variable):
-        prePass.declare(variable);
-        checker.declare(prePass.promotionKeyStore.keyForVariable(variable));
+        prePass?.declare(variable);
+        checker?.declare(keys.keyForVariable(variable));
       case _ReadItem(:String variable):
-        prePass.read(variable);
-        checker.read(prePass.promotionKeyStore.keyForVariable(variable));
+        prePass?.read(variable);
+        checker?.read(keys.keyForVariable(variable));
       case _WriteItem(:String variable):
-        prePass.write(variable);
-        checker.write(prePass.promotionKeyStore.keyForVariable(variable));
+        prePass?.write(variable);
+        checker?.write(keys.keyForVariable(variable));
       case _NodeItem(:_Block body, :_NodeKind kind):
-        prePass.beginNode();
-        checker.nodeBegin();
-        if (kind == _NodeKind.loop) checker.potentialLoopBegin(isLoop: true);
+        prePass?.beginNode();
+        checker?.nodeBegin();
+        if (kind == _NodeKind.loop) checker?.potentialLoopBegin(isLoop: true);
         block(body);
-        if (kind == _NodeKind.loop) checker.potentialLoopEnd();
-        checker.nodeEnd(item, description: item);
-        prePass.endNode(item, isLoop: kind == _NodeKind.loop);
+        if (kind == _NodeKind.loop) checker?.potentialLoopEnd();
+        checker?.nodeEnd(item, description: item);
+        prePass?.endNode(item, isLoop: kind == _NodeKind.loop);
       case _SwitchItem(:List<_SwitchCase> cases):
-        prePass.beginNode();
-        checker.nodeBegin();
-        prePass.beginExclusiveGroup();
+        prePass?.beginNode();
+        checker?.nodeBegin();
+        prePass?.beginExclusiveGroup();
         // Flow analysis begins the potential loop inside the group, and ends
         // it before the group (see `FlowAnalysis.switch_scrutineeEnd` and
         // `FlowAnalysis.switch_end`). Whether it's a loop is only known when
         // a labeled case is reached (see
         // `FlowAnalysis.switch_endAlternatives`).
-        checker.groupBegin();
-        checker.potentialLoopBegin(isLoop: false);
+        checker?.groupBegin();
+        checker?.potentialLoopBegin(isLoop: false);
         for (_SwitchCase case_ in cases) {
           for (_Item headItem in case_.head) {
             this.item(headItem);
           }
-          if (case_.isLabeled) checker.markLoop();
+          if (case_.isLabeled) checker?.markLoop();
           this.item(case_.arm);
         }
-        checker.potentialLoopEnd();
-        checker.groupEnd();
-        prePass.endExclusiveGroup();
-        checker.nodeEnd(item, description: item);
-        prePass.endNode(item, isLoop: item.isLoop);
+        checker?.potentialLoopEnd();
+        checker?.groupEnd();
+        prePass?.endExclusiveGroup();
+        checker?.nodeEnd(item, description: item);
+        prePass?.endNode(item, isLoop: item.isLoop);
+      case _ForLoopItem(
+        :List<_Item> header,
+        :_Block condition,
+        :_Block body,
+        :_Block updaters,
+        :bool updatersFirst,
+      ):
+        for (_Item headerItem in header) {
+          this.item(headerItem);
+        }
+        if (prePass case var prePass?) {
+          prePass.beginNode();
+          block(condition);
+          void visitUpdaters() {
+            prePass.beginForLoopUpdaters();
+            block(updaters);
+            prePass.endForLoopUpdaters();
+          }
+
+          if (updatersFirst) visitUpdaters();
+          block(body);
+          if (!updatersFirst) visitUpdaters();
+          prePass.endNode(item, isLoop: true);
+          prePass.recordForLoopHeaderVariables(
+            prePass.getInfoForNode(item),
+            item.headerVariables,
+          );
+        }
+        if (checker case var checker?) {
+          // Flow analysis visits the condition, then the body, then the
+          // updaters.
+          checker.potentialLoopBegin(isLoop: true);
+          checker.nodeBegin();
+          block(condition);
+          block(body);
+          checker.forUpdatersBegin([
+            for (String variable in item.headerVariables)
+              keys.keyForVariable(variable),
+          ]);
+          block(updaters);
+          checker.nodeEnd(item, description: item);
+          checker.potentialLoopEnd();
+        }
       case _ClosureItem(:_Block body):
-        prePass.beginNode();
-        checker.closureBegin(item, description: item);
+        prePass?.beginNode();
+        checker?.closureBegin(item, description: item);
         block(body);
-        checker.closureEnd();
-        prePass.endNode(item, isClosureOrLateVariableInitializer: true);
+        checker?.closureEnd();
+        prePass?.endNode(item, isClosureOrLateVariableInitializer: true);
       case _GroupItem(:List<_Item> parts):
-        prePass.beginExclusiveGroup();
-        checker.groupBegin();
+        prePass?.beginExclusiveGroup();
+        checker?.groupBegin();
         for (_Item part in parts) {
           this.item(part);
         }
-        checker.groupEnd();
-        prePass.endExclusiveGroup();
+        checker?.groupEnd();
+        prePass?.endExclusiveGroup();
       case _ArmItem(:_Block body):
-        prePass.beginArm();
-        checker.armBegin();
+        prePass?.beginArm();
+        checker?.armBegin();
         block(body);
-        checker.armEnd();
-        prePass.endArm();
+        checker?.armEnd();
+        prePass?.endArm();
     }
   }
 }
@@ -603,8 +802,9 @@ class _Run {
     // that the seed and the tree can be reported along with them.
     try {
       _Block tree = _tree = new _Generator(new Random(seed)).generate();
-      new _Replayer(prePass, checker).block(tree);
+      new _Replayer.prePass(prePass).block(tree);
       prePass.finish();
+      new _Replayer.checker(checker, prePass.promotionKeyStore).block(tree);
     } catch (e, stackTrace) {
       error = e;
       this.stackTrace = stackTrace;

@@ -1507,6 +1507,367 @@ main() {
         expect(writtenAfter(node), isEmpty);
       });
     });
+
+    group('for loop header variables:', () {
+      late _Variable h;
+      late _Node loopNode;
+
+      setUp(() {
+        h = _Variable('h');
+        loopNode = _Node();
+      });
+
+      /// Mimics the pre-traversal of `for (var h = D; E; U) S`, where the
+      /// callbacks visit `D`, `E`, `U`, and `S`.
+      ///
+      /// The updaters are visited before the body (as the CFE does) unless
+      /// [updatersLast] is `true`, in which case they're visited after it (as
+      /// the analyzer does).
+      void forLoop({
+        required bool updatersLast,
+        void Function()? initializer,
+        void Function()? condition,
+        void Function()? updaters,
+        void Function()? body,
+      }) {
+        flowAnalysisPrePass.declare(h);
+        initializer?.call();
+        flowAnalysisPrePass.beginNode();
+        condition?.call();
+        void visitUpdaters() {
+          flowAnalysisPrePass.beginForLoopUpdaters();
+          updaters?.call();
+          flowAnalysisPrePass.endForLoopUpdaters();
+        }
+
+        if (!updatersLast) visitUpdaters();
+        body?.call();
+        if (updatersLast) visitUpdaters();
+        flowAnalysisPrePass.endNode(loopNode, isLoop: true);
+        flowAnalysisPrePass.recordForLoopHeaderVariables(
+          flowAnalysisPrePass.getInfoForNode(loopNode),
+          [h],
+        );
+      }
+
+      void writeH() => flowAnalysisPrePass.write(h);
+
+      for (var updatersLast in [false, true]) {
+        group(
+          updatersLast ? 'updaters visited last:' : 'updaters visited first:',
+          () {
+            test('closure in initializer, write in condition', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                initializer: () => node = closure(),
+                condition: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in initializer, write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                initializer: () => node = closure(),
+                body: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in initializer, write in updaters', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                initializer: () => node = closure(),
+                updaters: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in condition, earlier write in condition', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: () {
+                  writeH();
+                  node = closure();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in condition, later write in condition', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: () {
+                  node = closure();
+                  writeH();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in condition, write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: () => node = closure(),
+                body: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in condition, write in updaters', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: () => node = closure(),
+                updaters: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in body, write in condition', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: writeH,
+                body: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in body, earlier write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                body: () {
+                  writeH();
+                  node = closure();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in body, later write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                body: () {
+                  node = closure();
+                  writeH();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in body, write in updaters', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: writeH,
+                body: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in updaters, write in initializer', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                initializer: writeH,
+                updaters: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in updaters, write in condition', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: writeH,
+                updaters: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in updaters, write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () => node = closure(),
+                body: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in updaters, earlier write in updaters', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () {
+                  writeH();
+                  node = closure();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in updaters, later write in updaters', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () {
+                  node = closure();
+                  writeH();
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure after the loop, write in updaters', () {
+              forLoop(updatersLast: updatersLast, updaters: writeH);
+              var node = closure();
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('other variables are unaffected', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                condition: () => flowAnalysisPrePass.write(v),
+                updaters: () => flowAnalysisPrePass.write(v),
+                body: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {v});
+            });
+
+            test('closure and earlier write in a nested loop in the body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                body: () {
+                  flowAnalysisPrePass.beginNode();
+                  writeH();
+                  node = closure();
+                  flowAnalysisPrePass.endNode(_Node(), isLoop: true);
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in a nested loop in the updaters, write in body', () {
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () {
+                  flowAnalysisPrePass.beginNode();
+                  node = closure();
+                  flowAnalysisPrePass.endNode(_Node(), isLoop: true);
+                },
+                body: writeH,
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {h});
+            });
+
+            test('closure in updaters, write to a body variable', () {
+              // The variable is declared in the body. The body executes before
+              // the updaters in each iteration, and has a fresh copy of the
+              // variable each time, so the write isn't after the closure (even
+              // though the CFE visits it after).
+              var w = _Variable('w');
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () => node = closure(),
+                body: () {
+                  flowAnalysisPrePass.declare(w);
+                  flowAnalysisPrePass.write(w);
+                },
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('closure in body, write to an updater variable', () {
+              // The variable is declared in the updaters. The updaters execute
+              // after the body in each iteration, so the write is after the
+              // closure (even though the CFE visits it before).
+              var w = _Variable('w');
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () {
+                  flowAnalysisPrePass.declare(w);
+                  flowAnalysisPrePass.write(w);
+                },
+                body: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), {w});
+            });
+
+            test('closure in body, nested header write in updaters', () {
+              // The write is in the updaters of a loop nested in the updaters,
+              // to that loop's header variable, so it operates on a copy of the
+              // variable that didn't exist when the closure was created.
+              var h2 = _Variable('h2');
+              var nestedLoop = _Node();
+              late _Node node;
+              forLoop(
+                updatersLast: updatersLast,
+                updaters: () {
+                  flowAnalysisPrePass.declare(h2);
+                  flowAnalysisPrePass.beginNode();
+                  flowAnalysisPrePass.beginForLoopUpdaters();
+                  flowAnalysisPrePass.write(h2);
+                  flowAnalysisPrePass.endForLoopUpdaters();
+                  flowAnalysisPrePass.endNode(nestedLoop, isLoop: true);
+                  flowAnalysisPrePass.recordForLoopHeaderVariables(
+                    flowAnalysisPrePass.getInfoForNode(nestedLoop),
+                    [h2],
+                  );
+                },
+                body: () => node = closure(),
+              );
+              flowAnalysisPrePass.finish();
+              expect(writtenAfter(node), isEmpty);
+            });
+
+            test('header variable is still written in the loop node', () {
+              forLoop(updatersLast: updatersLast, updaters: writeH);
+              flowAnalysisPrePass.finish();
+              expect(flowAnalysisPrePass.writtenInNode(loopNode), {
+                flowAnalysisPrePass.keyForVariable(h),
+              });
+            });
+          },
+        );
+      }
+    });
   });
 
   group('Final assertions:', () {
@@ -1521,6 +1882,24 @@ main() {
           FlowAnalysisPrePassForTesting<_Node, _Variable>();
       flowAnalysisPrePass.finish();
       expect(flowAnalysisPrePass.finish, asserts);
+    });
+
+    test('recordForLoopHeaderVariables requires the updaters to be marked', () {
+      var flowAnalysisPrePass =
+          FlowAnalysisPrePassForTesting<_Node, _Variable>();
+      var h = _Variable('h');
+      var loopNode = _Node();
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.declare(h);
+      flowAnalysisPrePass.beginNode();
+      flowAnalysisPrePass.endNode(loopNode, isLoop: true);
+      expect(
+        () => flowAnalysisPrePass.recordForLoopHeaderVariables(
+          flowAnalysisPrePass.getInfoForNode(loopNode),
+          [h],
+        ),
+        asserts,
+      );
     });
 
     test('all deferred infos must be stored', () {

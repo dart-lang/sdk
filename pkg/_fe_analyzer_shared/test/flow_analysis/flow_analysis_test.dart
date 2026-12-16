@@ -15264,6 +15264,113 @@ main() {
           ? false
           : 'The writtenAfter checker is inactive',
     );
+
+    group('for loop header variables:', () {
+      // Each iteration of `for (D; E; U) S` gets a fresh copy of each variable
+      // declared in `D`, and `U` operates on the next iteration's copy (see
+      // `FlowAnalysisPrePass.recordForLoopHeaderVariables`). The CFE's
+      // pre-traversal visits `U` before `S`, and the analyzer's visits it
+      // after, so both orders are tested.
+      for (var preVisitUpdaterLast in [false, true]) {
+        group(
+          preVisitUpdaterLast
+              ? 'updater pre-visited last:'
+              : 'updater pre-visited first:',
+          () {
+            for (var writeIn in ['condition', 'updater', 'body']) {
+              test('closures everywhere, write in $writeIn', () {
+                var x = Var('x');
+                // Wraps [value] with a closure before and after it, with a
+                // write to `x` in between if [name] is [writeIn].
+                ProtoExpression part(String name, ProtoExpression value) =>
+                    second(
+                      localFunction([]),
+                      second(
+                        writeIn == name ? x.write(expr('int')) : expr('int'),
+                        second(localFunction([]), value),
+                      ),
+                    );
+                h.run([
+                  for_(
+                    declare(
+                      x,
+                      type: 'int',
+                      initializer: part('initializer', expr('int')),
+                    ),
+                    part('condition', expr('bool')),
+                    part('updater', expr('int')),
+                    [part('body', expr('int'))],
+                    preVisitUpdaterLast: preVisitUpdaterLast,
+                  ),
+                ]);
+              });
+            }
+
+            test('pattern variable declaration', () {
+              var x = Var('x');
+              h.run([
+                for_(
+                  patternVariableDeclaration(
+                    x.pattern(type: 'int'),
+                    expr('int'),
+                  ),
+                  second(localFunction([]), expr('bool')),
+                  second(x.write(expr('int')), localFunction([])),
+                  [x.write(expr('int')), localFunction([])],
+                  preVisitUpdaterLast: preVisitUpdaterLast,
+                ),
+              ]);
+            });
+
+            test('nested loops in the body and updater', () {
+              var x = Var('x');
+              h.run([
+                for_(
+                  declare(x, type: 'int', initializer: expr('int')),
+                  expr('bool'),
+                  listLiteral(elementType: 'dynamic', [
+                    patternForInElement(
+                      wildcard(type: 'int'),
+                      expr('List<int>'),
+                      second(localFunction([]), x.write(expr('int'))),
+                    ),
+                  ]),
+                  [
+                    while_(expr('bool'), [
+                      localFunction([]),
+                      x.write(expr('int')),
+                    ]),
+                  ],
+                  preVisitUpdaterLast: preVisitUpdaterLast,
+                ),
+              ]);
+            });
+
+            test('closure in updater of an inner loop', () {
+              var x = Var('x');
+              var y = Var('y');
+              h.run([
+                for_(
+                  declare(x, type: 'int', initializer: expr('int')),
+                  second(x.write(expr('int')), expr('bool')),
+                  null,
+                  [
+                    for_(
+                      declare(y, type: 'int', initializer: expr('int')),
+                      second(y.write(expr('int')), expr('bool')),
+                      second(localFunction([]), x.write(expr('int'))),
+                      [],
+                      preVisitUpdaterLast: preVisitUpdaterLast,
+                    ),
+                  ],
+                  preVisitUpdaterLast: preVisitUpdaterLast,
+                ),
+              ]);
+            });
+          },
+        );
+      }
+    });
   });
 
   group('Per-node pre-pass sets match the visit order:', () {
@@ -15875,6 +15982,105 @@ main() {
           x.write(expr('Object?')),
         ]),
       ]);
+    });
+
+    group('for loop header variable:', () {
+      // Each iteration of `for (D; E; U) S` gets a fresh copy of each variable
+      // declared in `D`, and `U` operates on the next iteration's copy.
+      test('written in condition and updater, closure in body: promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            second(x.write(expr('Object?')), expr('bool')),
+            x.write(expr('Object?')),
+            [
+              x.as_('int'),
+              localFunction([checkPromoted(x, 'int')]),
+            ],
+          ),
+        ]);
+      });
+
+      test('written in updater, closure in body: not promoted when '
+          'disabled', () {
+        var x = Var('x');
+        h.disableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            expr('bool'),
+            x.write(expr('Object?')),
+            [
+              x.as_('int'),
+              localFunction([checkNotPromoted(x)]),
+            ],
+          ),
+        ]);
+      });
+
+      test('written later in body, closure in body: not promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            expr('bool'),
+            null,
+            [
+              x.as_('int'),
+              localFunction([checkNotPromoted(x)]),
+              x.write(expr('Object?')),
+            ],
+          ),
+        ]);
+      });
+
+      test('written in body, closure in updater: not promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            expr('bool'),
+            second(x.as_('int'), localFunction([checkNotPromoted(x)])),
+            [x.write(expr('Object?'))],
+          ),
+        ]);
+      });
+
+      test('written earlier in updater, closure in updater: promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            expr('bool'),
+            second(
+              x.write(expr('Object?')),
+              second(x.as_('int'), localFunction([checkPromoted(x, 'int')])),
+            ),
+            [],
+          ),
+        ]);
+      });
+
+      test('written in updater, closure in condition: promoted', () {
+        var x = Var('x');
+        h.enableClosureCreationOrder();
+        h.run([
+          for_(
+            declare(x, type: 'Object?', initializer: expr('Object?')),
+            second(
+              x.as_('int'),
+              second(localFunction([checkPromoted(x, 'int')]), expr('bool')),
+            ),
+            x.write(expr('Object?')),
+            [],
+          ),
+        ]);
+      });
     });
 
     test('pattern for-in variable, write captured later in the body: '
