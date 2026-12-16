@@ -8487,24 +8487,37 @@ class _FlowAnalysisImpl<
     _SwitchAlternativesContext<Variable> alternativesContext =
         _stack.removeLast() as _SwitchAlternativesContext<Variable>;
     _SwitchContext switchContext = _stack.last as _SwitchContext;
+    FlowModel model;
     if (hasLabels) {
       FlowAnalysisPrePassNodeInfo info = _flowAnalysisPrePass.getInfoForNode(
         node!,
       );
-      _setCurrent(
-        switchContext._previous.conservativeJoin(
-          this,
-          info.written,
-          info.captured,
-        ),
-        offset: offset,
+      model = switchContext._previous.conservativeJoin(
+        this,
+        info.written,
+        info.captured,
       );
     } else {
-      _setCurrent(
-        alternativesContext._combinedModel ?? switchContext._unmatched,
-        offset: offset,
-      );
+      model = alternativesContext._combinedModel ?? switchContext._unmatched;
     }
+    // The case body might be reachable from a place where some of the case's
+    // pattern variables weren't matched: by a `continue` statement if the case
+    // is labeled, or from another head (e.g. `default`) that doesn't declare
+    // them. In that case, `model` has no state for them. It's a compile-time
+    // error to use them in the body, but flow analysis still needs state for
+    // them, in case the client refers to them anyway (as the CFE does, if
+    // there's only one head with patterns). So give them fresh state, in which
+    // they aren't definitely assigned.
+    for (PromotionKey promotionKey
+        in alternativesContext
+            ._patternVariableInfo
+            .patternVariablePromotionKeys
+            .values) {
+      if (model.promotionInfo?.get(this, promotionKey) == null) {
+        model = model.declare(this, promotionKey, false);
+      }
+    }
+    _setCurrent(model, offset: offset);
     // Do a control flow split so that in switch_afterCase, we'll be
     // able to tell whether the end of the case body was reachable from its
     // start.

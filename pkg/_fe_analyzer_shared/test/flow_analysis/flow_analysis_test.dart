@@ -2729,6 +2729,47 @@ main() {
       ]);
     });
 
+    test('switchStatement_endAlternatives() gives pattern variables state when '
+        'labeled', () {
+      var x = Var('x');
+      PatternVariableJoin('x', expectedComponents: [x]);
+      h.run([
+        switch_(expr('Object?'), [
+          switchStatementMember(
+            [x.pattern(type: 'int?')],
+            [
+              checkAssigned(x, false),
+              checkUnassigned(x, true),
+              x.write(expr('int')),
+              checkAssigned(x, true),
+              checkPromoted(x, 'int'),
+            ],
+            hasLabels: true,
+          ),
+        ]),
+      ]);
+    });
+
+    test('switchStatement_endAlternatives() gives pattern variables state with '
+        'default', () {
+      var x = Var('x');
+      PatternVariableJoin('x', expectedComponents: [x]);
+      h.run([
+        switch_(expr('Object?'), [
+          switchStatementMember(
+            [x.pattern(type: 'int?'), default_],
+            [
+              checkAssigned(x, false),
+              checkUnassigned(x, true),
+              x.write(expr('int')),
+              checkAssigned(x, true),
+              checkPromoted(x, 'int'),
+            ],
+          ),
+        ]),
+      ]);
+    });
+
     test('tryCatchStatement_bodyEnd() restores pre-try state', () {
       var x = Var('x');
       var y = Var('y');
