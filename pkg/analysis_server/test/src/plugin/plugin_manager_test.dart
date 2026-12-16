@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io' as io;
 
+import 'package:analysis_server/src/plugin/plugin_isolate.dart';
 import 'package:analysis_server/src/plugin/plugin_manager.dart';
 import 'package:analysis_server/src/session_logger/process_id.dart';
 import 'package:analysis_server/src/session_logger/session_logger.dart';
@@ -771,6 +772,49 @@ class PluginManagerTest with ResourceProviderMixin, _ContextRoot {
       manager.pluginIsolates.single.contextRoots,
       unorderedEquals([contextRoot1, contextRoot2]),
     );
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/61941
+  Future<void> test_broadcastRequest_sessionHasNoChannel() async {
+    processRunner.runSyncHandler = simpleRunSyncHandler((_, _) {});
+    writeAllFiles();
+    var contextRoot = _newContextRoot('/pkg1');
+    await manager.addPluginToContextRoot(
+      contextRoot,
+      pluginDirPath,
+      isLegacyPlugin: false,
+    );
+    var pluginIsolate = manager.pluginIsolates.single;
+    expect(manager.pluginsForContextRoot(contextRoot), [pluginIsolate]);
+    pluginIsolate.currentSession = PluginSession(pluginIsolate);
+
+    var responses = manager.broadcastRequest(
+      CompletionGetSuggestionsParams(convertPath('/pkg1/lib/pkg1.dart'), 0),
+      contextRoot: contextRoot,
+    );
+    expect(responses, isEmpty);
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/61941
+  Future<void> test_broadcastWatchEvent_sessionHasNoChannel() async {
+    processRunner.runSyncHandler = simpleRunSyncHandler((_, _) {});
+    writeAllFiles();
+    var contextRoot = _newContextRoot('/pkg1');
+    contextRoot.included.add(contextRoot.root);
+    await manager.addPluginToContextRoot(
+      contextRoot,
+      pluginDirPath,
+      isLegacyPlugin: false,
+    );
+    var pluginIsolate = manager.pluginIsolates.single;
+    var filePath = convertPath('/pkg1/lib/pkg1.dart');
+    expect(pluginIsolate.isAnalyzing(filePath), isTrue);
+    pluginIsolate.currentSession = PluginSession(pluginIsolate)
+      ..interestingFileGlobs = ['*.dart'];
+
+    var watchEvent = watcher.WatchEvent(watcher.ChangeType.MODIFY, filePath);
+    var responses = manager.broadcastWatchEvent(watchEvent);
+    expect(responses, isEmpty);
   }
 
   void test_pathsFor() {

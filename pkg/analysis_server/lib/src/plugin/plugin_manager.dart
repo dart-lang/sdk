@@ -260,7 +260,8 @@ class PluginManager {
           var session = await pluginIsolate.start(_byteStorePath, _sdkPath);
           unawaited(
             session?.onDone.then((_) {
-              if (_pluginMap[path] == pluginIsolate) {
+              if (_pluginMap[path] == pluginIsolate &&
+                  pluginIsolate!.currentSession == null) {
                 _pluginMap.remove(path);
                 _notifyPluginsChanged();
               }
@@ -316,11 +317,9 @@ class PluginManager {
     var pluginIsolates = pluginsForContextRoot(contextRoot);
     var responseMap = <PluginIsolate, Future<Response>>{};
     for (var pluginIsolate in pluginIsolates) {
-      var request = pluginIsolate.currentSession?.sendRequest(params);
-      // Only add an entry to the map if we have sent a request.
-      if (request != null) {
-        responseMap[pluginIsolate] = request;
-      }
+      var session = pluginIsolate.currentSession;
+      if (session == null || session.channel == null) continue;
+      responseMap[pluginIsolate] = session.sendRequest(params);
     }
     return responseMap;
   }
@@ -338,7 +337,7 @@ class PluginManager {
     var separator = _resourceProvider.pathContext.separator;
     for (var pluginIsolate in _pluginMap.values) {
       var session = pluginIsolate.currentSession;
-      if (session == null) continue;
+      if (session == null || session.channel == null) continue;
       if (!pluginIsolate.isAnalyzing(filePath)) continue;
       var interestingGlobs = session.interestingFileGlobs;
 
@@ -524,7 +523,7 @@ class PluginManager {
   Future<void> restartPlugins() {
     return _trackOperation(() async {
       for (var plugin in _pluginMap.values.toList()) {
-        if (plugin.currentSession != null) {
+        if (plugin.currentSession?.channel != null) {
           //
           // Capture needed state.
           //
@@ -541,7 +540,10 @@ class PluginManager {
           var session = await plugin.start(_byteStorePath, _sdkPath);
           unawaited(
             session?.onDone.then((_) {
-              _pluginMap.remove(path);
+              if (_pluginMap[path] == plugin && plugin.currentSession == null) {
+                _pluginMap.remove(path);
+                _notifyPluginsChanged();
+              }
               _notificationManager.clearPluginStatus(plugin.pluginId);
             }),
           );

@@ -97,6 +97,37 @@ class PluginIsolateTest with ResourceProviderMixin, _ContextRoot {
     expect(pluginIsolate.contextRoots, isEmpty);
   }
 
+  /// https://github.com/dart-lang/sdk/issues/61941
+  Future<void> test_requestDetails_sessionHasNoChannel() async {
+    pluginIsolate.currentSession = PluginSession(pluginIsolate);
+    expect(await pluginIsolate.requestDetails(), isNull);
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/61941
+  Future<void> test_requestDetails_stoppedWhilePending() async {
+    var session = PluginSession(pluginIsolate);
+    TestServerCommunicationChannel(session);
+    pluginIsolate.currentSession = session;
+
+    var detailsFuture = pluginIsolate.requestDetails();
+    session.handleOnDone();
+
+    expect(await detailsFuture.timeout(const Duration(seconds: 1)), isNull);
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/61941
+  void test_sendRequest_afterHandleOnDone() {
+    var session = PluginSession(pluginIsolate);
+    var channel = TestServerCommunicationChannel(session);
+    pluginIsolate.currentSession = session;
+
+    session.handleOnDone();
+    expect(pluginIsolate.currentSession, isNull);
+
+    pluginIsolate.sendRequest(AnalysisUpdateContentParams({}));
+    expect(channel.sentRequests, isEmpty);
+  }
+
   void test_setAnalysisRoots_beforeAddContextRoot() {
     var session = PluginSession(pluginIsolate);
     var channel = TestServerCommunicationChannel(session);
@@ -318,8 +349,39 @@ class PluginSessionTest with ResourceProviderMixin {
     expect(notificationManager.notifications[0], notification);
   }
 
+  void test_handleNotification_fatalError() {
+    var channel = TestServerCommunicationChannel(session);
+    pluginIsolate.currentSession = session;
+    var notification = PluginErrorParams(
+      true,
+      'fatal message',
+      'stack trace',
+    ).toNotification();
+    session.handleNotification(notification);
+    expect(pluginIsolate.currentSession, isNull);
+    expect(channel.sentRequests, hasLength(1));
+    expect(channel.sentRequests[0].method, 'plugin.shutdown');
+    expect(notificationManager.notifications, [notification]);
+  }
+
   void test_handleOnDone() {
     var channel = TestServerCommunicationChannel(session);
+    session.handleOnDone();
+    expect(channel.closeCount, 1);
+    expect(session.pluginStoppedCompleter.isCompleted, isTrue);
+  }
+
+  /// https://github.com/dart-lang/sdk/issues/61941
+  void test_handleOnDone_clearsCurrentSession() {
+    TestServerCommunicationChannel(session);
+    pluginIsolate.currentSession = session;
+    session.handleOnDone();
+    expect(pluginIsolate.currentSession, isNull);
+  }
+
+  void test_handleOnDone_idempotent() {
+    var channel = TestServerCommunicationChannel(session);
+    session.handleOnDone();
     session.handleOnDone();
     expect(channel.closeCount, 1);
     expect(session.pluginStoppedCompleter.isCompleted, isTrue);
