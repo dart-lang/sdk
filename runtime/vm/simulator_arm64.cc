@@ -1927,7 +1927,7 @@ void Simulator::DoRedirectedFfiCallback(Thread* thread,
   // DLRT_DoInterpretedFfiCallback directly.
   if (FfiCallbackMetadata::IsInterpretedTrampolineEntryPoint(
           metadata->entry_point)) {
-#if defined(DART_DYNAMIC_MODULES) && defined(HOST_ARCH_ARM64)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
     auto* const function_handle =
         reinterpret_cast<PersistentHandle*>(metadata->function_handle);
     DLRT_DoInterpretedFfiCallback(thread, ctxt, function_handle);

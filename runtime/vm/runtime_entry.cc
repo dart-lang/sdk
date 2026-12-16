@@ -1901,7 +1901,7 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
 #endif  // defined(DART_DYNAMIC_MODULES)
 }
 
-#if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
 #if !defined(DART_PRECOMPILED_RUNTIME)
 static void CopyLocationFromCallbackContextStack(
     void* dst,
@@ -2270,7 +2270,7 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
   UNIMPLEMENTED();  // Interpreted callbacks are not currently handled in AOT.
 #endif
 }
-#endif  // defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#endif  // defined(DART_INTERPRETED_FFI_CALLBACKS)
 
 const char* CallbackContext::ToCString(Zone* zone,
                                        intptr_t stack_top_in_bytes,
@@ -6223,7 +6223,7 @@ extern "C" Thread* DLRT_GetFfiCallbackMetadata(
 
   out->entry_point = metadata.target_entry_point();
   out->function_handle = reinterpret_cast<uword>(metadata.function_handle());
-#if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
   out->interpreted_runtime_entry =
       reinterpret_cast<uword>(DLRT_DoInterpretedFfiCallback);
 #endif

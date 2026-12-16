@@ -132,7 +132,7 @@ extern "C" void DoRedirectedFfiCallback(struct CallbackContext* ctxt,
                                         uword trampoline);
 #endif
 
-#if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
+#if defined(DART_INTERPRETED_FFI_CALLBACKS)
 // Called by the second-level trampoline for interpreted callbacks.
 extern "C" void DLRT_DoInterpretedFfiCallback(
     Thread* thread,
