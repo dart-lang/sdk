@@ -1,4 +1,4 @@
-## 14.8.0-dev
+## 14.8.0
 
 * Added `ClassElement.directSubtypesOfSealed`, the classes, enums, and mixins in the library of a sealed class that have
   it as a direct supertype, as used by the exhaustiveness analysis, or `null` if the class is not sealed.

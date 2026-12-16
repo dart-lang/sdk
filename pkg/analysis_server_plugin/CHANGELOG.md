@@ -1,7 +1,7 @@
-## 0.3.27-dev
+## 0.3.27
 
-- Require version `14.8.0-dev` of the `analyzer` package.
-- Require version `0.14.21-dev` of the `analyzer_plugin` package.
+- Require version `14.8.0` of the `analyzer` package.
+- Require version `0.14.21` of the `analyzer_plugin` package.
 
 ## 0.3.26
 

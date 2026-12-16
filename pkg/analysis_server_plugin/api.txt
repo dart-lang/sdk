@@ -376,19 +376,19 @@ package:_fe_analyzer_shared/src/base/syntactic_entity.dart:
 package:_fe_analyzer_shared/src/scanner/token.dart:
   CommentToken (referenced)
   Token (referenced)
-package:analyzer/dart/analysis/analysis_options.dart (14.8.0-dev):
+package:analyzer/dart/analysis/analysis_options.dart (14.8.0):
   AnalysisOptions (referenced)
-package:analyzer/dart/analysis/features.dart (14.8.0-dev):
+package:analyzer/dart/analysis/features.dart (14.8.0):
   Feature (referenced)
   FeatureSet (referenced)
-package:analyzer/dart/analysis/results.dart (14.8.0-dev):
+package:analyzer/dart/analysis/results.dart (14.8.0):
   ParsedLibraryResult (referenced)
   ParsedUnitResult (referenced)
   ResolvedLibraryResult (referenced)
   ResolvedUnitResult (referenced)
-package:analyzer/dart/analysis/session.dart (14.8.0-dev):
+package:analyzer/dart/analysis/session.dart (14.8.0):
   AnalysisSession (referenced)
-package:analyzer/dart/element/element.dart (14.8.0-dev):
+package:analyzer/dart/element/element.dart (14.8.0):
   ClassFragment (referenced)
   Element (referenced)
   EnumFragment (referenced)
@@ -402,19 +402,19 @@ package:analyzer/dart/element/element.dart (14.8.0-dev):
   LibraryElement (referenced)
   MixinFragment (referenced)
   TypeParameterElement (referenced)
-package:analyzer/dart/element/type.dart (14.8.0-dev):
+package:analyzer/dart/element/type.dart (14.8.0):
   DartType (referenced)
-package:analyzer/dart/element/type_provider.dart (14.8.0-dev):
+package:analyzer/dart/element/type_provider.dart (14.8.0):
   TypeProvider (referenced)
-package:analyzer/dart/element/type_system.dart (14.8.0-dev):
+package:analyzer/dart/element/type_system.dart (14.8.0):
   TypeSystem (referenced)
-package:analyzer/diagnostic/diagnostic.dart (14.8.0-dev):
+package:analyzer/diagnostic/diagnostic.dart (14.8.0):
   Diagnostic (referenced)
-package:analyzer/file_system/file_system.dart (14.8.0-dev):
+package:analyzer/file_system/file_system.dart (14.8.0):
   ResourceProvider (referenced)
-package:analyzer/instrumentation/service.dart (14.8.0-dev):
+package:analyzer/instrumentation/service.dart (14.8.0):
   InstrumentationService (referenced)
-package:analyzer/src/dart/ast/ast.dart (14.8.0-dev):
+package:analyzer/src/dart/ast/ast.dart (14.8.0):
   ArgumentList (referenced)
   AstNode (referenced)
   ClassDeclaration (referenced)
@@ -430,31 +430,31 @@ package:analyzer/src/dart/ast/ast.dart (14.8.0-dev):
   NodeList (referenced)
   Statement (referenced)
   TypeAnnotation (referenced)
-package:analyzer/src/dart/element/inheritance_manager3.dart (14.8.0-dev):
+package:analyzer/src/dart/element/inheritance_manager3.dart (14.8.0):
   InheritanceManager3 (referenced)
   Name (referenced)
-package:analyzer/src/lint/registry.dart (14.8.0-dev):
+package:analyzer/src/lint/registry.dart (14.8.0):
   RegistryBase (referenced)
-package:analyzer_plugin/protocol/protocol_common.dart (0.14.21-dev):
+package:analyzer_plugin/protocol/protocol_common.dart (0.14.21):
   LinkedEditGroup (referenced)
   LinkedEditSuggestionKind (see above)
   Position (see above)
   SourceChange (see above)
   SourceEdit (referenced)
   SourceFileEdit (referenced)
-package:analyzer_plugin/src/protocol/protocol_internal.dart (0.14.21-dev):
+package:analyzer_plugin/src/protocol/protocol_internal.dart (0.14.21):
   HasToJson (referenced)
   JsonDecoder (referenced)
-package:analyzer_plugin/src/utilities/client_uri_converter.dart (0.14.21-dev):
+package:analyzer_plugin/src/utilities/client_uri_converter.dart (0.14.21):
   ClientUriConverter (referenced)
-package:analyzer_plugin/utilities/assist/assist.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/assist/assist.dart (0.14.21):
   AssistKind (see above)
-package:analyzer_plugin/utilities/change_builder/change_builder_core.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/change_builder/change_builder_core.dart (0.14.21):
   ChangeBuilder (see above)
   EditBuilder (see above)
   FileEditBuilder (see above)
   LinkedEditBuilder (see above)
-package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart (0.14.21):
   AfterCommentWrite (see above)
   BeforeCommentWrite (see above)
   DartEditBuilder (see above)
@@ -462,14 +462,14 @@ package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart (0.14.
   DartLinkedEditBuilder (see above)
   ImportLibraryElementResult (see above)
   ImportPrefixGenerator (see above)
-package:analyzer_plugin/utilities/change_builder/change_builder_yaml.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/change_builder/change_builder_yaml.dart (0.14.21):
   YamlEditBuilder (see above)
   YamlFileEditBuilder (see above)
   YamlLinkedEditBuilder (see above)
-package:analyzer_plugin/utilities/change_builder/change_workspace.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/change_builder/change_workspace.dart (0.14.21):
   ChangeWorkspace (see above)
-package:analyzer_plugin/utilities/fixes/fixes.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/fixes/fixes.dart (0.14.21):
   FixKind (see above)
-package:analyzer_plugin/utilities/range_factory.dart (0.14.21-dev):
+package:analyzer_plugin/utilities/range_factory.dart (0.14.21):
   range (see above)
   RangeFactory (see above)

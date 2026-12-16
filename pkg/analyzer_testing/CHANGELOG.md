@@ -1,12 +1,12 @@
-## 0.4.6-dev
+## 0.4.6
 
 - Remove the `library` directive from the mock `test_reflective_loader`
   package, as in the real package.
 - Add `AssistProcessorTest.registerAssist` to support testing quick assists in
   analyzer plugins.
-- Require version `14.8.0-dev` of the `analyzer` package.
-- Require version `0.14.21-dev` of the `analyzer_plugin` package.
-- Require version `0.3.27-dev` of the `analysis_server_plugin` package.
+- Require version `14.8.0` of the `analyzer` package.
+- Require version `0.14.21` of the `analyzer_plugin` package.
+- Require version `0.3.27` of the `analysis_server_plugin` package.
 
 ## 0.4.5
 
