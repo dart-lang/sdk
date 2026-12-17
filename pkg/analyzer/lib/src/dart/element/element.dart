@@ -836,7 +836,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
-      _firstFragment.enclosingFragment.element;
+      _firstFragment.enclosingFragment.element as InterfaceElementImpl;
 
   @override
   @trackedDirectlyOpaque
@@ -1187,8 +1187,8 @@ class ConstructorFragmentImpl extends ExecutableFragmentImpl
   }
 
   @override
-  InterfaceFragmentImpl get enclosingFragment =>
-      super.enclosingFragment as InterfaceFragmentImpl;
+  InstanceFragmentImpl get enclosingFragment =>
+      super.enclosingFragment as InstanceFragmentImpl;
 
   @generated
   @override
