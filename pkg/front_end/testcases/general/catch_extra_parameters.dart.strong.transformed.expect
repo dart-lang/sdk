@@ -1,0 +1,162 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:11:33: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (FormatException e, st) {
+//                                 ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:12:5: Error: Undefined name 'st'.
+//     st;
+//     ^^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:11:36: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (FormatException e, st) {
+//                                    ^^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:20:5: Error: Undefined name 'c'.
+//     c;
+//     ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:17:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (a, b, c) {
+//                       ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:28:5: Error: Undefined name 'x'.
+//     x;
+//     ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:25:43: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} on FormatException catch (e, st, x) {
+//                                           ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:36:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (x, y, z) {
+//                       ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:43:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (e, s, e) {
+//                       ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:50:5: Error: Setter not found: 'c'.
+//     c = 1;
+//     ^
+//
+// pkg/front_end/testcases/general/catch_extra_parameters.dart:49:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+// No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+//   try {} catch (a, b, c) {
+//                       ^
+//
+import self as self;
+import "dart:core" as core;
+
+static field core::int z = 0;
+static method typedException() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:11:36: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} catch (FormatException e, st) {
+                                   ^^";
+    }
+    try {
+    }
+    on core::Object catch(final core::Object FormatException, final core::StackTrace e) {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:12:5: Error: Undefined name 'st'.
+    st;
+    ^^";
+    }
+  }
+}
+static method threeParameters() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:17:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} catch (a, b, c) {
+                      ^";
+    }
+    try {
+    }
+    on core::Object catch(final core::Object a, final core::StackTrace b) {
+      a;
+      b;
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:20:5: Error: Undefined name 'c'.
+    c;
+    ^";
+    }
+  }
+}
+static method threeParametersWithOn() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:25:43: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} on FormatException catch (e, st, x) {
+                                          ^";
+    }
+    try {
+    }
+    on core::FormatException catch(final core::FormatException e, final core::StackTrace st) {
+      e;
+      st;
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:28:5: Error: Undefined name 'x'.
+    x;
+    ^";
+    }
+  }
+}
+static method extraParameterDoesNotShadow() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:36:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} catch (x, y, z) {
+                      ^";
+    }
+    try {
+    }
+    on core::Object catch(final core::Object x, final core::StackTrace y) {
+      self::z;
+    }
+  }
+}
+static method duplicateExtraParameter() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:43:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} catch (e, s, e) {
+                      ^";
+    }
+    try {
+    }
+    on core::Object catch(final core::Object e, final core::StackTrace s) {
+      e;
+    }
+  }
+}
+static method assignExtraParameter() → void {
+  {
+    {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:49:23: Error: 'catch' must be followed by '(identifier)' or '(identifier, identifier)'.
+No types are needed, the first is given by 'on', the second is always 'StackTrace'.
+  try {} catch (a, b, c) {
+                      ^";
+    }
+    try {
+    }
+    on core::Object catch(final core::Object a, final core::StackTrace b) {
+      invalid-expression "pkg/front_end/testcases/general/catch_extra_parameters.dart:50:5: Error: Setter not found: 'c'.
+    c = 1;
+    ^";
+    }
+  }
+}
+static method main() → dynamic {}

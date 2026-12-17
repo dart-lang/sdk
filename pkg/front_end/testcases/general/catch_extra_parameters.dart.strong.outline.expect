@@ -1,0 +1,19 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+static field core::int z;
+static method typedException() → void
+  ;
+static method threeParameters() → void
+  ;
+static method threeParametersWithOn() → void
+  ;
+static method extraParameterDoesNotShadow() → void
+  ;
+static method duplicateExtraParameter() → void
+  ;
+static method assignExtraParameter() → void
+  ;
+static method main() → dynamic
+  ;

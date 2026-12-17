@@ -214,16 +214,21 @@ abstract class Parameters {
   int get length;
   Uri get uri;
 
+  /// The parameters that [computeFormalParameterScope] puts in scope, or
+  /// `null` if there are none.
+  Iterable<ParameterVariableBuilder>? get _parametersInScope => parameters;
+
   LocalScope computeFormalParameterScope(
     LocalScope parent,
     ExpressionGeneratorHelper helper, {
     bool wildcardVariablesEnabled = false,
   }) {
+    Iterable<ParameterVariableBuilder>? parameters = _parametersInScope;
     if (parameters == null) return parent;
-    assert(parameters!.isNotEmpty);
+    assert(parameters.isNotEmpty);
     Map<String, VariableBuilder> local = {};
 
-    for (ParameterVariableBuilder parameter in parameters!) {
+    for (ParameterVariableBuilder parameter in parameters) {
       // Avoid having wildcard parameters in scope.
       if (wildcardVariablesEnabled && parameter.isWildcard) continue;
       String parameterName = parameter.name!;
@@ -328,6 +333,16 @@ class CatchParameters(
       throw "Empty parameters should be null";
     }
   }
+
+  /// Only the exception and stack trace parameters are in scope.
+  ///
+  /// A `catch` clause with more than two parameters is a compile-time error
+  /// (see [BodyBuilderImpl.handleCatchBlock]), and only the first two are part
+  /// of the resulting `Catch` node, so references to any others resolve as if
+  /// they weren't declared (as they do in the analyzer).
+  @override
+  Iterable<ParameterVariableBuilder>? get _parametersInScope =>
+      parameters?.take(2);
 
   @override
   String toString() {
