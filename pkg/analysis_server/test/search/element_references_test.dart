@@ -1620,6 +1620,7 @@ void(A<String> a) {}
 
   Future<void> test_typeReference_typeAlias_legacy() async {
     addTestFile('''
+// @dart = 3.14
 typedef F();
 void f(F f) {
 }

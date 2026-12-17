@@ -254,7 +254,6 @@ int get g => 0;
 void set s(_) {}
 void f(int p) {}
 int v;
-typedef void tf1();
 typedef tf2<T> = int Function<S>(T tp, S sp);
 typedef td3 = double;
 ''');
@@ -264,9 +263,18 @@ typedef td3 = double;
     assertHas('s', ElementKind.SETTER);
     assertHas('f', ElementKind.FUNCTION);
     assertHas('v', ElementKind.TOP_LEVEL_VARIABLE);
-    assertHas('tf1', ElementKind.TYPE_ALIAS);
     assertHas('tf2', ElementKind.TYPE_ALIAS);
     assertHas('td3', ElementKind.TYPE_ALIAS);
+  }
+
+  Future<void> test_top_legacy() async {
+    addTestFile(r'''
+// @dart = 3.14
+typedef void tf1();
+''');
+    await _getDeclarations();
+
+    assertHas('tf1', ElementKind.TYPE_ALIAS);
   }
 
   Future<void> _getDeclarations({

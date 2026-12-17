@@ -1087,7 +1087,7 @@ class A {
   /// https://github.com/dart-lang/sdk/issues/33228
   Future<void> test_invocation_ofParameter() async {
     var outline = await _computeOutline('''
-void f(p()) {
+void f(void Function() p) {
   p();
 }
 ''');
@@ -1099,7 +1099,7 @@ void f(p()) {
 import 'package:meta/meta.dart';
 
 @isTestGroup
-void myGroup(name, body()) {}
+void myGroup(name, void Function() body) {}
 
 @isTest
 void myTest(name) {}
@@ -1777,8 +1777,8 @@ class A {
 
   Future<void> test_topLevel() async {
     var unitOutline = await _computeOutline('''
-typedef String FTA<K, V>(int i, String s);
-typedef FTB(int p);
+typedef FTA<K, V> = String Function(int i, String s);
+typedef FTB = Function(int p);
 typedef GTAF<T> = void Function<S>(T t, S s);
 class A<T> {}
 class B {}
@@ -1800,7 +1800,7 @@ set propB(int v) {}
       expect(element.typeParameters, '<K, V>');
       {
         var location = element.location!;
-        expect(location.offset, testCode.indexOf('FTA<K, V>('));
+        expect(location.offset, testCode.indexOf('FTA<K, V> ='));
         expect(location.length, 'FTA'.length);
       }
       expect(element.parameters, '(int i, String s)');
@@ -1815,7 +1815,7 @@ set propB(int v) {}
       expect(element.typeParameters, isNull);
       {
         var location = element.location!;
-        expect(location.offset, testCode.indexOf('FTB('));
+        expect(location.offset, testCode.indexOf('FTB ='));
         expect(location.length, 'FTB'.length);
       }
       expect(element.parameters, '(int p)');
@@ -1914,6 +1914,46 @@ set propB(int v) {}
         expect(location.length, 'propB'.length);
       }
       expect(element.parameters, '(int v)');
+      expect(element.returnType, '');
+    }
+  }
+
+  Future<void> test_topLevel_functionTypeAlias_legacy() async {
+    var unitOutline = await _computeOutline('''
+// @dart = 3.14
+typedef String FTA<K, V>(int i, String s);
+typedef FTB(int p);
+''');
+    var topOutlines = unitOutline.children!;
+    expect(topOutlines, hasLength(2));
+    // FTA
+    {
+      var outline = topOutlines[0];
+      var element = outline.element;
+      expect(element.kind, ElementKind.FUNCTION_TYPE_ALIAS);
+      expect(element.name, 'FTA');
+      expect(element.typeParameters, '<K, V>');
+      {
+        var location = element.location!;
+        expect(location.offset, testCode.indexOf('FTA<K, V>('));
+        expect(location.length, 'FTA'.length);
+      }
+      expect(element.parameters, '(int i, String s)');
+      expect(element.returnType, 'String');
+    }
+    // FTB
+    {
+      var outline = topOutlines[1];
+      var element = outline.element;
+      expect(element.kind, ElementKind.FUNCTION_TYPE_ALIAS);
+      expect(element.name, 'FTB');
+      expect(element.typeParameters, isNull);
+      {
+        var location = element.location!;
+        expect(location.offset, testCode.indexOf('FTB('));
+        expect(location.length, 'FTB'.length);
+      }
+      expect(element.parameters, '(int p)');
       expect(element.returnType, '');
     }
   }
