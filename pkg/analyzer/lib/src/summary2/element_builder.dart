@@ -375,8 +375,7 @@ class ElementBuilder {
     FragmentImpl? lastFragment,
     ConstructorFragmentImpl fragment,
   ) {
-    var interfaceFragment = fragment.enclosingFragment;
-    interfaceFragment.addConstructor(fragment);
+    fragment.enclosingFragment.addConstructor(fragment);
 
     if (fragment.isAugmentation && lastFragment is ConstructorFragmentImpl) {
       lastFragment.addFragment(fragment);
