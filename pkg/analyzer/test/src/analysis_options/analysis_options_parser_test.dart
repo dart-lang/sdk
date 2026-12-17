@@ -5377,6 +5377,26 @@ AnalysisOptionsImpl
 ''');
   }
 
+  test_signature_cannotIgnore() {
+    var options = parseAnalysisOptionsWithDiagnostics('''
+analyzer:
+  cannot-ignore: [invalid_assignment, unused_import]
+''');
+
+    var reordered = parseAnalysisOptionsWithDiagnostics('''
+analyzer:
+  cannot-ignore: [unused_import, invalid_assignment]
+''');
+
+    var changed = parseAnalysisOptionsWithDiagnostics('''
+analyzer:
+  cannot-ignore: [dead_code, unused_import]
+''');
+
+    expect(reordered.signature, options.signature);
+    expect(changed.signature, isNot(options.signature));
+  }
+
   test_signature_differsForHostedPlugin() {
     var options = parseAnalysisOptionsWithDiagnostics('''
 plugins:

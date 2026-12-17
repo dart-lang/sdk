@@ -162,6 +162,8 @@ class Dwds {
         serveDevTools: debugSettings.ddsConfiguration.serveDevTools,
         appName: debugSettings.ddsConfiguration.appName,
         dartExecutable: debugSettings.ddsConfiguration.dartExecutable,
+        allowedExternalUris: debugSettings.ddsConfiguration.allowedExternalUris,
+        allowedOrigins: debugSettings.ddsConfiguration.allowedOrigins,
       ),
       debugSettings.launchDevToolsInNewWindow,
       useWebSocketConnection: useDwdsWebSocketConnection,

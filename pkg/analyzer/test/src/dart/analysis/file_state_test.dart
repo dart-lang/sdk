@@ -25,6 +25,7 @@ import 'package:analyzer/src/generated/source.dart'
 import 'package:analyzer/src/source/package_map_resolver.dart';
 import 'package:analyzer/src/test_utilities/mock_sdk.dart';
 import 'package:analyzer/src/workspace/basic.dart';
+import 'package:analyzer_testing/package_config_file_builder.dart';
 import 'package:analyzer_testing/resource_provider_mixin.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -1246,6 +1247,106 @@ driver
               libraries: library_1
               apiSignature_2
           unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_libraryCycle_manifestSignature_withFineDependencies() {
+    withFineDependencies = true;
+    writeTestPackageConfig(
+      PackageConfigFileBuilder()
+        ..add(name: 'aaa', rootFolder: getFolder('$packagesRootPath/aaa')),
+    );
+    newFile('$packagesRootPath/aaa/lib/a.dart', '');
+    var file = newFile(testFile.path, r'''
+import 'package:aaa/a.dart';
+''');
+
+    var cycle = fileStateFor(file).kind.library!.libraryCycle;
+    expect(cycle.linkedKey, '${cycle.manifestSignature}.linked');
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/test.dart
+        uri: package:test/test.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_1
+              library_2 dart:core synthetic
+            fileKinds: library_0
+            cycle_0
+              dependencies: cycle_1 dart:core
+              libraries: library_0
+              apiSignature_0
+              manifestSignature_0
+              transitivePackages
+                aaa
+                test
+          unlinkedKey: k00
+      /packages/aaa/lib/a.dart
+        uri: package:aaa/a.dart
+        current
+          id: file_1
+          kind: library_1
+            libraryImports
+              library_2 dart:core synthetic
+            fileKinds: library_1
+            cycle_1
+              dependencies: dart:core
+              libraries: library_1
+              apiSignature_1
+              manifestSignature_1
+              transitivePackages
+                aaa
+              users: cycle_0
+          referencingFiles: file_0
+          unlinkedKey: k01
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_libraryCycle_manifestSignature_withoutFineDependencies() {
+    withFineDependencies = false;
+    var file = newFile(testFile.path, '');
+
+    var cycle = fileStateFor(file).kind.library!.libraryCycle;
+    expect(cycle.linkedKey, '${cycle.apiSignature}.linked');
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/test.dart
+        uri: package:test/test.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_1 dart:core synthetic
+            fileKinds: library_0
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
   libraryContext
     libraryCycles
     elementFactory

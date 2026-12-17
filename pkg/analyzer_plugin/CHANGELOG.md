@@ -1,3 +1,7 @@
+## 0.14.22-dev
+
+- Require version `14.9.0-dev` of the `analyzer` package.
+
 ## 0.14.21
 
 - Require version `14.8.0` of the `analyzer` package.

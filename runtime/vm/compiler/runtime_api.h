@@ -302,24 +302,6 @@ constexpr word kSmiMin = -(static_cast<uword>(1) << kSmiBits);
 
 static constexpr intptr_t kObjectAlignment = ObjectAlignment::kObjectAlignment;
 
-// Note: if other flags are added, then change the check for required parameters
-// when no named arguments are provided in
-// FlowGraphBuilder::BuildClosureCallHasRequiredNamedArgumentsCheck, since it
-// assumes there are no flag slots when no named parameters are required.
-enum ParameterFlags {
-  kRequiredNamedParameterFlag,
-  kNumParameterFlags,
-};
-// Parameter flags are stored in Smis. To ensure shifts and masks can be used to
-// calculate both the parameter flag index in the parameter names array and
-// which bit to check, kNumParameterFlagsPerElement should be a power of two.
-static constexpr intptr_t kNumParameterFlagsPerElementLog2 =
-    kBitsPerWordLog2 - 1 - kNumParameterFlags;
-static constexpr intptr_t kNumParameterFlagsPerElement =
-    1 << kNumParameterFlagsPerElementLog2;
-static_assert(kNumParameterFlagsPerElement <= kSmiBits,
-              "kNumParameterFlagsPerElement should fit in a Smi");
-
 inline intptr_t RoundedAllocationSize(intptr_t size) {
   return Utils::RoundUp(size, kObjectAlignment);
 }
@@ -456,6 +438,7 @@ class UntaggedFunction : public AllStatic {
 };
 
 class UntaggedFunctionType : public AllStatic {
+ public:
   static const word kPackedNumTypeParametersPos;
   static const word kPackedNumTypeParametersSize;
   static const word kPackedNumImplicitParametersPos;
@@ -465,6 +448,10 @@ class UntaggedFunctionType : public AllStatic {
   static const word kPackedNumFixedParametersSize;
   static const word kPackedNumOptionalParametersPos;
   static const word kPackedNumOptionalParametersSize;
+  static const word kRequiredNamedParameterFlag;
+  static const word kNumParameterFlags;
+  static const word kNumParameterFlagsPerElementLog2;
+  static const word kNumParameterFlagsPerElement;
 };
 
 class UntaggedPcDescriptors : public AllStatic {

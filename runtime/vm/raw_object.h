@@ -3160,6 +3160,27 @@ class UntaggedFunctionType : public UntaggedAbstractType {
                 "In-place mask for number of optional parameters cannot fit in "
                 "a Smi on the target architecture");
 
+  // Flags of named parameters are stored at the end of named_parameter_names.
+  //
+  // Note: if other flags are added, then change the check for required
+  // parameters when no named arguments are provided in
+  // FlowGraphBuilder::BuildClosureCallHasRequiredNamedArgumentsCheck, since it
+  // assumes there are no flag slots when no named parameters are required.
+  enum ParameterFlags {
+    kRequiredNamedParameterFlag,
+    kNumParameterFlags,
+  };
+  // Parameter flags are stored in Smis. To ensure shifts and masks can be used
+  // to calculate both the parameter flag index in the parameter names array
+  // and which bit to check, kNumParameterFlagsPerElement should be a power of
+  // two.
+  static constexpr intptr_t kNumParameterFlagsPerElementLog2 =
+      kBitsPerWordLog2 - 1 - kNumParameterFlags;
+  static constexpr intptr_t kNumParameterFlagsPerElement =
+      1 << kNumParameterFlagsPerElementLog2;
+  static_assert(kNumParameterFlagsPerElement <= kSmiBits,
+                "kNumParameterFlagsPerElement should fit in a Smi");
+
  private:
   CompressedObjectPtr* to_snapshot(Snapshot::Kind kind) { return to(); }
 

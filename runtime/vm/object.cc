@@ -8985,8 +8985,9 @@ void FunctionType::CreateNameArrayIncludingFlags(Heap::Space space) const {
     return set_named_parameter_names(Object::empty_array());
   }
   // Currently, we only store flags for named parameters.
-  const intptr_t last_index = (num_named_parameters - 1) /
-                              compiler::target::kNumParameterFlagsPerElement;
+  const intptr_t last_index =
+      (num_named_parameters - 1) /
+      RTN::UntaggedFunctionType::kNumParameterFlagsPerElement;
   const intptr_t num_flag_slots = last_index + 1;
   intptr_t num_total_slots = num_named_parameters + num_flag_slots;
   auto& array = Array::Handle(Array::New(num_total_slots, space));
@@ -9007,12 +9008,12 @@ intptr_t FunctionType::GetRequiredFlagIndex(intptr_t index,
   ASSERT(flag_mask != nullptr);
   ASSERT(index >= num_fixed_parameters());
   index -= num_fixed_parameters();
-  *flag_mask = (1 << compiler::target::kRequiredNamedParameterFlag)
+  *flag_mask = (1 << RTN::UntaggedFunctionType::kRequiredNamedParameterFlag)
                << ((static_cast<uintptr_t>(index) %
-                    compiler::target::kNumParameterFlagsPerElement) *
-                   compiler::target::kNumParameterFlags);
+                    RTN::UntaggedFunctionType::kNumParameterFlagsPerElement) *
+                   RTN::UntaggedFunctionType::kNumParameterFlags);
   return NumOptionalNamedParameters() +
-         index / compiler::target::kNumParameterFlagsPerElement;
+         index / RTN::UntaggedFunctionType::kNumParameterFlagsPerElement;
 }
 
 bool Function::HasRequiredNamedParameters() const {

@@ -297,6 +297,8 @@ class AnalysisOptionsImpl implements AnalysisOptions {
         buffer.addString(processor.description);
       }
 
+      buffer.addStringList(unignorableDiagnosticCodeNames.sorted());
+
       // Append lints.
       buffer.addInt(lintRules.length);
       for (var lintRule in lintRules.sortedBy((lintRule) => lintRule.name)) {

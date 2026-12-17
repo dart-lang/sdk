@@ -262,6 +262,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -1193,6 +1201,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -2134,6 +2150,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -3073,6 +3097,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -4008,6 +4040,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -4946,6 +4986,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -5878,6 +5926,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -6813,6 +6869,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -7736,6 +7800,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -8669,6 +8741,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -9600,6 +9680,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -10527,6 +10615,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -11457,6 +11553,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
     0x1;
@@ -12381,6 +12485,14 @@ static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
@@ -13334,6 +13446,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -14363,6 +14483,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -15397,6 +15525,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -16434,6 +16570,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
     0x1;
@@ -17469,6 +17613,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -18508,6 +18660,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
     0x1;
@@ -19537,6 +19697,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -20570,6 +20738,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
     0x1;
@@ -21589,6 +21765,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -22614,6 +22798,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -23642,6 +23834,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
+static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
     0x1;
@@ -24668,6 +24868,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
@@ -25698,6 +25906,14 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
 static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x3;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x8;
+static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =
     0x1;
@@ -26718,6 +26934,14 @@ static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kRequiredNamedParameterFlag = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlags = 0x1;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElementLog2 = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_UntaggedFunctionType_kNumParameterFlagsPerElement = 0x10;
 static constexpr dart::compiler::target::word
     AOT_UntaggedObject_kCardRememberedBit = 0x0;
 static constexpr dart::compiler::target::word AOT_UntaggedObject_kCanonicalBit =

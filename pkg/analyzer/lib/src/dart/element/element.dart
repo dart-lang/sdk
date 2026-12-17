@@ -836,7 +836,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
-      _firstFragment.enclosingFragment.element;
+      _firstFragment.enclosingFragment.element as InterfaceElementImpl;
 
   @override
   @trackedDirectlyOpaque
@@ -1187,8 +1187,8 @@ class ConstructorFragmentImpl extends ExecutableFragmentImpl
   }
 
   @override
-  InterfaceFragmentImpl get enclosingFragment =>
-      super.enclosingFragment as InterfaceFragmentImpl;
+  InstanceFragmentImpl get enclosingFragment =>
+      super.enclosingFragment as InstanceFragmentImpl;
 
   @generated
   @override
@@ -5777,6 +5777,7 @@ abstract class InstanceFragmentImpl extends FragmentImpl
   InstanceFragmentImpl? nextFragment;
 
   List<TypeParameterFragmentImpl> _typeParameters = const [];
+  List<ConstructorFragmentImpl> _constructors = _Sentinel.constructorFragment;
   List<FieldFragmentImpl> _fields = _Sentinel.fieldFragment;
   List<GetterFragmentImpl> _getters = _Sentinel.getterFragment;
   List<SetterFragmentImpl> _setters = _Sentinel.setterFragment;
@@ -5786,6 +5787,18 @@ abstract class InstanceFragmentImpl extends FragmentImpl
 
   List<PropertyAccessorFragmentImpl> get accessors {
     return [...getters, ...setters];
+  }
+
+  List<ConstructorFragmentImpl> get constructors {
+    element.ensureReadMembers();
+    return _constructors;
+  }
+
+  set constructors(List<ConstructorFragmentImpl> constructors) {
+    for (var constructor in constructors) {
+      constructor.enclosingFragment = this;
+    }
+    _constructors = constructors;
   }
 
   @override
@@ -5890,6 +5903,14 @@ abstract class InstanceFragmentImpl extends FragmentImpl
       typeParameter.enclosingFragment = this;
     }
     _typeParameters = typeParameters;
+  }
+
+  void addConstructor(ConstructorFragmentImpl fragment) {
+    if (identical(_constructors, _Sentinel.constructorFragment)) {
+      _constructors = [];
+    }
+    _constructors.add(fragment);
+    fragment.enclosingFragment = this;
   }
 
   void addField(FieldFragmentImpl fragment) {
@@ -6411,8 +6432,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
 
 abstract class InterfaceFragmentImpl extends InstanceFragmentImpl
     implements InterfaceFragment {
-  List<ConstructorFragmentImpl> _constructors = _Sentinel.constructorFragment;
-
   /// Start index in the element's `mixins` for this fragment's `with` clause.
   int withClauseMixinStartIndex = 0;
 
@@ -6432,21 +6451,14 @@ abstract class InterfaceFragmentImpl extends InstanceFragmentImpl
 
   @override
   List<ConstructorFragmentImpl> get constructors {
-    element.ensureReadMembers();
-    if (!identical(_constructors, _Sentinel.constructorFragment)) {
-      return _constructors;
+    var constructors = super.constructors;
+    if (!identical(constructors, _Sentinel.constructorFragment)) {
+      return constructors;
     }
 
     // This will also create constructor fragments.
     element._buildMixinAppConstructors();
     return _constructors;
-  }
-
-  set constructors(List<ConstructorFragmentImpl> constructors) {
-    for (var constructor in constructors) {
-      constructor.enclosingFragment = this;
-    }
-    _constructors = constructors;
   }
 
   @override
@@ -6463,14 +6475,6 @@ abstract class InterfaceFragmentImpl extends InstanceFragmentImpl
   @override
   InterfaceFragmentImpl? get previousFragment {
     return super.previousFragment as InterfaceFragmentImpl?;
-  }
-
-  void addConstructor(ConstructorFragmentImpl fragment) {
-    if (identical(_constructors, _Sentinel.constructorFragment)) {
-      _constructors = [];
-    }
-    _constructors.add(fragment);
-    fragment.enclosingFragment = this;
   }
 }
 

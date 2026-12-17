@@ -2599,6 +2599,34 @@ final class FunctionTypeSerializationCluster extends SerializationCluster {
   static bool _hasImplicitParameter(ast.FunctionType type) =>
       (type is! FunctionSignature) || type.hasImplicitParameter;
 
+  /// Returns flags of named parameters packed into Smis, which follow
+  /// parameter names in the FunctionType::named_parameter_names array.
+  /// Trailing zero elements are omitted
+  /// (see FunctionType::GetRequiredFlagIndex and
+  /// FunctionType::FinalizeNameArray in runtime/vm/object.cc).
+  static List<int> _namedParameterFlags(
+    ast.FunctionType type,
+    VMOffsets vmOffsets,
+  ) {
+    final flagsPerElement =
+        vmOffsets.UntaggedFunctionType_kNumParameterFlagsPerElement;
+    final numFlags = vmOffsets.UntaggedFunctionType_kNumParameterFlags;
+    final requiredFlag =
+        1 << vmOffsets.UntaggedFunctionType_kRequiredNamedParameterFlag;
+    final namedParameters = type.namedParameters;
+    final flags = <int>[];
+    for (var i = 0; i < namedParameters.length; ++i) {
+      if (namedParameters[i].isRequired) {
+        final index = i ~/ flagsPerElement;
+        while (flags.length <= index) {
+          flags.add(0);
+        }
+        flags[index] |= requiredFlag << ((i % flagsPerElement) * numFlags);
+      }
+    }
+    return flags;
+  }
+
   @override
   void trace(SnapshotSerializer serializer, Object object) {
     final type = object as ast.FunctionType;
@@ -2621,9 +2649,9 @@ final class FunctionTypeSerializationCluster extends SerializationCluster {
       ...type.positionalParameters,
       for (final np in type.namedParameters) np.type,
     ]);
-    // TODO: encode parameter flags in the names array
     final parameterNames = getListConstant([
       for (final np in type.namedParameters) np.name,
+      ..._namedParameterFlags(type, serializer.objectLayout.vmOffsets),
     ]);
     serializer.push(typeParameters);
     serializer.push(type.returnType);

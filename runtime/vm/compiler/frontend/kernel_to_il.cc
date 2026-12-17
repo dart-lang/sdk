@@ -2917,8 +2917,8 @@ Fragment FlowGraphBuilder::TestClosureFunctionNamedParameterRequired(
   Fragment check_required;
   // We calculate the index to dereference in the parameter names array.
   check_required += LoadLocal(info.vars->current_param_index);
-  check_required +=
-      IntConstant(compiler::target::kNumParameterFlagsPerElementLog2);
+  check_required += IntConstant(
+      compiler::target::UntaggedFunctionType::kNumParameterFlagsPerElementLog2);
   check_required += SmiBinaryOp(Token::kSHR);
   check_required += LoadLocal(info.num_opt_params);
   check_required += SmiBinaryOp(Token::kADD);
@@ -2951,16 +2951,16 @@ Fragment FlowGraphBuilder::TestClosureFunctionNamedParameterRequired(
   check_required += LoadIndexed(
       kArrayCid, /*index_scale*/ compiler::target::kCompressedWordSize);
   check_required += LoadLocal(info.vars->current_param_index);
-  check_required +=
-      IntConstant(compiler::target::kNumParameterFlagsPerElement - 1);
+  check_required += IntConstant(
+      compiler::target::UntaggedFunctionType::kNumParameterFlagsPerElement - 1);
   check_required += SmiBinaryOp(Token::kBIT_AND);
   // If the below changes, we'll need to multiply by the number of parameter
   // flags before shifting.
-  static_assert(compiler::target::kNumParameterFlags == 1,
+  static_assert(UntaggedFunctionType::kNumParameterFlags == 1,
                 "IL builder assumes only one flag bit per parameter");
   check_required += SmiBinaryOp(Token::kSHR);
-  check_required +=
-      IntConstant(1 << compiler::target::kRequiredNamedParameterFlag);
+  check_required += IntConstant(
+      1 << compiler::target::UntaggedFunctionType::kRequiredNamedParameterFlag);
   check_required += SmiBinaryOp(Token::kBIT_AND);
   check_required += IntConstant(0);
   TargetEntryInstr* is_not_set;
@@ -3096,7 +3096,7 @@ Fragment FlowGraphBuilder::BuildClosureCallNamedArgumentsCheck(
   if (info.descriptor.NamedCount() == 0) {
     // If the below changes, we can no longer assume that flag slots existing
     // means there are required parameters.
-    static_assert(compiler::target::kNumParameterFlags == 1,
+    static_assert(UntaggedFunctionType::kNumParameterFlags == 1,
                   "IL builder assumes only one flag bit per parameter");
     // No named args were provided, so check for any required named params.
     // Here, we assume that the only parameter flag saved is the required bit

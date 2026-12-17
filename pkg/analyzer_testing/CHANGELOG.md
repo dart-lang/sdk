@@ -1,3 +1,9 @@
+## 0.4.7-dev
+
+- Require version `14.9.0-dev` of the `analyzer` package.
+- Require version `0.14.22-dev` of the `analyzer_plugin` package.
+- Require version `0.3.28-dev` of the `analysis_server_plugin` package.
+
 ## 0.4.6
 
 - Remove the `library` directive from the mock `test_reflective_loader`

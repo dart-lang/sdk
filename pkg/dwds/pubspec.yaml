@@ -1,6 +1,6 @@
 name: dwds
 # Every time this changes you need to run `dart run tool/build.dart`.
-version: 28.0.1-wip
+version: 28.1.0-wip
 
 description: >-
   A service that proxies between the Chrome debug protocol and the Dart VM
@@ -15,7 +15,7 @@ dependencies:
   async: ^2.9.0
   collection: ^1.15.0
   crypto: ^3.0.2
-  dds: '>=6.0.0 <8.0.0'
+  dds: ^7.0.0-wip
   file: ">=6.1.4 <8.0.0"
   http: ^1.0.0
   http_multi_server: ^3.2.0

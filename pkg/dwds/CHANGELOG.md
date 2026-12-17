@@ -1,6 +1,9 @@
-## 28.0.1-wip
-
+## 28.1.0-wip
 - Widen `package:dds` constraint to `>=6.0.0 <8.0.0`.
+- Fix DevTools connections to DDS failing with HTTP 403 when running behind a
+  reverse proxy. DWDS now automatically allows proxied DDS and DevTools
+  addresses, and supports configuring additional allowed external URIs and
+  origins.
 
 ## 28.0.0
 

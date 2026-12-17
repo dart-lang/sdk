@@ -59,6 +59,8 @@ class DartDevelopmentServiceConfiguration {
     this.devToolsServerAddress,
     this.appName,
     this.dartExecutable,
+    this.allowedExternalUris,
+    this.allowedOrigins,
   });
 
   final bool enable;
@@ -67,6 +69,28 @@ class DartDevelopmentServiceConfiguration {
   final Uri? devToolsServerAddress;
   final String? appName;
   final String? dartExecutable;
+
+  /// URIs that clients use to reach DDS instead of its bind address, for
+  /// example the address of a reverse proxy in front of DDS.
+  ///
+  /// Each entry is `http(s)://host` or `http(s)://host:port`. If null and the
+  /// tool provides a `urlEncoder`, DWDS passes the URI that the encoder maps
+  /// DDS's address to.
+  final Set<Uri>? allowedExternalUris;
+
+  /// Origins of web pages that may connect to DDS, for example a DevTools page
+  /// served through a reverse proxy.
+  ///
+  /// Each entry is `http(s)://host` or `http(s)://host:port`.
+  ///
+  /// If null, DWDS derives the allowed origins:
+  /// - When [devToolsServerAddress] is set and the tool provides a
+  ///   `urlEncoder`, DWDS passes the origin that the encoder maps
+  ///   [devToolsServerAddress] to.
+  /// - When [devToolsServerAddress] is null and [serveDevTools] is true, DDS
+  ///   serves DevTools itself, so DWDS reuses the URIs resolved for
+  ///   [allowedExternalUris].
+  final Set<Uri>? allowedOrigins;
 }
 
 /// Debug settings for the connected app.
