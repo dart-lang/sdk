@@ -207,6 +207,10 @@
   CONSTANT(UntaggedFunctionType, kPackedNumFixedParametersSize)                \
   CONSTANT(UntaggedFunctionType, kPackedNumOptionalParametersPos)              \
   CONSTANT(UntaggedFunctionType, kPackedNumOptionalParametersSize)             \
+  CONSTANT(UntaggedFunctionType, kRequiredNamedParameterFlag)                  \
+  CONSTANT(UntaggedFunctionType, kNumParameterFlags)                           \
+  CONSTANT(UntaggedFunctionType, kNumParameterFlagsPerElementLog2)             \
+  CONSTANT(UntaggedFunctionType, kNumParameterFlagsPerElement)                 \
   CONSTANT(UntaggedObject, kCardRememberedBit)                                 \
   CONSTANT(UntaggedObject, kCanonicalBit)                                      \
   CONSTANT(UntaggedObject, kNotMarkedBit)                                      \

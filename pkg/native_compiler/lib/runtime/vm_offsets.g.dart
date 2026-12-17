@@ -145,6 +145,11 @@ base class VMOffsets {
       throw 'Unknown';
   int get UntaggedFunctionType_kPackedNumOptionalParametersSize =>
       throw 'Unknown';
+  int get UntaggedFunctionType_kRequiredNamedParameterFlag => throw 'Unknown';
+  int get UntaggedFunctionType_kNumParameterFlags => throw 'Unknown';
+  int get UntaggedFunctionType_kNumParameterFlagsPerElementLog2 =>
+      throw 'Unknown';
+  int get UntaggedFunctionType_kNumParameterFlagsPerElement => throw 'Unknown';
   int get UntaggedObject_kCardRememberedBit => throw 'Unknown';
   int get UntaggedObject_kCanonicalBit => throw 'Unknown';
   int get UntaggedObject_kNotMarkedBit => throw 'Unknown';
@@ -962,6 +967,14 @@ final class Arm64VMOffsets extends VMOffsets {
   int get UntaggedFunctionType_kPackedNumOptionalParametersPos => 0x10;
   @override
   int get UntaggedFunctionType_kPackedNumOptionalParametersSize => 0xe;
+  @override
+  int get UntaggedFunctionType_kRequiredNamedParameterFlag => 0x0;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlags => 0x1;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlagsPerElementLog2 => 0x4;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlagsPerElement => 0x10;
   @override
   int get UntaggedObject_kCardRememberedBit => 0x0;
   @override
@@ -2133,6 +2146,14 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get UntaggedFunctionType_kPackedNumOptionalParametersPos => 0x10;
   @override
   int get UntaggedFunctionType_kPackedNumOptionalParametersSize => 0xe;
+  @override
+  int get UntaggedFunctionType_kRequiredNamedParameterFlag => 0x0;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlags => 0x1;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlagsPerElementLog2 => 0x4;
+  @override
+  int get UntaggedFunctionType_kNumParameterFlagsPerElement => 0x10;
   @override
   int get UntaggedObject_kCardRememberedBit => 0x0;
   @override
