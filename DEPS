@@ -141,7 +141,7 @@ vars = {
   "i18n_rev": "3ebd66b290e24397aa6632bd504540c26a3e189a",
   "leak_tracker_rev": "f5620600a5ce1c44f65ddaa02001e200b096e14c", # rolled manually
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
-  "native_rev": "26cc5424f13a86f29d6ac184688cfaae1c6456b1",
+  "native_rev": "96173ca13b744e0867d61b64e198b27099bdb7dc",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
   "pub_rev": "7dff14c0f24fda26dd9cc68eb7a9e4e6565a9b60", # rolled manually
   "shelf_rev": "ec6c15dcad7bedbde00d6c356bded07608834bd6",

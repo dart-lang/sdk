@@ -161,6 +161,8 @@ dependency_overrides:
     path: third_party/pkg/test/pkgs/fake_async
   ffi:
     path: third_party/pkg/native/pkgs/ffi
+  ffigen:
+    path: third_party/pkg/native/pkgs/ffigen
   file:
     path: third_party/pkg/tools/pkgs/file
   file_testing:

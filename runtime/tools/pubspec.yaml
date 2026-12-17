@@ -6,3 +6,6 @@ environment:
 
 resolution: workspace
 publish_to: none
+
+dev_dependencies:
+  ffigen: any
