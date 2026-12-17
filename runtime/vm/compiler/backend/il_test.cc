@@ -525,6 +525,9 @@ ISOLATE_UNIT_TEST_CASE(HierarchyInfo_Object_Subtype) {
     if (cid == kNeverCid) continue;
     if (cid == kDynamicCid && !is_nullable) continue;
     if (cid == kVoidCid && !is_nullable) continue;
+    // FutureOr<dynamic> (the rare type of FutureOr) is not a subtype of
+    // non-nullable Object.
+    if (cid == kFutureOrCid) continue;
     to_check = class_table->At(cid);
     // Only add concrete classes.
     if (to_check.is_abstract()) {

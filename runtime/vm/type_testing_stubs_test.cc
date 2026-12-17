@@ -1737,6 +1737,91 @@ ISOLATE_UNIT_TEST_CASE(TTS_Future) {
                                      tav_function_int_nullary, tav_null}));
 }
 
+// Regression test for https://github.com/dart-lang/sdk/issues/65153.
+// FutureOr<T> may have the non-nullable bit set even if T is nullable
+// (e.g. FutureOr<int?>), but FutureOr<T> is a subtype of Object only if T is
+// a subtype of Object.
+ISOLATE_UNIT_TEST_CASE(TTS_FutureOr_TypeArgument) {
+  const char* kScript =
+      R"(
+          import "dart:async";
+
+          class A<T> {}
+
+          @pragma("vm:entry-point", "call")
+          createAFutureOrInt() => A<FutureOr<int>>();
+          @pragma("vm:entry-point", "call")
+          createAFutureOrNullableInt() => A<FutureOr<int?>>();
+          @pragma("vm:entry-point", "call")
+          createAFutureOrFutureOrNullableInt() =>
+              A<FutureOr<FutureOr<int?>>>();
+          @pragma("vm:entry-point", "call")
+          createAFutureOrNullableFunction() =>
+              A<FutureOr<void Function()?>>();
+  )";
+
+  const auto& root_library = Library::Handle(LoadTestScript(kScript));
+  const auto& class_a = Class::Handle(GetClass(root_library, "A"));
+  ClassFinalizer::FinalizeTypesInClass(class_a);
+
+  const auto& obj_a_futureor_int =
+      Object::Handle(Invoke(root_library, "createAFutureOrInt"));
+  const auto& obj_a_futureor_nullable_int =
+      Object::Handle(Invoke(root_library, "createAFutureOrNullableInt"));
+  const auto& obj_a_futureor_futureor_nullable_int = Object::Handle(
+      Invoke(root_library, "createAFutureOrFutureOrNullableInt"));
+  const auto& obj_a_futureor_nullable_function =
+      Object::Handle(Invoke(root_library, "createAFutureOrNullableFunction"));
+
+  const auto& tav_null = Object::null_type_arguments();
+  const auto& type_object = Type::Handle(
+      IsolateGroup::Current()->object_store()->non_nullable_object_type());
+  const auto& type_nullable_object = Type::Handle(
+      IsolateGroup::Current()->object_store()->nullable_object_type());
+
+  auto& tav_object = TypeArguments::Handle(TypeArguments::New(1));
+  tav_object.SetTypeAt(0, type_object);
+  CanonicalizeTAV(&tav_object);
+  auto& tav_nullable_object = TypeArguments::Handle(TypeArguments::New(1));
+  tav_nullable_object.SetTypeAt(0, type_nullable_object);
+  CanonicalizeTAV(&tav_nullable_object);
+
+  // A<Object>
+  auto& type_a_object = Type::Handle(Type::New(class_a, tav_object));
+  FinalizeAndCanonicalize(&type_a_object);
+  // A<T>
+  const auto& type_a_t = Type::Handle(class_a.DeclarationType());
+
+  // FutureOr<int> <: Object, but TTS falls back to STC/runtime for FutureOr
+  // type arguments.
+  RunTTSTest(type_a_object,
+             FalseNegative({obj_a_futureor_int, tav_null, tav_null}));
+  RunTTSTest(type_a_t,
+             FalseNegative({obj_a_futureor_int, tav_object, tav_null}));
+
+  // FutureOr<int?> </: Object
+  RunTTSTest(type_a_object,
+             Failure({obj_a_futureor_nullable_int, tav_null, tav_null}));
+  RunTTSTest(type_a_t,
+             Failure({obj_a_futureor_nullable_int, tav_object, tav_null}));
+
+  // FutureOr<FutureOr<int?>> </: Object
+  RunTTSTest(type_a_object, Failure({obj_a_futureor_futureor_nullable_int,
+                                     tav_null, tav_null}));
+  RunTTSTest(type_a_t, Failure({obj_a_futureor_futureor_nullable_int,
+                                tav_object, tav_null}));
+
+  // FutureOr<void Function()?> </: Object
+  RunTTSTest(type_a_object,
+             Failure({obj_a_futureor_nullable_function, tav_null, tav_null}));
+  RunTTSTest(type_a_t,
+             Failure({obj_a_futureor_nullable_function, tav_object, tav_null}));
+
+  // FutureOr<int?> <: Object?
+  RunTTSTest(type_a_t,
+             {obj_a_futureor_nullable_int, tav_nullable_object, tav_null});
+}
+
 ISOLATE_UNIT_TEST_CASE(TTS_Regress40964) {
   const char* kScript =
       R"(

@@ -7672,6 +7672,62 @@ ISOLATE_UNIT_TEST_CASE(FunctionType_IsSubtypeOfNonNullableObject) {
   EXPECT_NOT_SUBTYPE(type_nullable_function_int_nullary, type_object);
 }
 
+// Regression test for https://github.com/dart-lang/sdk/issues/65153.
+ISOLATE_UNIT_TEST_CASE(FutureOrType_IsSubtypeOfNonNullableObject) {
+  ObjectStore* const object_store = IsolateGroup::Current()->object_store();
+  const auto& future_or_class = Class::Handle(object_store->future_or_class());
+  const auto& type_object =
+      Type::Handle(object_store->non_nullable_object_type());
+  const auto& type_nullable_object =
+      Type::Handle(object_store->nullable_object_type());
+  const auto& type_int = Type::Handle(object_store->non_nullable_int_type());
+  const auto& type_nullable_int =
+      Type::Handle(object_store->nullable_int_type());
+
+  auto make_future_or = [&](const AbstractType& type_arg,
+                            Nullability nullability) -> TypePtr {
+    auto& tav = TypeArguments::Handle(TypeArguments::New(1));
+    tav.SetTypeAt(0, type_arg);
+    tav = tav.Canonicalize(thread);
+    auto& type = Type::Handle(Type::New(future_or_class, tav, nullability));
+    FinalizeAndCanonicalize(&type);
+    return type.ptr();
+  };
+
+  // FutureOr<int>
+  const auto& type_future_or_int =
+      Type::Handle(make_future_or(type_int, Nullability::kNonNullable));
+  // FutureOr<int>?
+  const auto& type_nullable_future_or_int =
+      Type::Handle(make_future_or(type_int, Nullability::kNullable));
+  // FutureOr<int?>
+  const auto& type_future_or_nullable_int = Type::Handle(
+      make_future_or(type_nullable_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int>>
+  const auto& type_future_or_future_or_int = Type::Handle(
+      make_future_or(type_future_or_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int?>>
+  const auto& type_future_or_future_or_nullable_int = Type::Handle(
+      make_future_or(type_future_or_nullable_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int>?>
+  const auto& type_future_or_nullable_future_or_int = Type::Handle(
+      make_future_or(type_nullable_future_or_int, Nullability::kNonNullable));
+
+  EXPECT_SUBTYPE(type_future_or_int, type_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_nullable_future_or_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_nullable_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_future_or_nullable_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_nullable_future_or_int, type_object);
+
+  EXPECT_SUBTYPE(type_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_nullable_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_nullable_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_nullable_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_nullable_future_or_int, type_nullable_object);
+}
+
 #undef EXPECT_NOT_SUBTYPE
 #undef EXPECT_SUBTYPE
 

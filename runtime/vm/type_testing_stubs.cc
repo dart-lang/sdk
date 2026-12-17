@@ -1128,6 +1128,16 @@ void TypeTestingStubGenerator::BuildOptimizedTypeParameterArgumentValueCheck(
       static_cast<int8_t>(Nullability::kNullable),
       TTSInternalRegs::kScratchReg);
   __ BranchIf(EQUAL, check_failed);
+  // FutureOr<T> may have the non-nullable bit set even if T is nullable
+  // (e.g. FutureOr<int?>), so fall back to the slow path for FutureOr.
+  __ LoadClassId(TTSInternalRegs::kScratchReg,
+                 TTSInternalRegs::kSubTypeArgumentReg);
+  __ CompareImmediate(TTSInternalRegs::kScratchReg, kTypeCid);
+  __ BranchIf(NOT_EQUAL, &is_subtype);
+  __ LoadTypeClassId(TTSInternalRegs::kScratchReg,
+                     TTSInternalRegs::kSubTypeArgumentReg);
+  __ CompareImmediate(TTSInternalRegs::kScratchReg, kFutureOrCid);
+  __ BranchIf(EQUAL, check_failed);
   __ Jump(&is_subtype);
 
   __ Bind(&check_subtype_type_class_ids);
@@ -1230,11 +1240,15 @@ void TypeTestingStubGenerator::BuildOptimizedTypeArgumentValueCheck(
     // Fall through to bottom type checks.
   }
 
-  // No further checks needed for non-nullable object.
-  if (!type.IsObjectType()) {
-    __ LoadTypeClassId(TTSInternalRegs::kScratchReg,
-                       TTSInternalRegs::kSubTypeArgumentReg);
-
+  __ LoadTypeClassId(TTSInternalRegs::kScratchReg,
+                     TTSInternalRegs::kSubTypeArgumentReg);
+  if (type.IsObjectType()) {
+    // FutureOr<T> may have the non-nullable bit set even if T is nullable
+    // (e.g. FutureOr<int?>), so fall back to the slow path for FutureOr.
+    // No further checks are needed for other types.
+    __ CompareImmediate(TTSInternalRegs::kScratchReg, kFutureOrCid);
+    __ BranchIf(EQUAL, check_failed);
+  } else {
     const bool null_is_assignable = Instance::NullIsAssignableTo(type);
     // Check bottom types.
     __ CompareImmediate(TTSInternalRegs::kScratchReg, kNeverCid);
