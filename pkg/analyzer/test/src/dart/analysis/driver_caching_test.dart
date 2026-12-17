@@ -44,6 +44,35 @@ class AnalysisDriverCachingTest extends PubPackageResolutionTest {
     writeTestPackageConfig(PackageConfigFileBuilder());
   }
 
+  test_analysisOptions_cannotIgnore() async {
+    useEmptyByteStore();
+    writeTestPackageAnalysisOptionsFile(analysisOptionsContent());
+
+    var code = r'''
+// ignore: invalid_assignment
+int a = 'x';
+''';
+    addTestFile(code);
+    await _assertTestFileDiagnostics(code: code, expected: code);
+
+    // Reuse the byte store and unchanged source when enabling `cannot-ignore`.
+    await disposeAnalysisContextCollection();
+    writeTestPackageAnalysisOptionsFile(
+      analysisOptionsContent(unignorableNames: ['invalid_assignment']),
+    );
+    await _assertTestFileDiagnostics(
+      code: code,
+      expected: r'''
+// ignore: invalid_assignment
+//         ^^^^^^^^^^^^^^^^^^
+// [diag.unignorableIgnore] The diagnostic 'invalid_assignment' can't be ignored.
+int a = 'x';
+//      ^^^
+// [diag.invalidAssignment] A value of type 'String' can't be assigned to a variable of type 'int'.
+''',
+    );
+  }
+
   test_analysisOptions_strictCasts() async {
     useEmptyByteStore();
 
