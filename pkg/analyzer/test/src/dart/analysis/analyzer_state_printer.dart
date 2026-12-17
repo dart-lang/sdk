@@ -454,6 +454,10 @@ class AnalyzerStatePrinter {
       sink.writelnWithIndent('libraries: $libraryIds');
 
       sink.writelnWithIndent(idProvider.apiSignature(cycle.apiSignature));
+      if (cycle.manifestSignature case var signature?) {
+        sink.writelnWithIndent(idProvider.manifestSignature(signature));
+      }
+      _writeStringList('transitivePackages', cycle.transitivePackages.sorted());
 
       var userIds = cycle.directUsers
           .map(_stringOfLibraryCycle)
@@ -725,6 +729,7 @@ class IdProvider {
   final Map<String, String> _keyToShort = {};
   final Map<String, String> _shortToKey = {};
   final Map<String, String> _apiSignature = {};
+  final Map<String, String> _manifestSignature = {};
 
   Set<FileState> _currentFiles = {};
   Set<FileKind> _currentFileKinds = {};
@@ -765,6 +770,11 @@ class IdProvider {
       throw StateError('$cycle');
     }
     return _libraryCycle[cycle] ??= 'cycle_${_libraryCycle.length}';
+  }
+
+  String manifestSignature(String signature) {
+    var length = _manifestSignature.length;
+    return _manifestSignature[signature] ??= 'manifestSignature_$length';
   }
 
   /// Register that [kind] is an object that can be referenced.

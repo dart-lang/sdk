@@ -19,8 +19,6 @@ class LibraryCycle {
   static int _nextId = 0;
   final int id = _nextId++;
 
-  final bool withFineDependencies;
-
   /// The libraries that belong to this cycle.
   final List<LibraryFileKind> libraries;
 
@@ -28,6 +26,7 @@ class LibraryCycle {
   final Set<Uri> libraryUris;
 
   /// The transitive set of package names that this cycle references.
+  /// Empty when fine-grained dependencies are disabled.
   final Set<String> transitivePackages;
 
   /// The library cycles that this cycle references directly.
@@ -44,14 +43,14 @@ class LibraryCycle {
   /// of all files that [libraries] reference.
   final String apiSignature;
 
-  /// The signature to find linked summary bundles when [withFineDependencies]
-  /// is `true`.
+  /// The signature to find linked summary bundles with fine-grained
+  /// dependencies, or `null` when they are disabled.
   ///
   /// It is based on the URIs and paths of the files of this cycle. It is *not*
   /// based on API signatures, because we want to be able to find previous
   /// manifests to compare new elements against it, to keep IDs for not
   /// affected element.
-  final String manifestSignature;
+  final String? manifestSignature;
 
   /// The non-transitive API signature of this cycle.
   ///
@@ -63,7 +62,6 @@ class LibraryCycle {
   final String nonTransitiveApiSignature;
 
   new({
-    required this.withFineDependencies,
     required this.libraries,
     required this.libraryUris,
     required this.transitivePackages,
@@ -78,13 +76,7 @@ class LibraryCycle {
   }
 
   /// The key of the linked libraries in the byte store.
-  String get linkedKey {
-    if (withFineDependencies) {
-      return '$manifestSignature.linked';
-    } else {
-      return '$apiSignature.linked';
-    }
-  }
+  String get linkedKey => '${manifestSignature ?? apiSignature}.linked';
 
   /// Dispose this cycle and any cycles that directly or indirectly use it.
   ///
@@ -113,17 +105,21 @@ class LibraryCycle {
 /// Holds the state that is the same for all library cycles of the context,
 /// so that it is computed once, not for each library cycle.
 class LibraryCycleComputer {
-  final bool withFineDependencies;
   final Uint32List saltForElements;
-  final _UriResolutionEnvironment _uriResolutionEnvironment;
+
+  /// The URI resolution environment used to compute manifest signatures,
+  /// or `null` when fine-grained dependencies are disabled.
+  final _UriResolutionEnvironment? _uriResolutionEnvironment;
 
   /// The resolution of [sourceFactory] must not change, same as for other
   /// state of the analysis context.
   new({
-    required this.withFineDependencies,
+    required bool withFineDependencies,
     required this.saltForElements,
     required SourceFactory sourceFactory,
-  }) : _uriResolutionEnvironment = _UriResolutionEnvironment(sourceFactory);
+  }) : _uriResolutionEnvironment = withFineDependencies
+           ? _UriResolutionEnvironment(sourceFactory)
+           : null;
 
   /// Ensure that the `FileState._libraryCycle` for the [file] and anything it
   /// depends on is computed.
@@ -224,50 +220,47 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
       }
     }
 
-    var transitivePackages = {
-      ...directDependencies.expand(
-        (dependency) => dependency.transitivePackages,
-      ),
-      ...libraries
-          .map((library) => library.file.uriProperties.packageName)
-          .nonNulls,
-    };
+    var sortedFiles = libraries
+        .expand((library) => library.files)
+        .sortedBy((file) => file.path);
 
-    String manifestSignature;
-    String nonTransitiveApiSignature;
-    {
+    Set<String> transitivePackages = const {};
+
+    // Without fine-grained dependencies, the transitive API signature
+    // already determines the cache key for the linked bundle.
+    String? manifestSignature;
+    if (computer._uriResolutionEnvironment case var environment?) {
+      transitivePackages = {
+        for (var dependency in directDependencies)
+          ...dependency.transitivePackages,
+        for (var library in libraries) ?library.file.uriProperties.packageName,
+      };
       var manifestBuilder = ApiSignature();
-      var apiSignatureBuilder = ApiSignature();
       manifestBuilder.addBytes(computer.saltForElements);
-      computer._uriResolutionEnvironment.addToSignature(
-        manifestBuilder,
-        transitivePackages,
-      );
-
-      var sortedFiles = libraries
-          .expand((library) => library.files)
-          .sortedBy((file) => file.path);
+      environment.addToSignature(manifestBuilder, transitivePackages);
       for (var file in sortedFiles) {
         manifestBuilder.addString(file.path);
         manifestBuilder.addString(file.uriStr);
-        apiSignatureBuilder.addBytes(file.apiSignature);
-        apiSignatureBuilder.addLanguageVersion(file.packageLanguageVersion);
-        file.kind.addDirectivesSignature(apiSignatureBuilder);
       }
       manifestSignature = manifestBuilder.toHex();
-      nonTransitiveApiSignature = apiSignatureBuilder.toHex();
+    }
+
+    var nonTransitiveApiSignature = ApiSignature();
+    for (var file in sortedFiles) {
+      nonTransitiveApiSignature.addBytes(file.apiSignature);
+      nonTransitiveApiSignature.addLanguageVersion(file.packageLanguageVersion);
+      file.kind.addDirectivesSignature(nonTransitiveApiSignature);
     }
 
     // Create the LibraryCycle instance for the cycle.
     var cycle = LibraryCycle(
-      withFineDependencies: computer.withFineDependencies,
       libraries: libraries.toFixedList(),
       libraryUris: libraryUris,
       transitivePackages: transitivePackages,
       directDependencies: directDependencies.toFixedList(),
       apiSignature: apiSignature.toHex(),
       manifestSignature: manifestSignature,
-      nonTransitiveApiSignature: nonTransitiveApiSignature,
+      nonTransitiveApiSignature: nonTransitiveApiSignature.toHex(),
     );
 
     // Set the instance into the libraries.
