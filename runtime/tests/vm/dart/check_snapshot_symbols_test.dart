@@ -76,6 +76,9 @@ main(List<String> args) async {
 
 final isApplePlatform = Platform.isMacOS || Platform.isIOS;
 
+// The Mach-O symbol type of undefined symbols.
+const _N_UNDF = 0x0;
+
 Set<String> readSymbolNames(String snapshot) {
   final names = <String>{};
   if (isApplePlatform) {
@@ -85,7 +88,9 @@ Set<String> readSymbolNames(String snapshot) {
       // Skip N_STAB symbols to avoid having to handle special symbols like
       // N_OSO. N_STAB symbols that have corresponding non-N_STAB symbols use
       // the same name as their counterparts, so those names are checked.
-      if (!symbol.isSymbolicDebugging) {
+      // Also skip undefined symbols, which the linker adds for symbols
+      // imported from other libraries such as dyld_stub_binder, not Dart.
+      if (!symbol.isSymbolicDebugging && symbol.maskedType != _N_UNDF) {
         names.add(symbol.name);
       }
     }

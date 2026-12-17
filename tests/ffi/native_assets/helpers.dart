@@ -74,6 +74,19 @@ final packageConfigUri = sdkUriAbsolute.resolve(
   '.dart_tool/package_config.json',
 );
 
+/// The path of the macOS SDK.
+Future<String> macOSSdkPath() async {
+  final result = await Process.run('xcrun', [
+    '--sdk',
+    'macosx',
+    '--show-sdk-path',
+  ]);
+  if (result.exitCode != 0) {
+    throw 'Cannot find the macOS SDK: ${result.stderr}';
+  }
+  return (result.stdout as String).trim();
+}
+
 extension on Uri {
   Uri get parent {
     return File(this.toFilePath()).parent.uri;
@@ -269,16 +282,18 @@ Future<void> runGenSnapshot({
 
       // Executables and arguments taken from
       // pkg/test_runner/lib/src/compiler_configuration.dart
-      // `computeAssembleCommand`.
+      // `computeAssembleCommand`. Unlike the system clang used there, the
+      // clang in buildtools needs the macOS SDK to find libSystem.
       if (Platform.isMacOS) {
         await runProcess(
           executable: Abi.current() == Abi.macosX64
               ? 'buildtools/mac-x64/clang/bin/clang'
               : 'buildtools/mac-arm64/clang/bin/clang',
           arguments: [
+            '-isysroot',
+            await macOSSdkPath(),
             '-Wl,-undefined,error',
             '-Wl,-no_compact_unwind',
-            '-nostdlib',
             '-dynamiclib',
             '-o',
             outputUri.toFilePath(),
