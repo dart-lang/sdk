@@ -112,9 +112,11 @@ class AddConstructorName extends ParameterizedRefactoringProducer {
 
   /// Compute a name for the new constructor.
   String _computeName(ConstructorElement element) {
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     var usedNames = <String>{};
-    usedNames.addAll(enclosingElement.constructors.map((c) => c.name ?? ''));
+    if (enclosingElement is InterfaceElement) {
+      usedNames.addAll(enclosingElement.constructors.map((c) => c.name ?? ''));
+    }
     usedNames.addAll(enclosingElement.methods.map((m) => m.name ?? ''));
     usedNames.addAll(enclosingElement.fields.map((f) => f.name ?? ''));
     var candidate = 'name';

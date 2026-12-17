@@ -181,7 +181,7 @@ class SuggestionBuilder {
     // If the class name is already in the text, then we don't support
     // prepending a prefix.
     assert(!hasClassName || prefix == null);
-    var enclosingClass = constructor.enclosingElement.firstFragment;
+    var enclosingClass = constructor.enclosingElement2.firstFragment;
 
     if (completion == null) {
       var className = enclosingClass.name;
@@ -207,7 +207,10 @@ class SuggestionBuilder {
     }
 
     if (_couldMatch(completion, prefix)) {
-      var returnType = _instantiateInstanceElement2(enclosingClass.element);
+      var enclosingElement = constructor.enclosingElement2;
+      var returnType = enclosingElement is InterfaceElement
+          ? _instantiateInstanceElement2(enclosingElement)
+          : enclosingElement.thisType;
       relevance ??= relevanceComputer.computeTopLevelRelevance2(
         constructor,
         elementType: returnType,

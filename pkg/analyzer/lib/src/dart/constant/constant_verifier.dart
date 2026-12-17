@@ -274,12 +274,14 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
       }
 
       _validateConstructorInitializers(node.initializers);
+      var enclosingElement = element.enclosingElement2;
       if (node.factoryKeyword == null &&
-          element.enclosingElement.primaryConstructor == null) {
+          enclosingElement is InterfaceElementImpl &&
+          enclosingElement.primaryConstructor == null) {
         _validateFieldInitializers(
           node.enclosingDeclaration.body.members,
           constKeyword,
-          isEnumDeclaration: element.enclosingElement is EnumElementImpl,
+          isEnumDeclaration: enclosingElement is EnumElementImpl,
         );
       }
     }

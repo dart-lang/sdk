@@ -468,8 +468,10 @@ class RelevanceComputer {
     NeverType neverType,
     bool isNotImportedLibrary,
   ) {
-    var enclosingClass = element.enclosingElement;
-    var returnType = instantiateInstanceElement(enclosingClass, neverType);
+    var enclosingElement = element.enclosingElement2;
+    var returnType = enclosingElement is InterfaceElement
+        ? instantiateInstanceElement(enclosingElement, neverType)
+        : enclosingElement.thisType;
     return computeTopLevelRelevance(
       element,
       elementType: returnType,

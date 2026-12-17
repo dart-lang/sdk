@@ -4,6 +4,7 @@
 
 import 'package:analyzer/dart/ast/syntactic_entity.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -90,10 +91,9 @@ class DeprecatedFunctionalityVerifier {
       argumentList: node.argumentList,
       errorEntity: node.name,
     );
-    _checkForDeprecatedInstantiate(
-      element: element.enclosingElement,
-      errorNode: node.name,
-    );
+    if (element.enclosingElement2.thisType case InterfaceType(:var element)) {
+      _checkForDeprecatedInstantiate(element: element, errorNode: node.name);
+    }
   }
 
   void enumDeclaration(EnumDeclaration2 node) {

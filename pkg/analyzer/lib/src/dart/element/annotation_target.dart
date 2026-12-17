@@ -120,7 +120,10 @@ extension ElementAnnotationTargetKinds on ElementAnnotation {
         interfaceElement = type.element;
       }
     } else if (element is ConstructorElement) {
-      interfaceElement = element.enclosingElement;
+      var type = element.enclosingElement2.thisType;
+      if (type is InterfaceType) {
+        interfaceElement = type.element;
+      }
     }
 
     if (interfaceElement == null) {

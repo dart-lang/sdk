@@ -1010,7 +1010,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
       return result as InterfaceTypeImpl;
     }
 
-    return _returnType = enclosingElement.thisType;
+    return _returnType = enclosingElement2.thisType as InterfaceTypeImpl;
   }
 
   @override

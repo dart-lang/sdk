@@ -71,13 +71,14 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     // Handled by an analyzer warning.
     if (element.metadata.hasLiteral) return;
 
-    var interfaceElement = element.enclosingElement;
+    var interfaceElement = element.enclosingElement2;
     if (interfaceElement is ClassElement && interfaceElement.isDartCoreObject) {
       // Skip lint for `new Object()`, because it can be used for ID creation.
       return;
     }
 
-    if (interfaceElement.typeParameters.isNotEmpty &&
+    if (interfaceElement is InterfaceElement &&
+        interfaceElement.typeParameters.isNotEmpty &&
         node.constructorName.type.typeArguments == null) {
       var approximateContextType = node.approximateContextType;
       var contextTypeAsInstanceOfInterfaceElement = approximateContextType

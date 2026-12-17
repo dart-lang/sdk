@@ -238,7 +238,7 @@ InterfaceType instantiateInstanceElement(
 /// `Widget`.
 bool isFlutterWidgetParameter(FormalParameterElement parameter) {
   var element = parameter.enclosingElement2;
-  if (element is ConstructorElement && element.enclosingElement.isWidget) {
+  if (element is ConstructorElement && element.enclosingElement2.isWidget) {
     return true;
   }
   return false;

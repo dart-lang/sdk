@@ -3053,8 +3053,12 @@ class _ConstructorInvocationEvaluator {
   ///
   /// Returns an [InvalidConstant] if one is found, or `null` otherwise.
   InvalidConstant? _checkFields() {
+    var interfaceElement = _constructor.baseElement.enclosingElement2;
+    if (interfaceElement is! InterfaceElementImpl) {
+      return null;
+    }
+
     var substitution = Substitution.fromInterfaceType(_constructor.returnType);
-    var interfaceElement = _constructor.baseElement.enclosingElement;
     var canReuseFieldValue = interfaceElement.primaryConstructor == null;
     for (var field in interfaceElement.fields) {
       if ((field.isFinal || field.isConst) && !field.isStatic) {

@@ -742,16 +742,18 @@ class Search {
 
     if (element case ConstructorElement constructorElement) {
       // The unnamed constructor can be referenced without its name.
-      // So, add names of the declaring interface and all aliases.
+      // So, add names of the enclosing declaration and all aliases.
       if (constructorElement.name == 'new') {
-        var interfaceElement = constructorElement.enclosingElement;
-        referenceNames.addIfNotNull(interfaceElement.name);
-        librariesToSearch.add(interfaceElement.library);
+        var enclosingElement = constructorElement.enclosingElement2;
+        referenceNames.addIfNotNull(enclosingElement.name);
+        librariesToSearch.add(enclosingElement.library);
 
-        var typeAliases = await _getTypeAliasesOfInterface(interfaceElement);
-        for (var typeAlias in typeAliases) {
-          referenceNames.addIfNotNull(typeAlias.name);
-          librariesToSearch.add(typeAlias.library);
+        if (enclosingElement is InterfaceElement) {
+          var typeAliases = await _getTypeAliasesOfInterface(enclosingElement);
+          for (var typeAlias in typeAliases) {
+            referenceNames.addIfNotNull(typeAlias.name);
+            librariesToSearch.add(typeAlias.library);
+          }
         }
       }
     }

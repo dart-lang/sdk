@@ -1955,8 +1955,9 @@ extension _DartTypeExtension on DartType {
 
 extension _ElementAnnotationExtension on ElementAnnotation {
   bool get isDoNotGenerate {
-    if (element case ConstructorElement constructorElement) {
-      var interfaceElement = constructorElement.enclosingElement;
+    if (element case ConstructorElement(
+      enclosingElement2: InterfaceElement interfaceElement,
+    )) {
       return interfaceElement.isDoNotGenerateExactly;
     }
     return false;

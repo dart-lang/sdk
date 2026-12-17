@@ -7,6 +7,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/source_range.dart';
 
@@ -47,8 +48,11 @@ class _Visitor(final SizedBoxShrinkExpand rule) extends SimpleAstVisitor<void> {
     var arguments = node.arguments;
     if (arguments == null) return;
 
+    var enclosingElement = constructor.enclosingElement2;
+    if (enclosingElement is! InterfaceElement) return;
+
     _check(
-      constructor.enclosingElement.isExactlySizedBox,
+      enclosingElement.isExactlySizedBox,
       node.invokedConstructorName?.name ?? 'new',
       arguments,
       node.invokedConstructorRange,

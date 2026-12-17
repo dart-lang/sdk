@@ -1311,8 +1311,13 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     // constructor in the class. A single unused, private constructor may serve
     // the purpose of preventing the class from being extended. In serving this
     // purpose, the constructor is "used."
-    if (element.enclosingElement.constructors.length > 1 &&
-        !_isUsedMember(element)) {
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is InterfaceElement &&
+        enclosingElement.constructors.length <= 1) {
+      return;
+    }
+
+    if (!_isUsedMember(element)) {
       _reportDiagnosticForElement(
         diag.unusedElement.withArguments(name: element.displayName),
         element,

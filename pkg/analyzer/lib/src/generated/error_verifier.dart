@@ -1495,7 +1495,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
         _checkForRedirectingConstructorErrorCodes(node);
         _checkForConflictingInitializerErrorCodes(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
         _checkForRecursiveConstructorRedirect(node, element);
@@ -1503,12 +1503,12 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           _checkForAllRedirectConstructorErrorCodes(node);
         }
         _checkForUndefinedConstructorInInitializerImplicitConstructor(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
         _checkForReturnInGenerativeConstructor(node);
         _checkForNonRedirectingGenerativeConstructorWithPrimary(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
 
@@ -1863,6 +1863,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
+    // Extensions can't have primary constructors.
+    var enclosingElement = element.enclosingElement2 as InterfaceElementImpl;
 
     _withEnclosingExecutable(
       element,
@@ -1893,7 +1895,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
 
         _checkForUndefinedConstructorInInitializerImplicit(
-          enclosingElement: element.enclosingElement,
+          enclosingElement: enclosingElement,
           formalParameterList: node.formalParameters,
           initializers: body?.initializers,
           errorRange: body?.thisKeyword.sourceRange ?? node.errorRange,
@@ -1907,7 +1909,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       primaryConstructor: node,
     );
     _checkForWrongTypeParameterVarianceInPrimaryConstructor(
-      element.enclosingElement,
+      enclosingElement,
       node,
     );
   }
@@ -4261,7 +4263,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// of redirecting constructor invocation(s), super constructor invocation(s),
   /// field initializers, and assert initializers.
   void _checkForConflictingInitializerErrorCodes(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclaration declaration,
   ) {
     var element = declaration.declaredFragment!.element;
@@ -4349,7 +4351,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
       }
     }
-    if (enclosingElement is! EnumElement &&
+    if (enclosingElement is InterfaceElementImpl &&
+        enclosingElement is! EnumElement &&
         redirectingInitializerCount == 0 &&
         superInitializerCount == 1 &&
         superInitializer != declaration.initializers.last) {
@@ -4422,13 +4425,17 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     required List<ConstructorInitializer>? initializers,
     required SourceRange implicitErrorRange,
   }) {
-    var enclosingElement = element.enclosingElement;
     if (!element.isConst) {
       return false;
     }
 
     // OK, const factory, checked elsewhere
     if (factoryKeyword != null) {
+      return false;
+    }
+
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is! InterfaceElement) {
       return false;
     }
 
@@ -6966,9 +6973,11 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForNonRedirectingGenerativeConstructorWithPrimary(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclarationImpl node,
   ) {
+    if (enclosingElement is! InterfaceElementImpl) return;
+
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
 
@@ -7641,9 +7650,13 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// [diag.nonGenerativeConstructor], and
   /// [diag.noDefaultSuperConstructorExplicit].
   void _checkForUndefinedConstructorInInitializerImplicitConstructor(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclaration constructor,
   ) {
+    if (enclosingElement is! InterfaceElementImpl) {
+      return;
+    }
+
     // Ignore if the constructor is not generative.
     if (constructor.factoryKeyword != null) {
       return;

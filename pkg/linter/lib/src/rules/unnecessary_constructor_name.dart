@@ -8,6 +8,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 import '../analyzer.dart';
@@ -44,13 +45,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
-    var unnamedConstructors = node
-        .declaredFragment!
-        .element
-        .enclosingElement
-        .constructors
-        .where((c) => c.name == 'new');
-    if (unnamedConstructors.length > 1) {
+    if (_hasDuplicateUnnamedConstructor(node.declaredFragment!.element)) {
       // Don't report lint in addition to the duplicate constructor error.
       return;
     }
@@ -73,13 +68,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   @override
   void visitPrimaryConstructorDeclaration(PrimaryConstructorDeclaration node) {
-    var unnamedConstructors = node
-        .declaredFragment!
-        .element
-        .enclosingElement
-        .constructors
-        .where((c) => c.name == 'new');
-    if (unnamedConstructors.length > 1) {
+    if (_hasDuplicateUnnamedConstructor(node.declaredFragment!.element)) {
       // Don't report lint in addition to the duplicate constructor error.
       return;
     }
@@ -90,5 +79,12 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     if (name != null && name.lexeme == 'new') {
       rule.reportAtToken(name);
     }
+  }
+
+  bool _hasDuplicateUnnamedConstructor(ConstructorElement element) {
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is! InterfaceElement) return false;
+    return enclosingElement.constructors.where((c) => c.name == 'new').length >
+        1;
   }
 }
