@@ -115,8 +115,8 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
     //   - ...
     //
     // The code generator still requires every library to have a corresponding
-    // module, so we make an artificial one here.
-    final dummyModule = builder.buildModuleMetadata();
+    // module, so we make an artificial one here. It is never loaded or emitted.
+    final dummyModule = builder.buildModuleMetadata(skipEmit: true);
 
     moduleOutputData = ModuleOutputData.fineGrainedSplit(
       [...moduleMetadata.values, dummyModule],

@@ -8,6 +8,7 @@ import 'package:kernel/kernel.dart';
 import 'package:kernel/library_index.dart';
 import 'package:vm/metadata/procedure_attributes.dart';
 
+import '../js/util.dart' show JsInteropMemberData;
 import '../modules.dart';
 import '../translator.dart' show PerModuleConstant, TranslatorOptions;
 import 'devirtualization_oracle.dart';
@@ -28,6 +29,7 @@ class DependenciesCollector {
   final _constants = _DependencyBuffer<ConstantId>();
   final _selectors = _DependencyBuffer<SelectorId>();
   final _names = _DependencyBuffer<NameId>();
+  final Map<Procedure, bool> _isJsInteropImportCache = {};
 
   late final _checkLibraryIsLoadedFromLoadId = _coreTypes.index.getProcedure(
     'dart:_internal',
@@ -186,6 +188,10 @@ class DependenciesCollector {
     return _idTable.prefixId(_loadingMap.loadIdToDeferredImport[loadId]);
   }
 
+  bool _isJsInteropImport(Procedure target) =>
+      _isJsInteropImportCache[target] ??=
+          JsInteropMemberData.fromMember(target, _coreTypes)?.isImport == true;
+
   bool _disableAllGuards(StaticInvocation node) {
     return node.target == _exportWasmFunction;
   }
@@ -291,7 +297,12 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
       return;
     }
     node.visitChildren(this);
-    addReference(node.targetReference);
+    // JS interop helper imports live in the shared JS runtime import object, so
+    // leave them unassigned and let each calling module import them directly.
+    final target = node.target;
+    if (!target.isExternal || !_owner._isJsInteropImport(target)) {
+      addReference(node.targetReference);
+    }
     if (_owner._recognizeDeferredLoadingGuard(node) case var guard?) {
       _activeLoadGuards.add(guard);
     }
