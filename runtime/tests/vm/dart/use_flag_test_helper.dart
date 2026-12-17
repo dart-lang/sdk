@@ -104,18 +104,14 @@ String? get clangBuildToolsDir {
   return null;
 }
 
-// The path of the macOS SDK.
-Future<String> macOSSdkPath() async {
-  final result = await Process.run('xcrun', [
-    '--sdk',
-    'macosx',
-    '--show-sdk-path',
-  ]);
-  if (result.exitCode != 0) {
-    throw 'Cannot find the macOS SDK: ${result.stderr}';
-  }
-  return (result.stdout as String).trim();
-}
+// Minimal TAPI stub for libSystem so buildtools clang can emit the
+// LC_LOAD_DYLIB command required by newer macOS dyld without an Xcode SDK.
+const _libSystemTbd = '''--- !tapi-tbd
+tbd-version:     4
+targets:         [ x86_64-macos, arm64-macos, arm64e-macos ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+...
+''';
 
 // Assembles [assemblyPath] into the shared object [snapshotPath].
 //
@@ -145,8 +141,6 @@ Future<void> assembleSnapshot(
 
   if (Platform.isMacOS) {
     shared = '-dynamiclib';
-    // The clang in buildtools needs the macOS SDK to find libSystem.
-    ccFlags.addAll(['-isysroot', await macOSSdkPath()]);
     if (buildDir.endsWith('ARM64')) {
       ccFlags.add('--target=arm64-apple-darwin');
     } else if (buildDir.endsWith('ARM64E')) {
@@ -184,16 +178,27 @@ Future<void> assembleSnapshot(
     }
   }
 
-  await run(cc, <String>[
+  Future<void> runLink(List<String> extraInputs) => run(cc, <String>[
     ...ccFlags,
     ...ldFlags,
-    // Newer versions of dyld on macOS require dylibs to load libSystem.
-    if (!Platform.isMacOS) '-nostdlib',
+    '-nostdlib',
     shared,
     '-o',
     snapshotPath,
     assemblyPath,
+    ...extraInputs,
   ]);
+
+  if (Platform.isMacOS) {
+    // Newer versions of dyld on macOS require dylibs to load libSystem.
+    await withTempDir('libSystem_tbd', (String tbdDir) async {
+      final tbdPath = path.join(tbdDir, 'libSystem.tbd');
+      File(tbdPath).writeAsStringSync(_libSystemTbd);
+      await runLink(<String>[tbdPath]);
+    });
+  } else {
+    await runLink(const <String>[]);
+  }
 }
 
 // Links a PE/COFF object produced by gen_snapshot into a DLL, using the same
