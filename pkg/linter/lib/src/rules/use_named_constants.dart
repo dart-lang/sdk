@@ -42,8 +42,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   void visitAnnotation(Annotation node) {
     var writtenType = node.invokedType;
     if (writtenType == null) return;
-    var type = node.invokedConstructor?.returnType;
-    if (type == null) return;
+    var type = node.invokedConstructor?.returnType2;
+    if (type is! InterfaceType) return;
 
     var offset = node.name.offset;
     _reportIfMatchingConstant(

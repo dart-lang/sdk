@@ -275,10 +275,11 @@ class ConstantEvaluationEngine {
           }
           initializer.accept2(referenceFinder);
         }
-        if (defaultSuperInvocationNeeded) {
+        var returnType = constant.returnType2;
+        if (defaultSuperInvocationNeeded && returnType is InterfaceTypeImpl) {
           // No explicit superconstructor invocation found, so we need to
           // manually insert a reference to the implicit superconstructor.
-          var superclass = constant.returnType.superclass;
+          var superclass = returnType.superclass;
           if (superclass != null && !superclass.isDartCoreObject) {
             var unnamedConstructor =
                 superclass.element.unnamedConstructor?.baseElement;
@@ -324,12 +325,16 @@ class ConstantEvaluationEngine {
   Constant evaluateAndFormatErrorsInConstructorCall(
     LibraryElementImpl library,
     AstNode node,
-    List<TypeImpl>? typeArguments,
     List<Argument> arguments,
     InternalConstructorElement constructor,
     ConstantVisitor constantVisitor, {
     ConstructorInvocationDataImpl? invocation,
   }) {
+    List<TypeImpl>? typeArguments;
+    if (constructor.returnType2 case InterfaceTypeImpl returnType) {
+      typeArguments = returnType.typeArguments;
+    }
+
     var result = _ConstructorInvocationEvaluator.evaluate(
       this,
       _declaredVariables,
@@ -809,7 +814,18 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
         locatableDiagnostic: diag.invalidConstant,
       );
     }
-    var classType = constructorFunctionType.returnType as InterfaceTypeImpl;
+
+    // An invalid constructor in an extension might not create an interface type.
+    // The error is reported at its declaration, so it is not reported here.
+    var classType = constructorFunctionType.returnType;
+    if (classType is! InterfaceTypeImpl) {
+      return InvalidConstant.forEntity(
+        entity: node,
+        locatableDiagnostic: diag.invalidConstant,
+        avoidReporting: true,
+      );
+    }
+
     var typeArguments = classType.typeArguments;
     // The result is already instantiated during resolution;
     // [_dartObjectComputer.typeInstantiate] is unnecessary.
@@ -858,7 +874,6 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       return _evaluationEngine.evaluateAndFormatErrorsInConstructorCall(
         _library,
         node,
-        constructor.returnType.typeArguments,
         node.argumentList.arguments2,
         constructor,
         this,
@@ -1301,7 +1316,6 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     return _evaluationEngine.evaluateAndFormatErrorsInConstructorCall(
       _library,
       node,
-      constructor.returnType.typeArguments,
       node.argumentList.arguments2,
       constructor,
       this,
@@ -2875,6 +2889,9 @@ class _ConstructorInvocationEvaluator {
 
   final InternalConstructorElement _constructor;
 
+  /// The type of the object that [_constructor] creates.
+  final InterfaceTypeImpl definingType;
+
   final List<TypeImpl>? _typeArguments;
 
   final ConstructorInvocationDataImpl _invocation;
@@ -2903,14 +2920,13 @@ class _ConstructorInvocationEvaluator {
     this._library,
     this._errorNode,
     this._constructor,
+    this.definingType,
     this._typeArguments, {
     required this._argumentValues,
     required this._argumentValueMap,
     required this._argumentNodeMap,
     required this._invocation,
   });
-
-  InterfaceTypeImpl get definingType => _constructor.returnType;
 
   DartObjectImpl? get firstArgument => _argumentValues[0];
 
@@ -3058,7 +3074,7 @@ class _ConstructorInvocationEvaluator {
       return null;
     }
 
-    var substitution = Substitution.fromInterfaceType(_constructor.returnType);
+    var substitution = Substitution.fromInterfaceType(definingType);
     var canReuseFieldValue = interfaceElement.primaryConstructor == null;
     for (var field in interfaceElement.fields) {
       if ((field.isFinal || field.isConst) && !field.isStatic) {
@@ -3714,12 +3730,24 @@ class _ConstructorInvocationEvaluator {
 
     constructor = redirectionResult.constructor;
 
+    // An invalid constructor in an extension might not create an interface type.
+    // The error is reported at its declaration, so it is not reported here.
+    var definingType = constructor.returnType2;
+    if (definingType is! InterfaceTypeImpl) {
+      return InvalidConstant.forEntity(
+        entity: node,
+        locatableDiagnostic: diag.invalidConstant,
+        avoidReporting: true,
+      );
+    }
+
     var evaluator = _ConstructorInvocationEvaluator._(
       evaluationEngine,
       declaredVariables,
       library,
       evaluationEngine.configuration.errorNode(node),
       constructor,
+      definingType,
       typeArguments,
       argumentValues: invocationPositionalValues,
       argumentValueMap: redirectionResult.argumentValueMap,
