@@ -2444,6 +2444,7 @@ class A {
 
   Future<void> test_withFunctionTypeAlias() async {
     newFile('$testPackageLibPath/lib.dart', '''
+// @dart = 3.14
 typedef MyFunction();
 ''');
     await resolveTestCode('''
@@ -2457,6 +2458,26 @@ import 'package:test/lib.dart';
 
 void f() {
   MyFunction t = null;
+  print(t);
+}
+''');
+  }
+
+  Future<void> test_withGenericTypeAlias() async {
+    newFile('$testPackageLibPath/lib.dart', '''
+typedef MyFunction = void Function();
+''');
+    await resolveTestCode('''
+void f() {
+  MyFunction? t;
+  print(t);
+}
+''');
+    await assertHasFix('''
+import 'package:test/lib.dart';
+
+void f() {
+  MyFunction? t;
   print(t);
 }
 ''');

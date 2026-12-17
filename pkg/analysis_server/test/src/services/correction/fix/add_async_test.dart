@@ -77,13 +77,13 @@ Future<int> f() async {
 
   Future<void> test_closure() async {
     await resolveTestCode('''
-void takeFutureCallback(Future callback()) {}
+void takeFutureCallback(Future Function() callback) {}
 
 void doStuff() => takeFutureCallback(() => await 1);
 ''');
     await assertHasFix(
       '''
-void takeFutureCallback(Future callback()) {}
+void takeFutureCallback(Future Function() callback) {}
 
 void doStuff() => takeFutureCallback(() async => await 1);
 ''',

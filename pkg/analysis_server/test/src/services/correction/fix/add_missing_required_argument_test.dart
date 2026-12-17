@@ -147,7 +147,7 @@ void f() {
 
   Future<void> test_constructor_single_closure() async {
     newFile('$testPackageLibPath/a.dart', r'''
-typedef void VoidCallback();
+typedef VoidCallback = void Function();
 
 class A {
   A({required VoidCallback onPressed}) {}
@@ -173,7 +173,7 @@ void f() {
 
   Future<void> test_constructor_single_closure2() async {
     newFile('$testPackageLibPath/a.dart', r'''
-typedef void Callback(e);
+typedef Callback = void Function(dynamic e);
 
 class A {
   A({required Callback callback}) {}
@@ -199,7 +199,7 @@ void f() {
 
   Future<void> test_constructor_single_closure3() async {
     newFile('$testPackageLibPath/a.dart', r'''
-typedef void Callback(a,b,c);
+typedef Callback = void Function(dynamic a, dynamic b, dynamic c);
 
 class A {
   A({required Callback callback}) {}
@@ -225,7 +225,7 @@ void f() {
 
   Future<void> test_constructor_single_closure4() async {
     newFile('$testPackageLibPath/a.dart', r'''
-typedef int Callback(int a, String b,c);
+typedef Callback = int Function(int a, String b, dynamic c);
 
 class A {
   A({required Callback callback}) {}
@@ -251,7 +251,7 @@ void f() {
 
   Future<void> test_constructor_single_closure_nnbd() async {
     newFile('$testPackageLibPath/a.dart', r'''
-typedef int Callback(int? a);
+typedef Callback = int Function(int? a);
 
 class A {
   A({required Callback callback}) {}
