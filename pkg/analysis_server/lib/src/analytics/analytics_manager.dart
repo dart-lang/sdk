@@ -676,7 +676,7 @@ class AnalyticsManager {
             .entries
             .map((e) => '${e.key.id}:${e.value}')
             .join(','),
-        analysisReason: analysisReason,
+        analysisReason: analysisReason ?? '',
       ),
     );
 

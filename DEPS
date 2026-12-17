@@ -148,7 +148,7 @@ vars = {
   "sync_http_rev": "71522a0cecc090f85a696ce75584c230fa3f33e9",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
   "test_rev": "913b89cd1e60b6967d4a8795726cf29249caf966",
-  "tools_rev": "7be52fba8d8e88174ec9749ea3957d491b1bfad8",
+  "tools_rev": "bf29ed2e7cc35a406e25b44a02bac46899f0ab33",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",
   "web_rev": "542da6b211d98255b062fc6840fa4d25dc654cdf",
   "webdriver_rev": "8e5c611ea242efdc9f597a8a37c38a9c586120ee",
