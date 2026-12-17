@@ -54,13 +54,18 @@ class Driver {
       return [];
     }
     ResourceProvider resourceProvider = PhysicalResourceProvider.INSTANCE;
+    var pathContext = resourceProvider.pathContext;
+    var normalizedSources = [
+      for (var source in sources)
+        pathContext.normalize(pathContext.absolute(source)),
+    ];
     // A missing source would be analyzed as empty, and its checks would pass.
-    for (var source in sources) {
+    for (var source in normalizedSources) {
       if (!resourceProvider.getResource(source).exists) {
         throw ArgumentError.value(source, 'sources', 'Does not exist.');
       }
     }
-    var failedChecks = await _analyzeFiles(resourceProvider, sources);
+    var failedChecks = await _analyzeFiles(resourceProvider, normalizedSources);
     _print('Finished.');
     return failedChecks;
   }
@@ -74,23 +79,24 @@ class Driver {
     // Register our checks.
     lints.forEach(Registry.ruleRegistry.registerLintRule);
 
+    var collection = AnalysisContextCollectionImpl(
+      includedPaths: analysisRoots,
+      resourceProvider: resourceProvider,
+      // Omit `withFineDependencies`: fine-grained dependencies only benefit
+      // incremental re-analysis, not a single batch pass, and add overhead.
+      configureAnalysisOptionsBuilder: ({required analysisOptionsBuilder}) {
+        analysisOptionsBuilder.lintRules = [
+          ...analysisOptionsBuilder.lintRules,
+          ...lints,
+        ];
+        analysisOptionsBuilder.lint = true;
+      },
+    );
+
     // Track failures.
     var failedChecks = <Diagnostic>{};
 
-    for (var root in analysisRoots) {
-      var collection = AnalysisContextCollectionImpl(
-        includedPaths: [root],
-        resourceProvider: resourceProvider,
-        configureAnalysisOptionsBuilder: ({required analysisOptionsBuilder}) {
-          analysisOptionsBuilder.lintRules = [
-            ...analysisOptionsBuilder.lintRules,
-            ...lints,
-          ];
-          analysisOptionsBuilder.lint = true;
-        },
-        withFineDependencies: true,
-      );
-
+    try {
       var diagnostics = <Diagnostic>[];
 
       for (var context in collection.contexts) {
@@ -123,10 +129,11 @@ class Driver {
       ReportFormatter(diagnostics, silent ? MockIOSink() : io.stdout).write();
 
       failedChecks.addAll(diagnostics);
+    } finally {
+      await collection.dispose();
+      // Unregister our checks.
+      lints.forEach(Registry.ruleRegistry.unregisterLintRule);
     }
-
-    // Unregister our checks.
-    lints.forEach(Registry.ruleRegistry.unregisterLintRule);
 
     return failedChecks.toList();
   }

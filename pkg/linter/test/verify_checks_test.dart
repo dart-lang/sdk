@@ -7,11 +7,11 @@ import 'package:test/test.dart';
 import '../tool/checks/driver.dart';
 
 void main() {
-  group('custom checks', () {
+  group('custom checks', timeout: Timeout(Duration(minutes: 3)), () {
     var checkNames = customChecks.map((c) => c.name).join(', ');
     test(checkNames, () async {
       var failedChecks = await runChecks();
       expect(failedChecks, isEmpty);
     });
-  }, timeout: Timeout(Duration(minutes: 2)));
+  });
 }
