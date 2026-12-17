@@ -8,6 +8,7 @@
 // Mach-O, and assembly snapshots.
 
 import 'dart:io';
+import 'dart:math' show min;
 
 import 'package:expect/expect.dart';
 import 'package:native_stack_traces/native_stack_traces.dart';
@@ -354,6 +355,8 @@ void checkAranges(
   checkMainSymbolization(filePath, container, dwarf);
 
   final isolateStart = container.isolateStartAddress!;
+  final symbols = container.staticSymbols.toList()
+    ..sort((a, b) => a.value.compareTo(b.value));
   final checkIndices = <int>{
     0,
     parsedRanges.length ~/ 2,
@@ -363,7 +366,8 @@ void checkAranges(
     final range = parsedRanges[cuIndex];
     // Find a static function symbol inside this CU's range with source info.
     var verifiedInCu = false;
-    for (final sym in container.staticSymbols) {
+    for (var i = 0; i < symbols.length && !verifiedInCu; i++) {
+      final sym = symbols[i];
       if (sym.value < range.start ||
           sym.value >= range.end ||
           sym.name.startsWith('stub ') ||
@@ -371,16 +375,24 @@ void checkAranges(
           sym.name == '_kDartIsolateSnapshotInstructions') {
         continue;
       }
-      final pcOffset = PCOffset(
-        sym.value - isolateStart,
-        InstructionsSection.isolate,
-      );
-      final callInfo = dwarf.callInfoForPCOffset(pcOffset);
-      if (callInfo == null || callInfo.isEmpty) continue;
-      final dartFrames = callInfo.whereType<DartCallInfo>().toList();
-      if (dartFrames.any((f) => f.filename.isNotEmpty && f.line > 0)) {
-        verifiedInCu = true;
-        break;
+      // Function prologues usually have no source position, so probe every
+      // PC up to the next symbol instead of just the entry point.
+      final end = i + 1 < symbols.length
+          ? min(symbols[i + 1].value, range.end)
+          : range.end;
+      for (var pc = sym.value; pc < end; pc++) {
+        final pcOffset = PCOffset(
+          pc - isolateStart,
+          InstructionsSection.isolate,
+        );
+        final callInfo = dwarf.callInfoForPCOffset(pcOffset);
+        if (callInfo == null) continue;
+        if (callInfo.whereType<DartCallInfo>().any(
+          (f) => f.filename.isNotEmpty && f.line > 0,
+        )) {
+          verifiedInCu = true;
+          break;
+        }
       }
     }
     Expect.isTrue(
