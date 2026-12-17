@@ -360,6 +360,7 @@ sealed class CombinedPropertyAccessorElementImpl
   @override
   PropertyAccessorElementImpl get baseElement => _candidate.baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement => enclosingElement2;
 
@@ -543,6 +544,7 @@ sealed class DelegatingExecutableElementImpl extends DelegatingElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element? get enclosingElement => enclosingElement2;
 
@@ -632,6 +634,7 @@ sealed class DelegatingFieldElementImpl extends DelegatingVariableElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InstanceElement get enclosingElement => enclosingElement2;
 
@@ -719,6 +722,7 @@ sealed class DelegatingFormalParameterElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element? get enclosingElement => enclosingElement2;
 
@@ -874,6 +878,7 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
   ConstructorElementImpl get baseElement =>
       super.baseElement as ConstructorElementImpl;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InterfaceElementImpl get enclosingElement => baseElement.enclosingElement;
 
@@ -1291,6 +1296,7 @@ abstract class SubstitutedPropertyAccessorElementImpl
     required super.typeParameters,
   });
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement => enclosingElement2;
 

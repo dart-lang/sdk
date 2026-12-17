@@ -241,6 +241,11 @@ abstract class ConstructorElement implements ExecutableElement {
   @override
   String get displayName;
 
+  /// The interface that encloses this constructor.
+  ///
+  /// Throws if this constructor is declared in an extension, which requires
+  /// the `static-extensions` experiment. Use [enclosingElement2] instead.
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InterfaceElement get enclosingElement;
 
@@ -497,6 +502,7 @@ abstract class Element {
   ///
   /// Returns `null` if this element is a library because libraries are the
   /// top-level elements in the model.
+  @Deprecated('Use enclosingElement2 instead')
   Element? get enclosingElement;
 
   /// The element that either physically or logically encloses this element.
@@ -1282,6 +1288,7 @@ abstract class FieldElement implements PropertyInducingElement {
   /// The declaring formal parameter, if created from one.
   FieldFormalParameterElement? get declaringFormalParameter;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InstanceElement get enclosingElement;
 
@@ -1748,6 +1755,7 @@ abstract class InstanceElement implements TypeParameterizedElement {
   @override
   InstanceElement get baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement;
 
@@ -2146,6 +2154,7 @@ abstract class JoinPatternVariableFragment implements PatternVariableFragment {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class LabelElement implements Element {
+  @Deprecated('Use enclosingElement2 instead')
   @override
   // TODO(brianwilkerson): We shouldn't be inheriting this member.
   ExecutableElement? get enclosingElement;
@@ -2900,6 +2909,7 @@ abstract class PatternVariableFragment implements LocalVariableFragment {
 abstract class PrefixElement implements Element {
   /// There is no enclosing element for import prefixes, which are elements,
   /// but exist inside a single [LibraryFragment], not an element.
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Null get enclosingElement;
 
@@ -2971,6 +2981,7 @@ abstract class PropertyAccessorElement implements ExecutableElement {
   @override
   PropertyAccessorElement get baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement;
 
@@ -3318,6 +3329,7 @@ abstract class TypeAliasElement implements TypeParameterizedElement {
   /// a [FunctionType].
   DartType get aliasedType;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement;
 

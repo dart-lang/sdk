@@ -833,6 +833,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
     return '$className.$name';
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
@@ -2286,6 +2287,7 @@ abstract class ElementImpl implements Element {
     return buffer.toString();
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   Element? get enclosingElement => enclosingElement2;
@@ -3595,6 +3597,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
     return super.documentationComment;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InstanceElementImpl get enclosingElement => enclosingElement2;
@@ -5367,6 +5370,7 @@ sealed class InstanceElementImpl extends ElementImpl
     return _firstFragment.documentationComment;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   LibraryElementImpl get enclosingElement => enclosingElement2;
@@ -6500,6 +6504,7 @@ mixin InternalConstructorElement on InternalExecutableElement
   @override
   ConstructorElementImpl get baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InterfaceElementImpl get enclosingElement;
 
@@ -6866,6 +6871,7 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   @override
   LabelElement get baseElement => this;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   ExecutableElement? get enclosingElement => enclosingElement2;
 
@@ -9140,6 +9146,7 @@ class MethodElementImpl extends ExecutableElementImpl
     return lookupName ?? '<unnamed>';
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InstanceElementImpl get enclosingElement => enclosingElement2;
@@ -10012,6 +10019,7 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
     : _firstFragment = firstFragment,
       lastFragment = firstFragment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Null get enclosingElement => enclosingElement2;
 
@@ -10151,6 +10159,7 @@ abstract class PropertyAccessorElementImpl extends ExecutableElementImpl
   @trackedIncludedInId
   PropertyAccessorElementImpl get baseElement => this;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   Element get enclosingElement => enclosingElement2;
@@ -11433,6 +11442,7 @@ class TypeAliasElementImpl extends ElementImpl
   @trackedIndirectly
   List<ElementImpl> get children => [...typeParameters];
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   LibraryElementImpl get enclosingElement => enclosingElement2;
