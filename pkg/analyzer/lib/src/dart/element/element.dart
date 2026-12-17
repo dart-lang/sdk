@@ -1003,6 +1003,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
     _redirectedConstructor = value;
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
   @trackedIndirectly
   InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
@@ -4931,6 +4932,7 @@ abstract class FunctionTypedElementImpl extends ElementImpl
   @trackedIncludedInId
   LibraryElementImpl get library => super.library!;
 
+  @Deprecated('Use returnType2 instead')
   @override
   @trackedIndirectly
   TypeImpl get returnType => returnType2;
@@ -6535,6 +6537,7 @@ mixin InternalConstructorElement on InternalExecutableElement
   @override
   InternalConstructorElement? get redirectedConstructor;
 
+  @Deprecated('Use returnType2 instead')
   @override
   InterfaceTypeImpl get returnType;
 
@@ -6561,6 +6564,7 @@ mixin InternalExecutableElement implements ExecutableElement {
   @override
   MetadataImpl get metadata;
 
+  @Deprecated('Use returnType2 instead')
   @override
   TypeImpl get returnType;
 

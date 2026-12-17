@@ -310,6 +310,12 @@ abstract class ConstructorElement implements ExecutableElement {
   /// resolved.
   ConstructorElement? get redirectedConstructor;
 
+  /// The type of the object that this constructor creates.
+  ///
+  /// Throws if the type is not an [InterfaceType]. This is possible only for
+  /// an invalid constructor declared in an extension, which requires the
+  /// `static-extensions` experiment. Use [returnType2] instead.
+  @Deprecated('Use returnType2 instead')
   @override
   InterfaceType get returnType;
 
@@ -1651,6 +1657,7 @@ abstract class FunctionTypedElement implements TypeParameterizedElement {
   List<FunctionTypedFragment> get fragments;
 
   /// The return type defined by this element.
+  @Deprecated('Use returnType2 instead')
   DartType get returnType;
 
   /// The return type defined by this element.

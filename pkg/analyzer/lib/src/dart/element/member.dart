@@ -96,6 +96,7 @@ sealed class CombinedExecutableElementImpl
     return _formalParameters!;
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
   TypeImpl get returnType => returnType2;
 
@@ -938,6 +939,7 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
     return _redirect(element);
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
   InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
 
@@ -1048,6 +1050,7 @@ abstract class SubstitutedExecutableElementImpl
     });
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
   TypeImpl get returnType => returnType2;
 
