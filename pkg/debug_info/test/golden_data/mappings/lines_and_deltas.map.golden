@@ -86,12 +86,15 @@
     {
       "url": "alpha.dart",
       "content": null,
-      "ignored": false
+      "ignored": false,
+      "rootScopes": []
     },
     {
       "url": "beta.dart",
       "content": null,
-      "ignored": false
+      "ignored": false,
+      "rootScopes": []
     }
-  ]
+  ],
+  "ranges": []
 }

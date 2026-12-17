@@ -2,6 +2,17 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+/// Whether [line]:[column] is strictly before [otherLine]:[otherColumn].
+bool isBefore(int line, int column, int otherLine, int otherColumn) =>
+    line < otherLine || (line == otherLine && column < otherColumn);
+
+/// Compares [line]:[column] against [otherLine]:[otherColumn].
+int comparePositions(int line, int column, int otherLine, int otherColumn) {
+  final order = line.compareTo(otherLine);
+  if (order != 0) return order;
+  return column.compareTo(otherColumn);
+}
+
 /// The first index from [low] up to [high] for which [test] is true, or [high]
 /// if there is none, by binary search. [test] must be false for every index
 /// before that one, and true for every index after it.
@@ -41,4 +52,15 @@ String safeToString(
   final prefix = start > 0 ? '...($start)' : '';
   final suffix = end < length ? '(${length - end})...' : '';
   return '$prefix${Error.safeToString(value.substring(start, end))}$suffix';
+}
+
+/// Copies elements of [buffer] from [start] to the end into an unmodifiable
+/// list and truncates [buffer] to [start], returning [empty] when there are no
+/// elements to copy.
+List<T> takeFixedTail<T>(List<T> buffer, int start, List<T> empty) {
+  final count = buffer.length - start;
+  if (count == 0) return empty;
+  final result = List.unmodifiableOf(buffer.getRange(start, buffer.length));
+  buffer.length = start;
+  return result;
 }

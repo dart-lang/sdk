@@ -62,17 +62,21 @@
     {
       "url": "main.dart",
       "content": "void main() {\n  run();\n}\n",
-      "ignored": false
+      "ignored": false,
+      "rootScopes": []
     },
     {
       "url": null,
       "content": null,
-      "ignored": false
+      "ignored": false,
+      "rootScopes": []
     },
     {
       "url": "sdk_util.dart",
       "content": null,
-      "ignored": true
+      "ignored": true,
+      "rootScopes": []
     }
-  ]
+  ],
+  "ranges": []
 }

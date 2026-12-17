@@ -1,0 +1,29 @@
+{
+  "file": "ext.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "future.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 10,
+            "column": 0
+          },
+          "name": "main",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": []
+}

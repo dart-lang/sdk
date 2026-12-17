@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data' show Int32List, Uint8List;
 
 import 'code_point.dart';
+import 'indices.dart';
 import 'utils.dart';
 import 'vlq.dart';
 
@@ -18,6 +19,7 @@ class SourceMapV3 {
   final List<String> names;
   final List<int> ignoreList;
   final SourceMapMappings mappings;
+  final List<String?> scopes;
 
   /// Top-level JSON extension properties with keys starting with `x_`.
   final Map<String, Object?> extensions;
@@ -30,6 +32,7 @@ class SourceMapV3 {
     required this.names,
     required this.ignoreList,
     required this.mappings,
+    this.scopes = const [],
     this.extensions = const {},
   });
 
@@ -59,6 +62,7 @@ class SourceMapV3 {
     );
     final ignoreList = _optionalListOf<int>(json, 'ignoreList', 'integer');
     final mappingsString = _requiredString(json, 'mappings');
+    final scopes = _optionalListOf<String?>(json, 'scopes', 'string or null');
 
     Map<String, Object?>? extensions;
     for (final MapEntry(:key, :value) in json.entries) {
@@ -79,6 +83,7 @@ class SourceMapV3 {
         sourceCount: sources.length,
         nameCount: names.length,
       ),
+      scopes: scopes,
       extensions: extensions == null
           ? const {}
           : Map<String, Object?>.unmodifiable(extensions),
@@ -211,9 +216,10 @@ class SourceMapMappings {
 
   int generatedColumn(int mapping) => _columns[mapping];
 
-  /// The index into `sources` of the source of [mapping], or -1 if [mapping]
-  /// has no source position.
-  int sourceIndex(int mapping) => _data.sourceIndex(mapping);
+  /// The index into `sources` of the source of [mapping], or
+  /// [SourceIndex.none] if [mapping] has no source position.
+  SourceIndex sourceIndex(int mapping) =>
+      SourceIndex(_data.sourceIndex(mapping));
 
   int sourceLine(int mapping) => _data.sourceLine(mapping);
 
@@ -266,7 +272,7 @@ class MappingsReverseIndex {
     final groupStarts = Int32List(sourceCount + 1);
     for (int mapping = 0; mapping < mappings.length; mapping++) {
       final sourceIndex = mappings.sourceIndex(mapping);
-      if (sourceIndex >= 0) groupStarts[sourceIndex + 1]++;
+      if (sourceIndex.isValid) groupStarts[sourceIndex.index + 1]++;
     }
     for (int i = 0; i < sourceCount; i++) {
       groupStarts[i + 1] += groupStarts[i];
@@ -275,18 +281,23 @@ class MappingsReverseIndex {
     final order = Int32List(groupStarts[sourceCount]);
     for (int mapping = 0; mapping < mappings.length; mapping++) {
       final sourceIndex = mappings.sourceIndex(mapping);
-      if (sourceIndex >= 0) order[next[sourceIndex]++] = mapping;
+      if (sourceIndex.isValid) order[next[sourceIndex.index]++] = mapping;
     }
     return MappingsReverseIndex._(mappings, groupStarts, order);
   }
 
   /// The distinct generated positions of the mappings at [line] of the source
   /// at [sourceIndex], and at [column] if given, in generated order.
-  List<(int, int)> generatedPositions(int sourceIndex, int line, int? column) {
+  List<(int, int)> generatedPositions(
+    SourceIndex sourceIndex,
+    int line,
+    int? column,
+  ) {
     final mappings = _mappings;
-    final start = _groupStarts[sourceIndex];
-    final end = _groupStarts[sourceIndex + 1];
-    if (_isSorted[sourceIndex] == 0) {
+    final index = sourceIndex.index;
+    final start = _groupStarts[index];
+    final end = _groupStarts[index + 1];
+    if (_isSorted[index] == 0) {
       Int32List.sublistView(_order, start, end).sort((a, b) {
         final lineOrder = mappings.sourceLine(a) - mappings.sourceLine(b);
         if (lineOrder != 0) return lineOrder;
@@ -294,7 +305,7 @@ class MappingsReverseIndex {
         if (columnOrder != 0) return columnOrder;
         return a - b;
       });
-      _isSorted[sourceIndex] = 1;
+      _isSorted[index] = 1;
     }
     final first = binarySearchFirstWhere(start, end, (i) {
       final mapping = _order[i];

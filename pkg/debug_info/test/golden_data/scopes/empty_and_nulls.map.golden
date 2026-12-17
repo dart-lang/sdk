@@ -1,0 +1,47 @@
+{
+  "file": "multi_source.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "none.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": []
+    },
+    {
+      "url": "blank.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": []
+    },
+    {
+      "url": "populated.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 5,
+            "column": 0
+          },
+          "name": "entry",
+          "kind": "global",
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "url": "short.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": []
+    }
+  ],
+  "ranges": []
+}

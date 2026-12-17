@@ -50,7 +50,9 @@
     {
       "url": "calc.dart",
       "content": null,
-      "ignored": false
+      "ignored": false,
+      "rootScopes": []
     }
-  ]
+  ],
+  "ranges": []
 }

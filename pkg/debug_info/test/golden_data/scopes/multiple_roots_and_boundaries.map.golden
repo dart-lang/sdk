@@ -1,0 +1,59 @@
+{
+  "file": "roots.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "parts.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 0,
+            "column": 10
+          },
+          "name": "first",
+          "kind": "function",
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 0,
+            "column": 10
+          },
+          "end": {
+            "line": 0,
+            "column": 10
+          },
+          "name": "empty",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 0,
+            "column": 10
+          },
+          "end": {
+            "line": 2,
+            "column": 5
+          },
+          "name": "second",
+          "kind": "function",
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": []
+}

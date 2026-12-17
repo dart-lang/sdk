@@ -2,12 +2,18 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:convert';
+
 import 'package:debug_info/debug_info.dart';
+import 'package:debug_info/src/source_maps/indices.dart';
+import 'package:debug_info/src/source_maps/scopes.dart';
+import 'package:debug_info/src/source_maps/scopes_constants.dart';
 import 'package:debug_info/src/source_maps/utils.dart';
 import 'package:debug_info/src/source_maps/vlq.dart';
 import 'package:expect/expect.dart';
 
 void main() {
+  testLazyDecoding();
   testForwardLookup();
   testWasmOffsets();
   testSourceUri();
@@ -18,8 +24,34 @@ void main() {
   testOptionalNullKeys();
   testNonObjectJsonError();
   testSafeToString();
+  testComparePositions();
   testVlqValidationAndDiagnostics();
   testMappingsRangeValidation();
+  testOverlappingScopesDecoding();
+  testOverlappingScopeFrames();
+  testScopeFrameBoundariesAndAnonymous();
+  testInvalidOverlappingScopes();
+  testScopeValidation();
+  testDecodedScopesUnmodifiable();
+}
+
+/// Format errors in scopes surface on decode, not on lazy parse.
+void testLazyDecoding() {
+  final sourceMap = SourceMap.parseJson(malformedScopes());
+  final result = sourceMap.lookupPosition(0, 0);
+  Expect.equals('0:0', describe(result.position));
+  // The frames decode only the scopes that they need.
+  Expect.listEquals(['f a.js:1:1'], result.frames);
+  Expect.listEquals([
+    (0, 0),
+  ], sourceMap.generatedPositionsFor(sourceMap.sources.first, 0));
+  // Repeated access rethrows the cached FormatException without re-decoding.
+  final firstError = Expect.throws<FormatException>(sourceMap.toDebugJson);
+  final secondError = Expect.throws<FormatException>(sourceMap.toDebugJson);
+  Expect.identical(firstError, secondError);
+  Expect.throws<FormatException>(
+    () => SourceMap.parseJson(malformedScopes(), eager: true),
+  );
 }
 
 void testForwardLookup() {
@@ -289,6 +321,7 @@ void testOptionalNullKeys() {
     'sourcesContent': null,
     'names': null,
     'ignoreList': null,
+    'scopes': null,
     'mappings': 'AAAA',
   });
   Expect.isNull(sourceMap.generatedFileName);
@@ -366,6 +399,20 @@ void testSafeToString() {
     }),
     (e) => e.message.contains('(960)...') && e.message.length < 150,
   );
+}
+
+void testComparePositions() {
+  Expect.isTrue(comparePositions(0, 0, 0, 1) < 0);
+  Expect.isTrue(comparePositions(0, 1, 0, 0) > 0);
+  Expect.equals(0, comparePositions(3, 4, 3, 4));
+  Expect.isTrue(comparePositions(-2, 0, 0x7FFFFFFF, 0) < 0);
+  Expect.isTrue(comparePositions(0x7FFFFFFF, 0, -2, 0) > 0);
+  if (!_jsNumbers) {
+    final maxInt64 = int.parse('7fffffffffffffff', radix: 16);
+    Expect.isTrue(comparePositions(-2, 0, maxInt64, 0) < 0);
+    Expect.isTrue(comparePositions(maxInt64, 0, -2, 0) > 0);
+    Expect.isTrue(comparePositions(0, -2, 0, maxInt64) < 0);
+  }
 }
 
 void testVlqValidationAndDiagnostics() {
@@ -464,6 +511,719 @@ void testMappingsRangeValidation() {
   expectBadMappings('AAAAA,AAAAD');
 }
 
+void testOverlappingScopesDecoding() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const scopeVars = ScopesTag.originalScopeVariables;
+  const named = ScopeFlag.hasName;
+  const function = ScopeFlag.hasName | ScopeFlag.isStackFrame;
+  const neg = ScopeFlag.hasNegativeOffset;
+
+  // Identical same-line spans for synthesized getter `x` and setter `x=`,
+  // jumping backwards on the same line via `hasNegativeOffset`.
+  final accessorsMap = {
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['C', 'x', 'this', 'x=', 'value'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(named), u(0), u(0), s(0)],
+        [u(scopeStart), u(function), u(2), u(2), s(1)],
+        [u(scopeVars), s(2)],
+        [u(scopeEnd), u(0), u(18)],
+        [u(scopeStart), u(function | neg), u(0), u(18), s(2)],
+        [u(scopeVars), s(0), s(2)],
+        [u(scopeEnd), u(0), u(18)],
+        [u(scopeEnd), u(3), u(1)],
+      ]),
+    ],
+  };
+  final expectedAccessors = [
+    {
+      'start': {'line': 0, 'column': 0},
+      'end': {'line': 5, 'column': 1},
+      'name': 'C',
+      'kind': null,
+      'isStackFrame': false,
+      'variables': <String>[],
+      'children': [
+        {
+          'start': {'line': 2, 'column': 2},
+          'end': {'line': 2, 'column': 20},
+          'name': 'x',
+          'kind': null,
+          'isStackFrame': true,
+          'variables': ['this'],
+          'children': <Object?>[],
+        },
+        {
+          'start': {'line': 2, 'column': 2},
+          'end': {'line': 2, 'column': 20},
+          'name': 'x=',
+          'kind': null,
+          'isStackFrame': true,
+          'variables': ['this', 'value'],
+          'children': <Object?>[],
+        },
+      ],
+    },
+  ];
+  for (final eager in [false, true]) {
+    final sourceMap = SourceMap.parseJson(accessorsMap, eager: eager);
+    final sources = sourceMap.toDebugJson()['sources'] as List<Object?>;
+    final source = sources.single as Map<String, Object?>;
+    Expect.deepEquals(expectedAccessors, source['rootScopes']);
+  }
+
+  // Multi-line backwards jump with a non-zero absolute column, modeling a
+  // primary constructor `Pos` spanning past its sibling `atOrigin`.
+  final constructorMap = {
+    'version': 3,
+    'sources': ['pos.dart'],
+    'names': ['Pos', 'atOrigin'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(0), u(1), u(0)],
+        [u(scopeStart), u(function), u(0), u(6), s(0)],
+        [u(scopeStart), u(0), u(4), u(7)],
+        [u(scopeEnd), u(4), u(3)],
+        [u(scopeEnd), u(0), u(0)],
+        [u(scopeStart), u(function | neg), u(6), u(2), s(1)],
+        [u(scopeEnd), u(0), u(36)],
+        [u(scopeEnd), u(7), u(1)],
+      ]),
+    ],
+  };
+  final constructorSources =
+      SourceMap.parseJson(constructorMap, eager: true).toDebugJson()['sources']
+          as List<Object?>;
+  final constructorRoots =
+      (constructorSources.single as Map<String, Object?>)['rootScopes']
+          as List<Object?>;
+  Expect.deepEquals([
+    {
+      'start': {'line': 1, 'column': 0},
+      'end': {'line': 10, 'column': 1},
+      'name': null,
+      'kind': null,
+      'isStackFrame': false,
+      'variables': <String>[],
+      'children': [
+        {
+          'start': {'line': 1, 'column': 6},
+          'end': {'line': 9, 'column': 3},
+          'name': 'Pos',
+          'kind': null,
+          'isStackFrame': true,
+          'variables': <String>[],
+          'children': [
+            {
+              'start': {'line': 5, 'column': 7},
+              'end': {'line': 9, 'column': 3},
+              'name': null,
+              'kind': null,
+              'isStackFrame': false,
+              'variables': <String>[],
+              'children': <Object?>[],
+            },
+          ],
+        },
+        {
+          'start': {'line': 3, 'column': 2},
+          'end': {'line': 3, 'column': 38},
+          'name': 'atOrigin',
+          'kind': null,
+          'isStackFrame': true,
+          'variables': <String>[],
+          'children': <Object?>[],
+        },
+      ],
+    },
+  ], constructorRoots);
+
+  // A sibling starting before an earlier sibling, plus `hasNegativeOffset`
+  // with a zero offset, and overlapping root scopes.
+  final outOfOrderMap = {
+    'version': 3,
+    'sources': ['a.dart', 'b.dart'],
+    'names': ['atOrigin', 'Pos', 'a', 'b'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(0), u(1), u(0)],
+        [u(scopeStart), u(function), u(2), u(2), s(0)],
+        [u(scopeEnd), u(0), u(36)],
+        [u(scopeStart), u(function | neg), u(2), u(6), s(1)],
+        [u(scopeStart), u(neg), u(0), u(0)],
+        [u(scopeEnd), u(0), u(0)],
+        [u(scopeEnd), u(8), u(3)],
+        [u(scopeEnd), u(1), u(1)],
+      ]),
+      encodeItems([
+        [u(scopeStart), u(function), u(5), u(4), s(2)],
+        [u(scopeEnd), u(5), u(0)],
+        [u(scopeStart), u(function | neg), u(8), u(3), s(1)],
+        [u(scopeEnd), u(6), u(5)],
+      ]),
+    ],
+  };
+  final outOfOrderSources =
+      SourceMap.parseJson(outOfOrderMap, eager: true).toDebugJson()['sources']
+          as List<Object?>;
+  final sourceA = outOfOrderSources[0] as Map<String, Object?>;
+  final parentChildren =
+      ((sourceA['rootScopes'] as List<Object?>).single
+              as Map<String, Object?>)['children']
+          as List<Object?>;
+  final posScope = parentChildren[1] as Map<String, Object?>;
+  Expect.deepEquals({'line': 1, 'column': 6}, posScope['start']);
+  Expect.deepEquals({'line': 9, 'column': 3}, posScope['end']);
+  final emptyChild =
+      (posScope['children'] as List<Object?>).single as Map<String, Object?>;
+  Expect.deepEquals({'line': 1, 'column': 6}, emptyChild['start']);
+  Expect.deepEquals({'line': 1, 'column': 6}, emptyChild['end']);
+
+  final sourceB = outOfOrderSources[1] as Map<String, Object?>;
+  final rootsB = sourceB['rootScopes'] as List<Object?>;
+  Expect.equals(2, rootsB.length);
+  Expect.deepEquals({
+    'line': 5,
+    'column': 4,
+  }, (rootsB[0] as Map<String, Object?>)['start']);
+  Expect.deepEquals({
+    'line': 2,
+    'column': 3,
+  }, (rootsB[1] as Map<String, Object?>)['start']);
+  Expect.deepEquals({
+    'line': 8,
+    'column': 5,
+  }, (rootsB[1] as Map<String, Object?>)['end']);
+}
+
+void testOverlappingScopeFrames() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const named = ScopeFlag.hasName;
+  const function = ScopeFlag.hasName | ScopeFlag.isStackFrame;
+  const neg = ScopeFlag.hasNegativeOffset;
+
+  final accessorsScopes = encodeItems([
+    [u(scopeStart), u(named), u(0), u(0), s(0)],
+    [u(scopeStart), u(function), u(2), u(2), s(1)],
+    [u(scopeEnd), u(0), u(18)],
+    [u(scopeStart), u(function | neg), u(0), u(18), s(1)],
+    [u(scopeEnd), u(0), u(18)],
+    [u(scopeEnd), u(3), u(1)],
+  ]);
+
+  // Without generated ranges, an exact tie on span and depth picks the first
+  // sibling in pre-order.
+  final accessorsWithoutRanges = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['C', 'x', 'x='],
+    'mappings': encodeMappings([
+      [
+        [100, 0, 2, 5],
+      ],
+    ]),
+    'scopes': [accessorsScopes],
+  });
+  Expect.listEquals([
+    'x a.dart:3:6',
+  ], accessorsWithoutRanges.lookupOffset(100).frames);
+
+  // Without generated ranges, the narrower sibling `atOrigin` beats `Pos` in
+  // both sibling orders, while positions outside `atOrigin` resolve to `Pos`.
+  final posThenAtOrigin = encodeItems([
+    [u(scopeStart), u(0), u(1), u(0)],
+    [u(scopeStart), u(function), u(0), u(6), s(0)],
+    [u(scopeStart), u(0), u(4), u(7)],
+    [u(scopeEnd), u(4), u(3)],
+    [u(scopeEnd), u(0), u(0)],
+    [u(scopeStart), u(function | neg), u(6), u(2), s(1)],
+    [u(scopeEnd), u(0), u(36)],
+    [u(scopeEnd), u(7), u(1)],
+  ]);
+  final atOriginThenPos = encodeItems([
+    [u(scopeStart), u(0), u(1), u(0)],
+    [u(scopeStart), u(function), u(2), u(2), s(1)],
+    [u(scopeEnd), u(0), u(36)],
+    [u(scopeStart), u(function | neg), u(2), u(6), s(-1)],
+    [u(scopeStart), u(0), u(4), u(7)],
+    [u(scopeEnd), u(4), u(3)],
+    [u(scopeEnd), u(0), u(0)],
+    [u(scopeEnd), u(1), u(1)],
+  ]);
+  for (final scopes in [posThenAtOrigin, atOriginThenPos]) {
+    final sourceMap = SourceMap.parseJson({
+      'version': 3,
+      'sources': ['pos.dart'],
+      'names': ['Pos', 'atOrigin'],
+      'mappings': encodeMappings([
+        [
+          [10, 0, 1, 10],
+          [20, 0, 3, 20],
+          [30, 0, 6, 10],
+        ],
+      ]),
+      'scopes': [scopes],
+    });
+    Expect.listEquals(['Pos pos.dart:2:11'], sourceMap.lookupOffset(10).frames);
+    Expect.listEquals([
+      'atOrigin pos.dart:4:21',
+    ], sourceMap.lookupOffset(20).frames);
+    Expect.listEquals(['Pos pos.dart:7:11'], sourceMap.lookupOffset(30).frames);
+  }
+
+  // A deeper child inside an earlier sibling beats a wider later sibling, and
+  // a same-span child beats a same-span sibling in both orders.
+  final deeperChildSourceMap = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['outer', 'inner', 'other'],
+    'mappings': encodeMappings([
+      [
+        [10, 0, 5, 0],
+      ],
+    ]),
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(1), u(0), s(0)],
+        [u(scopeStart), u(function), u(3), u(0), s(1)],
+        [u(scopeEnd), u(2), u(0)],
+        [u(scopeEnd), u(4), u(0)],
+        [u(scopeStart), u(function | neg), u(9), u(0), s(1)],
+        [u(scopeEnd), u(9), u(0)],
+      ]),
+    ],
+  });
+  Expect.listEquals([
+    'inner a.dart:6:1',
+  ], deeperChildSourceMap.lookupOffset(10).frames);
+
+  final sameSpanChildFirst = encodeItems([
+    [u(scopeStart), u(function), u(1), u(0), s(0)],
+    [u(scopeStart), u(function), u(0), u(0), s(1)],
+    [u(scopeEnd), u(9), u(0)],
+    [u(scopeEnd), u(0), u(0)],
+    [u(scopeStart), u(function | neg), u(9), u(0), s(1)],
+    [u(scopeEnd), u(9), u(0)],
+  ]);
+  final sameSpanSiblingFirst = encodeItems([
+    [u(scopeStart), u(function), u(1), u(0), s(2)],
+    [u(scopeEnd), u(9), u(0)],
+    [u(scopeStart), u(function | neg), u(9), u(0), s(-2)],
+    [u(scopeStart), u(function), u(0), u(0), s(1)],
+    [u(scopeEnd), u(9), u(0)],
+    [u(scopeEnd), u(0), u(0)],
+  ]);
+  for (final scopes in [sameSpanChildFirst, sameSpanSiblingFirst]) {
+    final sourceMap = SourceMap.parseJson({
+      'version': 3,
+      'sources': ['a.dart'],
+      'names': ['a', 'aInner', 'b'],
+      'mappings': encodeMappings([
+        [
+          [10, 0, 5, 0],
+        ],
+      ]),
+      'scopes': [scopes],
+    });
+    Expect.listEquals(['aInner a.dart:6:1'], sourceMap.lookupOffset(10).frames);
+  }
+
+  // Partial overlap prefers the later start, out-of-order root scopes are
+  // found, and a narrower non-stack-frame sibling does not shadow a stack
+  // frame.
+  final rootsSourceMap = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['first', 'second', 'block'],
+    'mappings': encodeMappings([
+      [
+        [10, 0, 2, 0],
+        [20, 0, 7, 0],
+        [30, 0, 12, 0],
+      ],
+    ]),
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(5), u(0), s(0)],
+        [u(scopeEnd), u(10), u(0)],
+        [u(scopeStart), u(function | neg), u(14), u(0), s(1)],
+        [u(scopeEnd), u(9), u(0)],
+        [u(scopeStart), u(named | neg), u(4), u(0), s(1)],
+        [u(scopeEnd), u(2), u(0)],
+      ]),
+    ],
+  });
+  Expect.listEquals([
+    'second a.dart:3:1',
+  ], rootsSourceMap.lookupOffset(10).frames);
+  Expect.listEquals([
+    'first a.dart:8:1',
+  ], rootsSourceMap.lookupOffset(20).frames);
+  Expect.listEquals([
+    'first a.dart:13:1',
+  ], rootsSourceMap.lookupOffset(30).frames);
+}
+
+void testScopeFrameBoundariesAndAnonymous() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const function = ScopeFlag.hasName | ScopeFlag.isStackFrame;
+  const anonymousFunction = ScopeFlag.isStackFrame;
+
+  final sourceMap = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['first', 'empty', 'second', 'outer', 'localVar', 'outsideName'],
+    'mappings': encodeMappings([
+      [
+        // Exact start of `first` at 0:2.
+        [10, 0, 0, 2, 4],
+        // Exact end of `first` and exact start of `empty` and `second` at 0:10.
+        [20, 0, 0, 10, 4],
+        // Exact end of `second` at 2:5, outside all scopes, with mapping name.
+        [30, 0, 2, 5, 5],
+        // Outside all scopes without a mapping name.
+        [40, 0, 3, 0],
+        // Inside anonymous stack-frame scope inside `outer`, with mapping name.
+        [50, 0, 12, 4, 4],
+        // Inside the same anonymous scope without a mapping name.
+        [60, 0, 12, 8],
+        // Inside `outer`, outside the anonymous child.
+        [70, 0, 15, 0, 4],
+      ],
+    ]),
+    'scopes': [
+      encodeItems([
+        // `first`: 0:2..0:10.
+        [u(scopeStart), u(function), u(0), u(2), s(0)],
+        [u(scopeEnd), u(0), u(8)],
+        // `empty`: zero-length stack-frame scope 0:10..0:10.
+        [u(scopeStart), u(function), u(0), u(0), s(1)],
+        [u(scopeEnd), u(0), u(0)],
+        // `second`: 0:10..2:5.
+        [u(scopeStart), u(function), u(0), u(0), s(1)],
+        [u(scopeEnd), u(2), u(5)],
+        // `outer`: 10:0..20:0 containing anonymous stack-frame scope 12:0..14:0.
+        [u(scopeStart), u(function), u(8), u(0), s(1)],
+        [u(scopeStart), u(anonymousFunction), u(2), u(0)],
+        [u(scopeEnd), u(2), u(0)],
+        [u(scopeEnd), u(6), u(0)],
+      ]),
+    ],
+  });
+
+  // Start-inclusive and end-exclusive boundaries; zero-length `empty` is
+  // excluded at 0:10 so `second` wins.
+  Expect.listEquals(['first a.dart:1:3'], sourceMap.lookupOffset(10).frames);
+  Expect.listEquals(['second a.dart:1:11'], sourceMap.lookupOffset(20).frames);
+
+  // Outside all stack-frame scopes falls back to mapping name or `<unknown>`.
+  Expect.listEquals([
+    'outsideName a.dart:3:6',
+  ], sourceMap.lookupOffset(30).frames);
+  Expect.listEquals([
+    '<unknown> a.dart:4:1',
+  ], sourceMap.lookupOffset(40).frames);
+
+  // Anonymous stack-frame scope yields `<unknown>` rather than leaking the
+  // mapping identifier name or enclosing function name.
+  Expect.listEquals([
+    '<unknown> a.dart:13:5',
+  ], sourceMap.lookupOffset(50).frames);
+  Expect.listEquals([
+    '<unknown> a.dart:13:9',
+  ], sourceMap.lookupOffset(60).frames);
+  Expect.listEquals(['outer a.dart:16:1'], sourceMap.lookupOffset(70).frames);
+}
+
+void testInvalidOverlappingScopes() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const neg = ScopeFlag.hasNegativeOffset;
+
+  void expectInvalid(String scopes) {
+    Map<String, Object?> map() => {
+      'version': 3,
+      'sources': ['a.dart'],
+      'mappings': '',
+      'scopes': [scopes],
+    };
+    final lazy = SourceMap.parseJson(map());
+    Expect.throws<FormatException>(lazy.toDebugJson);
+    Expect.throws<FormatException>(
+      () => SourceMap.parseJson(map(), eager: true),
+    );
+  }
+
+  // Negative accumulated line.
+  expectInvalid(
+    encodeItems([
+      [u(scopeStart), u(neg), u(1), u(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+
+  // Negative accumulated column on the same line.
+  expectInvalid(
+    encodeItems([
+      [u(scopeStart), u(0), u(2), u(5)],
+      [u(scopeEnd), u(0), u(3)],
+      [u(scopeStart), u(neg), u(0), u(9)],
+      [u(scopeEnd), u(0), u(1)],
+    ]),
+  );
+
+  // Child starts before parent on the same line.
+  expectInvalid(
+    encodeItems([
+      [u(scopeStart), u(0), u(2), u(5)],
+      [u(scopeStart), u(neg), u(0), u(1)],
+      [u(scopeEnd), u(0), u(5)],
+      [u(scopeEnd), u(0), u(1)],
+    ]),
+  );
+
+  // Child starts before parent on an earlier line.
+  expectInvalid(
+    encodeItems([
+      [u(scopeStart), u(0), u(5), u(0)],
+      [u(scopeStart), u(neg), u(1), u(10)],
+      [u(scopeEnd), u(2), u(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+
+  // Parent ends before an earlier child ends, even though it ends after its
+  // last child.
+  expectInvalid(
+    encodeItems([
+      [u(scopeStart), u(0), u(1), u(0)],
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeEnd), u(19), u(0)],
+      [u(scopeStart), u(neg), u(18), u(0)],
+      [u(scopeEnd), u(3), u(0)],
+      [u(scopeEnd), u(5), u(0)],
+    ]),
+  );
+}
+
+void testScopeValidation() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const scopeVars = ScopesTag.originalScopeVariables;
+
+  void expectInvalidScope(String encoded, {List<String> names = const []}) {
+    final json = {
+      'version': 3,
+      'sources': ['a.dart'],
+      'names': names,
+      'mappings': '',
+      'scopes': [encoded],
+    };
+    Expect.throws<FormatException>(
+      () => SourceMap.parseJson(json, eager: true),
+    );
+    Expect.throws<FormatException>(
+      () => SourceMap.parseJson(json).toDebugJson(),
+    );
+  }
+
+  // Out-of-bounds and negative scope name, kind, and variable indexes throw
+  // FormatException.
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(ScopeFlag.hasName), u(0), u(0), s(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(ScopeFlag.hasKind), u(0), u(0), s(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeVars), s(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(ScopeFlag.hasName), u(0), u(0), s(-1)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    names: const ['x'],
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(ScopeFlag.hasKind), u(0), u(0), s(-1)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    names: const ['x'],
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeVars), s(-1)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    names: const ['x'],
+  );
+
+  // Duplicate or misplaced OriginalScopeVariables throw FormatException.
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeVars)],
+      [u(scopeVars)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeEnd), u(0), u(0)],
+      [u(scopeVars), s(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    names: const ['x'],
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(ScopesTag.vendorExtension)],
+      [u(scopeVars), s(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    names: const ['x'],
+  );
+
+  // Leading, repeated, trailing, and lone commas throw FormatException.
+  expectInvalidScope(',BAAA,CAA');
+  expectInvalidScope('BAAA,,CAA');
+  expectInvalidScope('BAAA,CAA,');
+  expectInvalidScope('V,');
+  expectInvalidScope('BAAA,');
+  expectInvalidScope(',');
+
+  // Position coordinates exceeding 0x7FFFFFFF throw FormatException.
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0x80000000), u(0)],
+      [u(scopeEnd), u(0), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0x80000000)],
+      [u(scopeEnd), u(0), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0x7FFFFFFF), u(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+  );
+  expectInvalidScope(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0x7FFFFFFF)],
+      [u(scopeEnd), u(0), u(1)],
+    ]),
+  );
+
+  // Nesting up to 512 succeeds; 513 throws FormatException.
+  String nestedScopes(int depth) => [
+    ...List.filled(depth - 1, 'BAAA'),
+    'BFAAA',
+    'CBA',
+    ...List.filled(depth - 1, 'CAA'),
+  ].join(',');
+
+  final maxDepthMap = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['f'],
+    'mappings': 'AAAA',
+    'scopes': [nestedScopes(512)],
+  }, eager: true);
+  Expect.listEquals(['f a.dart:1:1'], maxDepthMap.lookupOffset(0).frames);
+  Expect.isTrue(jsonEncode(maxDepthMap.toDebugJson()).isNotEmpty);
+
+  expectInvalidScope(nestedScopes(513));
+}
+
+void testDecodedScopesUnmodifiable() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const scopeVars = ScopesTag.originalScopeVariables;
+
+  const emptyScopes = DecodedScopes.empty;
+  Expect.equals(0, emptyScopes.length);
+  Expect.isTrue(emptyScopes.roots.isEmpty);
+
+  final decoded = ScopesDecoder.decode(
+    encodeItems([
+      [u(scopeStart), u(0), u(0), u(0)],
+      [u(scopeVars), s(0)],
+      [u(scopeStart), u(0), u(1), u(0)],
+      [u(scopeEnd), u(1), u(0)],
+      [u(scopeEnd), u(1), u(0)],
+    ]),
+    const ['x'],
+  );
+  final root = decoded.roots.single;
+  final child = root.children.single;
+  Expect.equals(2, decoded.length);
+  Expect.identical(root, decoded[const ScopeIndex(0)]);
+  Expect.identical(child, decoded[const ScopeIndex(1)]);
+  Expect.isTrue(child.variables.isEmpty);
+  Expect.throws<UnsupportedError>(() => decoded.roots[0] = root);
+  Expect.throws<UnsupportedError>(() => root.children[0] = root);
+  Expect.throws<UnsupportedError>(() => root.variables[0] = 'y');
+  Expect.throws<UnsupportedError>(() => child.variables.add('z'));
+}
+
+/// A source map whose scopes for `b.js` are malformed.
+Map<String, Object?> malformedScopes() => {
+  'version': 3,
+  'sources': ['a.js', 'b.js'],
+  'names': ['f'],
+  'mappings': 'AAAA',
+  // `BFAAA,CKA` is a valid function scope `f` at 0:0..10:0; `B` is truncated.
+  'scopes': ['BFAAA,CKA', 'B'],
+};
+
+/// A Wasm source map has one line, and its columns are byte offsets.
+Map<String, Object?> wasmMap() => {
+  'version': 3,
+  'sources': ['a.dart'],
+  'names': ['main'],
+  'mappings': encodeMappings([
+    [
+      [100, 0, 10, 2, 0],
+      [120, 0, 11, 4],
+    ],
+  ]),
+};
+
+/// [position] as `line:column`, followed by its name if it has one.
+String? describe(OriginalPosition? position) {
+  if (position == null) return null;
+  final name = position.name;
+  return '${position.line}:${position.column}${name == null ? '' : ' $name'}';
+}
+
 typedef MappingSegment = List<int>;
 typedef MappingLine = List<MappingSegment>;
 
@@ -491,22 +1251,22 @@ String encodeMappings(List<MappingLine> lines) {
   return buffer.toString();
 }
 
-/// [position] as `line:column`, followed by its name if it has one.
-String? describe(OriginalPosition? position) {
-  if (position == null) return null;
-  final name = position.name;
-  return '${position.line}:${position.column}${name == null ? '' : ' $name'}';
+/// [items] of encoded values as an entry of `scopes` or `ranges`.
+String encodeItems(List<List<String>> items) =>
+    items.map((item) => item.join()).join(',');
+
+/// [value] as an unsigned VLQ.
+String u(int value) {
+  final buffer = StringBuffer();
+  encodeUnsignedVlq(buffer, value);
+  return buffer.toString();
 }
 
-/// A Wasm source map has one line, and its columns are byte offsets.
-Map<String, Object?> wasmMap() => {
-  'version': 3,
-  'sources': ['a.dart'],
-  'names': ['main'],
-  'mappings': encodeMappings([
-    [
-      [100, 0, 10, 2, 0],
-      [120, 0, 11, 4],
-    ],
-  ]),
-};
+/// [value] as a signed VLQ.
+String s(int value) {
+  final buffer = StringBuffer();
+  encodeSignedVlq(buffer, value);
+  return buffer.toString();
+}
+
+const bool _jsNumbers = 0x20_0000_0000_0000 == 0x20_0000_0000_0000 + 1;

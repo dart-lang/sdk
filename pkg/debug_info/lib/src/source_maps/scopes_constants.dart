@@ -28,6 +28,10 @@ abstract final class ScopeFlag {
 
   /// When set, the original scope represents a function or other stack frame.
   static const int isStackFrame = 0x4;
+
+  /// When set, the relative line offset, or the relative column offset if the
+  /// line offset is 0, is subtracted from the position accumulator.
+  static const int hasNegativeOffset = 0x8;
 }
 
 /// Bit masks for `RangeFlags` in `GeneratedRangeStart`.
