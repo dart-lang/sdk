@@ -1195,16 +1195,6 @@ abstract final class DartFixKind {
     DartFixKindPriority.inFile - 20,
     'Inline invocations in file',
   );
-  static const inlineTypedef = FixKind(
-    'dart.fix.inlineTypedef',
-    DartFixKindPriority.ignore,
-    "Inline definition of '{0}'",
-  );
-  static const inlineTypedefMulti = FixKind(
-    'dart.fix.inlineTypedef.multi',
-    DartFixKindPriority.inFile - 20,
-    'Inline type definitions in file',
-  );
   static const insertBody = FixKind(
     'dart.fix.insertBody',
     DartFixKindPriority.standard,

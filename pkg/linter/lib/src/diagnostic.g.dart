@@ -658,17 +658,6 @@ const LinterLintWithoutArguments avoidPrint = LinterLintWithoutArguments(
 );
 
 /// No parameters.
-const LinterLintWithoutArguments avoidPrivateTypedefFunctions =
-    LinterLintWithoutArguments(
-      name: 'avoid_private_typedef_functions',
-      problemMessage:
-          "The typedef is unnecessary because it is only used in one place.",
-      correctionMessage: "Try inlining the type or using it in other places.",
-      uniqueName: 'avoid_private_typedef_functions',
-      expectedTypes: [],
-    );
-
-/// No parameters.
 const LinterLintWithoutArguments
 avoidRedundantArgumentValues = LinterLintWithoutArguments(
   name: 'avoid_redundant_argument_values',

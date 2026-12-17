@@ -366,6 +366,11 @@ abstract final class DartAssistKind {
     DartAssistKindPriority.default_,
     "Inline invocation of '{0}'",
   );
+  static const inlineTypedef = AssistKind(
+    'dart.assist.inlineTypedef',
+    DartAssistKindPriority.default_,
+    "Inline definition of '{0}'",
+  );
   static const invertConditionalExpression = AssistKind(
     'dart.assist.invertConditional',
     DartAssistKindPriority.default_,

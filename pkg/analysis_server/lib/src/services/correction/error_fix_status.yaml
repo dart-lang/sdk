@@ -2248,8 +2248,6 @@ avoid_positional_boolean_parameters:
     refactoring.
 avoid_print:
   status: hasFix
-avoid_private_typedef_functions:
-  status: hasFix
 avoid_redundant_argument_values:
   status: hasFix
 avoid_relative_lib_imports:

@@ -335,6 +335,10 @@ of 3.15 or greater. For more details, see
 [#64561]: https://github.com/dart-lang/sdk/issues/64561
 [#64297]: https://github.com/dart-lang/sdk/issues/64297
 
+#### Linter
+
+- Removed the `avoid_private_typedef_functions` lint rule.
+
 #### Dart CLI
 
 - `dart build cli` now supports a `--define` option. Run
