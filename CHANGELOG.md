@@ -290,8 +290,14 @@ of 3.15 or greater. For more details, see
   `JSPromise` explicitly via `Future.toJS`.
   For more details, see SDK issue [#64996][].
 
+- **Breaking change in deprecation of `JSAnyOperatorExtension.add`**: `add` is
+  deprecated in favor of the new member `plus` which does the same thing. The
+  `add` name often led to silently erroneous behavior where an addition to a
+  collection was intended instead. See SDK issue [#64639][].
+
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
 [#64996]: https://github.com/dart-lang/sdk/issues/64996
+[#64639]: https://github.com/dart-lang/sdk/issues/64639
 
 - Added the `preserveHistory` named parameter to `RawZLibFilter.inflateFilter`.
   It defaults to `false`. Set it to `true` with `raw: true` and `gzip: true` to

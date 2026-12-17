@@ -923,7 +923,7 @@ extension ListOfNullableBoolToJSArray on List<bool?> {
 @patch
 extension JSAnyOperatorExtension on JSAny? {
   @patch
-  JSAny add(JSAny? any) => JSAny._(
+  JSAny plus(JSAny? any) => JSAny._(
     JSAnyType(
       JSValue(
         js_helper.JS<WasmExternRef>(
