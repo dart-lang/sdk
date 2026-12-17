@@ -237,7 +237,7 @@ InterfaceType instantiateInstanceElement(
 /// Returns whether the [parameter] is part of a constructor for a Flutter
 /// `Widget`.
 bool isFlutterWidgetParameter(FormalParameterElement parameter) {
-  var element = parameter.enclosingElement;
+  var element = parameter.enclosingElement2;
   if (element is ConstructorElement && element.enclosingElement.isWidget) {
     return true;
   }

@@ -105,7 +105,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         .thisOrAncestorOfType<VariableDeclaration>()
         ?.declaredFragment
         ?.element;
-    if (nodeField?.enclosingElement == element) return;
+    if (nodeField?.enclosingElement2 == element) return;
 
     var library =
         (node.root as CompilationUnit).declaredFragment?.element.library;

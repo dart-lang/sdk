@@ -55,7 +55,7 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   void _checkConstructor(ConstructorElement element, SourceRange sourceRange) {
-    if (element.enclosingElement.metadata.hasDeprecated &&
+    if (element.enclosingElement2.metadata.hasDeprecated &&
         !element.metadata.hasDeprecated) {
       rule.reportAtOffset(
         sourceRange.offset,

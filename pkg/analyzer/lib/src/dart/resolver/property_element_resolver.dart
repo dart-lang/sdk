@@ -289,7 +289,7 @@ class PropertyElementResolver with ScopeHelpers {
       var element = declaration.getNamedConstructor(node.name.lexeme);
       if (element != null && element.isAccessibleIn(_definingLibrary)) {
         if (!element.isFactory) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           if (enclosingElement is ClassElementImpl &&
               enclosingElement.isAbstract) {
             _typeAnalyzer.diagnosticReporter.report(
@@ -1307,7 +1307,7 @@ class PropertyElementResolver with ScopeHelpers {
           diag.extensionOverrideAccessToStaticMember.at(propertyName),
         );
       } else {
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         if (enclosingElement is ExtensionElement &&
             enclosingElement.name == null) {
           _typeAnalyzer.diagnosticReporter.report(

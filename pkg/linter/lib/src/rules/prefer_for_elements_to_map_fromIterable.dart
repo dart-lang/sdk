@@ -60,7 +60,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   ) {
     if (element == null ||
         element.name != 'fromIterable' ||
-        element.enclosingElement != context.typeProvider.mapElement) {
+        element.enclosingElement2 != context.typeProvider.mapElement) {
       return;
     }
 

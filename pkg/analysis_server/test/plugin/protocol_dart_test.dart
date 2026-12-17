@@ -199,7 +199,7 @@ enum E2 { /*[1*/three/*1]*/, four }''');
       }
       expect(element.parameters, isNull);
       expect(element.returnType, '_E1');
-      var classElement = engineElement.enclosingElement;
+      var classElement = engineElement.enclosingElement2;
       expect(classElement.metadata.hasDeprecated, isTrue);
       expect(
         element.flags,

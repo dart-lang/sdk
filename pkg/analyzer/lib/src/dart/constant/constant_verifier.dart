@@ -400,7 +400,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
       _validatePrimaryFieldInitializers(
         members: node.enclosingDeclaration.body.members,
         errorToken: node.constKeyword ?? node.typeName,
-        isEnumDeclaration: element.enclosingElement is EnumElementImpl,
+        isEnumDeclaration: element.enclosingElement2 is EnumElementImpl,
       );
     }
 
@@ -702,7 +702,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
     if (initializer != null && (fragment.isConst || fragment.isFinal)) {
       var element = fragment.element;
       if (element is FieldElementImpl && !element.isStatic) {
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         if (enclosingElement is ClassElementImpl &&
             !enclosingElement.hasGenerativeConstConstructor) {
           // TODO(kallentu): Evaluate if we need to do this check for inline

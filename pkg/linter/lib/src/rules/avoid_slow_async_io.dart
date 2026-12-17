@@ -47,7 +47,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     var element = methodName.element;
     if (element is! MethodElement) return;
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! ClassElement) return;
 
     var library = enclosingElement.library;

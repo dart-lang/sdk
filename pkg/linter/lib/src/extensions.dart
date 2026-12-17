@@ -332,7 +332,7 @@ extension ConstructorElementExtension on ConstructorElement {
     required String constructorName,
   }) =>
       library.name == uri &&
-      enclosingElement.name == className &&
+      enclosingElement2.name == className &&
       name == constructorName;
 }
 
@@ -486,7 +486,7 @@ extension ElementExtension on Element? {
 
     if (member == null) return null;
 
-    var interfaceElement = member.enclosingElement;
+    var interfaceElement = member.enclosingElement2;
     if (interfaceElement is! InterfaceElement) return null;
 
     var name = Name.forElement(member);
@@ -524,7 +524,7 @@ extension ExpressionExtension on Expression {
     var elementName = element.name;
     if (elementName == null) return false;
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return false;
 
     var superTypes = enclosingElement.allSupertypes;
@@ -783,7 +783,7 @@ extension MethodDeclarationExtension on MethodDeclaration {
     var name = element?.name;
     if (name == null) return false;
 
-    var parentElement = element?.enclosingElement;
+    var parentElement = element?.enclosingElement2;
     if (parentElement is! InterfaceElement) return false;
 
     var parentLibrary = parentElement.library;
@@ -809,7 +809,7 @@ extension MethodDeclarationExtension on MethodDeclaration {
   MethodElement? lookUpInheritedMethod() {
     var declaredElement = declaredFragment?.element;
     if (declaredElement != null) {
-      var parent = declaredElement.enclosingElement;
+      var parent = declaredElement.enclosingElement2;
       if (parent is InterfaceElement) {
         var methodName = Name.forElement(declaredElement);
         if (methodName == null) return null;

@@ -156,7 +156,7 @@ extension InBodyConstructorDeclarationExtension
   bool get canBeConst {
     var element = declaredFragment!.element;
 
-    var classElement = element.enclosingElement;
+    var classElement = element.enclosingElement2;
     if (classElement is ClassElement && classElement.hasNonFinalField) {
       return false;
     }
@@ -185,7 +185,7 @@ extension PrimaryConstructorDeclarationExtension
   bool get canBeConst {
     var element = declaredFragment!.element;
 
-    var classElement = element.enclosingElement;
+    var classElement = element.enclosingElement2;
     if (classElement is ClassElement && classElement.hasNonFinalField) {
       return false;
     }

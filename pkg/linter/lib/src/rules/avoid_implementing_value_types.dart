@@ -54,7 +54,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   bool _overridesEquals(InterfaceElement element) {
     var member = element.getInterfaceMember(equalsName);
-    var definingLibrary = member?.enclosingElement?.library;
+    var definingLibrary = member?.enclosingElement2?.library;
     return definingLibrary != null && !definingLibrary.isDartCore;
   }
 }

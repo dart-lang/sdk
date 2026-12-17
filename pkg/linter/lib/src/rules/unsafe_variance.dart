@@ -67,7 +67,7 @@ class _UnsafeVarianceChecker extends VarianceChecker {
   }
 
   bool owningDeclarationSupportsVariance(Element element) {
-    var parent = element.enclosingElement;
+    var parent = element.enclosingElement2;
     while (parent != null) {
       switch (parent) {
         case InstanceElement():
@@ -82,7 +82,7 @@ class _UnsafeVarianceChecker extends VarianceChecker {
         case ExecutableElement():
           return false;
       }
-      parent = parent.enclosingElement;
+      parent = parent.enclosingElement2;
     }
     return false;
   }

@@ -114,10 +114,10 @@ class DartDocumentationComputer {
     );
 
     var full = result.full;
-    var documentedElementClass = documentedElement.enclosingElement;
+    var documentedElementClass = documentedElement.enclosingElement2;
     if (full != null &&
         documentedElementClass != null &&
-        documentedElementClass != targetElement.enclosingElement) {
+        documentedElementClass != targetElement.enclosingElement2) {
       var documentedClass = documentedElementClass.displayName;
       result.full = '$full\n\nCopied from `$documentedClass`.';
     }
@@ -179,9 +179,9 @@ extension on Element {
       if (superParameter is FieldFormalParameterElement) {
         return superParameter.field;
       }
-      return enclosingElement;
+      return enclosingElement2;
     } else if (this is FormalParameterElement) {
-      return enclosingElement;
+      return enclosingElement2;
     }
     return this;
   }

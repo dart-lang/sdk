@@ -36,12 +36,12 @@ class MustCallSuperVerifier {
       _verifySuperIsCalled(
         node,
         overriddenName,
-        overridden.enclosingElement?.name,
+        overridden.enclosingElement2?.name,
       );
       return;
     }
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! ClassElement) {
       return;
     }
@@ -53,7 +53,7 @@ class MustCallSuperVerifier {
         _verifySuperIsCalled(
           node,
           overriddenName,
-          overridden.enclosingElement?.name,
+          overridden.enclosingElement2?.name,
         );
       }
       return;
@@ -69,7 +69,7 @@ class MustCallSuperVerifier {
         if (name.endsWith('=')) {
           name = name.substring(0, name.length - 1);
         }
-        _verifySuperIsCalled(node, name, overridden.enclosingElement?.name);
+        _verifySuperIsCalled(node, name, overridden.enclosingElement2?.name);
       }
     }
   }
@@ -85,7 +85,7 @@ class MustCallSuperVerifier {
   ExecutableElement? _findOverriddenMemberWithMustCallSuper(
     ExecutableElement element,
   ) {
-    var classElement = element.enclosingElement;
+    var classElement = element.enclosingElement2;
     if (classElement is! InterfaceElement) {
       return null;
     }
@@ -151,7 +151,7 @@ class MustCallSuperVerifier {
 
   /// Returns whether [element] overrides a concrete method.
   bool _hasConcreteSuperMethod(ExecutableElement element) {
-    var classElement = element.enclosingElement as InterfaceElement;
+    var classElement = element.enclosingElement2 as InterfaceElement;
 
     var name = element.name;
     if (name == null) {

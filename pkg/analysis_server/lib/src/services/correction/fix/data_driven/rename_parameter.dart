@@ -134,7 +134,7 @@ extension on MethodDeclaration {
   ExecutableElement? get overriddenElement {
     var element = declaredFragment?.element;
     if (element != null) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement is InterfaceElement) {
         var name = Name(enclosingElement.library.uri, element.name!);
         return enclosingElement.getInheritedMember(name);

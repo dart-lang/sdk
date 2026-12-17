@@ -195,7 +195,7 @@ mixin ResolutionTest implements ResourceProviderMixin {
     var actualMapString = Map.fromEntries(
       substitution.map.entries
           .where((entry) {
-            return entry.key.enclosingElement is! ExecutableElement;
+            return entry.key.enclosingElement2 is! ExecutableElement;
           })
           .map((entry) {
             return MapEntry(entry.key.name, typeString(entry.value));

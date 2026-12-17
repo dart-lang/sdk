@@ -216,7 +216,7 @@ class _Visitor extends RecursiveAstVisitor<void> {
         '$path:${characterLocation.lineNumber}:'
         '${characterLocation.columnNumber}';
     if (node.methodName.element case MethodElement(
-      enclosingElement: ClassElement(name: 'DiagnosticReporter'),
+      enclosingElement2: ClassElement(name: 'DiagnosticReporter'),
       :var name,
     )) {
       String? Function(List<Expression>, Map<String, Expression>)

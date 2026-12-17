@@ -1563,7 +1563,7 @@ class LibraryManifestBuilder {
       enclosingElement = member.owner;
     } else {
       element = member.baseElement;
-      enclosingElement = element.enclosingElement as InterfaceElementImpl;
+      enclosingElement = element.enclosingElement2 as InterfaceElementImpl;
     }
 
     var enclosingItem = declaredItems[enclosingElement];

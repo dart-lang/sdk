@@ -494,7 +494,7 @@ class MoveTopLevelToFile extends ParameterizedRefactoringProducer {
         .expand((unit) => unit.unit.declarations)
         .expand((declaration) => declaration.sealedSuperclassElements)
         // Check if any of them are in the source file.
-        .map((element) => element.enclosingElement)
+        .map((element) => element.enclosingElement2)
         .contains(unitResult.unit.declaredFragment?.element);
   }
 

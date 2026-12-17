@@ -498,8 +498,8 @@ class _WidgetDescriptionComputer {
   }
 
   protocol.FlutterWidgetPropertyValueEnumItem _toEnumItem(FieldElement field) {
-    var interfaceElement = field.enclosingElement as InterfaceElement;
-    var libraryUriStr = '${interfaceElement.enclosingElement.uri}';
+    var interfaceElement = field.enclosingElement2 as InterfaceElement;
+    var libraryUriStr = '${interfaceElement.enclosingElement2.uri}';
     var documentation = getFieldDocumentation(field);
 
     return protocol.FlutterWidgetPropertyValueEnumItem(
@@ -524,7 +524,7 @@ class _WidgetDescriptionComputer {
       if (element is GetterElement) {
         var field = element.variable;
         if (field is FieldElement && field.isStatic) {
-          var enclosingClass = field.enclosingElement as InterfaceElement;
+          var enclosingClass = field.enclosingElement2 as InterfaceElement;
           if (field.isEnumConstant ||
               enclosingClass.isExactAlignment ||
               enclosingClass.isExactAlignmentDirectional) {

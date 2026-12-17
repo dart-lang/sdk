@@ -246,8 +246,8 @@ class MethodInvocationResolver with ScopeHelpers {
         // extension, or static setter instead ends lexical lookup.
         var stopsLookup =
             setter != null &&
-            (setter.enclosingElement is LibraryElement ||
-                setter.enclosingElement is ExtensionElement ||
+            (setter.enclosingElement2 is LibraryElement ||
+                setter.enclosingElement2 is ExtensionElement ||
                 setter is ExecutableElement && setter.isStatic);
         var needsError = true;
         Element? setterInstead;
@@ -431,7 +431,7 @@ class MethodInvocationResolver with ScopeHelpers {
     ExecutableElement element,
     bool nullReceiver,
   ) {
-    var enclosingElement = element.enclosingElement!;
+    var enclosingElement = element.enclosingElement2!;
     if (nullReceiver) {
       if (_typeAnalyzer.enclosingInstanceElement is ExtensionElementImpl) {
         _typeAnalyzer.diagnosticReporter.report(

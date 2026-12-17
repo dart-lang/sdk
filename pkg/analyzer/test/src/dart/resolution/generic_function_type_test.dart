@@ -125,7 +125,7 @@ void f(
 
     var node = result.findNode.singleGenericFunctionType;
     var element = node.declaredFragment!.element;
-    expect(element.enclosingElement, same(result.libraryElement));
+    expect(element.enclosingElement2, same(result.libraryElement));
   }
 
   test_metadata_typeParameter() async {

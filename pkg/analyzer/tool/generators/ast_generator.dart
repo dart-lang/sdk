@@ -1965,7 +1965,7 @@ extension _ElementAnnotationExtension on ElementAnnotation {
   bool isNamed(String name) {
     switch (element) {
       case ConstructorElement constructorElement:
-        if (constructorElement.enclosingElement.name == name) {
+        if (constructorElement.enclosingElement2.name == name) {
           return true;
         }
       case GetterElement getterElement:

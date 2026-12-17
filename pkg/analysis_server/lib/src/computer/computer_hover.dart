@@ -90,16 +90,16 @@ class DartUnitHoverComputer {
                     declaredFragment: Fragment(element: var declared),
                   ),
             )
-            when elementReference.enclosingElement
+            when elementReference.enclosingElement2
                 is GenericFunctionTypeElement) {
           var list = hover.containingExecutableDescriptions ??= [];
           list.add(declared.displayName);
           elementReference = declared;
         }
-        var enclosingElement = elementReference.enclosingElement;
+        var enclosingElement = elementReference.enclosingElement2;
         while (true) {
           if (enclosingElement case ExecutableElement(
-            enclosingElement: var enclosing,
+            enclosingElement2: var enclosing,
             :var displayName,
           )) {
             if (enclosingElement case ConstructorElement(name: 'new')) {
@@ -120,7 +120,7 @@ class DartUnitHoverComputer {
         hover.containingClassDescription = _containingInstance(
           elementReference,
         );
-        if (elementReference.enclosingElement is! ExecutableElement ||
+        if (elementReference.enclosingElement2 is! ExecutableElement ||
             (hover.containingExecutableDescriptions?.isNotEmpty ?? false)) {
           // containing library
           var libraryInfo = _libraryInfo(elementReference);
@@ -319,7 +319,7 @@ class DartUnitHoverComputer {
     if (node is Argument) {
       parameter = node.correspondingParameter;
     }
-    return switch (parameter?.enclosingElement) {
+    return switch (parameter?.enclosingElement2) {
       // Expressions passed as arguments to setters and binary expressions
       // will have parameters here but we don't want them to show as such in
       // hovers because information about those functions are already available

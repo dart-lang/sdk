@@ -36,7 +36,7 @@ class InvocationTargetConstructorElement
     // The element being invoked is a constructor, so report that the enclosing
     // class has the wrong number of type parameters, because that's where the
     // type parameters are declared.
-    var enclosingElement = element.enclosingElement!;
+    var enclosingElement = element.enclosingElement2!;
     return diag.wrongNumberOfTypeArgumentsElement.withArguments(
       kind: enclosingElement.kind.displayName,
       element: enclosingElement.displayName,

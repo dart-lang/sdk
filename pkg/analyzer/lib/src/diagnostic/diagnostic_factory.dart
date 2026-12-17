@@ -399,10 +399,10 @@ class DiagnosticFactory {
     return code
         .withArguments(
           memberName: memberName,
-          declaringInterfaceName: member.enclosingElement!.name ?? '<unknown>',
+          declaringInterfaceName: member.enclosingElement2!.name ?? '<unknown>',
           typeInDeclaringInterface: member.type,
           overriddenInterfaceName:
-              superMember.enclosingElement!.name ?? '<unknown>',
+              superMember.enclosingElement2!.name ?? '<unknown>',
           typeInOverriddenInterface: superMember.type,
         )
         .withContextMessages([

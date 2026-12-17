@@ -272,7 +272,7 @@ class DeclarationHelper {
     FormalParameterList parameters,
     FieldElement? fieldToInclude,
   ) {
-    var containingElement = constructorElement.enclosingElement;
+    var containingElement = constructorElement.enclosingElement2;
 
     var fieldsToSkip = <FieldElement>{};
     // Skip fields that are already initialized in the initializer list.
@@ -686,7 +686,7 @@ class DeclarationHelper {
     ConstructorElement redirectingConstructor,
     LibraryElement library,
   ) {
-    var classElement = redirectingConstructor.enclosingElement;
+    var classElement = redirectingConstructor.enclosingElement2;
     var classType = classElement.thisType;
     var typeSystem = library.typeSystem;
     for (var classElement in library.classes) {
@@ -1709,7 +1709,7 @@ class DeclarationHelper {
               field.type is FunctionType ||
               field.type.isDartCoreFunction)) {
         if (field.isEnumConstant) {
-          var enumElement = field.enclosingElement;
+          var enumElement = field.enclosingElement2;
           var matcherScore = state.matcher.score(
             '${enumElement.name}.${field.name}',
           );
@@ -1870,7 +1870,7 @@ class DeclarationHelper {
     }
 
     if (element.isProtected) {
-      var elementInterface = element.enclosingElement;
+      var elementInterface = element.enclosingElement2;
       if (elementInterface is! InterfaceElement) {
         return false;
       }
@@ -2158,7 +2158,7 @@ class DeclarationHelper {
     // Add the class to the visibility tracker so that we will know later that
     // any non-imported elements with the same name are not visible.
     visibilityTracker.isVisible(
-      element: alias ?? element.enclosingElement,
+      element: alias ?? element.enclosingElement2,
       importData: importData,
     );
 
@@ -2169,7 +2169,7 @@ class DeclarationHelper {
     if (suggestingDotShorthand && elementName != null) {
       matcherName = elementName;
     } else if (elementName == 'new') {
-      matcherName = element.enclosingElement.displayName;
+      matcherName = element.enclosingElement2.displayName;
     }
 
     // TODO(keertip): Compute the completion string.
@@ -2324,7 +2324,7 @@ class DeclarationHelper {
       field,
       importData: null,
       isStatic: field.isStatic,
-      ownerName: field.enclosingElement.displayName,
+      ownerName: field.enclosingElement2.displayName,
     );
     if (qualifier == null) return;
     if ((mustBeAssignable && field.setter == null) ||
@@ -2456,7 +2456,7 @@ class DeclarationHelper {
       ignoreVisibility: ignoreVisibility,
       importData: importData,
       isStatic: method.isStatic,
-      ownerName: method.enclosingElement?.displayName,
+      ownerName: method.enclosingElement2?.displayName,
     );
     if (qualifier != null) {
       if (mustBeAssignable ||
@@ -2466,7 +2466,7 @@ class DeclarationHelper {
       }
       var matcherScore = state.matcher.score(method.displayName);
       if (matcherScore != -1) {
-        var enclosingElement = method.enclosingElement;
+        var enclosingElement = method.enclosingElement2;
         var addTypeAnnotation = isTypeNeeded && state.includeTypes;
         Keyword? keyword;
         if (isKeywordNeeded) {
@@ -2618,7 +2618,7 @@ class DeclarationHelper {
       ignoreVisibility: ignoreVisibility,
       importData: importData,
       isStatic: accessor.isStatic,
-      ownerName: accessor.enclosingElement.displayName,
+      ownerName: accessor.enclosingElement2.displayName,
     );
     if (qualifier == null) return;
     if ((mustBeAssignable &&
@@ -2778,7 +2778,7 @@ class DeclarationHelper {
     if (!element.isStatic ||
         (mustBeAssignable && !(element.isFinal || element.isConst)) ||
         (mustBeConstant && !element.isConst) ||
-        (!element.isEnumConstant && element.enclosingElement is EnumElement)) {
+        (!element.isEnumConstant && element.enclosingElement2 is EnumElement)) {
       return;
     }
     var contextType = request.contextType;
@@ -2788,7 +2788,7 @@ class DeclarationHelper {
           contextType,
         )) {
       if (element.isEnumConstant) {
-        var enumElement = element.enclosingElement;
+        var enumElement = element.enclosingElement2;
         var matcherScore = state.matcher.score(
           '${enumElement.displayName}.${element.displayName}',
         );
@@ -3305,7 +3305,7 @@ extension on GetterElement {
       name == 'values' &&
       isStatic &&
       isOriginVariable &&
-      enclosingElement is EnumElement;
+      enclosingElement2 is EnumElement;
 }
 
 extension on Element {

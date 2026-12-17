@@ -183,8 +183,8 @@ class _ConstructorChecker {
 
     // Must be initializing a field on the surrounding class and not an
     // inherited one.
-    if (field.enclosingElement !=
-        _constructorFragment?.element.enclosingElement) {
+    if (field.enclosingElement2 !=
+        _constructorFragment?.element.enclosingElement2) {
       return;
     }
 

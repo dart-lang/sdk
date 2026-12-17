@@ -828,7 +828,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   String get displayName {
-    var className = enclosingElement.name ?? '<null>';
+    var className = enclosingElement2.name ?? '<null>';
     var name = this.name ?? '<null>';
     return '$className.$name';
   }
@@ -987,7 +987,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
     if (isOriginDeclaration) {
       return this;
     } else {
-      return enclosingElement;
+      return enclosingElement2;
     }
   }
 
@@ -1910,7 +1910,7 @@ class ElementAnnotationImpl
   bool get isDartInternalSince {
     var element = this.element;
     if (element is ConstructorElement) {
-      return element.enclosingElement.name == 'Since' &&
+      return element.enclosingElement2.name == 'Since' &&
           element.library.uri.toString() == 'dart:_internal';
     }
     return false;
@@ -1921,7 +1921,7 @@ class ElementAnnotationImpl
     var element = this.element;
     if (element is ConstructorElement) {
       return element.library.isDartCore &&
-          element.enclosingElement.name == _deprecatedClassName;
+          element.enclosingElement2.name == _deprecatedClassName;
     } else if (element is PropertyAccessorElement) {
       return element.library.isDartCore &&
           element.name == _deprecatedVariableName;
@@ -2096,7 +2096,7 @@ class ElementAnnotationImpl
     );
     var element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement.name == className &&
+        element.enclosingElement2.name == className &&
         (libraryName == null || element.library.name == libraryName) &&
         (libraryUri == null || element.library.uri.toString() == libraryUri);
   }
@@ -2397,7 +2397,7 @@ abstract class ElementImpl implements Element {
       target: this,
       method: 'session',
     );
-    return enclosingElement?.session;
+    return enclosingElement2?.session;
   }
 
   @override
@@ -2495,7 +2495,7 @@ abstract class ElementImpl implements Element {
   Element? thisOrAncestorMatching(bool Function(Element p1) predicate) {
     Element? element = this;
     while (element != null && !predicate(element)) {
-      element = element.enclosingElement;
+      element = element.enclosingElement2;
     }
     return element;
   }
@@ -2505,7 +2505,7 @@ abstract class ElementImpl implements Element {
   E? thisOrAncestorOfType<E extends Element>() {
     Element element = this;
     while (element is! E) {
-      var ancestor = element.enclosingElement;
+      var ancestor = element.enclosingElement2;
       if (ancestor == null) return null;
       element = ancestor;
     }
@@ -3570,7 +3570,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   @trackedIndirectly
   FieldFormalParameterElementImpl? get declaringFormalParameter {
-    if (enclosingElement case InterfaceElementImpl enclosingElement) {
+    if (enclosingElement2 case InterfaceElementImpl enclosingElement) {
       var declaringConstructor = enclosingElement.constructors.firstWhereOrNull(
         (constructor) => constructor.isPrimary,
       );
@@ -3685,7 +3685,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
 
   @trackedIndirectly
   bool get isEnumValues {
-    return enclosingElement is EnumElementImpl && name == 'values';
+    return enclosingElement2 is EnumElementImpl && name == 'values';
   }
 
   @trackedIndirectly
@@ -4270,7 +4270,7 @@ class FormalParameterElementImpl extends PromotableElementImpl
   }
 
   void _ensureEnclosingExecutableReadResolution() {
-    var enclosingElement = this.enclosingElement;
+    var enclosingElement = enclosingElement2;
     if (enclosingElement is ExecutableElementImpl) {
       enclosingElement._ensureReadResolution();
     }
@@ -5264,7 +5264,7 @@ class GetterElementImpl extends PropertyAccessorElementImpl
     if (substitution.map.isEmpty) {
       return this;
     }
-    if (enclosingElement is! InstanceElement) {
+    if (enclosingElement2 is! InstanceElement) {
       throw StateError('Cannot substitute a non-member: $this');
     }
     if (!hasEnclosingTypeParameterReference) {
@@ -6341,7 +6341,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !getter.isAbstract &&
           !getter.isStatic &&
           getter.isAccessibleIn(library) &&
-          getter.enclosingElement != this,
+          getter.enclosingElement2 != this,
     );
   }
 
@@ -6355,7 +6355,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !method.isAbstract &&
           !method.isStatic &&
           method.isAccessibleIn(library) &&
-          method.enclosingElement != this,
+          method.enclosingElement2 != this,
     );
   }
 
@@ -6369,7 +6369,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !setter.isAbstract &&
           !setter.isStatic &&
           setter.isAccessibleIn(library) &&
-          setter.enclosingElement != this,
+          setter.enclosingElement2 != this,
     );
   }
 
@@ -10464,7 +10464,7 @@ abstract class PropertyInducingElementImpl extends VariableElementImpl
     )) {
       return this;
     } else {
-      if (enclosingElement case EnumElementImpl enclosingElement) {
+      if (enclosingElement2 case EnumElementImpl enclosingElement) {
         // TODO(scheglov): remove 'index'?
         if (name == 'index' || name == 'values') {
           return enclosingElement;
@@ -10804,7 +10804,7 @@ class SetterElementImpl extends PropertyAccessorElementImpl
     if (substitution.map.isEmpty) {
       return this;
     }
-    if (enclosingElement is! InstanceElement) {
+    if (enclosingElement2 is! InstanceElement) {
       throw StateError('Cannot substitute a non-member: $this');
     }
     if (!hasEnclosingTypeParameterReference) {
@@ -10919,7 +10919,7 @@ class SuperFormalParameterElementImpl extends FormalParameterElementImpl
 
   @override
   InternalFormalParameterElement? get superConstructorParameter {
-    var enclosingElement = this.enclosingElement;
+    var enclosingElement = enclosingElement2;
     if (enclosingElement is ConstructorElementImpl) {
       var superConstructor = enclosingElement.superConstructor;
       if (superConstructor != null) {

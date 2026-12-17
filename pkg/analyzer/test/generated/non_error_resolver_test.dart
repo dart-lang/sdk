@@ -1260,7 +1260,7 @@ void test() {
 
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 
@@ -1275,7 +1275,7 @@ void test() {
 
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 
@@ -1340,7 +1340,7 @@ test(C c) => c.method<bool>(arg: true);
 ''');
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 
@@ -1353,7 +1353,7 @@ bool test(C c) => c.method(arg: true);
 ''');
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 
@@ -1370,7 +1370,7 @@ void test() {
 
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 
@@ -1387,7 +1387,7 @@ void test() {
 
     var x = result.findNode.namedArgument('arg: true');
     var y = x.correspondingParameter!;
-    expect(y.enclosingElement, isNotNull);
+    expect(y.enclosingElement2, isNotNull);
     expect(y.baseElement, result.findElement.parameter('arg'));
   }
 

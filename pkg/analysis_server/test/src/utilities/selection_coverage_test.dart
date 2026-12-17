@@ -242,7 +242,7 @@ class SelectionCoverageTest {
         for (var visitedNodeList in visitedNodeLists) {
           unvisitedNodeLists.remove(visitedNodeList);
           var enclosingElement =
-              visitedNodeList.enclosingElement as InterfaceElement;
+              visitedNodeList.enclosingElement2 as InterfaceElement;
           var overridden = enclosingElement.getOverridden(
             Name(visitedNodeList.library.uri, visitedNodeList.name!),
           );

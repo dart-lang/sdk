@@ -129,7 +129,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       _ => null,
     };
     if (element is InternalMethodElement) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isAllocatorExtension &&
           element.name == _allocateExtensionMethodName) {
         _validateAllocate(node);
@@ -142,7 +142,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   void visitCascadeIndexExpression(covariant CascadeIndexExpressionImpl node) {
     var element = node.resolution?.elementOrRecovery;
     if (element != null) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if ((enclosingElement.isNativeStructPointerExtension ||
               enclosingElement.isNativeStructArrayExtension ||
               enclosingElement.isNativeUnionPointerExtension ||
@@ -195,7 +195,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
         argumentList: node.argumentList,
         typeArgumentTypes: node.typeArgumentTypes,
       );
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isPointer) {
         if (element.name == 'elementAt') {
           _validateElementAt(invocation);
@@ -235,7 +235,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
           break;
         }
       }
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isNativeStructPointerExtension ||
           enclosingElement.isNativeUnionPointerExtension) {
         if (element.name == 'ref' && cascadeTarget != null) {
@@ -468,7 +468,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   ) {
     var element = node.resolution?.elementOrRecovery;
     if (element != null) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isNativeStructPointerExtension ||
           enclosingElement.isNativeStructArrayExtension ||
           enclosingElement.isNativeUnionPointerExtension ||
@@ -519,7 +519,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     // element, so they do not reach the expression-receiver casts in the validators.
     var element = node.resolution?.element;
     if (element != null) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isNativeStructPointerExtension ||
           enclosingElement.isNativeUnionPointerExtension) {
         if (element.name == 'ref') {
@@ -603,7 +603,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     covariant TypeQualifiedConstructorInvocationImpl node,
   ) {
     var constructor = node.constructorReference.element;
-    var class_ = constructor?.enclosingElement;
+    var class_ = constructor?.enclosingElement2;
     if (class_.isStructSubclass || class_.isUnionSubclass) {
       if (!constructor!.isFactory) {
         _diagnosticReporter.report(
@@ -827,7 +827,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     var ffiParameterTypes = ffiSignature.normalParameterTypes.flattenVarArgs();
     var ffiParameters = ffiSignature.formalParameters;
     var dartType = declarationElement.type;
-    var enclosingElement = declarationElement.enclosingElement;
+    var enclosingElement = declarationElement.enclosingElement2;
     var isInstanceMember =
         (declarationElement is MethodElement ||
             declarationElement is PropertyAccessorElement) &&
@@ -1205,7 +1205,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   _PrimitiveDartType _typeForAnnotation(Annotation annotation) {
     var element = annotation.elementAnnotation?.element;
     if (element is ConstructorElement) {
-      var name = element.enclosingElement.name;
+      var name = element.enclosingElement2.name;
       if (_primitiveIntegerNativeTypes.contains(name)) {
         return _PrimitiveDartType.int;
       } else if (_primitiveDoubleNativeTypes.contains(name)) {
@@ -1322,8 +1322,8 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       _ => null,
     };
     if (castElement is MethodElement &&
-        castElement.enclosingElement is ClassElement &&
-        castElement.enclosingElement.isPointer) {
+        castElement.enclosingElement2 is ClassElement &&
+        castElement.enclosingElement2.isPointer) {
       parent = parent?.parent2;
     }
     var grandParent = parent?.parent2;
@@ -1375,7 +1375,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   ) {
     var errorNode = node.name;
     _validateAddressPosition(node, errorNode);
-    var extensionName = element.enclosingElement?.name;
+    var extensionName = element.enclosingElement2?.name;
     _validateAddressReceiver(
       node,
       extensionName,
@@ -1419,7 +1419,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     for (Annotation annotation in annotations) {
       var element = annotation.elementAnnotation?.element;
       if (element.ffiClass != null ||
-          element?.enclosingElement.isAbiSpecificIntegerSubclass == true) {
+          element?.enclosingElement2.isAbiSpecificIntegerSubclass == true) {
         if (requiredFound) {
           extraAnnotations.add(annotation);
         } else {
@@ -1698,7 +1698,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     _FfiInvocation invocation,
     InternalMethodElement element,
   ) {
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement.isPointer) {
       if (element.name == 'elementAt') {
         _validateElementAt(invocation);
@@ -1784,7 +1784,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
         }
         var arrayDimensions = declaredType.arrayDimensions;
         var fieldElement = firstField.declaredFragment?.element;
-        var lastElement = (fieldElement?.enclosingElement as ClassElement?)
+        var lastElement = (fieldElement?.enclosingElement2 as ClassElement?)
             ?.fields
             .reversed
             .where((field) {
@@ -2513,7 +2513,7 @@ extension on Annotation {
     var element = elementAnnotation?.element;
     return element is ConstructorElement &&
         element.ffiClass != null &&
-        element.enclosingElement.name ==
+        element.enclosingElement2.name ==
             FfiVerifier._abiSpecificIntegerMappingClassName;
   }
 
@@ -2521,14 +2521,14 @@ extension on Annotation {
     var element = elementAnnotation?.element;
     return element is ConstructorElement &&
         element.ffiClass != null &&
-        element.enclosingElement.name == 'Array';
+        element.enclosingElement2.name == 'Array';
   }
 
   bool get isPacked {
     var element = elementAnnotation?.element;
     return element is ConstructorElement &&
         element.ffiClass != null &&
-        element.enclosingElement.name == 'Packed';
+        element.enclosingElement2.name == 'Packed';
   }
 }
 
@@ -2578,7 +2578,7 @@ extension on ElementAnnotation {
     var element = this.element;
     return element is ConstructorElement &&
         element.ffiClass != null &&
-        element.enclosingElement.name == 'Array';
+        element.enclosingElement2.name == 'Array';
     // Note: this is 'Array' instead of '_ArraySize' because it finds the
     // forwarding factory instead of the forwarded constructor.
   }
@@ -2603,7 +2603,7 @@ extension on ElementAnnotation {
     var element = this.element;
     return element is ConstructorElement &&
         element.ffiClass != null &&
-        element.enclosingElement.name == 'Packed';
+        element.enclosingElement2.name == 'Packed';
   }
 
   int? get packedMemberAlignment {
@@ -2673,7 +2673,7 @@ extension on Element? {
   ClassElement? get ffiClass {
     var element = this;
     if (element is ConstructorElement) {
-      element = element.enclosingElement;
+      element = element.enclosingElement2;
     }
     if (element is ClassElement && element.isFfiClass) {
       return element;

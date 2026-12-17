@@ -115,7 +115,7 @@ class _Visitor extends UnifyingAstVisitor<void> {
     if (element is PrefixElement) {
       return;
     }
-    if (element.enclosingElement is! LibraryElement) {
+    if (element.enclosingElement2 is! LibraryElement) {
       return;
     }
 

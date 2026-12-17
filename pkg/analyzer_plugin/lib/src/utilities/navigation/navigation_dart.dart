@@ -226,7 +226,7 @@ class _DartNavigationComputerVisitor extends RecursiveAstVisitor<void> {
   void visitAnnotation(Annotation node) {
     var element = node.element;
     if (element is ConstructorElement && element.isOriginImplicitDefault) {
-      element = element.enclosingElement;
+      element = element.enclosingElement2;
     }
     var name = node.name;
     if (name is PrefixedIdentifier) {

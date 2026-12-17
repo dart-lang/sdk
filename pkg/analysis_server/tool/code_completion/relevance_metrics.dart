@@ -1121,7 +1121,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     );
     var fragment = node.declaredFragment!;
     var element = fragment.element;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (!element.isStatic && enclosingElement is InterfaceElement) {
       var overriddenMembers = enclosingElement.getOverridden(
         Name(element.library.uri, element.name!),
@@ -1628,7 +1628,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     Element? currentElement = element;
     while (currentElement != enclosingLibrary) {
       depth++;
-      currentElement = currentElement?.enclosingElement;
+      currentElement = currentElement?.enclosingElement2;
     }
     return depth;
   }
@@ -1928,7 +1928,7 @@ class RelevanceDataCollector extends RecursiveAstVisitor<void> {
     var reference = _leftMostIdentifier(node);
     var element = reference?.element;
     if (element is FormalParameterElement) {
-      var definingElement = element.enclosingElement!;
+      var definingElement = element.enclosingElement2!;
       var depth = _parameterReferenceDepth(node, definingElement);
       _recordDistance('function depth of referenced parameter', depth);
     } else if (element != null) {

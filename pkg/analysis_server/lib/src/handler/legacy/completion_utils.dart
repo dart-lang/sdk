@@ -600,7 +600,7 @@ DartCompletionSuggestion _getDartCompletionSuggestion(
 String? _getDeclaringType(e.Element element) {
   String? declaringType;
   if (element is! e.FormalParameterElement) {
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
 
     if (enclosingElement is e.InterfaceElement) {
       declaringType = enclosingElement.displayName;

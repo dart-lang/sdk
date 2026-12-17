@@ -168,7 +168,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
   }
 
   bool _overridesField(FieldElement field) {
-    var enclosingElement = field.enclosingElement;
+    var enclosingElement = field.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return false;
 
     return enclosingElement.getOverridden(

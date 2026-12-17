@@ -216,7 +216,7 @@ final class ConstructorSuggestion extends TypedExecutableSuggestion
     }
     if (!hasClassName && !addTypeName) {
       var className =
-          alias?.displayName ?? element.enclosingElement.displayName;
+          alias?.displayName ?? element.enclosingElement2.displayName;
       if (completion.isEmpty) {
         completion = className;
       } else {
@@ -227,7 +227,7 @@ final class ConstructorSuggestion extends TypedExecutableSuggestion
   }
 
   @override
-  DartType? get containingType => element.enclosingElement.thisType;
+  DartType? get containingType => element.enclosingElement2.thisType;
 
   /// Constructors aren't looked up through inheritance, so they're never
   /// suggested with a [referencingInterface].
@@ -265,7 +265,7 @@ final class EnumConstantSuggestion extends ImportableSuggestion
   @override
   String get completion {
     if (includeEnumName) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       return '$completionPrefix${enclosingElement.displayName}.${element.displayName}';
     } else {
       return element.displayName;
@@ -406,7 +406,7 @@ final class FieldSuggestion extends TypedSuggestion with MemberSuggestion {
 
   @override
   DartType? get containingType =>
-      element.enclosingElement.ifTypeOrNull<InstanceElement>()?.thisType;
+      element.enclosingElement2.ifTypeOrNull<InstanceElement>()?.thisType;
 
   @override
   DartType get type => element.type;
@@ -570,7 +570,7 @@ final class GetterSuggestion extends TypedImportableSuggestion
 
   @override
   DartType? get containingType =>
-      element.enclosingElement.ifTypeOrNull<InstanceElement>()?.thisType;
+      element.enclosingElement2.ifTypeOrNull<InstanceElement>()?.thisType;
 
   @override
   DartType get type => element.type.returnType;
@@ -580,7 +580,7 @@ final class GetterSuggestion extends TypedImportableSuggestion
   /// The enclosing element must be either a class, or extension; otherwise
   /// we either fail with assertion, or return `null`.
   String? get _enclosingClassOrExtensionName {
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
     if (enclosing is InterfaceElement) {
       return enclosing.displayName;
     } else if (enclosing is ExtensionElement) {
@@ -869,7 +869,7 @@ mixin MemberSuggestion implements ElementBasedSuggestion {
     var inheritanceDistance = 0.0;
     var element = this.element;
     if (!(element is FieldElement && element.isEnumConstant)) {
-      var declaringClass = element.enclosingElement;
+      var declaringClass = element.enclosingElement2;
       var referencingInterface = this.referencingInterface;
       if (referencingInterface != null && declaringClass is InterfaceElement) {
         inheritanceDistance = featureComputer.inheritanceDistanceFeature(
@@ -947,7 +947,7 @@ final class MethodSuggestion extends TypedExecutableSuggestion
 
   @override
   DartType? get containingType =>
-      element.enclosingElement.ifTypeOrNull<InstanceElement>()?.thisType;
+      element.enclosingElement2.ifTypeOrNull<InstanceElement>()?.thisType;
 
   @override
   FunctionType get type => element.type;
@@ -1320,7 +1320,7 @@ final class SetterSuggestion extends ImportableSuggestion
   /// The enclosing element must be either a class, or extension; otherwise
   /// we either fail with assertion, or return `null`.
   String? get _enclosingClassOrExtensionName {
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
     if (enclosing is InterfaceElement) {
       return enclosing.displayName;
     } else if (enclosing is ExtensionElement) {
@@ -1357,7 +1357,7 @@ final class StaticFieldSuggestion extends ImportableSuggestion
 
   @override
   String get completion {
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     return '$completionPrefix${enclosingElement.displayName}.${element.displayName}';
   }
 }

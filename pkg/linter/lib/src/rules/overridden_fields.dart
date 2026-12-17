@@ -64,14 +64,14 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   void _checkField(FieldElement element, Token nameToken) {
-    var parent = element.enclosingElement;
+    var parent = element.enclosingElement2;
     if (parent is InterfaceElement) {
       var overriddenMember = parent.getInheritedConcreteMember(
         Name(parent.library.uri, nameToken.lexeme),
       );
       if (overriddenMember is GetterElement &&
           overriddenMember.isOriginVariable) {
-        var definingInterface = overriddenMember.enclosingElement;
+        var definingInterface = overriddenMember.enclosingElement2;
         rule.reportAtToken(
           nameToken,
           arguments: [definingInterface.displayName],

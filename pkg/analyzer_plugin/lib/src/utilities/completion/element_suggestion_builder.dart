@@ -72,7 +72,7 @@ mixin ElementSuggestionBuilder {
             var getter = element is GetterElement
                 ? suggestion
                 : existingSuggestion;
-            var elemKind = element.enclosingElement is ClassElement
+            var elemKind = element.enclosingElement2 is ClassElement
                 ? protocol.ElementKind.FIELD
                 : protocol.ElementKind.TOP_LEVEL_VARIABLE;
             existingSuggestion.element = protocol.Element(

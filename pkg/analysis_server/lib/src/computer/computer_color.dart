@@ -45,7 +45,7 @@ class ColorComputer {
     ConstructorReferenceNode? constructor,
     ArgumentList argumentList,
   ) {
-    var classElement = constructor?.element?.enclosingElement;
+    var classElement = constructor?.element?.enclosingElement2;
     var className = classElement?.name;
     var constructorName = constructor?.element?.name;
     var constructorArgs = argumentList.arguments.toList();

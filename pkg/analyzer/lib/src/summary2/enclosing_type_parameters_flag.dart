@@ -100,7 +100,7 @@ class _ReferencesTypeParameterVisitor extends RecursiveTypeVisitor {
 
   @override
   bool visitTypeParameterType(TypeParameterType type) {
-    if (type.element.enclosingElement == instanceElement) {
+    if (type.element.enclosingElement2 == instanceElement) {
       result = true;
     }
     return true;

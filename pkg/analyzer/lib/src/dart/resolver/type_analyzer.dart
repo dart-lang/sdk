@@ -6205,7 +6205,7 @@ class _WhyNotPromotedVisitor
           addConflictMessage(
             conflictingElement: field,
             kind: 'non-promotable field',
-            enclosingElement: field.enclosingElement,
+            enclosingElement: field.enclosingElement2,
             link: NonPromotionDocumentationLink.conflictingNonPromotableField,
           );
         }
@@ -6213,7 +6213,7 @@ class _WhyNotPromotedVisitor
           addConflictMessage(
             conflictingElement: getter,
             kind: 'getter',
-            enclosingElement: getter.enclosingElement,
+            enclosingElement: getter.enclosingElement2,
             link: NonPromotionDocumentationLink.conflictingGetter,
           );
         }

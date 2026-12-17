@@ -1436,7 +1436,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     if (node.factoryKeyword != null &&
         typeName != null &&
-        typeName.lexeme != element.enclosingElement.name) {
+        typeName.lexeme != element.enclosingElement2.name) {
       diagnosticReporter.report(diag.invalidFactoryNameNotAClass.at(typeName));
     }
 
@@ -3082,7 +3082,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var enclosing = formalParameter.enclosingElement;
+    var enclosing = formalParameter.enclosingElement2;
     if (enclosing is ConstructorElement && enclosing.isPrimary) {
       switch (_thisContext) {
         case ThisContext.constructorInitializers:
@@ -3883,7 +3883,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                     className: element.displayName,
                     memberName: declared.displayName,
                     conflictingClassName:
-                        conflict.inherited.enclosingElement!.displayName,
+                        conflict.inherited.enclosingElement2!.displayName,
                   )
                   .atSourceRange(declared.diagnosticRange(_currentUnit.source)),
             );
@@ -3905,8 +3905,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                       formatList(
                         "The method is inherited from the {0} '{1}'.",
                         [
-                          method.enclosingElement!.kind.displayName,
-                          method.enclosingElement!.name,
+                          method.enclosingElement2!.kind.displayName,
+                          method.enclosingElement2!.name,
                         ],
                       ),
                     ),
@@ -3914,8 +3914,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                       formatList(
                         "The setter is inherited from the {0} '{1}'.",
                         [
-                          setter.enclosingElement.kind.displayName,
-                          setter.enclosingElement.name,
+                          setter.enclosingElement2.kind.displayName,
+                          setter.enclosingElement2.name,
                         ],
                       ),
                     ),
@@ -3954,7 +3954,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withArguments(
                   className: element.displayName,
                   memberName: name,
-                  conflictingClassName: inherited.enclosingElement!.displayName,
+                  conflictingClassName:
+                      inherited.enclosingElement2!.displayName,
                 )
                 .atSourceRange(
                   method.element.diagnosticRange(_currentUnit.source),
@@ -3979,7 +3980,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 methodName: name,
-                conflictingClassName: inherited.enclosingElement.displayName,
+                conflictingClassName: inherited.enclosingElement2.displayName,
               )
               .atSourceRange(
                 method.element.diagnosticRange(_currentUnit.source),
@@ -4018,7 +4019,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 memberName: name,
-                conflictingClassName: inherited.enclosingElement!.displayName,
+                conflictingClassName: inherited.enclosingElement2!.displayName,
               )
               .atSourceRange(
                 accessor.element.diagnosticRange(_currentUnit.source),
@@ -4031,7 +4032,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 fieldName: name,
-                conflictingClassName: inherited.enclosingElement!.displayName,
+                conflictingClassName: inherited.enclosingElement2!.displayName,
               )
               .atSourceRange(
                 accessor.element.diagnosticRange(_currentUnit.source),
@@ -4063,14 +4064,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withContextMessages([
                   ?method.contextMessageAt(
                     formatList("The method is inherited from the {0} '{1}'.", [
-                      method.enclosingElement!.kind.displayName,
-                      method.enclosingElement!.name,
+                      method.enclosingElement2!.kind.displayName,
+                      method.enclosingElement2!.name,
                     ]),
                   ),
                   ?setter.contextMessageAt(
                     formatList("The setter is inherited from the {0} '{1}'.", [
-                      setter.enclosingElement.kind.displayName,
-                      setter.enclosingElement.name,
+                      setter.enclosingElement2.kind.displayName,
+                      setter.enclosingElement2.name,
                     ]),
                   ),
                 ])
@@ -4455,7 +4456,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
 
     String fieldName(FieldElement field) {
-      return "'${field.enclosingElement.name}.${field.name}'";
+      return "'${field.enclosingElement2.name}.${field.name}'";
     }
 
     if (instanceFields.length == 1) {
@@ -4499,7 +4500,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     diagnosticReporter.report(
       diag.constConstructorWithNonConstSuper
           .withArguments(
-            superclassName: invokedSuper.enclosingElement.displayName,
+            superclassName: invokedSuper.enclosingElement2.displayName,
           )
           .atSourceRange(errorRange),
     );
@@ -4519,7 +4520,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     // check if there is non-final field
-    var classElement = constructorElement.enclosingElement;
+    var classElement = constructorElement.enclosingElement2;
     if (classElement is! ClassElement || !classElement.hasNonFinalField) {
       return;
     }
@@ -5306,7 +5307,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       var contextMessages = [
         for (var executable in candidates)
           ?executable.contextMessageAt(
-            "Inherited from '${executable.enclosingElement!.name}'",
+            "Inherited from '${executable.enclosingElement2!.name}'",
           ),
       ];
       diagnosticReporter.report(
@@ -5718,7 +5719,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
 
     var element = fragment.element;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
 
     // Instance members are validated for the whole interface.
     if (!element.isStatic) {
@@ -5990,7 +5991,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     if (constructorElement != null &&
         constructorElement.isGenerative &&
-        constructorElement.enclosingElement is EnumElement) {
+        constructorElement.enclosingElement2 is EnumElement) {
       if (_currentLibrary.featureSet.isEnabled(Feature.enhanced_enums)) {
         if (node is ConstructorTearOff) {
           diagnosticReporter.report(
@@ -6029,7 +6030,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     // not a class member
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement &&
         enclosingElement is! ExtensionElement) {
       return;
@@ -6656,7 +6657,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withArguments(
                   collidingName: name,
                   mixin1: namedType.name.lexeme,
-                  mixin2: inheritedMember.enclosingElement!.name!,
+                  mixin2: inheritedMember.enclosingElement2!.name!,
                 )
                 .at(namedType),
           );
@@ -6881,7 +6882,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var element = node.declaredFragment!.element;
 
-    if (element.enclosingElement is EnumElement &&
+    if (element.enclosingElement2 is EnumElement &&
         element.isGenerative &&
         !element.isConst) {
       diagnosticReporter.report(
@@ -7300,7 +7301,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       redirectedElement,
       factoryRedirectionTarget,
     );
-    var redirectedClass = redirectedElement?.enclosingElement;
+    var redirectedClass = redirectedElement?.enclosingElement2;
     if (redirectedClass is ClassElement &&
         redirectedClass.isAbstract &&
         redirectedElement != null &&
@@ -7524,7 +7525,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     if (_enclosingExecutable.inStaticMethod ||
         _thisContext == ThisContext.staticFieldDeclaration) {
       if (element is TypeParameterElement &&
-          element.enclosingElement is InstanceElement) {
+          element.enclosingElement2 is InstanceElement) {
         // The class's type parameters are not in scope for static methods.
         // However all other type parameters are legal (e.g. the static method's
         // type parameters, or a local function's type parameters).
@@ -7756,7 +7757,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement == null) {
       return;
     }
@@ -8795,7 +8796,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         _checkForExtensionDeclaresMemberOfObject(node);
         _checkForTypeAnnotationDeferredClass(returnType);
         _returnTypeVerifier.verifyReturnType(returnType);
-        if (element.enclosingElement
+        if (element.enclosingElement2
             case InterfaceElementImpl enclosingElement) {
           _checkForWrongTypeParameterVarianceInMethod(enclosingElement, node);
         }

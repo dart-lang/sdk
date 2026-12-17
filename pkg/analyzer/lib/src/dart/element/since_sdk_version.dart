@@ -26,7 +26,7 @@ class SinceSdkVersionComputer {
     }
 
     var specified = _specifiedVersion(element);
-    var enclosing = element.enclosingElement?.sinceSdkVersion;
+    var enclosing = element.enclosingElement2?.sinceSdkVersion;
     return specified.maxWith(enclosing);
   }
 

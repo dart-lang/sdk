@@ -12151,7 +12151,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
     var result = _v1TypeName;
     var fragment = declaredFragment;
     if (result != null && fragment != null) {
-      result.element = fragment.element.enclosingElement;
+      result.element = fragment.element.enclosingElement2;
     }
     return result;
   }

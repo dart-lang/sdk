@@ -11,7 +11,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 
 MemberId computeMemberId(Element element) {
-  var enclosingElement = element.enclosingElement;
+  var enclosingElement = element.enclosingElement2;
   if (enclosingElement is LibraryElement) {
     var memberName = element.name!;
     if (element is SetterElement) {

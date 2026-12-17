@@ -59,7 +59,7 @@ class ConvertMapFromIterableToForLiteral extends ResolvedCorrectionProducer {
     }
     if (element == null ||
         element.name != 'fromIterable' ||
-        element.enclosingElement != typeProvider.mapElement) {
+        element.enclosingElement2 != typeProvider.mapElement) {
       return;
     }
     //

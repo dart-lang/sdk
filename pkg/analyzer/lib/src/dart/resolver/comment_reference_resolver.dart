@@ -182,7 +182,7 @@ class CommentReferenceResolver {
       component.element = scopeElement;
       // The scope of an interface has its declared members.
       if (scopeElement case ExecutableElement(
-        enclosingElement: InterfaceElement interface,
+        enclosingElement2: InterfaceElement interface,
       )) {
         component.lookupInterface = interface;
       }

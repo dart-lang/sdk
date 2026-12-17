@@ -83,7 +83,7 @@ class EncodeContext {
     FieldElementImpl element,
     T Function() operation,
   ) {
-    var primaryConstructor = element.enclosingElement
+    var primaryConstructor = element.enclosingElement2
         .tryCast<InterfaceElementImpl>()
         ?.primaryConstructor;
     return withFormalParameters(
@@ -236,7 +236,7 @@ final class ManifestElement {
       topLevelElement = element;
     } else {
       topLevelElement = manifestEnclosingElement;
-      assert(topLevelElement.enclosingElement is LibraryElement);
+      assert(topLevelElement.enclosingElement2 is LibraryElement);
       memberElement = element;
     }
 
@@ -298,12 +298,12 @@ enum ManifestElementKind {
       case TopLevelVariableElement():
         return ManifestElementKind.topLevelVariable;
       case GetterElement():
-        if (element.enclosingElement is LibraryElement) {
+        if (element.enclosingElement2 is LibraryElement) {
           return ManifestElementKind.topLevelGetter;
         }
         return ManifestElementKind.instanceGetter;
       case SetterElement():
-        if (element.enclosingElement is LibraryElement) {
+        if (element.enclosingElement2 is LibraryElement) {
           return ManifestElementKind.topLevelSetter;
         }
         return ManifestElementKind.instanceSetter;
@@ -385,7 +385,7 @@ class MatchContext {
     FieldElementImpl element,
     T Function() operation,
   ) {
-    var primaryConstructor = element.enclosingElement
+    var primaryConstructor = element.enclosingElement2
         .tryCast<InterfaceElementImpl>()
         ?.primaryConstructor;
     return withFormalParameters(
@@ -412,14 +412,14 @@ class MatchContext {
 extension on Element {
   /// The enclosing element of this element, as used by manifests.
   ///
-  /// This is [enclosingElement], except for a member for a combined member
+  /// This is [enclosingElement2], except for a member for a combined member
   /// signature. Such a member is not declared anywhere, so manifests identify
   /// it by the interface element whose interface has it, and its name.
   Element get manifestEnclosingElement {
     if (this case CombinedExecutableElementImpl self) {
       return self.owner;
     }
-    return enclosingElement!;
+    return enclosingElement2!;
   }
 }
 

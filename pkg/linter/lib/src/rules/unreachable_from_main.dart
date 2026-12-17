@@ -425,7 +425,8 @@ class _ReferenceVisitor extends RecursiveAstVisitor<void> {
   void _addDeclaration(Element element) {
     // First add the enclosing top-level declaration.
     var enclosingTopLevelElement = element.thisOrAncestorMatching(
-      (a) => a.enclosingElement == null || a.enclosingElement is LibraryElement,
+      (a) =>
+          a.enclosingElement2 == null || a.enclosingElement2 is LibraryElement,
     );
     var enclosingTopLevelDeclaration = declarationMap[enclosingTopLevelElement];
     if (enclosingTopLevelDeclaration != null) {
@@ -437,7 +438,7 @@ class _ReferenceVisitor extends RecursiveAstVisitor<void> {
     if (element.isPrivate) {
       return;
     }
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement == null || enclosingElement.isPrivate) {
       return;
     }
@@ -631,7 +632,7 @@ extension on ElementAnnotation {
   bool get isWidgetPreview {
     var element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement.name == 'Preview' &&
+        element.enclosingElement2.name == 'Preview' &&
         element.library.uri == _flutterWidgetPreviewLibraryUri;
   }
 }
@@ -701,7 +702,7 @@ extension on Declaration {
         var name = this.name?.lexeme ?? 'new';
         var typeName =
             this.typeName ??
-            declaredFragment?.element.enclosingElement.name ??
+            declaredFragment?.element.enclosingElement2.name ??
             'unknown';
         return '$typeName.$name';
       case EnumConstantDeclaration():

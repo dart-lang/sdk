@@ -975,7 +975,7 @@ class DartEditBuilderImpl extends EditBuilderImpl implements DartEditBuilder {
 
   @override
   void writeReference(Element element) {
-    if (element.enclosingElement is LibraryElement) {
+    if (element.enclosingElement2 is LibraryElement) {
       _writeLibraryReference(element);
     }
     write(element.displayName);
@@ -1508,10 +1508,10 @@ class DartEditBuilderImpl extends EditBuilderImpl implements DartEditBuilder {
       if (typeParametersInScope?.contains(element) ?? false) {
         return type;
       }
-      var enclosing = element.enclosingElement;
+      var enclosing = element.enclosingElement2;
       while (enclosing is GenericFunctionTypeElement ||
           enclosing is FormalParameterElement) {
-        enclosing = enclosing!.enclosingElement;
+        enclosing = enclosing!.enclosingElement2;
       }
       if (enclosing != null &&
           (enclosing == _enclosingExecutable || enclosing == _enclosingClass)) {

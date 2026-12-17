@@ -545,7 +545,7 @@ extension ElementAnnotationExtension on ElementAnnotation {
     if (element is! ConstructorElement) {
       return false;
     }
-    return element.enclosingElement.name == 'Preview' &&
+    return element.enclosingElement2.name == 'Preview' &&
         element.library.uri == _flutterWidgetPreviewLibraryUri;
   }
 }

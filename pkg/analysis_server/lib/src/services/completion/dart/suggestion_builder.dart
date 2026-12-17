@@ -1105,9 +1105,9 @@ class SuggestionBuilder {
     PreciseRelevance? relevance,
   }) {
     assert(
-      getter.enclosingElement is LibraryElement,
+      getter.enclosingElement2 is LibraryElement,
       'Enclosing element of ${getter.runtimeType} is '
-      '${getter.enclosingElement.runtimeType}.',
+      '${getter.enclosingElement2.runtimeType}.',
     );
     var completion = _getCompletionString(getter);
     if (completion == null) return;
@@ -1158,9 +1158,9 @@ class SuggestionBuilder {
     PreciseRelevance? relevance,
   }) {
     assert(
-      setter.enclosingElement is LibraryElement,
+      setter.enclosingElement2 is LibraryElement,
       'Enclosing element of ${setter.runtimeType} is '
-      '${setter.enclosingElement.runtimeType}.',
+      '${setter.enclosingElement2.runtimeType}.',
     );
     var completion = _getCompletionString(setter);
     if (completion == null) return;
@@ -1213,7 +1213,7 @@ class SuggestionBuilder {
     var completion = _getCompletionString(variable);
     if (completion == null) return;
     if (_couldMatch(completion, prefix)) {
-      assert(variable.enclosingElement is LibraryElement);
+      assert(variable.enclosingElement2 is LibraryElement);
       relevance ??= relevanceComputer.computeTopLevelRelevance2(
         variable,
         elementType: variable.type,
@@ -1313,7 +1313,7 @@ class SuggestionBuilder {
           // `InScopeCompletionPass`.
           var suggestedElement = suggestion.orgElement;
           if (suggestedElement is ConstructorElement) {
-            var parentName = suggestedElement.enclosingElement.displayName;
+            var parentName = suggestedElement.enclosingElement2.displayName;
             var existingSuggestion = _suggestionMap[parentName];
             if (existingSuggestion is _CompletionSuggestionBuilderImpl &&
                 existingSuggestion.orgElement is! ClassElement) {
@@ -1448,7 +1448,7 @@ class SuggestionBuilder {
 
     String? declaringType;
     if (element is! FormalParameterElement) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
 
       if (enclosingElement is InterfaceElement) {
         declaringType = enclosingElement.displayName;
@@ -1495,7 +1495,7 @@ class SuggestionBuilder {
   /// The enclosing element must be either a class, or extension; otherwise
   /// we either fail with assertion, or return `null`.
   String? _enclosingClassOrExtensionName(Element element) {
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
     if (enclosing is InterfaceElement) {
       return enclosing.displayName;
     } else if (enclosing is ExtensionElement) {

@@ -108,7 +108,7 @@ class CallHierarchyItem {
       file = element.firstFragment.libraryFragment!.source.fullName,
       kind = CallHierarchyKind.forElement(element) {
     var enclosingElement =
-        element.enclosingElement ??
+        element.enclosingElement2 ??
         element.firstFragment.enclosingFragment?.element;
     var container = enclosingElement != null
         ? _getContainer(enclosingElement)

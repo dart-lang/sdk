@@ -402,7 +402,7 @@ class AstResolver {
     required TypeImpl contextType,
   }) {
     var element = fragment.element;
-    var enclosingInterfaceElement = element.enclosingElement
+    var enclosingInterfaceElement = element.enclosingElement2
         .tryCast<InterfaceElementImpl>();
 
     var astResolver = AstResolver.forLinking(

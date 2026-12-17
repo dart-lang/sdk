@@ -68,7 +68,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     if (constructorElement == null) return;
     if (!constructorElement.isConst) return;
 
-    var classElement = constructorElement.enclosingElement;
+    var classElement = constructorElement.enclosingElement2;
     if (classElement is! ClassElement) return;
 
     // No lint if several constructors.

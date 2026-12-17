@@ -956,7 +956,7 @@ class ResolutionSink extends BinaryWriter {
         writeElement(baseElement);
 
         var typeArguments = _instanceTypeArguments(
-          baseElement.enclosingElement,
+          baseElement.enclosingElement2,
           element.substitution.map,
         );
         _writeTypeList(typeArguments);
@@ -976,7 +976,7 @@ class ResolutionSink extends BinaryWriter {
         writeUint30(localIndex);
       case FormalParameterElementImpl():
         writeEnum(ElementTag.formalParameter);
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         enclosingElement as ExecutableElementImpl;
         writeElement(enclosingElement);
         var index = enclosingElement.formalParametersIncludingRecovery.indexOf(

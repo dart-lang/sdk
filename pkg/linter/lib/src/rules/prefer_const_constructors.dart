@@ -48,7 +48,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     // Handled by an analyzer warning.
     if (element.metadata.hasLiteral) return;
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is ClassElement && enclosingElement.isDartCoreObject) {
       // Skip lint for `new Object()`, because it can be used for ID creation.
       return;

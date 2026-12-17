@@ -461,7 +461,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         if (element.isStatic) {
           continue;
         }
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         if (enclosingElement is! InterfaceElement) {
           continue;
         }
@@ -738,7 +738,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       if (field == null || name == null) {
         continue;
       }
-      var enclosingElement = field.enclosingElement;
+      var enclosingElement = field.enclosingElement2;
       if (enclosingElement is InterfaceElement) {
         _checkOverriddenNonVirtualField(
           field,
@@ -1481,7 +1481,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         :var argumentList,
         resolution: ExecutableInvocationResolution(:var element),
       )) {
-        var classElement = element.enclosingElement;
+        var classElement = element.enclosingElement2;
         return name.lexeme == MethodElement.NO_SUCH_METHOD_METHOD_NAME &&
             argumentList.arguments2.length == 1 &&
             element is MethodElement &&
@@ -1736,7 +1736,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         if (overriddenElement == null) {
           return;
         }
-        if (!reported.add((memberName, overriddenElement.enclosingElement))) {
+        if (!reported.add((memberName, overriddenElement.enclosingElement2))) {
           return;
         }
         _reportInvalidOverrideOfNonVirtualMember(
@@ -1889,13 +1889,13 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     required SyntacticEntity errorEntity,
   }) {
     // Overridden members are always inside classes or mixins, which are always
-    // named, so we can safely assume `overriddenElement.enclosingElement` has
+    // named, so we can safely assume `overriddenElement.enclosingElement2` has
     // a non-empty `displayName`.
     _diagnosticReporter.report(
       diag.invalidOverrideOfNonVirtualMember
           .withArguments(
             memberName: memberName,
-            definingClass: overriddenElement.enclosingElement!.displayName,
+            definingClass: overriddenElement.enclosingElement2!.displayName,
           )
           .at(errorEntity),
     );
@@ -1908,7 +1908,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     bool wasInDoNotStoreMember = _inDoNotStoreMember;
     var nameToken = node.nameToken;
     var element = node.declaredFragment!.element;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
 
     _elementUsageFrontierDetector.pushElement(element);
     if (element.metadata.hasDoNotStore) {
@@ -2280,7 +2280,7 @@ class _InvalidAccessVerifier {
   void _checkForOtherInvalidAccess(AstNode node, Element element) {
     var hasProtected = element.isProtected;
     if (hasProtected) {
-      var definingClass = element.enclosingElement as InterfaceElement;
+      var definingClass = element.enclosingElement2 as InterfaceElement;
       if (_hasTypeOrSuperType(_enclosingClass, definingClass)) {
         return;
       }
@@ -2329,7 +2329,7 @@ class _InvalidAccessVerifier {
     // cleared as access for templates or testing. Report a violation for each
     // annotation present.
 
-    var definingClass = element.enclosingElement;
+    var definingClass = element.enclosingElement2;
     if (definingClass == null) {
       return;
     }
@@ -2404,7 +2404,7 @@ class _InvalidAccessVerifier {
         return true;
       }
     }
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (_hasVisibleForTemplate(enclosingElement)) {
       return true;
     }
@@ -2420,7 +2420,7 @@ class _InvalidAccessVerifier {
         return true;
       }
     }
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement != null &&
         _hasVisibleOutsideTemplate(enclosingElement)) {
       return true;
@@ -2563,7 +2563,7 @@ extension on Expression {
       resolution: GetterInvocationResolution(:var element),
     )) {
       return element.name == 'nan' &&
-          element.enclosingElement.name == 'double' &&
+          element.enclosingElement2.name == 'double' &&
           element.library.isDartCore;
     }
     return false;

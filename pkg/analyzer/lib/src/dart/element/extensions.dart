@@ -46,17 +46,17 @@ extension Element2Extension on Element {
       return true;
     }
 
-    var ancestor = enclosingElement;
+    var ancestor = enclosingElement2;
     if (ancestor is InterfaceElement) {
       if (ancestor.metadata.hasDoNotStore) {
         return true;
       }
-      ancestor = ancestor.enclosingElement;
+      ancestor = ancestor.enclosingElement2;
     } else if (ancestor is ExtensionElement) {
       if (ancestor.metadata.hasDoNotStore) {
         return true;
       }
-      ancestor = ancestor.enclosingElement;
+      ancestor = ancestor.enclosingElement2;
     }
 
     return ancestor is LibraryElement && ancestor.metadata.hasDoNotStore;
@@ -77,7 +77,7 @@ extension Element2Extension on Element {
       'Check the GetterElement or SetterElement instead',
     );
     var this_ = this;
-    var enclosing = this_.enclosingElement;
+    var enclosing = this_.enclosingElement2;
     if (enclosing is InterfaceElement) {
       return this_ is MethodElement && !this_.isStatic ||
           this_ is GetterElement && !this_.isStatic ||
@@ -126,7 +126,7 @@ extension Element2Extension on Element {
 extension ExecutableElement2Extension on ExecutableElement {
   /// Whether the enclosing element is the class `Object`.
   bool get isObjectMember {
-    var enclosing = enclosingElement;
+    var enclosing = enclosingElement2;
     return enclosing is ClassElement && enclosing.isDartCoreObject;
   }
 }

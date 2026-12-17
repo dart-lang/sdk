@@ -313,7 +313,7 @@ class _CriticalDependencyVisitor extends UnifyingAstVisitor<void> {
 
       var nodeElement = node.canonicalElement;
       if (nodeElement is ExecutableElement) {
-        if (nodeElement.enclosingElement == variable.enclosingElement) {
+        if (nodeElement.enclosingElement2 == variable.enclosingElement2) {
           foundCriticalNode = true;
           return;
         }

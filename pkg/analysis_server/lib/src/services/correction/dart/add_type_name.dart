@@ -52,11 +52,11 @@ extension on AstNode {
   /// Returns the enclosing element of the element represented by `this`.
   Element? get dotShorthandEnclosingElement => switch (this) {
     DotShorthandConstructorInvocation(:var constructorName) =>
-      constructorName.element?.enclosingElement,
+      constructorName.element?.enclosingElement2,
     DotShorthandInvocation(:var memberName) =>
-      memberName.element?.enclosingElement,
+      memberName.element?.enclosingElement2,
     DotShorthandPropertyAccess(:var propertyName) =>
-      propertyName.element?.enclosingElement,
+      propertyName.element?.enclosingElement2,
     _ => null,
   };
 

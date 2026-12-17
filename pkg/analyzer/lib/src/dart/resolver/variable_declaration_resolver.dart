@@ -54,7 +54,7 @@ class VariableDeclarationResolver {
     if (element is FieldElementImpl &&
         element.isInstanceField &&
         !element.isLate) {
-      inScopePrimaryConstructorParameters = element.enclosingElement
+      inScopePrimaryConstructorParameters = element.enclosingElement2
           .tryCast<InterfaceElementImpl>()
           ?.primaryConstructor
           ?.formalParameters;

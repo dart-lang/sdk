@@ -152,7 +152,7 @@ class RemoveThisAlias extends ResolvedCorrectionProducer {
     }
 
     if (result.kind == _ResolutionKind.differentName) {
-      var enclosing = resultElement?.enclosingElement;
+      var enclosing = resultElement?.enclosingElement2;
       return enclosing is InterfaceElement;
     }
 

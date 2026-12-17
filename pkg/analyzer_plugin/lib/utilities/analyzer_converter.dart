@@ -223,7 +223,7 @@ class AnalyzerConverter {
       return null;
     }
     if (element is analyzer.FormalParameterElement &&
-        element.enclosingElement == null) {
+        element.enclosingElement2 == null) {
       return null;
     }
     var fragment = element.firstFragment;

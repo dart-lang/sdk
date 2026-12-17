@@ -63,7 +63,7 @@ class MakeFieldNotFinal extends ResolvedCorrectionProducer {
     PropertyInducingElement variable,
   ) async {
     // It must be a field declaration.
-    if (variable.enclosingElement is! ClassElement) {
+    if (variable.enclosingElement2 is! ClassElement) {
       return;
     }
 

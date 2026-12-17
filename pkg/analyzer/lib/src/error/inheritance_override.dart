@@ -178,14 +178,14 @@ class InheritanceOverrideVerifier {
           target.report(
             diag.inconsistentInheritanceGetterAndMethod.withArguments(
               memberName: memberName,
-              getterInterface: conflict.getter.enclosingElement.name!,
-              methodInterface: conflict.method.enclosingElement!.name!,
+              getterInterface: conflict.getter.enclosingElement2.name!,
+              methodInterface: conflict.method.enclosingElement2!.name!,
             ),
           );
         case CandidatesConflict():
           var inheritedSignatures = conflict.candidates
               .map((candidate) {
-                var className = candidate.enclosingElement!.name;
+                var className = candidate.enclosingElement2!.name;
                 var typeStr = candidate.type.getDisplayString();
                 return '$className.$memberName ($typeStr)';
               })
@@ -819,7 +819,7 @@ class _ClassVerifier {
           Name(libraryUri, memberName),
         );
         if (member != null) {
-          var enclosingClass = member.enclosingElement;
+          var enclosingClass = member.enclosingElement2;
           if (enclosingClass != null) {
             if (enclosingClass is! ClassElement || filter(enclosingClass)) {
               reporter.report(
@@ -861,7 +861,7 @@ class _ClassVerifier {
       if (inherited != null) {
         reporter.report(
           diag.illegalEnumValuesInheritance
-              .withArguments(className: inherited.enclosingElement!.name!)
+              .withArguments(className: inherited.enclosingElement2!.name!)
               .at(classNameToken),
         );
       }
@@ -982,7 +982,7 @@ class _ClassVerifier {
       };
 
       var elementName = element.displayName;
-      var enclosingElement = element.enclosingElement!;
+      var enclosingElement = element.enclosingElement2!;
       var enclosingName = enclosingElement.displayName;
       var description = "$prefix$enclosingName.$elementName";
 

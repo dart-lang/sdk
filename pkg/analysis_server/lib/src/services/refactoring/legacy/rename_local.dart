@@ -251,11 +251,11 @@ class RenameLocalRefactoringImpl extends RenameRefactoringImpl {
 extension on Element {
   String get declarationLocation {
     var sourceName = firstFragment.libraryFragment!.source.shortName;
-    var executable = enclosingElement;
+    var executable = enclosingElement2;
     String className = '';
     String executableName = '';
     if (executable is MethodElement) {
-      var namescope = executable.enclosingElement as ClassElement?;
+      var namescope = executable.enclosingElement2 as ClassElement?;
       className = namescope?.displayName ?? '';
       if (className.isNotEmpty && executable.displayName.isNotEmpty) {
         className += '.';

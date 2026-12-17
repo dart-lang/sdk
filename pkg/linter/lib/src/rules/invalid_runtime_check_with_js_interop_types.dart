@@ -141,7 +141,7 @@ bool _isWasmIncompatibleJsInterop(DartType type) {
     var annotationElement = annotation.element;
     if (annotationElement is ConstructorElement &&
         annotationElement.isFromLibrary(_dartJsAnnotationsUri) &&
-        annotationElement.enclosingElement.name == 'JS') {
+        annotationElement.enclosingElement2.name == 'JS') {
       return true;
     }
   }
@@ -169,7 +169,7 @@ DartType? _jsTypeForStaticInterop(InterfaceType type) {
     var annotationElement = annotation.element;
     if (annotationElement is ConstructorElement &&
         annotationElement.isFromLibrary(_dartJsInteropUri) &&
-        annotationElement.enclosingElement.name == 'JS') {
+        annotationElement.enclosingElement2.name == 'JS') {
       dartJsInterop = annotationElement.library;
     } else if (annotationElement is GetterElement &&
         annotationElement.isFromLibrary(_dartJsInteropUri) &&
@@ -744,7 +744,7 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   ) {
     if (element == null) return;
     var collectionElement = _collectionElementFor(
-      element.enclosingElement,
+      element.enclosingElement2,
       element.name,
       isStaticSdkMember: true,
     );
@@ -771,7 +771,7 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
     }
     var name = element.name;
     var collectionElement = _collectionElementFor(
-      element.enclosingElement,
+      element.enclosingElement2,
       name,
       isStaticSdkMember: element.isStatic,
     );

@@ -66,19 +66,31 @@ bool isValidAnnotationTargetElement(Element element, Set<TargetKind> kinds) {
 }
 
 bool _isOverridableMember(Element element) {
-  if (element case FieldElement(:var isStatic, :var enclosingElement)) {
+  if (element case FieldElement(
+    :var isStatic,
+    enclosingElement2: var enclosingElement,
+  )) {
     return !isStatic && _isOverridableMemberContainer(enclosingElement);
   }
 
-  if (element case GetterElement(:var isStatic, :var enclosingElement)) {
+  if (element case GetterElement(
+    :var isStatic,
+    enclosingElement2: var enclosingElement,
+  )) {
     return !isStatic && _isOverridableMemberContainer(enclosingElement);
   }
 
-  if (element case MethodElement(:var isStatic, :var enclosingElement)) {
+  if (element case MethodElement(
+    :var isStatic,
+    enclosingElement2: var enclosingElement,
+  )) {
     return !isStatic && _isOverridableMemberContainer(enclosingElement);
   }
 
-  if (element case SetterElement(:var isStatic, :var enclosingElement)) {
+  if (element case SetterElement(
+    :var isStatic,
+    enclosingElement2: var enclosingElement,
+  )) {
     return !isStatic && _isOverridableMemberContainer(enclosingElement);
   }
 

@@ -209,7 +209,7 @@ extension on MethodInvocation {
   bool get isToListMethodInvocation => switch (methodName.element) {
     MethodElement(
       name: 'toList',
-      enclosingElement: ClassElement(isDartCoreIterable: true),
+      enclosingElement2: ClassElement(isDartCoreIterable: true),
     ) =>
       true,
     _ => false,
@@ -220,7 +220,7 @@ extension on MethodInvocation {
   bool get isToSetMethodInvocation => switch (methodName.element) {
     MethodElement(
       name: 'toSet',
-      enclosingElement: ClassElement(isDartCoreIterable: true),
+      enclosingElement2: ClassElement(isDartCoreIterable: true),
     ) =>
       true,
     _ => false,

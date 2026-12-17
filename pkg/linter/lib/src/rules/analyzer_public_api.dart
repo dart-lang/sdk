@@ -139,7 +139,7 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
 
   void _checkMember(Fragment fragment, {required bool isParentExperimental}) {
     if (fragment is ConstructorFragment &&
-        fragment.element.enclosingElement is EnumElement) {
+        fragment.element.enclosingElement2 is EnumElement) {
       // Enum constructors aren't callable from outside of the enum, so they
       // aren't public API.
       return;

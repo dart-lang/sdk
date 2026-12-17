@@ -128,7 +128,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   bool _isPublicConstructor(ConstructorElement constructor) {
-    var enclosingElement = constructor.enclosingElement;
+    var enclosingElement = constructor.enclosingElement2;
     if (enclosingElement is EnumElement) return false;
     if (enclosingElement.isPrivate) return false;
     return !constructor.isPrivate;

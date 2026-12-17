@@ -309,7 +309,7 @@ class _Element2Writer extends _AbstractElementWriter {
   }
 
   void writeLibraryElement(LibraryElementImpl e) {
-    expect(e.enclosingElement, isNull);
+    expect(e.enclosingElement2, isNull);
 
     _sink.writelnWithIndent('library');
     _sink.withIndent(() {
@@ -514,7 +514,7 @@ class _Element2Writer extends _AbstractElementWriter {
 
       var superConstructor = e.superConstructor;
       if (superConstructor != null) {
-        var enclosingElement = superConstructor.enclosingElement;
+        var enclosingElement = superConstructor.enclosingElement2;
         if (enclosingElement is ClassElementImpl &&
             !enclosingElement.isDartCoreObject) {
           _writeElementReference('superConstructor', superConstructor);
@@ -638,7 +638,7 @@ class _Element2Writer extends _AbstractElementWriter {
       _sink.writelnWithIndent(name);
       _sink.withIndent(() {
         for (var element in filtered) {
-          expect(element.enclosingElement, expectedEnclosingElement);
+          expect(element.enclosingElement2, expectedEnclosingElement);
           write(element);
         }
       });
@@ -959,7 +959,7 @@ class _Element2Writer extends _AbstractElementWriter {
 
   void _writeGetterElement(GetterElementImpl e) {
     var variable = e.variable;
-    var variableEnclosing = variable.enclosingElement;
+    var variableEnclosing = variable.enclosingElement2;
     if (variableEnclosing is LibraryElement) {
       expect(variableEnclosing.topLevelVariables, contains(variable));
     } else if (variableEnclosing is InterfaceElement) {
@@ -1518,7 +1518,7 @@ class _Element2Writer extends _AbstractElementWriter {
 
   void _writeSetterElement(SetterElementImpl e) {
     var variable = e.variable;
-    var variableEnclosing = variable.enclosingElement;
+    var variableEnclosing = variable.enclosingElement2;
     if (variableEnclosing is LibraryElement) {
       expect(variableEnclosing.topLevelVariables, contains(variable));
     } else if (variableEnclosing is InterfaceElement) {

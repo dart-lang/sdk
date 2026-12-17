@@ -57,7 +57,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     for (var section in node.cascadeSections) {
       var head = _sectionHead(section);
       if (head == null) return;
-      if (!_isExtensionOnNullableType(_usedElement(head)?.enclosingElement)) {
+      if (!_isExtensionOnNullableType(_usedElement(head)?.enclosingElement2)) {
         return;
       }
       heads.add(head);
@@ -99,7 +99,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
 
   void _check(Expression? target, Expression node, Token operator) {
     if (target.isExtensionOverrideOrStaticTypeIsNullable &&
-        _isExtensionOnNullableType(_usedElement(node)?.enclosingElement)) {
+        _isExtensionOnNullableType(_usedElement(node)?.enclosingElement2)) {
       rule.reportAtToken(operator);
     }
   }

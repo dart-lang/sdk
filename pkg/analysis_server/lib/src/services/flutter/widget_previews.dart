@@ -449,7 +449,7 @@ extension on DartObject {
       FieldElement(
         isEnumConstant: true,
         displayName: var enumValue,
-        enclosingElement: EnumElement(displayName: var enumName),
+        enclosingElement2: EnumElement(displayName: var enumName),
       ) =>
         prefixAllocator.applyNamespaceToSymbol(
           symbol: '$enumName.$enumValue',

@@ -169,7 +169,7 @@ class SummaryWriter {
     if (element.isConst) {
       buffer.write('const ');
     }
-    buffer.write(element.enclosingElement.name!);
+    buffer.write(element.enclosingElement2.name!);
     var name = element.name;
     if (name != null && name != 'new') {
       buffer.write('.$name');
@@ -349,7 +349,7 @@ class SummaryWriter {
     var name = element.name;
     if (name == null) return;
 
-    if (element.enclosingElement is! LibraryElement) {
+    if (element.enclosingElement2 is! LibraryElement) {
       buffer.write('  ');
     }
     summarizeType(element.returnType);
@@ -456,7 +456,7 @@ class SummaryWriter {
     var name = element.name;
     if (name == null) return;
 
-    if (element.enclosingElement is! LibraryElement) {
+    if (element.enclosingElement2 is! LibraryElement) {
       buffer.write('  ');
     }
     buffer.write('set ');

@@ -1218,7 +1218,7 @@ class Search {
     FormalParameterElement element,
   ) async {
     List<SearchResult> results = <SearchResult>[];
-    if (element.enclosingElement is LocalFunctionElement) {
+    if (element.enclosingElement2 is LocalFunctionElement) {
       results.addAll(
         await _searchReferences_Local(element, (node) {
           return node is Block || node.parent2 is CompilationUnit;
@@ -1541,7 +1541,7 @@ class _FindLibraryDeclarations {
       throw const _MaxNumberOfDeclarationsError();
     }
 
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
 
     String? containerName = switch (enclosing) {
       InstanceElement() => enclosing.name,
@@ -1563,7 +1563,7 @@ class _FindLibraryDeclarations {
       case ConstructorElement():
         // Include the class name for constructors, omit the `new` name.
         filteredName = element.name == 'new'
-            ? element.enclosingElement.displayName
+            ? element.enclosingElement2.displayName
             : element.displayName;
       default:
         filteredName = name;

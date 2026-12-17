@@ -328,7 +328,7 @@ class _MatcherBuilder {
       var grandparent = parent.parent;
       if (grandparent is ConstructorDeclaration) {
         var typeName =
-            grandparent.declaredFragment?.element.enclosingElement.name;
+            grandparent.declaredFragment?.element.enclosingElement2.name;
         if (typeName != null) {
           _addMatcher(
             components: [parent.constructorName?.name ?? '', typeName],
@@ -337,7 +337,7 @@ class _MatcherBuilder {
         }
       }
     } else if (parent is SuperConstructorInvocation) {
-      var superclassName = parent.element?.enclosingElement.name;
+      var superclassName = parent.element?.enclosingElement2.name;
       if (superclassName != null) {
         _addMatcher(
           components: [parent.constructorName?.name ?? '', superclassName],
@@ -689,7 +689,7 @@ class _MatcherBuilder {
         // Add enclosing element to the matcher for non top level property
         // accessors when possible.
         if (element is PropertyAccessorElement) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           if (enclosingElement is! LibraryElement) {
             _addMatcher(
               components: [node.name, enclosingElement.displayName],
@@ -733,7 +733,7 @@ class _MatcherBuilder {
       }
     }
     if (element != null) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement is InterfaceElement) {
         return [identifier.name, enclosingElement.name!];
       } else if (enclosingElement is ExtensionElement) {

@@ -66,7 +66,7 @@ class AddLate extends ResolvedCorrectionProducer {
       var getter = node.writeOrReadElement;
       if (getter is GetterElement &&
           getter.isOriginVariable &&
-          getter.enclosingElement is InterfaceElement) {
+          getter.enclosingElement2 is InterfaceElement) {
         var variableElement = getter.variable;
         if (variableElement.isOriginDeclaration &&
             !variableElement.isLate &&
