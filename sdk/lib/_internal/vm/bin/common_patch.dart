@@ -41,6 +41,7 @@ import "dart:typed_data" show Uint8List, BytesBuilder;
 /// These are the additional parts of this patch library:
 part "directory_patch.dart";
 part "eventhandler_patch.dart";
+part "ffi_native_bindings.dart";
 part "file_patch.dart";
 part "file_system_entity_patch.dart";
 part "filter_patch.dart";

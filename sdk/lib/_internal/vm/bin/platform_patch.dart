@@ -8,8 +8,7 @@ part of "common_patch.dart";
 @pragma("vm:entry-point")
 class _Platform {
   @patch
-  @pragma("vm:external-name", "Platform_NumberOfProcessors")
-  external static int _numberOfProcessors();
+  static int _numberOfProcessors() => _platformNumberOfProcessors();
   @patch
   @pragma("vm:external-name", "Platform_PathSeparator")
   external static String _pathSeparator();

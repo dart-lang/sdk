@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "bin/builtin.h"
+#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 #include "bin/file_system_watcher.h"
 #include "bin/socket_base.h"
@@ -95,7 +96,6 @@ namespace bin {
   V(Namespace_GetDefault, 0)                                                   \
   V(Namespace_GetPointer, 1)                                                   \
   V(OSError_inProgressErrorCode, 0)                                            \
-  V(Platform_NumberOfProcessors, 0)                                            \
   V(Platform_OperatingSystem, 0)                                               \
   V(Platform_OperatingSystemVersion, 0)                                        \
   V(Platform_PathSeparator, 0)                                                 \
@@ -209,10 +209,14 @@ namespace bin {
   V(X509_EndValidity, 1)
 
 #if defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_WINDOWS)
-#define IO_FFI_NATIVE_LIST(V) V(FileSystemWatcher::DestroyWatch)
+#define IO_FFI_NATIVE_LIST_OS_SPECIFIC(V) V(FileSystemWatcher::DestroyWatch)
 #else
-#define IO_FFI_NATIVE_LIST(V)
+#define IO_FFI_NATIVE_LIST_OS_SPECIFIC(V)
 #endif
+
+#define IO_FFI_NATIVE_LIST(V)                                                  \
+  IO_FFI_NATIVE_LIST_OS_SPECIFIC(V)                                            \
+  V(DartIo_Platform_NumberOfProcessors)
 
 IO_NATIVE_LIST(DECLARE_FUNCTION);
 

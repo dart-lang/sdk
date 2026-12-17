@@ -9,6 +9,7 @@ vm_internal_bin_sources = [
   "common_patch.dart",
   "directory_patch.dart",
   "eventhandler_patch.dart",
+  "ffi_native_bindings.dart",
   "file_patch.dart",
   "file_system_entity_patch.dart",
   "filter_patch.dart",
