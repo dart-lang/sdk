@@ -310,7 +310,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     };
     if (member == null || member.isStatic) return false;
 
-    var interfaceElement = member.enclosingElement;
+    var interfaceElement = member.enclosingElement2;
     if (interfaceElement is! InterfaceElement) return false;
 
     var name = Name.forElement(member);
