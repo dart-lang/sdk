@@ -67,7 +67,13 @@ class LookupCache : public ValueObject {
     }                                                                          \
   } while (0)
 #else
-#define PRINT_IF_TRACING_INTERPRETER(format, ...) USE(__VA_ARGS__)
+// The arguments are compiled but never evaluated, as they can be expensive.
+#define PRINT_IF_TRACING_INTERPRETER(format, ...)                              \
+  do {                                                                         \
+    if (false) {                                                               \
+      USE(__VA_ARGS__);                                                        \
+    }                                                                          \
+  } while (0)
 #endif
 
 class Interpreter {
