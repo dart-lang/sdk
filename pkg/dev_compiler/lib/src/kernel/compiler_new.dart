@@ -1528,9 +1528,9 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
 
     // Emit things that come after the ES6 `class ... { ... }`.
 
-    /// Collects all implemented types in the ancestry of [cls].
-    Iterable<Supertype> transitiveImplementedTypes(Class cls) {
-      var allImplementedTypes = <Supertype>{};
+    /// Collects all implemented classes in the ancestry of [cls].
+    Iterable<Class> transitiveImplementedTypes(Class cls) {
+      var allImplementedTypes = <Class>{};
       var toVisit = ListQueue<Supertype>()..addAll(cls.implementedTypes);
       if (cls.isMixinApplication) {
         // Implemented types can come through the immediate mixin so we seed
@@ -1541,7 +1541,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       while (toVisit.isNotEmpty) {
         var supertype = toVisit.removeFirst();
         var superclass = supertype.classNode;
-        if (allImplementedTypes.contains(supertype) ||
+        if (allImplementedTypes.contains(superclass) ||
             superclass == _coreTypes.objectClass) {
           continue;
         }
@@ -1549,7 +1549,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
         // Skip encoding the synthetic classes in the type rules because they
         // will never be instantiated or appear in type tests.
         if (superclass.isAnonymousMixin) continue;
-        allImplementedTypes.add(supertype);
+        allImplementedTypes.add(superclass);
       }
       return allImplementedTypes;
     }
@@ -1559,7 +1559,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
     var implementedRecipes = [
       name,
       for (var type in transitiveImplementedTypes(c))
-        _typeRecipeGenerator.interfaceTypeRecipe(type.classNode),
+        _typeRecipeGenerator.interfaceTypeRecipe(type),
     ];
     body.add(
       _runtimeStatement('addRtiResources(#, #)', [
