@@ -150,6 +150,7 @@
       "buildtools/mac-x64/clang/lib/clang/24/lib/darwin/",
       "buildtools/win-x64/clang/bin/clang.exe",
       "buildtools/win-x64/clang/bin/lld-link.exe",
+      "buildtools/win-x64/clang/bin/llvm-objdump.exe",
       "buildtools/win-x64/clang/bin/llvm-strip.exe",
       "buildtools/win-x64/clang/bin/llvm-symbolizer.exe",
       "buildtools/win-x64/clang/lib/clang/",
