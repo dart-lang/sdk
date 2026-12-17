@@ -1,3 +1,13 @@
+## 3.14.5
+
+This is a patch release that:
+
+- Updates `dart pub` to stop extracting symlinks, hardlinks, and special files
+  from `.tar.gz` package archives, and tightens archive path validation.
+  ([dart-lang/pub#4880])
+
+[dart-lang/pub#4880]: https://github.com/dart-lang/pub/pull/4880
+
 ## 3.14.4
 
 **Released on:** 2026-12-15
