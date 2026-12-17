@@ -8190,6 +8190,7 @@ LinterLintCode:
       the same value (1):
 
       ```dart
+      %ignore=deprecated_language_version_override
       // @dart = 2.19
       void f(int v) {
         switch (v) {

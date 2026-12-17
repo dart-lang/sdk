@@ -17,8 +17,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer/src/analysis_options/analysis_options.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
+import 'package:analyzer/src/dart/analysis/language_version_support.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/class_hierarchy.dart';
@@ -676,7 +676,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     _duplicateDefinitionVerifier.checkUnit(node);
     _checkForDeferredPrefixCollisions(node);
-    _checkForIllegalLanguageOverride(node);
+    _checkForLanguageVersionOverride(node);
 
     GetterSetterTypesVerifier(
       library: _currentLibrary,
@@ -5787,28 +5787,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
   }
 
-  void _checkForIllegalLanguageOverride(CompilationUnit node) {
-    var sourceLanguageConstraint =
-        (options as AnalysisOptionsImpl).sourceLanguageConstraint;
-    if (sourceLanguageConstraint == null) {
-      return;
-    }
-
-    var languageVersion = _currentLibrary.languageVersion.effective;
-    if (sourceLanguageConstraint.allows(languageVersion)) {
-      return;
-    }
-
-    var languageVersionToken = node.languageVersionToken;
-    if (languageVersionToken != null) {
-      diagnosticReporter.report(
-        diag.illegalLanguageVersionOverride
-            .withArguments(requiredVersion: '$sourceLanguageConstraint')
-            .at(languageVersionToken),
-      );
-    }
-  }
-
   /// Verify that the given implements [clause] does not implement classes such
   /// as 'num' or 'String'.
   ///
@@ -6090,6 +6068,50 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         diag.invalidModifierOnConstructor
             .withArguments(modifier: keyword.lexeme)
             .at(keyword),
+      );
+    }
+  }
+
+  /// Reports the language version override of [node], if it selects an
+  /// unsupported or deprecated language version.
+  ///
+  /// An invalid override, for example one with a version greater than the
+  /// latest, does not select a language version, so it is not reported here.
+  ///
+  /// A package language version, from `pubspec.yaml`, is reported there, so
+  /// that it is reported once, not in every library of the package.
+  void _checkForLanguageVersionOverride(CompilationUnit node) {
+    var languageVersionToken = node.languageVersionToken;
+    if (languageVersionToken == null) {
+      return;
+    }
+
+    var languageVersion = node.languageVersion.override;
+    if (languageVersion == null) {
+      return;
+    }
+
+    var minimumSupported = LanguageVersionSupport.minimumSupported;
+    if (languageVersion < minimumSupported) {
+      diagnosticReporter.report(
+        diag.illegalLanguageVersionOverride
+            .withArguments(requiredVersion: '>=$minimumSupported')
+            .at(languageVersionToken),
+      );
+      return;
+    }
+
+    var minimumNotDeprecated = LanguageVersionSupport.minimumNotDeprecated;
+    if (languageVersion < minimumNotDeprecated) {
+      diagnosticReporter.report(
+        diag.deprecatedLanguageVersionOverride
+            .withArguments(
+              languageVersion:
+                  '${languageVersion.major}.${languageVersion.minor}',
+              minimumVersion:
+                  '${minimumNotDeprecated.major}.${minimumNotDeprecated.minor}',
+            )
+            .at(languageVersionToken),
       );
     }
   }

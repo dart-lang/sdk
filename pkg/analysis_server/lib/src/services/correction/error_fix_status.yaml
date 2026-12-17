@@ -3713,6 +3713,13 @@ dependencies_field_not_map:
 deprecated_field:
   status: needsFix
   since: ~2.15
+deprecated_package_language_version:
+  status: noFix
+  since: 3.15
+  notes: |-
+    Raising the lower bound of the SDK constraint changes the language version
+    of every library in the package, so the code usually needs a migration
+    first.
 flutter_field_not_map:
   status: noFix
   since: ~2.15
@@ -3838,6 +3845,12 @@ deprecated_instantiate:
   notes: |-
     The only fix would be to delete the whole instance creation expression, or
     follow the directions in the deprecation message.
+deprecated_language_version_override:
+  status: noFix
+  since: 3.15
+  notes: |-
+    Removing or raising the language version override changes the semantics of
+    the library, so the code usually needs a migration first.
 deprecated_mixin:
   status: needsFix
 deprecated_mixin_function:

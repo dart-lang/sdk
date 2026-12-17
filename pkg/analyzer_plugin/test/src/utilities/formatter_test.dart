@@ -42,9 +42,9 @@ class FormatterTest extends AbstractSingleUnitTest {
   }
 
   Future<void> test_languageVersion_override() async {
-    await resolveTestCode('// @dart=2.12');
+    await resolveTestCode('// @dart=3.0');
     var formatter = createFormatter(result);
-    expect(formatter.languageVersion, Version(2, 12, 0));
+    expect(formatter.languageVersion, Version(3, 0, 0));
   }
 
   Future<void> test_pageWidth() async {

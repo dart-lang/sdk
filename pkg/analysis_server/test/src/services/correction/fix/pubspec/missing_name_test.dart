@@ -44,25 +44,25 @@ name: test
     validatePubspec('''
 # comment
 environment:
-  sdk: '>=2.12.0 <3.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 ''');
     await assertHasFix('''
 # comment
 name: test
 environment:
-  sdk: '>=2.12.0 <3.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 ''');
   }
 
   Future<void> test_nonEmpty_withoutComment() async {
     validatePubspec('''
 environment:
-  sdk: '>=2.12.0 <3.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 ''');
     await assertHasFix('''
 name: test
 environment:
-  sdk: '>=2.12.0 <3.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 ''');
   }
 }

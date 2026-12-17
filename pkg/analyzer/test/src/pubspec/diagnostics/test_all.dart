@@ -13,6 +13,8 @@ import 'asset_not_string_or_map_test.dart' as asset_not_string_or_map;
 import 'asset_path_not_string_test.dart' as asset_path_not_string;
 import 'dependencies_field_not_map_test.dart' as dependencies_field_not_map;
 import 'deprecated_field_test.dart' as deprecated_field;
+import 'deprecated_package_language_version_test.dart'
+    as deprecated_package_language_version;
 import 'flutter_field_not_map_test.dart' as flutter_field_not_map;
 import 'ignore_diagnostic_test.dart' as ignore_diagnostic;
 import 'invalid_dependency_test.dart' as invalid_dependency;
@@ -38,6 +40,7 @@ main() {
     asset_path_not_string.main();
     dependencies_field_not_map.main();
     deprecated_field.main();
+    deprecated_package_language_version.main();
     flutter_field_not_map.main();
     ignore_diagnostic.main();
     invalid_dependency.main();

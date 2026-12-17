@@ -230,6 +230,7 @@ class PubPackageResolutionTest extends AbstractContextTest {
 
   /// Error codes that by default should be ignored in test expectations.
   List<DiagnosticCode> get ignoredDiagnosticCodes => [
+    diag.deprecatedLanguageVersionOverride,
     diag.unusedElement,
     diag.unusedField,
     diag.unusedLocalVariable,

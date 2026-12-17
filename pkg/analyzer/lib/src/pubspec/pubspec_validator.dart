@@ -20,6 +20,7 @@ import 'package:analyzer/src/pubspec/validators/flutter_validator.dart';
 import 'package:analyzer/src/pubspec/validators/name_validator.dart';
 import 'package:analyzer/src/pubspec/validators/platforms_validator.dart';
 import 'package:analyzer/src/pubspec/validators/screenshot_validator.dart';
+import 'package:analyzer/src/pubspec/validators/sdk_constraint_validator.dart';
 import 'package:analyzer/src/pubspec/validators/workspace_validator.dart';
 import 'package:analyzer/src/utilities/extensions/source.dart';
 import 'package:yaml/yaml.dart';
@@ -31,6 +32,7 @@ const _pubspecValidators = <PubspecValidator>[
   flutterValidator,
   nameValidator,
   screenshotsValidator,
+  sdkConstraintValidator,
   platformsValidator,
   workspaceValidator,
 ];
@@ -106,6 +108,9 @@ final class PubspecField {
   /// configuration data.
   static const String FLUTTER_FIELD = 'flutter';
 
+  /// The name of the field whose value is a map of SDK constraints.
+  static const String ENVIRONMENT_FIELD = 'environment';
+
   /// The name of the field whose value is a git dependency.
   static const String GIT_FIELD = 'git';
 
@@ -120,6 +125,10 @@ final class PubspecField {
 
   /// The name of the field whose value is a list of screenshots to publish.
   static const String SCREENSHOTS_FIELD = 'screenshots';
+
+  /// The name of the sub-field (under `environment`) whose value is the Dart
+  /// SDK constraint.
+  static const String SDK_FIELD = 'sdk';
 
   /// The name of the field that declares platforms.
   static const String PLATFORMS_FIELD = 'platforms';

@@ -14,6 +14,7 @@ import 'package:analysis_server_plugin/src/correction/fix_processor.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/file_system/file_system.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/test_utilities/test_code_format.dart';
 import 'package:analyzer/src/util/sdk.dart';
 import 'package:analyzer_plugin/protocol/protocol_common.dart'
@@ -671,7 +672,15 @@ abstract class FixProcessorForBuiltInDiagnosticTest extends SingleUnitTest {
   /// diagnostic filter should return `true` if the diagnostic should not be
   /// ignored.
   Future<Diagnostic> _findDiagnosticToFix({DiagnosticFilter? filter}) async {
-    var diagnostics = testAnalysisResult.diagnostics;
+    // A language version override selects the language version under test,
+    // so its deprecation is not the diagnostic under test; it has no fix.
+    var diagnostics = testAnalysisResult.diagnostics
+        .where(
+          (diagnostic) =>
+              diagnostic.diagnosticCode !=
+              diag.deprecatedLanguageVersionOverride,
+        )
+        .toList();
     if (filter != null) {
       if (diagnostics.length == 1) {
         fail('Unnecessary error filter');

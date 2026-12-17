@@ -62,6 +62,7 @@ class DocumentationValidator {
     'dependencies_field_not_map',
     'deprecated_field',
     'deprecated_lint',
+    'deprecated_package_language_version',
     'duplicate_rule',
     'flutter_field_not_map',
     'included_file_parse_error',

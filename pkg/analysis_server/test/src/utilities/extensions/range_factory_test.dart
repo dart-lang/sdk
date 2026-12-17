@@ -701,7 +701,7 @@ int bar = 1; // 4
 
   Future<void> test_topLevel_languageVersion_dartDoc() async {
     await resolveTestCode('''
-// @dart = 2.19
+// @dart = 3.0
 
 /// 1
 int foo = 1; // 2
@@ -717,7 +717,7 @@ int bar = 1; // 4
 
   Future<void> test_topLevel_languageVersion_noDartDoc() async {
     await resolveTestCode('''
-// @dart = 2.19
+// @dart = 3.0
 
 int foo = 1; // 2
 

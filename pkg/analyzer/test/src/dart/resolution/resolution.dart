@@ -285,7 +285,7 @@ mixin ResolutionTest implements ResourceProviderMixin {
     for (var file in files) {
       var result = await resolveFile2(file.file);
       results[file.file] = result;
-      diagnosticsByFile[file.file] = result.diagnostics;
+      diagnosticsByFile[file.file] = file.diagnosticsToCheck(result);
     }
 
     var actualCodeByFile = updateExpectedDiagnosticsForFiles(
@@ -391,7 +391,7 @@ mixin ResolutionTest implements ResourceProviderMixin {
 
     var actual = updateExpectedDiagnostics(
       content: testFile.loweredCode,
-      actualDiagnostics: result.diagnostics,
+      actualDiagnostics: testFile.diagnosticsToCheck(result),
     );
     actual = testFile.restoreDirective(actual);
     if (actual != testFile.expectedCode) {
@@ -470,6 +470,16 @@ class _DiagnosticTestFile {
   new _(this.file, this.expectedCode, this._featureDirectiveLowering);
 
   String get loweredCode => _featureDirectiveLowering.loweredCode;
+
+  /// The diagnostics of [result] that the expectations must match.
+  List<Diagnostic> diagnosticsToCheck(TestResolvedUnitResult result) {
+    return result.diagnostics
+        .where(
+          (diagnostic) => !_featureDirectiveLowering
+              .isDeprecationOfLoweredDirective(diagnostic),
+        )
+        .toList();
+  }
 
   String restoreDirective(String code) {
     return _featureDirectiveLowering.restoreDirective(code);

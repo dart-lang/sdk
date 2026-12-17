@@ -32,21 +32,21 @@ int i = 0;
 
   test_correct_withMultipleWhitespace() async {
     await resolveTestCodeWithDiagnostics('''
-//  @dart  =  2.19${"  "}
+//  @dart  =  3.0${"  "}
 int i = 0;
 ''');
   }
 
   test_correct_withoutWhitespace() async {
     await resolveTestCodeWithDiagnostics(r'''
-//@dart=2.19
+//@dart=3.0
 int i = 0;
 ''');
   }
 
   test_correct_withWhitespace() async {
     await resolveTestCodeWithDiagnostics(r'''
-// @dart = 2.19
+// @dart = 3.0
 int i = 0;
 ''');
   }
@@ -71,9 +71,9 @@ int i = 0;
 
   test_invalidOverrideFollowsValidOverride() async {
     await resolveTestCodeWithDiagnostics(r'''
-// @dart = 2.19
+// @dart = 3.0
 // comment.
-// @dart >= 2.19
+// @dart >= 3.0
 int i = 0;
 ''');
   }
@@ -119,7 +119,7 @@ class A {}
 
   test_location_beforeDeclaration() async {
     await resolveTestCodeWithDiagnostics(r'''
-// @dart = 2.19
+// @dart = 3.0
 class A {}
 ''');
   }
@@ -203,7 +203,7 @@ int i = 0;
 
   test_noWhitespace() async {
     await resolveTestCodeWithDiagnostics(r'''
-//@dart=2.19
+//@dart=3.0
 int i = 0;
 ''');
   }
@@ -219,7 +219,7 @@ int i = 0;
   test_shebangLine() async {
     await resolveTestCodeWithDiagnostics(r'''
 #!/usr/bin/dart
-// @dart = 2.19
+// @dart = 3.0
 int i = 0;
 ''');
   }
