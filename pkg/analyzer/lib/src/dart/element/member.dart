@@ -361,7 +361,10 @@ sealed class CombinedPropertyAccessorElementImpl
   PropertyAccessorElementImpl get baseElement => _candidate.baseElement;
 
   @override
-  Element get enclosingElement => _candidate.enclosingElement;
+  Element get enclosingElement => enclosingElement2;
+
+  @override
+  Element get enclosingElement2 => _candidate.enclosingElement2;
 
   @override
   PropertyAccessorFragmentImpl get firstFragment => _candidate.firstFragment;
@@ -541,7 +544,10 @@ sealed class DelegatingExecutableElementImpl extends DelegatingElementImpl
   String? get documentationComment => baseElement.documentationComment;
 
   @override
-  Element? get enclosingElement => baseElement.enclosingElement;
+  Element? get enclosingElement => enclosingElement2;
+
+  @override
+  Element? get enclosingElement2 => baseElement.enclosingElement2;
 
   @override
   ExecutableFragmentImpl get firstFragment;
@@ -627,7 +633,10 @@ sealed class DelegatingFieldElementImpl extends DelegatingVariableElementImpl
   String? get documentationComment => baseElement.documentationComment;
 
   @override
-  InstanceElement get enclosingElement => baseElement.enclosingElement;
+  InstanceElement get enclosingElement => enclosingElement2;
+
+  @override
+  InstanceElement get enclosingElement2 => baseElement.enclosingElement2;
 
   @override
   FieldFragmentImpl get firstFragment => baseElement.firstFragment;
@@ -711,7 +720,10 @@ sealed class DelegatingFormalParameterElementImpl
   String? get documentationComment => baseElement.documentationComment;
 
   @override
-  Element? get enclosingElement => baseElement.enclosingElement;
+  Element? get enclosingElement => enclosingElement2;
+
+  @override
+  Element? get enclosingElement2 => baseElement.enclosingElement2;
 
   @override
   FormalParameterFragmentImpl get firstFragment => baseElement.firstFragment;
@@ -864,6 +876,9 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
 
   @override
   InterfaceElementImpl get enclosingElement => baseElement.enclosingElement;
+
+  @override
+  InstanceElementImpl get enclosingElement2 => baseElement.enclosingElement2;
 
   @override
   ConstructorFragmentImpl get firstFragment => baseElement.firstFragment;
@@ -1277,8 +1292,11 @@ abstract class SubstitutedPropertyAccessorElementImpl
   });
 
   @override
-  Element get enclosingElement {
-    return super.enclosingElement!;
+  Element get enclosingElement => enclosingElement2;
+
+  @override
+  Element get enclosingElement2 {
+    return super.enclosingElement2!;
   }
 
   @override

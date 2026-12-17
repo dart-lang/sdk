@@ -836,7 +836,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
-      _firstFragment.enclosingFragment.element as InterfaceElementImpl;
+      enclosingElement2 as InterfaceElementImpl;
+
+  @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement2 =>
+      _firstFragment.enclosingFragment.element;
 
   @override
   @trackedDirectlyOpaque
@@ -1563,7 +1568,7 @@ class DynamicElementImpl extends ElementImpl {
   Null get documentationComment => null;
 
   @override
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   DynamicFragmentImpl get firstFragment => _firstFragment;
@@ -2280,6 +2285,10 @@ abstract class ElementImpl implements Element {
     }
     return buffer.toString();
   }
+
+  @override
+  @trackedIndirectly
+  Element? get enclosingElement => enclosingElement2;
 
   @override
   FragmentImpl get firstFragment;
@@ -3587,8 +3596,12 @@ class FieldElementImpl extends PropertyInducingElementImpl
   }
 
   @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  InstanceElementImpl get enclosingElement {
+  InstanceElementImpl get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -4113,7 +4126,7 @@ class FormalParameterElementImpl extends PromotableElementImpl
   }
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment?.element;
   }
 
@@ -4979,7 +4992,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
   String? get documentationComment => _firstFragment.documentationComment;
 
   @override
-  Element? get enclosingElement => _firstFragment.enclosingFragment?.element;
+  Element? get enclosingElement2 => _firstFragment.enclosingFragment?.element;
 
   @override
   GenericFunctionTypeFragmentImpl get firstFragment => _firstFragment;
@@ -5355,8 +5368,12 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 
   @override
+  @trackedIndirectly
+  LibraryElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyExpensive
@@ -6487,6 +6504,9 @@ mixin InternalConstructorElement on InternalExecutableElement
   InterfaceElementImpl get enclosingElement;
 
   @override
+  InstanceElementImpl get enclosingElement2;
+
+  @override
   ConstructorFragmentImpl get firstFragment;
 
   /// The location of [firstFragment], without recording opaque requirement.
@@ -6847,7 +6867,10 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   LabelElement get baseElement => this;
 
   @override
-  ExecutableElement? get enclosingElement => null;
+  ExecutableElement? get enclosingElement => enclosingElement2;
+
+  @override
+  ExecutableElement? get enclosingElement2 => null;
 
   @override
   LabelFragmentImpl get firstFragment => _firstFragment;
@@ -7120,7 +7143,7 @@ class LibraryElementImpl extends ElementImpl
 
   @override
   @trackedIncludedInId
-  Null get enclosingElement => null;
+  Null get enclosingElement2 => null;
 
   @override
   @trackedDirectly
@@ -8519,7 +8542,7 @@ class LocalFunctionElementImpl extends ExecutableElementImpl
 
   @override
   // Local functions belong to Fragments, not Elements.
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   LocalFunctionFragmentImpl get firstFragment => _firstFragment;
@@ -8597,7 +8620,7 @@ class LocalVariableElementImpl extends PromotableElementImpl
   String? get documentationComment => null;
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -9118,8 +9141,12 @@ class MethodElementImpl extends ExecutableElementImpl
   }
 
   @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  InstanceElementImpl get enclosingElement {
+  InstanceElementImpl get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -9573,7 +9600,7 @@ class MultiplyDefinedElementImpl extends ElementImpl
   String get displayName => name;
 
   @override
-  Null get enclosingElement => null;
+  Null get enclosingElement2 => null;
 
   @override
   MultiplyDefinedFragmentImpl get firstFragment => _firstFragment;
@@ -9719,7 +9746,7 @@ class NeverElementImpl extends ElementImpl {
   Null get documentationComment => null;
 
   @override
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   NeverFragmentImpl get firstFragment => _firstFragment;
@@ -9986,7 +10013,10 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
       lastFragment = firstFragment;
 
   @override
-  Null get enclosingElement => null;
+  Null get enclosingElement => enclosingElement2;
+
+  @override
+  Null get enclosingElement2 => null;
 
   @override
   PrefixFragmentImpl get firstFragment => _firstFragment;
@@ -10122,8 +10152,12 @@ abstract class PropertyAccessorElementImpl extends ExecutableElementImpl
   PropertyAccessorElementImpl get baseElement => this;
 
   @override
+  @trackedIndirectly
+  Element get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  Element get enclosingElement => _firstFragment.enclosingFragment.element;
+  Element get enclosingElement2 => _firstFragment.enclosingFragment.element;
 
   @override
   PropertyAccessorFragmentImpl get firstFragment;
@@ -10650,7 +10684,7 @@ class SetterElementImpl extends PropertyAccessorElementImpl
 
   @override
   @trackedIncludedInId
-  Element get enclosingElement => _firstFragment.enclosingFragment.element;
+  Element get enclosingElement2 => _firstFragment.enclosingFragment.element;
 
   @override
   @trackedDirectlyOpaque
@@ -11003,7 +11037,7 @@ class TopLevelFunctionElementImpl extends ExecutableElementImpl
 
   @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11224,7 +11258,7 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
 
   @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11400,8 +11434,12 @@ class TypeAliasElementImpl extends ElementImpl
   List<ElementImpl> get children => [...typeParameters];
 
   @override
+  @trackedIndirectly
+  LibraryElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11703,7 +11741,7 @@ class TypeParameterElementImpl extends ElementImpl
   TypeImpl? get boundShared => bound;
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment?.element;
   }
 

@@ -20,7 +20,10 @@ class MockLibraryImportElement implements Element {
   Element get baseElement => this;
 
   @override
-  LibraryElement get enclosingElement => library;
+  LibraryElement get enclosingElement => enclosingElement2;
+
+  @override
+  LibraryElement get enclosingElement2 => library;
 
   @override
   ElementKind get kind => ElementKind.IMPORT;

@@ -1,6 +1,9 @@
 ## 14.9.0-dev
 
-* Internal changes only
+* Added `Element.enclosingElement2`, which will replace `enclosingElement`. It is the same, except that for
+  `ConstructorElement` its type is `InstanceElement` instead of `InterfaceElement`, because with the
+  `static-extensions` experiment constructors can be declared in extensions.
+  See https://github.com/dart-lang/sdk/issues/61487.
 
 ## 14.8.0
 

@@ -245,6 +245,9 @@ abstract class ConstructorElement implements ExecutableElement {
   InterfaceElement get enclosingElement;
 
   @override
+  InstanceElement get enclosingElement2;
+
+  @override
   ConstructorFragment get firstFragment;
 
   @override
@@ -495,6 +498,12 @@ abstract class Element {
   /// Returns `null` if this element is a library because libraries are the
   /// top-level elements in the model.
   Element? get enclosingElement;
+
+  /// The element that either physically or logically encloses this element.
+  ///
+  /// Returns `null` if this element is a library because libraries are the
+  /// top-level elements in the model.
+  Element? get enclosingElement2;
 
   /// The first fragment in the chain of fragments that are merged to make this
   /// element.
@@ -1277,6 +1286,9 @@ abstract class FieldElement implements PropertyInducingElement {
   InstanceElement get enclosingElement;
 
   @override
+  InstanceElement get enclosingElement2;
+
+  @override
   FieldFragment get firstFragment;
 
   @override
@@ -1739,6 +1751,9 @@ abstract class InstanceElement implements TypeParameterizedElement {
   @override
   LibraryElement get enclosingElement;
 
+  @override
+  LibraryElement get enclosingElement2;
+
   /// The fields declared in this element.
   List<FieldElement> get fields;
 
@@ -2134,6 +2149,10 @@ abstract class LabelElement implements Element {
   @override
   // TODO(brianwilkerson): We shouldn't be inheriting this member.
   ExecutableElement? get enclosingElement;
+
+  @override
+  // TODO(brianwilkerson): We shouldn't be inheriting this member.
+  ExecutableElement? get enclosingElement2;
 
   @override
   LabelFragment get firstFragment;
@@ -2884,6 +2903,11 @@ abstract class PrefixElement implements Element {
   @override
   Null get enclosingElement;
 
+  /// There is no enclosing element for import prefixes, which are elements,
+  /// but exist inside a single [LibraryFragment], not an element.
+  @override
+  Null get enclosingElement2;
+
   @override
   PrefixFragment get firstFragment;
 
@@ -2949,6 +2973,9 @@ abstract class PropertyAccessorElement implements ExecutableElement {
 
   @override
   Element get enclosingElement;
+
+  @override
+  Element get enclosingElement2;
 
   @override
   PropertyAccessorFragment get firstFragment;
@@ -3293,6 +3320,9 @@ abstract class TypeAliasElement implements TypeParameterizedElement {
 
   @override
   LibraryElement get enclosingElement;
+
+  @override
+  LibraryElement get enclosingElement2;
 
   @override
   TypeAliasFragment get firstFragment;
