@@ -30,6 +30,7 @@ import 'package:analyzer/src/dart/ast/ast.dart' show StatementImpl;
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/generated/java_core.dart';
 import 'package:analyzer/src/utilities/extensions/ast.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
@@ -733,8 +734,8 @@ final class ExtractMethodRefactoringImpl extends RefactoringImpl
     return pattern;
   }
 
-  String _getTypeCode(DartType type) =>
-      _resolveResult.libraryElement.getTypeSource(type, _librariesToImport)!;
+  String _getTypeCode(DartType type) => _resolveResult.unit.declaredFragment!
+      .getTypeSource(type, _librariesToImport)!;
 
   void _initializeHasAwait() {
     var visitor = _HasAwaitVisitor();
@@ -1492,7 +1493,7 @@ class _InitializeParametersVisitor extends GeneralizingAstVisitor<void> {
         if (parameter == null) {
           var parameterType = node.writeOrReadType!;
           var parametersBuffer = StringBuffer();
-          var parameterTypeCode = ref._resolveResult.libraryElement
+          var parameterTypeCode = ref._resolveResult.unit.declaredFragment!
               .getTypeSource(
                 parameterType,
                 ref._librariesToImport,
@@ -1626,8 +1627,8 @@ class _SourcePattern {
   }
 }
 
-extension on LibraryElement {
-  /// Returns the source to reference [type] in this [CompilationUnit].
+extension on LibraryFragment {
+  /// Returns the source to reference [type] in this fragment.
   ///
   /// Fills [librariesToImport] with library elements whose elements are
   /// used by the generated source, but not imported.
@@ -1708,16 +1709,31 @@ extension on LibraryElement {
     throw UnimplementedError('(${type.runtimeType}) $type');
   }
 
-  /// Returns the import element used to import given [element] into the
-  /// library.
+  /// Returns the import element used to import given [element] into this
+  /// fragment, searching its enclosing fragments too, innermost first.
   ///
   /// Returns `null` if was not imported, i.e. declared in the same library.
   LibraryImport? _getImportElement(Element element) {
-    for (var imp in firstFragment.libraryImports) {
+    for (var imp in withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    )) {
       var definedNames = imp.namespace.definedNames2;
-      if (definedNames.containsValue(element)) {
-        return imp;
+      if (!definedNames.containsValue(element)) {
+        continue;
       }
+      if (imp.prefix?.element case var prefix?) {
+        // A part's own prefix or declaration can shadow the prefix of an
+        // import in an enclosing fragment.
+        var prefixName = prefix.name;
+        if (prefixName == null) {
+          continue;
+        }
+        var visible = scope.lookup(prefixName).getter;
+        if (visible is! PrefixElement || !visible.scopeImports.contains(imp)) {
+          continue;
+        }
+      }
+      return imp;
     }
     return null;
   }
@@ -1732,7 +1748,7 @@ extension on LibraryElement {
 
     // Check if imported.
     var library = element.library;
-    if (library != null && library != this) {
+    if (library != null && library != this.element) {
       // No source, if private.
       if (element.isPrivate) {
         return null;

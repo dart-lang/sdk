@@ -1820,6 +1820,60 @@ pref.Random res() => new pref.Random();
 ''');
   }
 
+  Future<void> test_singleExpression_returnTypePrefix_importInPart() async {
+    newFile('$testPackageLibPath/main.dart', r'''
+part 'test.dart';
+''');
+    await _createRefactoring('''
+part of 'main.dart';
+import 'dart:math' as pref;
+void f() {
+  var v = [!new pref.Random()!];
+}
+''');
+    // apply refactoring
+    return _assertSuccessfulRefactoring('''
+part of 'main.dart';
+import 'dart:math' as pref;
+void f() {
+  var v = res();
+}
+
+pref.Random res() => new pref.Random();
+''');
+  }
+
+  Future<void> test_singleExpression_returnTypePrefix_shadowedInPart() async {
+    newFile('$testPackageLibPath/main.dart', r'''
+import 'dart:math' as pref;
+part 'test.dart';
+pref.Random makeRandom() => pref.Random();
+''');
+    await _createRefactoring('''
+part of 'main.dart';
+import 'dart:async' deferred as pref;
+void f() {
+  var v = [!makeRandom()!];
+}
+''');
+    // apply refactoring
+    await _assertSuccessfulRefactoring('''
+part of 'main.dart';
+import 'dart:async' deferred as pref;
+void f() {
+  var v = res();
+}
+
+Random res() => makeRandom();
+''');
+    assertFileChangeResult('$testPackageLibPath/main.dart', '''
+import 'dart:math' as pref;
+import 'dart:math';
+part 'test.dart';
+pref.Random makeRandom() => pref.Random();
+''');
+  }
+
   Future<void>
   test_singleExpression_staticContext_extractFromInitializer() async {
     await _createRefactoring('''
