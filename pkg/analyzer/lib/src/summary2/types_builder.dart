@@ -420,7 +420,7 @@ class TypesBuilder {
       case GetterElementImpl():
         var variable = element.variable;
         if (variable.isOriginGetterSetter) {
-          variable.type = element.returnType;
+          variable.type = element.returnType2;
         }
       case SetterElementImpl():
         var variable = element.variable;

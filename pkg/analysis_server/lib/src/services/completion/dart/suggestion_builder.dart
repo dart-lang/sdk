@@ -421,7 +421,7 @@ class SuggestionBuilder {
 
     completion ??= enclosingPrefix + getter.displayName;
     if (_couldMatch(completion, null)) {
-      var type = getter.returnType;
+      var type = getter.returnType2;
       var featureComputer = request.featureComputer;
       var contextType = featureComputer.contextTypeFeature(
         request.contextType,
@@ -589,7 +589,7 @@ class SuggestionBuilder {
     if (_couldMatch(completion, prefix)) {
       relevance ??= relevanceComputer.computeTopLevelRelevance2(
         function,
-        elementType: function.returnType,
+        elementType: function.returnType2,
         isNotImportedLibrary: isNotImportedLibrary,
       );
       _addBuilder(
@@ -657,7 +657,7 @@ class SuggestionBuilder {
     var featureComputer = request.featureComputer;
     var contextType = featureComputer.contextTypeFeature(
       request.contextType,
-      method.returnType,
+      method.returnType2,
     );
     var elementKind = _computeElementKind(
       method,
@@ -1085,7 +1085,7 @@ class SuggestionBuilder {
     if (_couldMatch(completion, prefix)) {
       relevance ??= relevanceComputer.computeTopLevelRelevance2(
         function,
-        elementType: function.returnType,
+        elementType: function.returnType2,
         isNotImportedLibrary: isNotImportedLibrary,
       );
       _addBuilder(

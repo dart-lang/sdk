@@ -3597,7 +3597,7 @@ class _ConstructorInvocationEvaluator {
       // [ConstantVerifier.visitConstructorDeclaration].
       return DartObjectImpl.validWithUnknownValue(
         library.typeSystem,
-        constructor.returnType,
+        constructor.returnType2,
       );
     }
 

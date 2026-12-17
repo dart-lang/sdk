@@ -194,7 +194,7 @@ class CombinedFieldElementImpl extends DelegatingFieldElementImpl {
   @override
   TypeImpl get type {
     return switch (accessor) {
-      CombinedGetterElementImpl accessor => accessor.returnType,
+      CombinedGetterElementImpl accessor => accessor.returnType2,
       CombinedSetterElementImpl accessor =>
         accessor.formalParameters.firstOrNull?.type ?? InvalidTypeImpl.instance,
     };

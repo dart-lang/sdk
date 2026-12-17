@@ -187,7 +187,7 @@ var r = (42,);
     addSource(path, content);
     var unitResult = await resolveFile(path);
     var a = unitResult.libraryElement.getGetter('r')!;
-    var type = a.returnType;
+    var type = a.returnType2;
 
     var builder = await newBuilder();
     await builder.addDartFileEdit(path, (builder) {
@@ -2986,7 +2986,7 @@ A'''),
     var builder = await newBuilder();
     await builder.addDartFileEdit(path, (builder) {
       builder.addInsertion(content.length - 1, (builder) {
-        builder.writeType(f.returnType);
+        builder.writeType(f.returnType2);
       });
     });
     var edit = getEdit(builder);

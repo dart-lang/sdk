@@ -78,7 +78,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         return;
       }
 
-      var returnType = node.declaredFragment?.element.returnType;
+      var returnType = node.declaredFragment?.element.returnType2;
       if (returnType is InterfaceType &&
           returnType.element ==
               // ignore: cast_nullable_to_non_nullable

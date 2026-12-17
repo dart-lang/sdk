@@ -69,7 +69,7 @@ class ElementDisplayStringBuilder {
   }
 
   void writeConstructorElement(InternalConstructorElement element) {
-    _writeType(element.returnType);
+    _writeType(element.returnType2);
 
     var displayName = element.name ?? '<null-name>';
     if (displayName != 'new') {
@@ -101,7 +101,7 @@ class ElementDisplayStringBuilder {
 
   void writeExecutableElement(InternalExecutableElement element, String name) {
     if (element.kind != ElementKind.SETTER) {
-      _writeType(element.returnType);
+      _writeType(element.returnType2);
       _write(' ');
     }
 
@@ -169,7 +169,7 @@ class ElementDisplayStringBuilder {
   }
 
   void writeGenericFunctionTypeElement(GenericFunctionTypeElementImpl element) {
-    _writeType(element.returnType);
+    _writeType(element.returnType2);
     _write(' Function');
     _writeTypeParameters(element.typeParameters);
     _writeFormalParameters(element.formalParameters, forElement: true);
@@ -212,14 +212,14 @@ class ElementDisplayStringBuilder {
   }
 
   void writeLocalFunctionElement(LocalFunctionElementImpl element) {
-    _writeType(element.returnType);
+    _writeType(element.returnType2);
     _write(' ${element.name ?? '<null-name>'}');
     _writeTypeParameters(element.typeParameters);
     _writeFormalParameters(element.formalParameters, forElement: true);
   }
 
   void writeMethodElement(MethodElementImpl element) {
-    _writeType(element.returnType);
+    _writeType(element.returnType2);
     _write(' ${element.name ?? '<null-name>'}');
     _writeTypeParameters(element.typeParameters);
     _writeFormalParameters(
@@ -312,7 +312,7 @@ class ElementDisplayStringBuilder {
   }
 
   void writeTopLevelFunctionElement(TopLevelFunctionElementImpl element) {
-    _writeType(element.returnType);
+    _writeType(element.returnType2);
     _write(' ${element.name ?? '<null-name>'}');
     _writeTypeParameters(element.typeParameters);
     _writeFormalParameters(

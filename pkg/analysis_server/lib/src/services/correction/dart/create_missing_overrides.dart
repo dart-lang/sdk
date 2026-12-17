@@ -113,7 +113,7 @@ class CreateMissingOverrides extends ResolvedCorrectionProducer {
                 builder.write(Keyword.FINAL.lexeme);
                 builder.write(' ');
               }
-              builder.writeType(element.returnType, required: true);
+              builder.writeType(element.returnType2, required: true);
               builder.write(' ');
               builder.write(element.name ?? '');
               builder.write(';');

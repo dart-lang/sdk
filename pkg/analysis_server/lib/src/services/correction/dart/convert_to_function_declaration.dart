@@ -106,13 +106,13 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
         declaredFragment: ExecutableFragment(:var element),
         :var body,
       )) {
-        returnType = element.returnType;
+        returnType = element.returnType2;
         var visitor = _ReturnVisitor();
         body.accept(visitor);
         if (visitor.noReturnFounds) {
-          if (typeProvider.nullType == element.returnType) {
+          if (typeProvider.nullType == element.returnType2) {
             returnType = typeProvider.voidType;
-          } else if (typeProvider.futureNullType == element.returnType) {
+          } else if (typeProvider.futureNullType == element.returnType2) {
             returnType = typeProvider.futureType(typeProvider.voidType);
           }
         }

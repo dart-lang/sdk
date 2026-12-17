@@ -117,7 +117,7 @@ class MethodInvocationResolver with ScopeHelpers {
       element = element.conflictingElements.first;
     }
     if (element is InternalPropertyAccessorElement) {
-      var type = element.returnType;
+      var type = element.returnType2;
       var receiver =
           ImportPrefixedNameExpressionImpl(
               importPrefix: node.importPrefix,
@@ -337,7 +337,7 @@ class MethodInvocationResolver with ScopeHelpers {
         );
       } else {
         element as InternalPropertyAccessorElement;
-        type = element.returnType;
+        type = element.returnType2;
         if (!element.isStatic && flow != null) {
           var (:promotedType, :expressionInfo) = flow.propertyGet(
             ThisPropertyTarget.singleton,
@@ -617,7 +617,7 @@ class MethodInvocationResolver with ScopeHelpers {
           whyNotPromotedArguments,
           contextType: contextType,
           element: member,
-          type: member.returnType,
+          type: member.returnType2,
         );
       } else {
         _resolveNamedInvocation(
@@ -725,7 +725,7 @@ class MethodInvocationResolver with ScopeHelpers {
         element: element,
         type:
             result.recordField?.type ??
-            (element as InternalPropertyAccessorElement).returnType,
+            (element as InternalPropertyAccessorElement).returnType2,
       );
       return;
     }
@@ -900,7 +900,7 @@ class MethodInvocationResolver with ScopeHelpers {
         whyNotPromotedArguments,
         contextType: contextType,
         element: element,
-        type: element.returnType,
+        type: element.returnType2,
       );
       return;
     }
@@ -995,7 +995,7 @@ class MethodInvocationResolver with ScopeHelpers {
         whyNotPromotedArguments,
         contextType: contextType,
         element: member,
-        type: member.returnType,
+        type: member.returnType2,
       );
       return;
     }

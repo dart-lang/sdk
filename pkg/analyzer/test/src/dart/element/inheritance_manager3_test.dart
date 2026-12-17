@@ -1268,7 +1268,7 @@ abstract class B<E> {
     var B = result.findElement.classOrMixin('B');
     var foo = manager.getMember(B, Name(null, 'foo'))!;
     var T = foo.typeParameters.single;
-    var returnType = foo.returnType;
+    var returnType = foo.returnType2;
     expect(returnType.element, same(T));
   }
 
@@ -1343,7 +1343,7 @@ abstract class B<E> extends A<E> {}
     var B = result.findElement.classOrMixin('B');
     var foo = manager.getMember(B, Name(null, 'foo'))!;
     var T = foo.typeParameters.single;
-    var returnType = foo.returnType;
+    var returnType = foo.returnType2;
     // Check that the return type uses the same `T` as `<T>`.
     expect(returnType.element, same(T));
   }
@@ -1359,7 +1359,7 @@ abstract class B extends A {}
     var B = result.findElement.classOrMixin('B');
     var foo = manager.getMember(B, Name(null, 'foo'))!;
     var T = foo.typeParameters.single;
-    var returnType = foo.returnType;
+    var returnType = foo.returnType2;
     expect(returnType.element, same(T));
   }
 
@@ -3747,7 +3747,7 @@ class _InheritanceManager3Base extends PubPackageResolutionTest {
         var variable = element.variable;
         expect(variable.enclosingElement2, same(enclosingElement));
         expect(variable.name, element.displayName);
-        expect(variable.type, element.returnType);
+        expect(variable.type, element.returnType2);
       } else if (element is SetterElement) {
         var variable = element.variable;
         expect(variable.enclosingElement2, same(enclosingElement));

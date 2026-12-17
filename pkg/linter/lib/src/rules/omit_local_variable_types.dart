@@ -101,8 +101,8 @@ extension on Expression {
     if (this case MethodInvocation(:var methodName, typeArguments: null)) {
       var element = methodName.element;
       return switch (element) {
-        LocalFunctionElement() => element.returnType is TypeParameterType,
-        TopLevelFunctionElement() => element.returnType is TypeParameterType,
+        LocalFunctionElement() => element.returnType2 is TypeParameterType,
+        TopLevelFunctionElement() => element.returnType2 is TypeParameterType,
         _ => false,
       };
     }

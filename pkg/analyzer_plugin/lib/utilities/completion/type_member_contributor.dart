@@ -119,10 +119,8 @@ class TypeMemberContributor implements CompletionContributor {
 
     // In recovery, `g.^ int y;` is parsed as the type `g.int`, so the
     // receiver `g` is an import prefix that references a variable.
-    if (target.containingNode case NamedType(
-      :var importPrefix?,
-      :var name,
-    ) when identical(name, target.entity)) {
+    if (target.containingNode case NamedType(:var importPrefix?, :var name)
+        when identical(name, target.entity)) {
       var element = importPrefix.element;
       if (importPrefix.name.isSynthetic || _isStaticReceiver(element)) {
         return;
@@ -158,7 +156,7 @@ class TypeMemberContributor implements CompletionContributor {
   }) {
     DartType? type;
     if (element is FunctionTypedElement) {
-      type = element.returnType;
+      type = element.returnType2;
     } else if (element is FormalParameterElement) {
       type = element.type;
     } else if (element is LocalVariableElement) {

@@ -80,12 +80,12 @@ class _InferredVariableTypesDataExtractor extends AstDataExtractor<DartType> {
     } else if (node is LocalFunctionDeclaration) {
       var element = node.declaredFragment!.element;
       if (element.hasImplicitReturnType) {
-        return element.returnType;
+        return element.returnType2;
       }
     } else if (node is FunctionExpression) {
       var element = node.declaredFragment!.element;
       if (element.hasImplicitReturnType) {
-        return element.returnType;
+        return element.returnType2;
       }
     }
     return null;

@@ -495,7 +495,7 @@ class BinaryExpressionResolver {
       return;
     }
 
-    var staticType = node.element?.returnType;
+    var staticType = node.element?.returnType2;
     if (node.operator.type == TokenType.EQ_EQ) {
       staticType = _typeSystem.typeProvider.boolType;
     } else if (leftType is DynamicType) {

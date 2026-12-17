@@ -302,7 +302,7 @@ class AddMissingClosureParameters extends ResolvedCorrectionProducer {
       // place of the missing value of this `return;`.
       await _insertClosure(
         builder,
-        target.enclosingExecutableElement?.returnType,
+        target.enclosingExecutableElement?.returnType2,
         target.returnKeyword.end,
         prefix: ' ',
       );
@@ -410,7 +410,7 @@ class AddMissingClosureParameters extends ResolvedCorrectionProducer {
       VariableDeclaration(parent: VariableDeclarationList(:var type)) =>
         type?.type,
       ExpressionFunctionBody() ||
-      ReturnStatement() => expression.enclosingExecutableElement?.returnType,
+      ReturnStatement() => expression.enclosingExecutableElement?.returnType2,
       SwitchExpressionCase(parent: SwitchExpression switchExpression) =>
         _expectedType(switchExpression),
       AssignmentExpression(:var rightHandSide, :var writeType)

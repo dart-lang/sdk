@@ -544,7 +544,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     var type = FunctionTypeImpl(
       typeParameters: element.typeParameters,
       formalParameters: element.formalParameters,
-      returnType: element.returnType,
+      returnType: element.returnType2,
       nullabilitySuffix: _getNullability(node.question != null),
     );
     element.type = type;

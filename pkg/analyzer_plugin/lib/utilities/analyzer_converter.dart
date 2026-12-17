@@ -303,7 +303,7 @@ class AnalyzerConverter {
       if (element.kind == analyzer.ElementKind.SETTER) {
         return null;
       } else {
-        return element.returnType.getDisplayString();
+        return element.returnType2.getDisplayString();
       }
     } else if (element is analyzer.VariableElement) {
       var type = element.type;

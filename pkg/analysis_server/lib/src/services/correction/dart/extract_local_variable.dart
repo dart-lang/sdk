@@ -90,7 +90,7 @@ class ExtractLocalVariable extends ResolvedCorrectionProducer {
       return;
     }
 
-    if (typeSystem.isPotentiallyNullable(targetProperty.returnType)) {
+    if (typeSystem.isPotentiallyNullable(targetProperty.returnType2)) {
       AstNode? enclosingNode = target;
       while (true) {
         if (enclosingNode == null || enclosingNode is FunctionBody) {

@@ -144,7 +144,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       }
     } else if (parent is MethodDeclaration) {
       _check(
-        parent.declaredFragment?.element.returnType,
+        parent.declaredFragment?.element.returnType2,
         node.expression?.staticType,
         node,
         checkedNode: node.expression,
@@ -152,7 +152,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     } else if (parent is FunctionDeclaration) {
       var parentElement = parent.declaredFragment?.element;
       _check(
-        parentElement?.returnType,
+        parentElement?.returnType2,
         node.expression?.staticType,
         node,
         checkedNode: node.expression,

@@ -335,7 +335,7 @@ class SummaryWriter {
     var name = element.name;
     if (name == null) return;
 
-    summarizeType(element.returnType);
+    summarizeType(element.returnType2);
     buffer.write(' ');
     buffer.write(name);
     summarizeTypeParameterList(element.typeParameters);
@@ -352,7 +352,7 @@ class SummaryWriter {
     if (element.enclosingElement2 is! LibraryElement) {
       buffer.write('  ');
     }
-    summarizeType(element.returnType);
+    summarizeType(element.returnType2);
     buffer.write(' get ');
     buffer.write(name);
     buffer.writeln(';');
@@ -412,7 +412,7 @@ class SummaryWriter {
     if (element.isStatic) {
       buffer.write('static ');
     }
-    summarizeType(element.returnType);
+    summarizeType(element.returnType2);
     buffer.write(' ');
     if (element.isOperator) {
       buffer.write('operator ');

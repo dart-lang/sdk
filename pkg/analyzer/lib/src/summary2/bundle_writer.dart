@@ -200,7 +200,7 @@ class BundleWriter {
 
       _writeElementResolution(() {
         _writeFormalParameterElementResolutions(element);
-        _resolutionSink.writeType(element.returnType);
+        _resolutionSink.writeType(element.returnType2);
         _resolutionSink.writeElement(element.superConstructor);
         _resolutionSink.writeElement(element.redirectedConstructor);
       });
@@ -542,7 +542,7 @@ class BundleWriter {
 
       _writeElementResolution(() {
         _writeFormalParameterElementResolutions(element);
-        _resolutionSink.writeType(element.returnType);
+        _resolutionSink.writeType(element.returnType2);
       });
     });
   }
@@ -639,7 +639,7 @@ class BundleWriter {
         _resolutionSink.withTypeParameters(element.typeParameters, () {
           _writeTypeParameterElementResolutions(element.typeParameters);
           _writeFormalParameterElementResolutions(element);
-          _resolutionSink.writeType(element.returnType);
+          _resolutionSink.writeType(element.returnType2);
         });
       });
     });
@@ -765,7 +765,7 @@ class BundleWriter {
 
       _writeElementResolution(() {
         _writeFormalParameterElementResolutions(element);
-        _resolutionSink.writeType(element.returnType);
+        _resolutionSink.writeType(element.returnType2);
       });
     });
   }
@@ -803,7 +803,7 @@ class BundleWriter {
         _resolutionSink.withTypeParameters(element.typeParameters, () {
           _writeTypeParameterElementResolutions(element.typeParameters);
           _writeFormalParameterElementResolutions(element);
-          _resolutionSink.writeType(element.returnType);
+          _resolutionSink.writeType(element.returnType2);
         });
       });
     });

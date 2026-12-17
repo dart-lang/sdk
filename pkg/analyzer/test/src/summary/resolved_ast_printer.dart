@@ -3290,7 +3290,7 @@ Expected previous: ${_describeEntity(token)}
         _writeFormalParameterFragments(fragment.formalParameters);
 
         var element = fragment.element;
-        _writeType('returnType', element.returnType);
+        _writeType('returnType', element.returnType2);
         _writeType('type', element.type);
       });
     }

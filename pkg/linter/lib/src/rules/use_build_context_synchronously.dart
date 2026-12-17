@@ -1452,7 +1452,7 @@ extension on Expression {
       var declaration = element.baseElement;
       // Get the declaration to ensure checks from un-migrated libraries work.
       var argType = switch (declaration) {
-        ExecutableElement() => declaration.returnType,
+        ExecutableElement() => declaration.returnType2,
         VariableElement() => declaration.type,
         _ => null,
       };
@@ -1488,7 +1488,7 @@ extension ElementExtension on Element {
     }
 
     var buildContextElement = switch (this) {
-      ExecutableElement() => returnType,
+      ExecutableElement() => returnType2,
       VariableElement() => type,
       _ => null,
     }?.element;

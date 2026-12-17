@@ -53,7 +53,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     if (fragment == null) return;
     if (fragment.isGenerator) return;
     if (!fragment.isAsynchronous) return;
-    if (fragment.element.returnType is VoidType) {
+    if (fragment.element.returnType2 is VoidType) {
       rule.reportAtToken(errorNode);
     }
   }

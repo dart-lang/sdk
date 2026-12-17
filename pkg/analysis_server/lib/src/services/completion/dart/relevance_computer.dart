@@ -295,7 +295,7 @@ class RelevanceComputer {
         var function = suggestion.element;
         return computeTopLevelRelevance(
           function,
-          elementType: function.returnType,
+          elementType: function.returnType2,
           isNotImportedLibrary: suggestion.isNotImported,
         );
       case TopLevelGetterSuggestion():
@@ -591,7 +591,7 @@ class RelevanceComputer {
     var element = suggestion.element;
     var contextType = featureComputer.contextTypeFeature(
       request.contextType,
-      element.returnType,
+      element.returnType2,
     );
     var localVariableDistance = featureComputer.distanceToPercent(
       suggestion.distance,
@@ -649,7 +649,7 @@ class RelevanceComputer {
   ) {
     var contextType = featureComputer.contextTypeFeature(
       request.contextType,
-      method.returnType,
+      method.returnType2,
     );
     var elementKind = _computeElementKind(
       method,
@@ -787,7 +787,7 @@ class RelevanceComputer {
   /// invalid setter with no parameters at all.
   DartType? _getPropertyAccessorType(PropertyAccessorElement accessor) {
     if (accessor is GetterElement) {
-      return accessor.returnType;
+      return accessor.returnType2;
     } else {
       var parameters = accessor.formalParameters;
       if (parameters.isEmpty) {

@@ -49,7 +49,7 @@ class ConstructorElementToInfer {
         : FunctionTypeImpl(
             typeParameters: typeParameters,
             formalParameters: element.formalParameters,
-            returnType: element.returnType,
+            returnType: element.returnType2,
             nullabilitySuffix: NullabilitySuffix.none,
           );
   }

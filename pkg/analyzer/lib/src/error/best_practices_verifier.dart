@@ -1183,7 +1183,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       if (element is ExecutableElement) {
         var signatureTypes = [
           ...element.formalParameters.map((p) => p.type),
-          element.returnType,
+          element.returnType2,
           ...element.typeParameters.map((tp) => tp.bound),
         ];
         for (var type in signatureTypes) {

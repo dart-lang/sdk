@@ -413,7 +413,7 @@ class AddDiagnosticPropertyReference extends ResolvedCorrectionProducer {
       case MethodDeclaration():
         var element = node.declaredFragment?.element;
         if (element is GetterElement) {
-          return element.returnType;
+          return element.returnType2;
         }
       case VariableDeclaration():
         var element = node.declaredFragment?.element;

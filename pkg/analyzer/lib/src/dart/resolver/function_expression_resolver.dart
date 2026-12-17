@@ -83,7 +83,7 @@ class FunctionExpressionResolver {
     var element = node.declaredFragment!.element;
 
     TypeImpl? imposedType;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
     if (!(returnType is DynamicType || returnType is UnknownInferredType)) {
       imposedType = returnType;
     }

@@ -61,7 +61,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     var constructorName = node.invokedConstructorName;
     if (constructorName == null) return;
 
-    if (isUsingEnvironment(constructorName.name, constructor.returnType)) {
+    if (isUsingEnvironment(constructorName.name, constructor.returnType2)) {
       rule.reportAtSourceRange(node.invokedConstructorRange);
     }
   }

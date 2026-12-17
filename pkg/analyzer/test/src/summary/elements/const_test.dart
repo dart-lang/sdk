@@ -1073,11 +1073,11 @@ library
 ''');
     var x = library.firstFragment.topLevelVariables[0];
     var xExpr = x.constantInitializer2 as TypeQualifiedConstructorInvocation;
-    var xType = xExpr.constructorReference.element!.returnType;
+    var xType = xExpr.constructorReference.element!.returnType2;
     _assertTypeStr(xType, 'C<int>');
     var y = library.firstFragment.topLevelVariables[0];
     var yExpr = y.constantInitializer2 as TypeQualifiedConstructorInvocation;
-    var yType = yExpr.constructorReference.element!.returnType;
+    var yType = yExpr.constructorReference.element!.returnType2;
     _assertTypeStr(yType, 'C<int>');
   }
 

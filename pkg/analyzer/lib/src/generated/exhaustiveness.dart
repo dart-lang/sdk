@@ -607,7 +607,7 @@ class PatternConverter with SpaceCreator<DartPattern, TypeImpl> {
         if (element is InternalPropertyAccessorElement &&
             (element.enclosingElement2 is ExtensionElementImpl ||
                 element.enclosingElement2 is ExtensionTypeElementImpl)) {
-          extensionPropertyType = element.returnType;
+          extensionPropertyType = element.returnType2;
         } else if (element is InternalExecutableElement &&
             (element.enclosingElement2 is ExtensionElementImpl ||
                 element.enclosingElement2 is ExtensionTypeElementImpl)) {

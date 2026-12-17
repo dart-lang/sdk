@@ -1689,8 +1689,8 @@ class DeclarationHelper {
           getter.isOriginDeclaration &&
           getter.isVisibleIn(request.libraryElement) &&
           (!onlyInvocations ||
-              getter.returnType is FunctionType ||
-              getter.returnType.isDartCoreFunction)) {
+              getter.returnType2 is FunctionType ||
+              getter.returnType2.isDartCoreFunction)) {
         _suggestProperty(accessor: getter);
       }
     }
@@ -2405,7 +2405,7 @@ class DeclarationHelper {
         visibilityTracker.isVisible(element: element, importData: null)) {
       if (mustBeAssignable ||
           mustBeConstant ||
-          (mustBeNonVoid && element.returnType is VoidType)) {
+          (mustBeNonVoid && element.returnType2 is VoidType)) {
         return;
       }
       // Don't suggest wildcard local functions.
@@ -2461,7 +2461,7 @@ class DeclarationHelper {
     if (qualifier != null) {
       if (mustBeAssignable ||
           mustBeConstant && !method.isStatic ||
-          (mustBeNonVoid && method.returnType is VoidType)) {
+          (mustBeNonVoid && method.returnType2 is VoidType)) {
         return;
       }
       var matcherScore = state.matcher.score(method.displayName);
@@ -2625,7 +2625,7 @@ class DeclarationHelper {
             accessor is GetterElement &&
             accessor.correspondingSetter == null) ||
         mustBeConstant ||
-        (mustBeNonVoid && accessor.returnType is VoidType)) {
+        (mustBeNonVoid && accessor.returnType2 is VoidType)) {
       return;
     }
     var matcherScore = state.matcher.score(accessor.displayName);
@@ -2869,7 +2869,7 @@ class DeclarationHelper {
   ) {
     if (visibilityTracker.isVisible(element: element, importData: importData)) {
       if (mustBeAssignable ||
-          (mustBeNonVoid && element.returnType is VoidType) ||
+          (mustBeNonVoid && element.returnType2 is VoidType) ||
           mustBeType) {
         return;
       }
@@ -2908,7 +2908,7 @@ class DeclarationHelper {
               element is GetterElement &&
               element.correspondingSetter == null) ||
           (mustBeConstant && !element.isConst) ||
-          (mustBeNonVoid && element.returnType is VoidType) ||
+          (mustBeNonVoid && element.returnType2 is VoidType) ||
           mustBeType) {
         return;
       }

@@ -2890,7 +2890,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
     return _type ??= FunctionTypeImpl(
       typeParameters: typeParameters,
       formalParameters: formalParameters,
-      returnType: returnType,
+      returnType: returnType2,
       nullabilitySuffix: NullabilitySuffix.none,
     );
   }
@@ -5043,7 +5043,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
     return _type ??= FunctionTypeImpl(
       typeParameters: typeParameters,
       formalParameters: formalParameters,
-      returnType: returnType,
+      returnType: returnType2,
       nullabilitySuffix: _firstFragment.isNullable
           ? NullabilitySuffix.question
           : NullabilitySuffix.none,

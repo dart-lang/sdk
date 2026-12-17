@@ -611,7 +611,7 @@ abstract class ResolvedCorrectionProducer
           // `v += myFunction();`.
           var method = assignment.element;
           if (method case MethodElement(
-            :var returnType,
+            returnType2: var returnType,
             formalParameters: List(length: 1, :var first),
           )) {
             if (typeSystem.isAssignableTo(returnType, expectedType)) {
@@ -756,7 +756,8 @@ abstract class ResolvedCorrectionProducer
               :var iterable,
               :var type,
               parent: var statement,
-            ) when iterable == expression) {
+            )
+        when iterable == expression) {
       var inferredType = type(typeProvider, typeSystem);
       if (statement.awaitKeyword != null) {
         return typeProvider.streamType(inferredType);
@@ -800,7 +801,7 @@ abstract class ResolvedCorrectionProducer
       }
     }
     if (expression.enclosingExecutableElement case ExecutableElement(
-      :var returnType,
+      returnType2: var returnType,
     )) {
       return returnType;
     }

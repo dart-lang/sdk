@@ -104,7 +104,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
     _checkBody(
       body: node.functionExpression.body,
-      returnType: element.returnType,
+      returnType: element.returnType2,
     );
   }
 
@@ -124,7 +124,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   void visitMethodDeclaration(covariant MethodDeclarationImpl node) {
     var element = node.declaredFragment!.element;
 
-    _checkBody(body: node.body, returnType: element.returnType);
+    _checkBody(body: node.body, returnType: element.returnType2);
   }
 
   void _checkBody({

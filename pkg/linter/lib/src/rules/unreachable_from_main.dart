@@ -684,9 +684,9 @@ extension on Annotation {
     var element = elementAnnotation?.element;
     DartType? type;
     if (element is ConstructorElement) {
-      type = element.returnType;
+      type = element.returnType2;
     } else if (element is GetterElement) {
-      type = element.returnType;
+      type = element.returnType2;
     }
     return type;
   }

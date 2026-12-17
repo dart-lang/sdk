@@ -52,11 +52,11 @@ class UnaryOperatorInvocationResolver {
           type = NeverTypeImpl.instance;
         } else {
           node.element = _resolveElement(node, operand, operandType);
-          type = node.element?.returnType ?? InvalidTypeImpl.instance;
+          type = node.element?.returnType2 ?? InvalidTypeImpl.instance;
         }
       case ExtensionOverride2Impl():
         node.element = _resolveElement(node, operand, null);
-        type = node.element?.returnType ?? InvalidTypeImpl.instance;
+        type = node.element?.returnType2 ?? InvalidTypeImpl.instance;
     }
 
     node.recordStaticType(type, typeAnalyzer: _typeAnalyzer);
