@@ -2126,35 +2126,35 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
     void emitSignature(String name, List<js_ast.Property> elements) {
       if (elements.isEmpty) return;
 
-      js_ast.Statement setSignature;
-      if (!name.startsWith('Static')) {
-        var proto = c == _coreTypes.objectClass
-            ? js.call('Object.create(null)')
-            : _runtimeCall('get${name}s(#)', [
-                _emitJSObjectGetPrototypeOf(
-                  className,
-                  fullyQualifiedName: true,
-                ),
-              ]);
+      var proto = c == _coreTypes.objectClass
+          ? js.call('Object.create(null)')
+          : _runtimeCall('get${name}s(#)', [
+              _emitJSObjectGetPrototypeOf(className, fullyQualifiedName: true),
+            ]);
 
-        setSignature = _runtimeStatement('set${name}Signature(#, () => #)', [
+      body.add(
+        _runtimeStatement('set${name}Signature(#, () => #)', [
           className,
           _emitJSObjectSetPrototypeOf(
             js_ast.ObjectInitializer(elements, multiline: elements.length > 1),
             proto,
             fullyQualifiedName: true,
           ),
-        ]);
-      } else {
-        // TODO(40273) Only tagging with the names of static members until the
-        // debugger consumes signature information from symbol files.
-        setSignature = _runtimeStatement('set${name}Signature(#, () => #)', [
-          className,
-          js_ast.ArrayInitializer(elements.map((e) => e.name).toList()),
-        ]);
-      }
+        ]),
+      );
+    }
 
-      body.add(setSignature);
+    void emitStaticSignature(String name, List<js_ast.Expression> names) {
+      if (names.isEmpty) return;
+
+      // TODO(40273) Only tagging with the names of static members until the
+      // debugger consumes signature information from symbol files.
+      body.add(
+        _runtimeStatement('setStatic${name}Signature(#, () => #)', [
+          className,
+          js_ast.ArrayInitializer(names),
+        ]),
+      );
     }
 
     js_ast.Expression emitClassFieldSignature(Field field, Class fromClass) {
@@ -2188,33 +2188,33 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
 
     var extMethods = _classProperties!.extensionMethods;
     var extAccessors = _classProperties!.extensionAccessors;
-    var staticMethods = <js_ast.Property>[];
+    var staticMethods = <js_ast.Expression>[];
     var instanceMethods = <js_ast.Property>[];
     var instanceMethodsDefaultTypeArgs = <js_ast.Property>[];
     var methodsImmediateTarget = <js_ast.Property>[];
-    var staticGetters = <js_ast.Property>[];
+    var staticGetters = <js_ast.Expression>[];
     var instanceGetters = <js_ast.Property>[];
-    var staticSetters = <js_ast.Property>[];
+    var staticSetters = <js_ast.Expression>[];
     var instanceSetters = <js_ast.Property>[];
-    List<js_ast.Property> getSignatureList(Procedure p) {
+    List<js_ast.Expression> getStaticSignatureList(Procedure p) {
       // TODO(40273) Skip for all statics when the debugger consumes signature
       // information from symbol files.
-      if (p.isStatic) {
-        if (p.isGetter) {
-          return staticGetters;
-        } else if (p.isSetter) {
-          return staticSetters;
-        } else {
-          return staticMethods;
-        }
+      if (p.isGetter) {
+        return staticGetters;
+      } else if (p.isSetter) {
+        return staticSetters;
       } else {
-        if (p.isGetter) {
-          return instanceGetters;
-        } else if (p.isSetter) {
-          return instanceSetters;
-        } else {
-          return instanceMethods;
-        }
+        return staticMethods;
+      }
+    }
+
+    List<js_ast.Property> getInstanceSignatureList(Procedure p) {
+      if (p.isGetter) {
+        return instanceGetters;
+      } else if (p.isSetter) {
+        return instanceSetters;
+      } else {
+        return instanceMethods;
       }
     }
 
@@ -2228,6 +2228,24 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       // TODO(40273) Skip for all statics when the debugger consumes signature
       // information from symbol files.
       if (isTearOffLowering(member)) continue;
+
+      var memberName = _declareMemberName(
+        member,
+        useExtension: member.isToStringOrNoSuchMethod,
+      );
+      if (!member.isAccessor) {
+        var immediateTarget = js.string(fullyResolvedTargetLabel(member));
+        methodsImmediateTarget.add(
+          js_ast.Property(memberName, immediateTarget),
+        );
+      }
+
+      if (member.isStatic) {
+        // Static signatures only record member names; skip to avoid recording
+        // unnecessary state.
+        getStaticSignatureList(member).add(memberName);
+        continue;
+      }
 
       var name = member.name.text;
       var reifiedType = _memberRuntimeType(member, c) as FunctionType;
@@ -2249,17 +2267,6 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
           memberOverride == null ||
           reifiedType != _memberRuntimeType(memberOverride, c);
 
-      var memberName = _declareMemberName(
-        member,
-        useExtension: member.isToStringOrNoSuchMethod,
-      );
-      if (!member.isAccessor) {
-        var immediateTarget = js.string(fullyResolvedTargetLabel(member));
-        methodsImmediateTarget.add(
-          js_ast.Property(memberName, immediateTarget),
-        );
-      }
-
       if (needsSignature) {
         js_ast.Expression type;
         if (member.isAccessor) {
@@ -2275,7 +2282,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
           );
         } else {
           type = _emitType(reifiedType);
-          if (!member.isStatic && reifiedType.typeParameters.isNotEmpty) {
+          if (reifiedType.typeParameters.isNotEmpty) {
             // Instance methods with generic type parameters require extra
             // information to support dynamic calls. The default values for the
             // type parameters are encoded into a separate storage object for
@@ -2303,10 +2310,9 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
         }
         var typeResolver = js_ast.ArrowFun([_rtiParam], type);
         var property = js_ast.Property(memberName, typeResolver);
-        var signatures = getSignatureList(member);
+        var signatures = getInstanceSignatureList(member);
         signatures.add(property);
-        if (!member.isStatic &&
-            (extMethods.contains(name) || extAccessors.contains(name))) {
+        if (extMethods.contains(name) || extAccessors.contains(name)) {
           // TODO(52867): Cleanup signature duplication.
           var typeResolver = js_ast.ArrowFun([_rtiParam], type);
           var property = js_ast.Property(
@@ -2323,11 +2329,11 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
     emitSignature('MethodsImmediateTarget', methodsImmediateTarget);
     // TODO(40273) Skip for all statics when the debugger consumes signature
     // information from symbol files.
-    emitSignature('StaticMethod', staticMethods);
+    emitStaticSignature('Method', staticMethods);
     emitSignature('Getter', instanceGetters);
     emitSignature('Setter', instanceSetters);
-    emitSignature('StaticGetter', staticGetters);
-    emitSignature('StaticSetter', staticSetters);
+    emitStaticSignature('Getter', staticGetters);
+    emitStaticSignature('Setter', staticSetters);
     body.add(
       _runtimeStatement('setLibraryUri(#, #)', [
         className,
@@ -2336,7 +2342,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
     );
 
     var instanceFields = <js_ast.Property>[];
-    var staticFields = <js_ast.Property>[];
+    var staticFields = <js_ast.Expression>[];
 
     var classFields = c.fields.toList();
     for (var field in classFields) {
@@ -2344,16 +2350,19 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       // signatures are only used by the debugger and are not needed for runtime
       // correctness.
       var memberName = _declareMemberName(field);
-      var fieldSig = emitClassFieldSignature(field, c);
-      var property = js_ast.Property(memberName, fieldSig);
       // TODO(40273) Skip static fields when the debugger consumes signature
       // information from symbol files.
-      (field.isStatic ? staticFields : instanceFields).add(property);
+      if (field.isStatic) {
+        staticFields.add(memberName);
+        continue;
+      }
+      var fieldSig = emitClassFieldSignature(field, c);
+      instanceFields.add(js_ast.Property(memberName, fieldSig));
     }
     emitSignature('Field', instanceFields);
     // TODO(40273) Skip for all statics when the debugger consumes signature
     // information from symbol files.
-    emitSignature('StaticField', staticFields);
+    emitStaticSignature('Field', staticFields);
     _classEmittingSignatures = savedClass;
     _currentTypeEnvironment = savedTypeEnvironment;
   }
