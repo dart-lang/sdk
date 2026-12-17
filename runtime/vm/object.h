@@ -186,7 +186,7 @@ class BaseTextBuffer;
     ASSERT(obj.Is##object());                                                  \
     return reinterpret_cast<const object&>(obj);                               \
   }                                                                            \
-  static object##Ptr RawCast(ObjectPtr raw) {                                  \
+  static DART_FORCE_INLINE object##Ptr RawCast(ObjectPtr raw) {                \
     ASSERT(Is##object##NoHandle(raw));                                         \
     return static_cast<object##Ptr>(raw);                                      \
   }                                                                            \
@@ -3322,7 +3322,7 @@ class Function : public Object {
   void AttachBytecode(const Bytecode& bytecode) const;
   void ClearBytecode() const;
   inline BytecodePtr GetBytecode() const;
-  static inline BytecodePtr GetBytecode(FunctionPtr function);
+  static DART_FORCE_INLINE BytecodePtr GetBytecode(FunctionPtr function);
   inline bool HasBytecode() const;
   static inline bool HasBytecode(FunctionPtr function);
   static bool IsInterpreted(FunctionPtr function);
