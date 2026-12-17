@@ -977,6 +977,12 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   /// pair of type arguments is its own group, as are the fields of records.
   /// Generics of JS interop types are ignored, so they have no nested type
   /// pairs.
+  ///
+  /// Type arguments and fields of [right] that [left] doesn't determine, e.g.
+  /// because [left] is `Object`, may be anything in the value, so they're
+  /// compared with their type parameter's bound, or `Object?` for fields. For
+  /// example, `object is List<JSAny>` compares the bound of `E` and `JSAny`,
+  /// and is reported like `object is JSAny` is.
   List<List<(TypeImpl, TypeImpl)>> _nestedTypePairs(
     TypeImpl left,
     TypeImpl right,
@@ -1020,20 +1026,51 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       return const [];
     }
 
-    if (left is InterfaceTypeImpl && right is InterfaceTypeImpl) {
-      if (left.asInstanceOf(right.element) case var leftAsRight?) {
+    var objectQuestionType = typeSystem.typeProvider.objectQuestionType;
+    // At this point, if [left] is a type parameter, its bound has no nested
+    // types, as it would have been expanded otherwise. We replace it with its
+    // bound (which subtype transitivity guarantees is safe) so that we can
+    // align [left] with [right].
+    var leftStructure = _resolveTypeParameter(left);
+    // Replace non-interface top types with `Object?` if needed e.g. `dynamic`.
+    if (typeSystem.isTop(leftStructure)) leftStructure = objectQuestionType;
+
+    if (leftStructure is InterfaceTypeImpl && right is InterfaceTypeImpl) {
+      if (leftStructure.asInstanceOf(right.element) case var leftAsRight?) {
         return _zipTypes(leftAsRight.typeArguments, right.typeArguments);
       }
-      if (right.asInstanceOf(left.element) case var rightAsLeft?) {
-        return _zipTypes(left.typeArguments, rightAsLeft.typeArguments);
+      if (right.asInstanceOf(leftStructure.element) case var rightAsLeft?) {
+        // Which of [right]'s type parameters [left] determines, e.g. `T` in
+        // `R<T>` for `class G<T, U> extends R<T>`.
+        var sharedTypeArguments = right.element.thisType
+            .asInstanceOf(leftStructure.element)!
+            .typeArguments;
+        var rightBounds = typeSystem
+            .instantiateInterfaceToBounds(
+              element: right.element,
+              nullabilitySuffix: NullabilitySuffix.none,
+            )
+            .typeArguments;
+        return [
+          ..._zipTypes(leftStructure.typeArguments, rightAsLeft.typeArguments),
+          // The value may have any type argument within the bound where [left]
+          // doesn't determine it, e.g. `object is List<JSAny>` compares
+          // `dynamic` (the bound of `E`) and `JSAny`.
+          for (var (i, typeParameter) in right.element.typeParameters.indexed)
+            if (!sharedTypeArguments.any(
+              (argument) => argument.referencesAny({typeParameter}),
+            ))
+              [(rightBounds[i], right.typeArguments[i])],
+        ];
       }
       return const [];
     }
 
-    if (left is RecordTypeImpl && right is RecordTypeImpl) {
-      var leftNamed = left.namedFields;
+    if (leftStructure is RecordTypeImpl && right is RecordTypeImpl) {
+      var leftNamed = leftStructure.namedFields;
       var rightNamed = right.namedFields;
-      if (left.positionalFields.length != right.positionalFields.length ||
+      if (leftStructure.positionalFields.length !=
+              right.positionalFields.length ||
           leftNamed.length != rightNamed.length) {
         return const [];
       }
@@ -1044,13 +1081,23 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       }
       return [
         ..._zipTypes(
-          [for (var field in left.positionalFields) field.type],
+          [for (var field in leftStructure.positionalFields) field.type],
           [for (var field in right.positionalFields) field.type],
         ),
         ..._zipTypes(
           [for (var field in leftNamed) field.type],
           [for (var field in rightNamed) field.type],
         ),
+      ];
+    }
+
+    // A supertype of a record type, e.g. `Object` or `Record`, determines none
+    // of its fields.
+    if (right is RecordTypeImpl &&
+        typeSystem.isSubtypeOf(right, leftStructure)) {
+      return [
+        for (var field in [...right.positionalFields, ...right.namedFields])
+          [(objectQuestionType, field.type)],
       ];
     }
 

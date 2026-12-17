@@ -66,12 +66,20 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }
 
   test_baseTypesAs_top_type_as_js_type() async {
-    await _testCasts([
-      _AsCast('Object', 'JSAny', lint: false),
-      _AsCast('dynamic', 'JSObject', lint: false),
-      _AsCast('List<JSAny>', 'Object', lint: false),
-      _AsCast('List<JSObject>', 'dynamic', lint: false),
-    ]);
+    await _testCasts(
+      [
+        _AsCast('Object', 'JSAny', lint: false),
+        _AsCast('dynamic', 'JSObject', lint: false),
+        _AsCast('List<JSAny>', 'Object', lint: false),
+        _AsCast('List<JSObject>', 'dynamic', lint: false),
+        // Like `Object as JSAny`, these are downcasts.
+        _AsCast('Object', 'List<JSAny>', lint: false),
+        _AsCast('dynamic', 'List<JSObject>', lint: false),
+        _AsCast('T', 'List<JSAny>', lint: false),
+        _AsCast('Object', '(JSAny,)', lint: false),
+      ],
+      typeParameters: ['T'],
+    );
   }
 
   test_baseTypesIs_dart_type_is_js_type() async {
@@ -112,16 +120,18 @@ export 'dart:_js_annotations' show JS, staticInterop;
   }
 
   test_baseTypesIs_top_type_is_js_type() async {
-    await _testChecks([
-      _IsCheck('Object', 'JSAny'),
-      _IsCheck('dynamic', 'JSObject'),
-      // TODO(srujzs): These two checks should lint, but this lint compares
-      // nested types via a pairwise comparison. So, we never actually
-      // check the JS interop type against anything, since the left type is not
-      // generic.
-      _IsCheck('Object', 'List<JSAny>', lint: false),
-      _IsCheck('dynamic', 'List<JSObject>', lint: false),
-    ]);
+    await _testChecks(
+      [
+        _IsCheck('Object', 'JSAny'),
+        _IsCheck('dynamic', 'JSObject'),
+        // The value may have any type arguments, e.g. `List<String>`.
+        _IsCheck('Object', 'List<JSAny>'),
+        _IsCheck('dynamic', 'List<JSObject>'),
+        _IsCheck('T', 'List<JSAny>'),
+        _IsCheck('Object', '(JSAny,)'),
+      ],
+      typeParameters: ['T'],
+    );
   }
 
   test_catchClause_js_type() async {
@@ -279,7 +289,7 @@ export 'dart:_js_annotations' show JS, staticInterop;
         }
       }
 
-      extension on Object {
+      extension on Iterable<JSString> {
         void testPromotedThis() {
           if (this is List<JSString>) {
             /*[5*/cast<String>()/*5]*/;
@@ -756,6 +766,11 @@ export 'dart:_js_annotations' show JS, staticInterop;
         _AsCast('R<JSBoolean>', 'D'),
         _AsCast('D', 'R<String>'),
         _AsCast('R<String>', 'D'),
+        // Type arguments that the left type doesn't determine may be anything
+        // within their bounds.
+        _AsCast('I', 'F<JSString>', lint: false),
+        _AsCast('R<String>', 'G<String, JSString>', lint: false),
+        _AsCast('I', 'S<JSString>', lint: false),
       ],
       typeDeclarations: [
         'class R<T> {}',
@@ -763,6 +778,10 @@ export 'dart:_js_annotations' show JS, staticInterop;
         'final class B extends R<String> {}',
         'final class C<T> extends R<T> {}',
         'class D extends R<JSString> {}',
+        'class I {}',
+        'class F<T> implements I {}',
+        'class G<T, U> extends R<T> {}',
+        'class S<T extends JSString> implements I {}',
       ],
     );
   }
@@ -1034,6 +1053,11 @@ export 'dart:_js_annotations' show JS, staticInterop;
         _IsCheck('R<JSBoolean>', 'D'),
         _IsCheck('D', 'R<String>'),
         _IsCheck('R<String>', 'D'),
+        // Type arguments that the left type doesn't determine may be anything
+        // within their bounds.
+        _IsCheck('I', 'F<JSString>'),
+        _IsCheck('R<String>', 'G<String, JSString>'),
+        _IsCheck('I', 'S<JSString>', lint: false),
       ],
       typeDeclarations: [
         'class R<T> {}',
@@ -1041,6 +1065,10 @@ export 'dart:_js_annotations' show JS, staticInterop;
         'final class B extends R<String> {}',
         'final class C<T> extends R<T> {}',
         'class D extends R<JSString> {}',
+        'class I {}',
+        'class F<T> implements I {}',
+        'class G<T, U> extends R<T> {}',
+        'class S<T extends JSString> implements I {}',
       ],
     );
   }

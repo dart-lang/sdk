@@ -35,6 +35,9 @@
   `t is List<JSObject>` or `t as List<JSArray>` where `T extends List<JSAny>`,
   or `list is T` where list is typed as `List<JSObject>` and
   `T extends List<JSObject>`.
+- update `invalid_runtime_check_with_js_interop_types` to report `is` checks
+  against JS interop type arguments that the value's static type doesn't
+  determine, e.g. `object is List<JSAny>`.
 - update `use_named_constants` to suggest the constant through the type name
   as written, e.g. `p.A.zero` for `const p.A(0)`, or `.zero` for a dot
   shorthand, so that the fix doesn't use a name that isn't in scope.
