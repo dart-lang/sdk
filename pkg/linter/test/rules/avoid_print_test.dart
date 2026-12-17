@@ -44,6 +44,44 @@ A f() => .print('x');
 ''');
   }
 
+  test_kDebugMode_and_left() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+void f(bool condition) {
+  if (kDebugMode && condition) print('');
+}
+''');
+  }
+
+  test_kDebugMode_and_middle() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+void f(bool a, bool b) {
+  if (a && kDebugMode && b) {
+    print('');
+  }
+}
+''');
+  }
+
+  test_kDebugMode_and_or() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+void f(bool a, bool b) {
+  if (kDebugMode && (a || b)) print('');
+}
+''');
+  }
+
+  test_kDebugMode_and_right() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+void f(bool condition) {
+  if (condition && kDebugMode) print('');
+}
+''');
+  }
+
   test_kDebugMode_blockStatement() async {
     await assertNoDiagnostics(r'''
 import 'package:flutter/foundation.dart';
@@ -51,6 +89,63 @@ void f() {
   if (kDebugMode) {
     print('');
   }
+}
+''');
+  }
+
+  test_kDebugMode_caseClause() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/foundation.dart';
+void f() {
+  if (kDebugMode case false) [!print!]('');
+}
+''');
+  }
+
+  test_kDebugMode_elseBranch() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/foundation.dart';
+void f(bool condition) {
+  if (kDebugMode && condition) {
+  } else {
+    [!print!]('');
+  }
+}
+''');
+  }
+
+  test_kDebugMode_negated() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/foundation.dart';
+void f(bool condition) {
+  if (!kDebugMode && condition) [!print!]('');
+}
+''');
+  }
+
+  test_kDebugMode_or() async {
+    await assertDiagnosticsFromMarkup(r'''
+import 'package:flutter/foundation.dart';
+void f(bool condition) {
+  if (kDebugMode || condition) [!print!]('');
+}
+''');
+  }
+
+  test_kDebugMode_parenthesized() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart';
+void f(bool a, bool b) {
+  if ((kDebugMode && a) && b) print('');
+}
+''');
+  }
+
+  test_kDebugMode_prefixed() async {
+    await assertNoDiagnostics(r'''
+import 'package:flutter/foundation.dart' as foundation;
+void f(bool condition) {
+  if (foundation.kDebugMode && condition) print('');
 }
 ''');
   }

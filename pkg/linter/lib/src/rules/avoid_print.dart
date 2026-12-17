@@ -6,6 +6,7 @@ import 'package:analyzer/analysis_rule/analysis_rule.dart';
 import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/src/utilities/extensions/ast.dart'; // ignore: implementation_imports
@@ -53,9 +54,10 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     AstNode? node = expression;
     while (node != null) {
       var parent = node.parent;
-      if (parent is IfStatement && node == parent.thenStatement) {
-        var condition = parent.expression;
-        if (condition is SimpleIdentifier && condition.element.isKDebugMode) {
+      if (parent is IfStatement &&
+          parent.caseClause == null &&
+          node == parent.thenStatement) {
+        if (_isKDebugModeGuard(parent.expression)) {
           return true;
         }
       } else if (parent is FunctionBody) {
@@ -65,6 +67,19 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     }
     return false;
   }
+
+  bool _isKDebugModeGuard(Expression condition) =>
+      switch (condition.unParenthesized) {
+        SimpleIdentifier(:var element) => element.isKDebugMode,
+        PrefixedIdentifier(:var identifier) => identifier.element.isKDebugMode,
+        BinaryExpression(
+          operator: Token(type: TokenType.AMPERSAND_AMPERSAND),
+          :var leftOperand,
+          :var rightOperand,
+        ) =>
+          _isKDebugModeGuard(leftOperand) || _isKDebugModeGuard(rightOperand),
+        _ => false,
+      };
 
   void _validateArgument(Expression expression) {
     if (expression.inCommentReference) return;
