@@ -44,7 +44,6 @@ void CallSiteResetter::ZeroEdgeCounters(const Function& function) {
 CallSiteResetter::CallSiteResetter(Zone* zone)
     : thread_(Thread::Current()),
       zone_(zone),
-      instrs_(Instructions::Handle(zone)),
       pool_(ObjectPool::Handle(zone)),
       object_(Object::Handle(zone)),
       name_(String::Handle(zone)),
@@ -68,34 +67,9 @@ void CallSiteResetter::ResetCaches(const Code& code) {
   // Iterate over the Code's object pool and reset all ICDatas.
   // SubtypeTestCaches are reset during the same heap traversal as type
   // testing stub deoptimization.
-#ifdef TARGET_ARCH_IA32
-  // IA32 does not have an object pool, but, we can iterate over all
-  // embedded objects by using the variable length data section.
-  if (!code.is_alive()) {
-    return;
-  }
-  instrs_ = code.instructions();
-  ASSERT(!instrs_.IsNull());
-  uword base_address = instrs_.PayloadStart();
-  intptr_t offsets_length = code.pointer_offsets_length();
-  const int32_t* offsets = code.untag()->data();
-  for (intptr_t i = 0; i < offsets_length; i++) {
-    int32_t offset = offsets[i];
-    ObjectPtr* object_ptr = reinterpret_cast<ObjectPtr*>(base_address + offset);
-    ObjectPtr raw_object = LoadUnaligned(object_ptr);
-    if (!raw_object->IsHeapObject()) {
-      continue;
-    }
-    object_ = raw_object;
-    if (object_.IsICData()) {
-      Reset(ICData::Cast(object_));
-    }
-  }
-#else
   pool_ = code.object_pool();
   ASSERT(!pool_.IsNull());
   ResetCaches(pool_);
-#endif
 }
 
 static void FindICData(const Array& ic_data_array,

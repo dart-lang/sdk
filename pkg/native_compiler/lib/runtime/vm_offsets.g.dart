@@ -19,7 +19,6 @@ base class VMOffsets {
   int get CallbackContext_kNumDoubleArguments => throw 'Unknown';
   int get CallbackMetadata_kCall => throw 'Unknown';
   int get CallbackMetadata_kTailCall => throw 'Unknown';
-  int get CallbackMetadata_kCallRet4 => throw 'Unknown';
   int get Context_kMaxElements => throw 'Unknown';
   int get Class_kNoTypeArguments => throw 'Unknown';
   int get Class_kConstBitPos => throw 'Unknown';
@@ -735,8 +734,6 @@ final class Arm64VMOffsets extends VMOffsets {
   int get CallbackMetadata_kCall => 0x0;
   @override
   int get CallbackMetadata_kTailCall => 0x1;
-  @override
-  int get CallbackMetadata_kCallRet4 => 0x2;
   @override
   int get Context_kMaxElements => 0x7ffffffffffffff;
   @override
@@ -1914,8 +1911,6 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get CallbackMetadata_kCall => 0x0;
   @override
   int get CallbackMetadata_kTailCall => 0x1;
-  @override
-  int get CallbackMetadata_kCallRet4 => 0x2;
   @override
   int get Context_kMaxElements => 0x7ffffffffffffff;
   @override
@@ -3461,7 +3456,6 @@ enum StubCode {
   OneArgUnoptimizedStaticCall,
   TwoArgsUnoptimizedStaticCall,
   AssertSubtype,
-  AssertAssignable,
   IsTopType,
   NullIsAssignableToType,
   Subtype1TestCache,

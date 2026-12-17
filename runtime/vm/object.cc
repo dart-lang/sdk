@@ -4444,9 +4444,6 @@ void Class::SetTraceAllocation(bool trace_allocation) const {
   if (changed) {
     auto class_table = isolate_group->class_table();
     class_table->SetTraceAllocationFor(id(), trace_allocation);
-#ifdef TARGET_ARCH_IA32
-    DisableAllocationStub();
-#endif
   }
 #else
   UNREACHABLE();
@@ -6201,7 +6198,7 @@ bool Class::IsSubtypeOf(const Class& cls,
                             cls.ToCString(), type_arguments.ToCString(),
                             other.ToCString());
   // This function does not support Null, Never, dynamic, or void as type T0.
-  classid_t this_cid = cls.id();
+  const classid_t this_cid = cls.id();
   ASSERT(this_cid != kNullCid && this_cid != kNeverCid &&
          this_cid != kDynamicCid && this_cid != kVoidCid);
   ASSERT(type_arguments.IsNull() ||
@@ -6222,14 +6219,53 @@ bool Class::IsSubtypeOf(const Class& cls,
     return false;
   }
 
+  Thread* thread = Thread::Current();
+  Zone* zone = thread->zone();
+
+  // Left FutureOr:
+  //   if T0 is FutureOr<S0> then:
+  //     T0 <: T1 iff Future<S0> <: T1 and S0 <: T1
+  //
+  // This also covers the Right Object rule for FutureOr<S0>, which is
+  // FutureOr<S0> <: Object iff S0 <: Object.
+  //
+  // The result is final: FutureOr<S0> is not an interface type, so
+  // other rules (such as walking up the class hierarchy from FutureOr to
+  // its superclass Object) should not be applied.
+  // For example, FutureOr<int?> is not a subtype of Object.
+  if (this_cid == kFutureOrCid) {
+    ObjectStore* object_store = thread->isolate_group()->object_store();
+    const Class& future_class =
+        Class::Handle(zone, object_store->future_class());
+    ASSERT(!future_class.IsNull() && future_class.NumTypeParameters() == 1 &&
+           cls.NumTypeParameters() == 1);
+    ASSERT(type_arguments.IsNull() || type_arguments.Length() >= 1);
+    // Check Future<S0> <: T1.
+    if (!Class::IsSubtypeOf(future_class, type_arguments,
+                            Nullability::kNonNullable, other, space,
+                            function_type_equivalence)) {
+      TRACE_TYPE_CHECKS_VERBOSE(
+          "   - result: false (left is FutureOr, Future is not a subtype)\n");
+      return false;
+    }
+    // Check S0 <: T1.
+    const AbstractType& type_arg =
+        AbstractType::Handle(zone, type_arguments.TypeAtNullSafe(0));
+    const bool result =
+        type_arg.IsSubtypeOf(other, space, function_type_equivalence);
+    TRACE_TYPE_CHECKS_VERBOSE("   - result: %s (left is FutureOr)\n",
+                              (result ? "true" : "false"));
+    return result;
+  }
+
   // Right Object.
-  if (other_cid == kObjectCid) {
+  // T0 is not FutureOr here, and if T0 is nullable then Null <: T1 was
+  // checked above.
+  if (other_cid == kInstanceCid) {
     TRACE_TYPE_CHECKS_VERBOSE("   - result: true (right is Object)\n");
     return true;
   }
 
-  Thread* thread = Thread::Current();
-  Zone* zone = thread->zone();
   const Class& other_class = Class::Handle(zone, other.type_class());
   const TypeArguments& other_type_arguments =
       TypeArguments::Handle(zone, other.arguments());
@@ -6237,31 +6273,8 @@ bool Class::IsSubtypeOf(const Class& cls,
   // instead of recursing, reset it to the super class and loop.
   Class& this_class = Class::Handle(zone, cls.ptr());
   while (true) {
-    // Apply additional subtyping rules if T0 or T1 are 'FutureOr'.
-
-    // Left FutureOr:
-    //   if T0 is FutureOr<S0> then:
-    //     T0 <: T1 iff Future<S0> <: T1 and S0 <: T1
-    if (this_cid == kFutureOrCid) {
-      // Check Future<S0> <: T1.
-      ObjectStore* object_store = IsolateGroup::Current()->object_store();
-      const Class& future_class =
-          Class::Handle(zone, object_store->future_class());
-      ASSERT(!future_class.IsNull() && future_class.NumTypeParameters() == 1 &&
-             this_class.NumTypeParameters() == 1);
-      ASSERT(type_arguments.IsNull() || type_arguments.Length() >= 1);
-      if (Class::IsSubtypeOf(future_class, type_arguments,
-                             Nullability::kNonNullable, other, space,
-                             function_type_equivalence)) {
-        // Check S0 <: T1.
-        const AbstractType& type_arg =
-            AbstractType::Handle(zone, type_arguments.TypeAtNullSafe(0));
-        if (type_arg.IsSubtypeOf(other, space, function_type_equivalence)) {
-          TRACE_TYPE_CHECKS_VERBOSE("   - result: true (left is FutureOr)\n");
-          return true;
-        }
-      }
-    }
+    // FutureOr is handled above and it cannot be a superclass.
+    ASSERT(!this_class.IsFutureOrClass());
 
     // Right FutureOr:
     //   if T1 is FutureOr<S1> then:
@@ -6290,7 +6303,6 @@ bool Class::IsSubtypeOf(const Class& cls,
           return true;
         }
       }
-      // Check T0 <: Future<S1> when T0 is FutureOr<S0> is already done.
       // Check T0 <: S1. If T0 is nullable, Null <: T1 was checked above, so
       // only the non-nullable part of T0 needs to be a subtype of S1.
       if (other_type_arg.HasTypeClass() &&
@@ -6387,7 +6399,6 @@ bool Class::IsSubtypeOf(const Class& cls,
       TRACE_TYPE_CHECKS_VERBOSE("   - result: false (supertype not found)\n");
       return false;
     }
-    this_cid = this_class.id();
   }
   UNREACHABLE();
   return false;
@@ -18422,9 +18433,6 @@ CodePtr Code::FinalizeCode(FlowGraphCompiler* compiler,
   // pages read-only.
   intptr_t pointer_offset_count = assembler->CountPointerOffsets();
   Code& code = Code::ZoneHandle(Code::New(pointer_offset_count));
-#ifdef TARGET_ARCH_IA32
-  assembler->GetSelfHandle() = code.ptr();
-#endif
   Instructions& instrs = Instructions::ZoneHandle(Instructions::New(
       assembler->CodeSize(), assembler->has_monomorphic_entry(),
       assembler->should_be_aligned()));
@@ -27731,9 +27739,6 @@ EntryPointPragma FindEntryPointPragma(IsolateGroup* IG,
 // never land in a function which expects parameters in registers from a
 // dynamic call site.
 intptr_t Function::MaxNumberOfParametersInRegisters(Zone* zone) const {
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM64) ||                  \
-    defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_RISCV32) ||                \
-    defined(TARGET_ARCH_RISCV64)
   if (!FLAG_precompiled_mode) {
     return 0;
   }
@@ -27787,8 +27792,6 @@ intptr_t Function::MaxNumberOfParametersInRegisters(Zone* zone) const {
   }
 
   return num_fixed_parameters();
-#endif
-  return 0;
 }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 

@@ -12,9 +12,7 @@
 #include "vm/stack_frame_kbc.h"
 #include "vm/stub_code.h"
 
-#if defined(TARGET_ARCH_IA32)
-#include "vm/stack_frame_ia32.h"
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #include "vm/stack_frame_x64.h"
 #elif defined(TARGET_ARCH_ARM)
 #include "vm/stack_frame_arm.h"

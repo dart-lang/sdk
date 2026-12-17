@@ -107,7 +107,7 @@ vars = {
 
   # Prefer to use hashes of binaryen that have been reviewed & rolled into g3.
   "binaryen_rev" : "091310d182547a355cd9d1fc47eeede9e83f12ea",
-  "boringssl_rev": "df4897da95e3951167c49fc6969b263fe42baad0",
+  "boringssl_rev": "baf9b7195fd3dd7550003659fb036d5d56a16af7",
   "browser-compat-data_tag": "ac8cae697014da1ff7124fba33b0b4245cc6cd1b", # v1.0.22
   "cpu_features_rev": "936b9ab5515dead115606559502e3864958f7f6e",
   "devtools_rev": "061ff49dba3ca6365ea24f3f2cbf7944771d5750",
@@ -141,14 +141,14 @@ vars = {
   "i18n_rev": "3ebd66b290e24397aa6632bd504540c26a3e189a",
   "leak_tracker_rev": "f5620600a5ce1c44f65ddaa02001e200b096e14c", # rolled manually
   "material_color_utilities_rev": "799b6ba2f3f1c28c67cc7e0b4f18e0c7d7f3c03e",
-  "native_rev": "26cc5424f13a86f29d6ac184688cfaae1c6456b1",
+  "native_rev": "96173ca13b744e0867d61b64e198b27099bdb7dc",
   "protobuf_rev": "19191c8c5881d4a63db804bbed26fa1dcdd17ed0",
   "pub_rev": "7dff14c0f24fda26dd9cc68eb7a9e4e6565a9b60", # rolled manually
   "shelf_rev": "ec6c15dcad7bedbde00d6c356bded07608834bd6",
   "sync_http_rev": "71522a0cecc090f85a696ce75584c230fa3f33e9",
   "tar_rev": "e7fc9cc69cad53b2cd35002d80b2ac71bd1f0299",
   "test_rev": "913b89cd1e60b6967d4a8795726cf29249caf966",
-  "tools_rev": "7be52fba8d8e88174ec9749ea3957d491b1bfad8",
+  "tools_rev": "bf29ed2e7cc35a406e25b44a02bac46899f0ab33",
   "vector_math_rev": "cf3b5db7340d317dd3489e5a35434b408020a852",
   "web_rev": "542da6b211d98255b062fc6840fa4d25dc654cdf",
   "webdriver_rev": "8e5c611ea242efdc9f597a8a37c38a9c586120ee",

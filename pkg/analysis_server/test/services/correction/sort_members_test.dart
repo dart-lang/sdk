@@ -1707,12 +1707,14 @@ fc() {}
 
   Future<void> test_unit_functionTypeAlias() async {
     await parseTestCode(r'''
+// @dart = 3.14
 typedef FC();
 typedef FA();
 typedef FB();
 ''');
     // validate change
     _assertSort(r'''
+// @dart = 3.14
 typedef FA();
 typedef FB();
 typedef FC();
@@ -1779,13 +1781,13 @@ class C {}
   Future<void> test_unit_mix() async {
     await parseTestCode(r'''
 _mmm() {}
-typedef nnn();
+typedef nnn = void Function();
 typedef GTAF3 = void Function();
 typedef _GTAF2 = void Function();
 _nnn() {}
-typedef mmm();
-typedef _nnn();
-typedef _mmm();
+typedef mmm = void Function();
+typedef _nnn = void Function();
+typedef _mmm = void Function();
 class mmm {}
 get _nnn => null;
 class nnn {}
@@ -1826,15 +1828,41 @@ _mmm() {}
 _nnn() {}
 typedef GTAF1 = void Function();
 typedef GTAF3 = void Function();
+typedef mmm = void Function();
+typedef nnn = void Function();
 typedef _GTAF2 = void Function();
+typedef _mmm = void Function();
+typedef _nnn = void Function();
+class mmm {}
+class nnn {}
+class _mmm {}
+class _nnn {}
+''');
+  }
+
+  Future<void> test_unit_mix_legacy() async {
+    await parseTestCode(r'''
+// @dart = 3.14
+_mmm() {}
+typedef nnn();
+typedef _GTAF = void Function();
+typedef mmm();
+typedef _nnn();
+typedef _mmm();
+class mmm {}
+var mmm;
+''');
+    // validate change
+    _assertSort(r'''
+// @dart = 3.14
+var mmm;
+_mmm() {}
+typedef _GTAF = void Function();
 typedef mmm();
 typedef nnn();
 typedef _mmm();
 typedef _nnn();
 class mmm {}
-class nnn {}
-class _mmm {}
-class _nnn {}
 ''');
   }
 

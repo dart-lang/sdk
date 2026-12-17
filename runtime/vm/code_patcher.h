@@ -15,23 +15,6 @@ namespace dart {
 class Code;
 class ICData;
 
-#if defined(TARGET_ARCH_IA32)
-// Stack-allocated class to create a scope where the specified region
-// [address, address + size] has write access enabled. This is used
-// when patching generated code. Access is reset to read-execute in
-// the destructor of this scope.
-// Dual mapping of instructions pages is not supported on these target arch.
-class WritableInstructionsScope : public ValueObject {
- public:
-  WritableInstructionsScope(uword address, intptr_t size);
-  ~WritableInstructionsScope();
-
- private:
-  const uword address_;
-  const intptr_t size_;
-};
-#endif  // defined(TARGET_ARCH_IA32)
-
 class CodePatcher : public AllStatic {
  public:
   // Dart static calls have a distinct, machine-dependent code pattern.
@@ -52,7 +35,7 @@ class CodePatcher : public AllStatic {
                                    Object* data);
 
   // Change the state of an instance call by patching the corresponding object
-  // pool entries (non-IA32) or instructions (IA32).
+  // pool entries.
   static void PatchInstanceCallAt(uword return_address,
                                   const Code& caller_code,
                                   const Object& data,

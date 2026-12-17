@@ -186,7 +186,7 @@ Not to be confused with [DIL](#kernel-dart-intermediate-language-dil-dill).
 
 An interpreter to enable running Dart code compiled for some target architecture on hardware of a different architecture. For example, one can run Dart code compiled for ARM64 on a X64 host machine. This allows compiler developers to test changes without needing hardware for each architecture.
 
-The Dart VM has simulators for ARM, ARM64, RV32GC and RV64GC, but not for IA32 or X64.
+The Dart VM has simulators for ARM, ARM64, RV32GC and RV64GC, but not for X64.
 
 ## Stub
 

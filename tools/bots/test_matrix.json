@@ -150,6 +150,7 @@
       "buildtools/mac-x64/clang/lib/clang/24/lib/darwin/",
       "buildtools/win-x64/clang/bin/clang.exe",
       "buildtools/win-x64/clang/bin/lld-link.exe",
+      "buildtools/win-x64/clang/bin/llvm-objdump.exe",
       "buildtools/win-x64/clang/bin/llvm-strip.exe",
       "buildtools/win-x64/clang/bin/llvm-symbolizer.exe",
       "buildtools/win-x64/clang/lib/clang/",
@@ -347,10 +348,10 @@
         "builder-tag": "ffi"
       }
     },
-    "vm-(linux|mac|win|android|fuchsia)-(debug|product|release)-(ia32|x64|x64c|arm|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {
+    "vm-(linux|mac|win|android|fuchsia)-(debug|product|release)-(x64|x64c|arm|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {
       "options": {}
     },
-    "vm-checked-(linux|mac|win|fuchsia)-(debug|product|release)-(ia32|x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {
+    "vm-checked-(linux|mac|win|fuchsia)-(debug|product|release)-(x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {
       "options": {
         "enable-asserts": true
       }
@@ -383,11 +384,11 @@
         "gen-snapshot-format": "elf"
       }
     },
-    "vm-asan-(fuchsia|linux|mac|win)-(debug|product|release)-(ia32|x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {},
-    "vm-lsan-(linux|mac)-(debug|product|release)-(ia32|x64|arm64|simarm|simarm64|simriscv32|simriscv64)": {},
+    "vm-asan-(fuchsia|linux|mac|win)-(debug|product|release)-(x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {},
+    "vm-lsan-(linux|mac)-(debug|product|release)-(x64|arm64|simarm|simarm64|simriscv32|simriscv64)": {},
     "vm-msan-linux-(debug|product|release)-(x64|arm64|simarm64|simriscv64)": {},
     "vm-tsan-(linux|mac)-(debug|product|release)-(x64|x64c|arm64|arm64c|simarm64|simriscv64)": {},
-    "vm-ubsan-(fuchsia|linux|mac|win)-(debug|product|release)-(ia32|x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {},
+    "vm-ubsan-(fuchsia|linux|mac|win)-(debug|product|release)-(x64|x64c|arm64|arm64c|simarm|simarm64|simriscv32|simriscv64)": {},
     "vm-aot-(asan|lsan|tsan|ubsan)-mac-(debug|product|release)-(x64|arm64|simarm64)": {
       "options": {
         "gen-snapshot-format": "macho-dylib"
@@ -601,7 +602,7 @@
         "gen-snapshot-format": "elf"
       }
     },
-    "vm-aot-android-(debug|product|release)-(ia32|x64|x64c|arm|arm64|arm64c|riscv64)": {
+    "vm-aot-android-(debug|product|release)-(x64|x64c|arm|arm64|arm64c|riscv64)": {
       "options": {
         "gen-snapshot-format": "elf"
       }
@@ -623,7 +624,7 @@
         ]
       }
     },
-    "vm-eager-optimization-(linux|mac|win)-(debug|product|release)-(ia32|x64|x64c|simarm|simarm64|simarm64c|simriscv32|simriscv64)": {
+    "vm-eager-optimization-(linux|mac|win)-(debug|product|release)-(x64|x64c|simarm|simarm64|simarm64c|simriscv32|simriscv64)": {
       "options": {
         "builder-tag": "optimization_counter_threshold",
         "vm-options": [
@@ -641,17 +642,17 @@
         ]
       }
     },
-    "vm-reload-(linux|mac|win)-(debug|product|release)-(ia32|x64|x64c)": {
+    "vm-reload-(linux|mac|win)-(debug|product|release)-(x64|x64c)": {
       "options": {
         "hot-reload": true
       }
     },
-    "vm-reload-rollback-(linux|mac|win)-(debug|product|release)-(ia32|x64|x64c)": {
+    "vm-reload-rollback-(linux|mac|win)-(debug|product|release)-(x64|x64c)": {
       "options": {
         "hot-reload-rollback": true
       }
     },
-    "vm-resident-(linux|mac|win)-(debug|release)-(ia32|x64|arm64|arm64e)": {
+    "vm-resident-(linux|mac|win)-(debug|release)-(x64|arm64|arm64e)": {
       "options": {
         "builder-tag": "resident_compiler",
         "vm-options": [
@@ -1261,8 +1262,6 @@
     },
     {
       "builders": [
-        "vm-linux-debug-ia32",
-        "vm-linux-release-ia32",
         "vm-linux-debug-simriscv32",
         "vm-linux-debug-simriscv64",
         "vm-linux-release-simriscv32",

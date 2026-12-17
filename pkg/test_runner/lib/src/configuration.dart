@@ -324,12 +324,10 @@ class TestConfiguration {
           .uri;
       const targetFolderName = {
         Abi.windowsX64: 'x64',
-        Abi.windowsIA32: 'ia32',
         Abi.windowsArm64: 'arm64',
       };
       const envScriptArgument = {
         Abi.windowsX64: '/x64',
-        Abi.windowsIA32: '/x86',
         Abi.windowsArm64: '/arm64',
       };
       final binDir = msvcPath.resolve(
@@ -474,14 +472,8 @@ class TestConfiguration {
       isValid = false;
     }
 
-    if (architecture == Architecture.ia32 && compiler == Compiler.dartkp) {
-      print("Warning: IA32 does not support AOT mode.");
-      isValid = false;
-    }
-
     if (system == System.android &&
-        !(architecture == Architecture.ia32 ||
-            architecture == Architecture.x64 ||
+        !(architecture == Architecture.x64 ||
             architecture == Architecture.x64c ||
             architecture == Architecture.arm ||
             architecture == Architecture.arm_x64 ||
@@ -490,7 +482,7 @@ class TestConfiguration {
             architecture == Architecture.riscv64)) {
       print(
         "Warning: Android only supports the following architectures: "
-        "ia32/x64/x64c/arm/arm64/arm64c/arm_x64/riscv64.",
+        "x64/x64c/arm/arm64/arm64c/arm_x64/riscv64.",
       );
       isValid = false;
     }

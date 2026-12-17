@@ -426,9 +426,7 @@ void InvokeEmitter(
 
 }  // namespace dart
 
-#if defined(TARGET_ARCH_IA32)
-
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 
 #elif defined(TARGET_ARCH_ARM)
 #include "vm/compiler/backend/locations_helpers_arm.h"

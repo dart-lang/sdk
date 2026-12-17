@@ -451,8 +451,8 @@ ObjectPtr Invoke(const Library& lib, const char* name, const Args&... args) {
   Dart_Handle result;
   {
     TransitionVMToNative transition(thread);
-    result =
-        Dart_Invoke(api_lib, NewString(name), /*argc=*/sizeof...(Args), argv);
+    result = Dart_Invoke(api_lib, NewString(name),
+                         /*number_of_arguments=*/sizeof...(Args), argv);
     EXPECT_VALID(result);
   }
   return Api::UnwrapHandle(result);

@@ -22,13 +22,13 @@ final _combinations = {
     {
       'runtimes': ['vm'],
       'modes': ['debug', 'release'],
-      'archs': ['ia32', 'x64', 'simarm'],
+      'archs': ['x64', 'simarm'],
       'compiler': 'none',
     },
     {
       'runtimes': ['d8', 'jsshell', 'chrome', 'ff'],
       'modes': ['release'],
-      'archs': ['ia32'],
+      'archs': ['x64'],
       'compiler': 'dart2js',
     },
   ],
@@ -36,13 +36,13 @@ final _combinations = {
     {
       'runtimes': ['vm'],
       'modes': ['debug', 'release'],
-      'archs': ['ia32', 'x64'],
+      'archs': ['x64'],
       'compiler': 'none',
     },
     {
       'runtimes': ['chrome', 'ff'],
       'modes': ['release'],
-      'archs': ['ia32'],
+      'archs': ['x64'],
       'compiler': 'dart2js',
     },
   ],
@@ -50,13 +50,13 @@ final _combinations = {
     {
       'runtimes': ['vm'],
       'modes': ['debug', 'release'],
-      'archs': ['ia32', 'x64'],
+      'archs': ['x64'],
       'compiler': 'none',
     },
     {
       'runtimes': ['safari'],
       'modes': ['release'],
-      'archs': ['ia32'],
+      'archs': ['x64'],
       'compiler': 'dart2js',
     },
   ],
@@ -114,7 +114,7 @@ void main(List<String> args) {
   var modes = <String>{};
 
   if (args.contains('--simple')) {
-    arches = {'ia32'};
+    arches = {'x64'};
     modes = {'release'};
   } else {
     for (var combination in combinations) {

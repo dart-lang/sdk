@@ -163,7 +163,7 @@ const char* CpuId::field(CpuInfoIndices idx) {
   }
 }
 
-#endif  // defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#endif  // defined(HOST_ARCH_IA32) || defined(HOST_ARCH_X64)
 }  // namespace dart
 
 #endif  // !defined(DART_HOST_OS_MACOS)

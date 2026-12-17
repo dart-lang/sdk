@@ -1095,8 +1095,8 @@ intptr_t ImageWriter::AlignWithBreakInstructions(intptr_t alignment,
     ASSERT_EQUAL(remaining, 4);
     bytes_written += WriteBytes(&kBreakInstructionFiller, remaining);
   }
-#elif defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32) ||                 \
-    defined(TARGET_ARCH_RISCV32) || defined(TARGET_ARCH_RISCV64)
+#elif defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_RISCV32) ||              \
+    defined(TARGET_ARCH_RISCV64)
   // The break instruction is a single byte, repeated to fill a word.
   bytes_written += WriteBytes(&kBreakInstructionFiller, remaining);
 #else
@@ -1958,9 +1958,7 @@ void AssemblyImageWriter::FrameUnwindPrologue() {
   // See also https://github.com/llvm/llvm-project/issues/62574 and
   // https://github.com/flutter/flutter/issues/126004.
 
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   assembly_stream_->WriteString(".cfi_def_cfa rbp, 16\n");
   assembly_stream_->WriteString(".cfi_offset rip, -8\n");
   assembly_stream_->WriteString(".cfi_offset rbp, -16\n");

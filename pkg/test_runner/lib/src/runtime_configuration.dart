@@ -331,7 +331,6 @@ class JsshellRuntimeConfiguration extends CommandLineJavaScriptRuntime {
 }
 
 enum QemuConfig {
-  ia32._('qemu-i386', 'max', '/usr/lib/i386-linux-gnu/'),
   x64._('qemu-x86_64', 'max', '/usr/lib/x86_64-linux-gnu/'),
   arm._('qemu-arm', 'max', '/usr/arm-linux-gnueabihf/'),
   arm64._('qemu-aarch64', 'max', '/usr/aarch64-linux-gnu/'),
@@ -343,7 +342,6 @@ enum QemuConfig {
   );
 
   static const all = <Architecture, QemuConfig>{
-    Architecture.ia32: QemuConfig.ia32,
     Architecture.x64: QemuConfig.x64,
     Architecture.x64c: QemuConfig.x64,
     Architecture.arm: QemuConfig.arm,
@@ -398,12 +396,6 @@ class DartVmRuntimeConfiguration extends RuntimeConfiguration {
       multiplier *= 4; // Full system QEMU.
     }
 
-    // Configurations where `kernel-service` doesn't run from AppJIT snapshot
-    // will make tests run very slow due to the `kernel-service` code slowly
-    // warming up the JIT. This is especially noticable in `debug` mode.
-    if (arch == Architecture.ia32) {
-      multiplier *= 2;
-    }
     if ((arch == Architecture.x64 && system == System.mac) ||
         (arch == Architecture.arm64 && system == System.win)) {
       multiplier *= 2; // Slower machines.

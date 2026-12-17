@@ -7672,6 +7672,62 @@ ISOLATE_UNIT_TEST_CASE(FunctionType_IsSubtypeOfNonNullableObject) {
   EXPECT_NOT_SUBTYPE(type_nullable_function_int_nullary, type_object);
 }
 
+// Regression test for https://github.com/dart-lang/sdk/issues/65153.
+ISOLATE_UNIT_TEST_CASE(FutureOrType_IsSubtypeOfNonNullableObject) {
+  ObjectStore* const object_store = IsolateGroup::Current()->object_store();
+  const auto& future_or_class = Class::Handle(object_store->future_or_class());
+  const auto& type_object =
+      Type::Handle(object_store->non_nullable_object_type());
+  const auto& type_nullable_object =
+      Type::Handle(object_store->nullable_object_type());
+  const auto& type_int = Type::Handle(object_store->non_nullable_int_type());
+  const auto& type_nullable_int =
+      Type::Handle(object_store->nullable_int_type());
+
+  auto make_future_or = [&](const AbstractType& type_arg,
+                            Nullability nullability) -> TypePtr {
+    auto& tav = TypeArguments::Handle(TypeArguments::New(1));
+    tav.SetTypeAt(0, type_arg);
+    tav = tav.Canonicalize(thread);
+    auto& type = Type::Handle(Type::New(future_or_class, tav, nullability));
+    FinalizeAndCanonicalize(&type);
+    return type.ptr();
+  };
+
+  // FutureOr<int>
+  const auto& type_future_or_int =
+      Type::Handle(make_future_or(type_int, Nullability::kNonNullable));
+  // FutureOr<int>?
+  const auto& type_nullable_future_or_int =
+      Type::Handle(make_future_or(type_int, Nullability::kNullable));
+  // FutureOr<int?>
+  const auto& type_future_or_nullable_int = Type::Handle(
+      make_future_or(type_nullable_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int>>
+  const auto& type_future_or_future_or_int = Type::Handle(
+      make_future_or(type_future_or_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int?>>
+  const auto& type_future_or_future_or_nullable_int = Type::Handle(
+      make_future_or(type_future_or_nullable_int, Nullability::kNonNullable));
+  // FutureOr<FutureOr<int>?>
+  const auto& type_future_or_nullable_future_or_int = Type::Handle(
+      make_future_or(type_nullable_future_or_int, Nullability::kNonNullable));
+
+  EXPECT_SUBTYPE(type_future_or_int, type_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_nullable_future_or_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_nullable_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_future_or_nullable_int, type_object);
+  EXPECT_NOT_SUBTYPE(type_future_or_nullable_future_or_int, type_object);
+
+  EXPECT_SUBTYPE(type_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_nullable_future_or_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_nullable_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_future_or_nullable_int, type_nullable_object);
+  EXPECT_SUBTYPE(type_future_or_nullable_future_or_int, type_nullable_object);
+}
+
 #undef EXPECT_NOT_SUBTYPE
 #undef EXPECT_SUBTYPE
 
@@ -8181,11 +8237,7 @@ static CodePtr CreateInvokeInstantiateTypeArgumentsStub(Thread* thread) {
   invoke_instantiate_tav.set_owner(function);
   invoke_instantiate_tav.set_exception_handlers(
       ExceptionHandlers::Handle(zone, ExceptionHandlers::New(0)));
-#if defined(TARGET_ARCH_IA32)
-  EXPECT_EQ(0, pool.Length());
-#else
   EXPECT_EQ(1, pool.Length());  // The InstantiateTypeArguments stub.
-#endif
   return invoke_instantiate_tav.ptr();
 }
 
@@ -8261,7 +8313,7 @@ static void TypeArgumentsHashCacheTest(Thread* thread, intptr_t num_classes) {
     // The first call to InstantiateAndCanonicalizeFrom shouldn't have a cache
     // hit since the instantiator type arguments should be unique for each
     // iteration, and after that we do a check that the InstantiateTypeArguments
-    // stub finds the entry (unless the cache is hash-based on IA32).
+    // stub finds the entry.
     TESTING_runtime_fail_on_existing_cache_entry = true;
 #endif
 
@@ -8296,24 +8348,16 @@ static void TypeArgumentsHashCacheTest(Thread* thread, intptr_t num_classes) {
       storage_changed = cache.NumEntries() != old_capacity;
     }
 
-#if defined(TARGET_ARCH_IA32)
-    const bool stub_checks_hash_caches = false;
-#else
-    const bool stub_checks_hash_caches = true;
-#endif
-    // Now check that we get the expected result from calling the stub if it
-    // checks the cache (e.g., in all cases but hash-based caches on IA32).
-    if (updated_cache_is_linear || stub_checks_hash_caches) {
-      invoke_instantiate_tav_arguments.SetAt(0, decl_type_d_type_args);
-      invoke_instantiate_tav_arguments.SetAt(1, instantiator_type_args);
-      invoke_instantiate_tav_arguments.SetAt(2, function_type_args);
-      result_type_args ^= DartEntry::InvokeCode(
-          invoke_instantiate_tav, invoke_instantiate_tav_args_descriptor,
-          invoke_instantiate_tav_arguments, thread);
-      EXPECT_EQ(1, result_type_args.Length());
-      result_type = result_type_args.TypeAt(0);
-      EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(decl_type_c, result_type);
-    }
+    // Now check that we get the expected result from calling the stub.
+    invoke_instantiate_tav_arguments.SetAt(0, decl_type_d_type_args);
+    invoke_instantiate_tav_arguments.SetAt(1, instantiator_type_args);
+    invoke_instantiate_tav_arguments.SetAt(2, function_type_args);
+    result_type_args ^= DartEntry::InvokeCode(
+        invoke_instantiate_tav, invoke_instantiate_tav_args_descriptor,
+        invoke_instantiate_tav_arguments, thread);
+    EXPECT_EQ(1, result_type_args.Length());
+    result_type = result_type_args.TypeAt(0);
+    EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(decl_type_c, result_type);
 
 #if !defined(PRODUCT)
     // Setting to false prior to re-calling InstantiateAndCanonicalizeFrom with

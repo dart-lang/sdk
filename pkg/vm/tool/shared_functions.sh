@@ -36,9 +36,6 @@ function parse_target_arch() {
   *ARM)
   echo "ARM"
   ;;
-  *IA32)
-  echo "IA32"
-  ;;
   *RISCV32)
   echo "RISCV32"
   ;;

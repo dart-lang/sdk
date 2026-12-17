@@ -727,8 +727,6 @@ class RegisterSet : public ValueObject {
   }
 
   void AddAllArgumentRegisters() {
-    // All (native) arguments are passed on the stack in IA32.
-#if !defined(TARGET_ARCH_IA32)
     for (intptr_t i = 0; i < kNumberOfCpuRegisters; ++i) {
       const Register reg = static_cast<Register>(i);
       if (IsArgumentRegister(reg)) {
@@ -741,7 +739,6 @@ class RegisterSet : public ValueObject {
         Add(Location::FpuRegisterLocation(reg));
       }
     }
-#endif
   }
 
   void AddTaggedRegisters(uintptr_t cpu_register_mask,

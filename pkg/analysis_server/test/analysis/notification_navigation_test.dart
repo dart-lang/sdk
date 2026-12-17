@@ -819,6 +819,24 @@ class A {
     addTestFile('''
 class B {
   final Object f;
+  B(int Function<T>(T a) this.f) : assert(f is Object);
+}
+''');
+    await prepareNavigation();
+    assertHasRegionTarget('f)', 'f;');
+    assertHasRegion('int ');
+    assertHasRegionTarget('T>', 'T>');
+    assertHasRegionTarget('T a', 'T>');
+    assertHasRegionTarget('a)', 'a)');
+    assertHasRegionTarget('f is', 'f)');
+  }
+
+  Future<void>
+  test_class_fieldFormalParameter_requiredPositional_functionTyped_legacy() async {
+    addTestFile('''
+// @dart = 3.14
+class B {
+  final Object f;
   B(int this.f<T>(T a)) : assert(f is Object);
 }
 ''');
@@ -2025,6 +2043,26 @@ class A {
   A(Object a); // 0
 }
 class B extends A {
+  B(int Function<T>(T b) super.a) : assert(a is Object);
+}
+''');
+    await prepareNavigation();
+    assertHasRegionTarget('a) :', 'a); // 0');
+    assertHasRegion('int ');
+    assertHasRegionTarget('T>', 'T>');
+    assertHasRegionTarget('T b', 'T>');
+    assertHasRegionTarget('b)', 'b)');
+    assertHasRegionTarget('a is', 'a) :');
+  }
+
+  Future<void>
+  test_superFormalParameter_requiredPositional_functionTyped_legacy() async {
+    addTestFile('''
+// @dart = 3.14
+class A {
+  A(Object a); // 0
+}
+class B extends A {
   B(int super.a<T>(T b)) : assert(a is Object);
 }
 ''');
@@ -2095,6 +2133,7 @@ mixin M {}
 
   Future<void> test_targetElement_atDeclaration_typeAlias_functionType() async {
     addTestFile('''
+// @dart = 3.14
 typedef void F();
 ''');
     await prepareNavigation();

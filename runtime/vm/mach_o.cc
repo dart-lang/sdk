@@ -2107,8 +2107,6 @@ class MachOHeader : public MachOContents {
     return mach_o::CPU_TYPE_X86_64;
 #elif defined(TARGET_ARCH_ARM64)
     return mach_o::CPU_TYPE_ARM64;
-#elif defined(TARGET_ARCH_IA32)
-    return mach_o::CPU_TYPE_I386;
 #elif defined(TARGET_ARCH_ARM)
     return mach_o::CPU_TYPE_ARM;
 #else
@@ -2126,8 +2124,6 @@ class MachOHeader : public MachOContents {
     return mach_o::CPU_SUBTYPE_ARM64E_V0;
 #elif defined(TARGET_ARCH_ARM64)
     return mach_o::CPU_SUBTYPE_ARM64_ALL;
-#elif defined(TARGET_ARCH_IA32)
-    return mach_o::CPU_SUBTYPE_I386_ALL;
 #elif defined(TARGET_ARCH_ARM)
     return mach_o::CPU_SUBTYPE_ARM_ALL;
 #else
@@ -2912,7 +2908,6 @@ void MachOHeader::GenerateCompactUnwindingInformation(
 #endif
 
 void MachOHeader::GenerateUnwindingInformation() {
-#if !defined(TARGET_ARCH_IA32)
   // Unwinding information is added to the text segment in Mach-O files
   // (except for relocatable object files, where the __LD segment name is used).
   // Thus, we need the size of the unwinding information even for debugging
@@ -3020,7 +3015,6 @@ void MachOHeader::GenerateUnwindingInformation() {
     }
   }
 #endif  // defined(DART_TARGET_OS_WINDOWS) && defined(TARGET_ARCH_IS_64_BIT)
-#endif  // !defined(TARGET_ARCH_IA32)
 }
 
 void MachOHeader::GenerateMiscellaneousCommands() {

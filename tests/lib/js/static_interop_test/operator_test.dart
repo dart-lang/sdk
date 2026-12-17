@@ -58,7 +58,7 @@ int toInt(JSAny any) => (any as JSNumber).toDartInt;
 void dartJsInteropOperatorsTest() {
   // Arithmetic.
   final i10 = 10.toJS;
-  Expect.equals(11, toInt(i10.add(1.toJS)));
+  Expect.equals(11, toInt(i10.plus(1.toJS)));
   Expect.equals(9, toInt(i10.subtract(1.toJS)));
   Expect.equals(20, toInt(i10.multiply(2.toJS)));
   Expect.equals(1, toInt(i10.divide(10.toJS)));
@@ -94,7 +94,7 @@ void dartJsInteropOperatorsTest() {
   Expect.isTrue(i10.greaterThanOrEqualTo(i10).toDart);
 
   // Nulls.
-  Expect.equals(0, toInt(null.add(null)));
+  Expect.equals(0, toInt(null.plus(null)));
   Expect.equals(0, toInt(null.subtract(null)));
   Expect.equals(0, toInt(null.multiply(null)));
   Expect.isTrue(isNaN(null.divide(null)));
@@ -122,7 +122,7 @@ void dartJsInteropOperatorsTest() {
 
   // Different types.
   final b10 = 10.toBigInt;
-  Expect.equals(11.toBigInt, b10.add(1.toBigInt));
+  Expect.equals(11.toBigInt, b10.plus(1.toBigInt));
   Expect.equals(9.toBigInt, b10.subtract(1.toBigInt));
   Expect.equals(20.toBigInt, b10.multiply(2.toBigInt));
   Expect.equals(1.toBigInt, b10.divide(10.toBigInt));

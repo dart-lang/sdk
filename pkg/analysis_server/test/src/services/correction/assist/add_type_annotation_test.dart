@@ -1037,7 +1037,7 @@ class A([var int f = 0]) {}
 library my_lib;
 class A {}
 class _B extends A {}
-foo(f(_B p)) {}
+foo(void Function(_B p) f) {}
 ''');
     await resolveTestCode('''
 import 'my_lib.dart';

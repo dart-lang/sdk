@@ -74,18 +74,14 @@ final packageConfigUri = sdkUriAbsolute.resolve(
   '.dart_tool/package_config.json',
 );
 
-/// The path of the macOS SDK.
-Future<String> macOSSdkPath() async {
-  final result = await Process.run('xcrun', [
-    '--sdk',
-    'macosx',
-    '--show-sdk-path',
-  ]);
-  if (result.exitCode != 0) {
-    throw 'Cannot find the macOS SDK: ${result.stderr}';
-  }
-  return (result.stdout as String).trim();
-}
+/// Minimal TAPI stub for libSystem so buildtools clang can emit the
+/// LC_LOAD_DYLIB command required by newer macOS dyld without an Xcode SDK.
+const _libSystemTbd = '''--- !tapi-tbd
+tbd-version:     4
+targets:         [ x86_64-macos, arm64-macos, arm64e-macos ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+...
+''';
 
 extension on Uri {
   Uri get parent {
@@ -283,21 +279,23 @@ Future<void> runGenSnapshot({
       // Executables and arguments taken from
       // pkg/test_runner/lib/src/compiler_configuration.dart
       // `computeAssembleCommand`. Unlike the system clang used there, the
-      // clang in buildtools needs the macOS SDK to find libSystem.
+      // clang in buildtools needs a libSystem stub when linking without an SDK.
       if (Platform.isMacOS) {
+        final tbdUri = tempUri.resolve('libSystem.tbd');
+        await File.fromUri(tbdUri).writeAsString(_libSystemTbd);
         await runProcess(
           executable: Abi.current() == Abi.macosX64
               ? 'buildtools/mac-x64/clang/bin/clang'
               : 'buildtools/mac-arm64/clang/bin/clang',
           arguments: [
-            '-isysroot',
-            await macOSSdkPath(),
             '-Wl,-undefined,error',
             '-Wl,-no_compact_unwind',
+            '-nostdlib',
             '-dynamiclib',
             '-o',
             outputUri.toFilePath(),
             assemblyUri.toFilePath(),
+            tbdUri.toFilePath(),
           ],
         );
       } else if (Platform.isLinux) {

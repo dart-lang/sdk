@@ -178,7 +178,6 @@ class C1 {}
 class D1 = C1 with M1;
 enum E1 {}
 extension type ET1(int i) {}
-typedef void F1();
 typedef G1 = void Function();
 mixin M1 {}
 typedef T1 = C1;
@@ -192,7 +191,6 @@ class C2 {}
 class D2 = C2 with M2;
 enum E2 {}
 extension type ET2(int i) {}
-typedef void F2();
 typedef G2 = void Function();
 mixin M2 {}
 typedef T2 = C2;
@@ -207,7 +205,6 @@ int v2 = 0;
         element<ClassElement>(name: 'D1'),
         element<EnumElement>(name: 'E1'),
         element<ExtensionTypeElement>(name: 'ET1'),
-        element<TypeAliasElement>(name: 'F1'),
         element<TypeAliasElement>(name: 'G1'),
         element<MixinElement>(name: 'M1'),
         element<TypeAliasElement>(name: 'T1'),
@@ -222,7 +219,6 @@ int v2 = 0;
         element<ClassElement>(name: 'D2'),
         element<EnumElement>(name: 'E2'),
         element<ExtensionTypeElement>(name: 'ET2'),
-        element<TypeAliasElement>(name: 'F2'),
         element<TypeAliasElement>(name: 'G2'),
         element<MixinElement>(name: 'M2'),
         element<TypeAliasElement>(name: 'T2'),
@@ -232,6 +228,20 @@ int v2 = 0;
         element<SetterElement>(name: 's2'),
         element<TopLevelVariableElement>(name: 'v2'),
       ],
+    );
+  }
+
+  Future<void> test_all_legacy() async {
+    await analyze(
+      '''
+// @dart = 3.14
+[!
+typedef void F1();
+!]
+typedef void F2();
+''',
+      expectedMovingDeclarations: [element<TypeAliasElement>(name: 'F1')],
+      expectedStayingDeclarations: [element<TypeAliasElement>(name: 'F2')],
     );
   }
 }
@@ -499,6 +509,7 @@ var x = X(2).g;
   Future<void> test_functionTypeAlias_movingDeclaration() async {
     await analyze(
       '''
+// @dart = 3.14
 F? f;
 [!
 typedef void F();
@@ -513,6 +524,7 @@ typedef void F();
   Future<void> test_functionTypeAlias_movingReference() async {
     await analyze(
       '''
+// @dart = 3.14
 typedef void F();
 [!
 F? f;

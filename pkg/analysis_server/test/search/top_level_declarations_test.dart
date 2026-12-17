@@ -109,8 +109,8 @@ extension type MyExtensionType(int it) {}
     addTestFile('''
 class A {} // A
 class B = Object with A;
-typedef C();
-typedef D();
+typedef C = void Function();
+typedef D = void Function();
 E() {}
 var F = null;
 class ABC {}
@@ -123,5 +123,16 @@ class ABC {}
     assertHasDeclaration(ElementKind.FUNCTION, 'E');
     assertHasDeclaration(ElementKind.TOP_LEVEL_VARIABLE, 'F');
     assertNoDeclaration(ElementKind.CLASS, 'ABC');
+  }
+
+  Future<void> test_startEndPattern_legacy() async {
+    addTestFile('''
+// @dart = 3.14
+typedef C();
+typedef ABC();
+''');
+    await findTopLevelDeclarations('^[A-F]\$');
+    assertHasDeclaration(ElementKind.TYPE_ALIAS, 'C');
+    assertNoDeclaration(ElementKind.TYPE_ALIAS, 'ABC');
   }
 }

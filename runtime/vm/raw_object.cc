@@ -662,24 +662,10 @@ intptr_t UntaggedCode::VisitCodePointers(CodePtr raw_obj,
 
   UntaggedCode* obj = raw_obj->untag();
   intptr_t length = Code::PtrOffBits::decode(obj->state_bits_);
-#if defined(TARGET_ARCH_IA32)
-  // On IA32 only we embed pointers to objects directly in the generated
-  // instructions. The variable portion of a Code object describes where to
-  // find those pointers for tracing.
-  if (Code::AliveBit::decode(obj->state_bits_)) {
-    uword entry_point = Code::PayloadStartOf(raw_obj);
-    for (intptr_t i = 0; i < length; i++) {
-      int32_t offset = obj->data()[i];
-      visitor->VisitPointer(reinterpret_cast<ObjectPtr*>(entry_point + offset));
-    }
-  }
-  return Code::InstanceSize(length);
-#else
-  // On all other architectures, objects are referenced indirectly through
-  // either an ObjectPool or Thread.
+  // Objects are referenced indirectly through either an ObjectPool or Thread.
   ASSERT(length == 0);
+  USE(length);
   return Code::InstanceSize(0);
-#endif
 }
 
 bool UntaggedBytecode::ContainsPC(ObjectPtr raw_obj, uword pc) {

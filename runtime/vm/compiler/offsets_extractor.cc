@@ -27,8 +27,6 @@
 #define ARCH_DEF_CPU "arm"
 #elif defined(TARGET_ARCH_X64)
 #define ARCH_DEF_CPU "x64"
-#elif defined(TARGET_ARCH_IA32)
-#define ARCH_DEF_CPU "ia32"
 #elif defined(TARGET_ARCH_ARM64)
 #define ARCH_DEF_CPU "arm64"
 #elif defined(TARGET_ARCH_RISCV32)
@@ -166,9 +164,7 @@ int main(int argc, char* argv[]) {
   std::cout << "\"compressed\": " COMPRESSED_DEF ",\n";
   std::cout << "\"aot\": " AOT_DEF ",\n";
   std::cout << "\"offsets\": [\n";
-#if !defined(TARGET_ARCH_IA32) || !defined(DART_PRECOMPILED_RUNTIME)
   dart::OffsetsExtractor::DumpOffsets();
-#endif
   std::cout << "{\"kind\": \"\"}\n";  // Terminate the list after comma.
   std::cout << "]\n";
   std::cout << "}\n";

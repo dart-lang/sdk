@@ -207,10 +207,6 @@ const Field& LookupConvertUtf8DecoderScanFlagsField();
 // Returns the offset in bytes of [field].
 word LookupFieldOffsetInBytes(const Field& field);
 
-#if defined(TARGET_ARCH_IA32)
-uword SymbolsPredefinedAddress();
-#endif
-
 const Code& StubCodeAllocateArray();
 const Code& StubCodeSubtype1TestCache();
 const Code& StubCodeSubtype2TestCache();
@@ -357,17 +353,6 @@ double DoubleValue(const dart::Object& a);
 // return true and set offset (if provided) to the offset from the
 // thread pointer to a field that contains the object.
 bool CanLoadFromThread(const dart::Object& object, intptr_t* offset = nullptr);
-
-// On IA32 we can embed raw pointers into generated code.
-#if defined(TARGET_ARCH_IA32)
-// Returns true if the pointer to the given object can be directly embedded
-// into the generated code (because the object is immortal and immovable).
-bool CanEmbedAsRawPointerInGeneratedCode(const dart::Object& obj);
-
-// Returns raw pointer value for the given object. Should only be invoked
-// if CanEmbedAsRawPointerInGeneratedCode returns true.
-word ToRawPointer(const dart::Object& a);
-#endif  // defined(TARGET_ARCH_IA32)
 
 bool WillAllocateNewOrRememberedObject(intptr_t instance_size);
 
@@ -1488,10 +1473,6 @@ class Instructions : public AllStatic {
 
 class Code : public AllStatic {
  public:
-#if defined(TARGET_ARCH_IA32)
-  static uword EntryPointOf(const dart::Code& code);
-#endif  // defined(TARGET_ARCH_IA32)
-
   static word object_pool_offset();
   static word entry_point_offset(CodeEntryKind kind = CodeEntryKind::kNormal);
   static word active_instructions_offset();
@@ -1718,7 +1699,6 @@ class CallbackMetadata : public AllStatic {
  public:
   static const word kCall;
   static const word kTailCall;
-  static const word kCallRet4;
 
   static word InstanceSize();
   static word entry_point_offset();

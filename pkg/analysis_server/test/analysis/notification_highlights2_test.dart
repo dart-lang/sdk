@@ -231,7 +231,7 @@ var a = [!A.named(1, b: 2);!]
   Future<void> test_class_method_functionTypedFormalParameter() async {
     var testCode = TestCode.parseNormalized(r'''
 class A {
-  void foo(int bar(String a)) {}
+  void foo(int Function(String a) bar) {}
 }
 ''');
     addTestFile(testCode.code);
@@ -242,9 +242,32 @@ class A {
 2:3 |void| KEYWORD
 2:8 |foo| INSTANCE_METHOD_DECLARATION
 2:12 |int| CLASS
-2:16 |bar| PARAMETER_DECLARATION
-2:20 |String| CLASS
-2:27 |a| PARAMETER_DECLARATION
+2:16 |Function| KEYWORD
+2:25 |String| CLASS
+2:32 |a| PARAMETER_DECLARATION
+2:35 |bar| PARAMETER_DECLARATION
+''');
+  }
+
+  Future<void> test_class_method_functionTypedFormalParameter_legacy() async {
+    var testCode = TestCode.parseNormalized(r'''
+// @dart = 3.14
+class A {
+  void foo(int bar(String a)) {}
+}
+''');
+    addTestFile(testCode.code);
+    await prepareHighlights();
+    assertHighlightText(testCode, -1, r'''
+1:1 |// @dart = 3.14| COMMENT_END_OF_LINE
+2:1 |class| KEYWORD
+2:7 |A| CLASS
+3:3 |void| KEYWORD
+3:8 |foo| INSTANCE_METHOD_DECLARATION
+3:12 |int| CLASS
+3:16 |bar| PARAMETER_DECLARATION
+3:20 |String| CLASS
+3:27 |a| PARAMETER_DECLARATION
 ''');
   }
 
@@ -950,15 +973,23 @@ void f() {
 
   Future<void> test_FUNCTION_TYPE_ALIAS() async {
     addTestFile('''
-typedef A();
 typedef B = void Function();
-void f(A a, B b) {}
+void f(B b) {}
+''');
+    await prepareHighlights();
+    assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'B = ');
+    assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'B b');
+  }
+
+  Future<void> test_FUNCTION_TYPE_ALIAS_legacy() async {
+    addTestFile('''
+// @dart = 3.14
+typedef A();
+void f(A a) {}
 ''');
     await prepareHighlights();
     assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'A();');
     assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'A a');
-    assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'B = ');
-    assertHasRegion(HighlightRegionType.FUNCTION_TYPE_ALIAS, 'B b');
   }
 
   Future<void> test_GETTER() async {
@@ -1949,17 +1980,24 @@ void f() {
 
   Future<void> test_KEYWORD_typedef() async {
     addTestFile('''
-typedef A();
 typedef B = void Function();
 typedef C = List<int>;
 void f() {
   var typedef = 42;
 }''');
     await prepareHighlights();
-    assertHasRegion(HighlightRegionType.KEYWORD, 'typedef A();');
     assertHasRegion(HighlightRegionType.KEYWORD, 'typedef B =');
     assertHasRegion(HighlightRegionType.KEYWORD, 'typedef C =');
     assertNoRegion(HighlightRegionType.KEYWORD, 'typedef = 42');
+  }
+
+  Future<void> test_KEYWORD_typedef_legacy() async {
+    addTestFile('''
+// @dart = 3.14
+typedef A();
+''');
+    await prepareHighlights();
+    assertHasRegion(HighlightRegionType.KEYWORD, 'typedef A();');
   }
 
   Future<void> test_KEYWORD_void() async {
@@ -2316,7 +2354,7 @@ class A {
   A(Object aaa);
 }
 class B extends A {
-  B(@V1 int super.aaa<T>(double a));
+  B(@V1 int Function<T>(double a) super.aaa);
 }
 ''');
     await prepareHighlights();
@@ -2324,7 +2362,7 @@ class B extends A {
     assertHasRegion(HighlightRegionType.CLASS, 'int');
     assertHasRegion(HighlightRegionType.CLASS, 'double');
     assertHasRegion(HighlightRegionType.TYPE_PARAMETER, 'T>');
-    assertHasRegion(HighlightRegionType.PARAMETER_DECLARATION, 'a));');
+    assertHasRegion(HighlightRegionType.PARAMETER_DECLARATION, 'a) super');
   }
 
   Future<void> test_PARAMETER_super_requiredNamed() async {
@@ -2580,54 +2618,77 @@ class A<T> {
 
   Future<void> test_typedef_classic() async {
     var testCode = TestCode.parseNormalized(r'''
+// @dart = 3.14
 typedef int MyFunction<T extends num>(T a, String b);
 ''');
     addTestFile(testCode.code);
     await prepareHighlights();
     assertHighlightText(testCode, -1, r'''
-1:1 |typedef| KEYWORD
-1:9 |int| CLASS
-1:13 |MyFunction| FUNCTION_TYPE_ALIAS
-1:24 |T| TYPE_PARAMETER
-1:26 |extends| KEYWORD
-1:34 |num| CLASS
-1:39 |T| TYPE_PARAMETER
-1:41 |a| PARAMETER_DECLARATION
-1:44 |String| CLASS
-1:51 |b| PARAMETER_DECLARATION
+1:1 |// @dart = 3.14| COMMENT_END_OF_LINE
+2:1 |typedef| KEYWORD
+2:9 |int| CLASS
+2:13 |MyFunction| FUNCTION_TYPE_ALIAS
+2:24 |T| TYPE_PARAMETER
+2:26 |extends| KEYWORD
+2:34 |num| CLASS
+2:39 |T| TYPE_PARAMETER
+2:41 |a| PARAMETER_DECLARATION
+2:44 |String| CLASS
+2:51 |b| PARAMETER_DECLARATION
 ''');
   }
 
   Future<void> test_typedef_classic_functionTypedFormalParameter() async {
     var testCode = TestCode.parseNormalized(r'''
+// @dart = 3.14
 typedef int MyFunction(bool foo());
 ''');
     addTestFile(testCode.code);
     await prepareHighlights();
     assertHighlightText(testCode, -1, r'''
-1:1 |typedef| KEYWORD
-1:9 |int| CLASS
-1:13 |MyFunction| FUNCTION_TYPE_ALIAS
-1:24 |bool| CLASS
-1:29 |foo| PARAMETER_DECLARATION
+1:1 |// @dart = 3.14| COMMENT_END_OF_LINE
+2:1 |typedef| KEYWORD
+2:9 |int| CLASS
+2:13 |MyFunction| FUNCTION_TYPE_ALIAS
+2:24 |bool| CLASS
+2:29 |foo| PARAMETER_DECLARATION
 ''');
   }
 
   Future<void> test_typedef_classic_reference() async {
     var testCode = TestCode.parseNormalized(r'''
+// @dart = 3.14
 typedef void MyFunction();
 void f(MyFunction a) {}
 ''');
     addTestFile(testCode.code);
     await prepareHighlights();
     assertHighlightText(testCode, -1, r'''
+1:1 |// @dart = 3.14| COMMENT_END_OF_LINE
+2:1 |typedef| KEYWORD
+2:9 |void| KEYWORD
+2:14 |MyFunction| FUNCTION_TYPE_ALIAS
+3:1 |void| KEYWORD
+3:6 |f| TOP_LEVEL_FUNCTION_DECLARATION
+3:8 |MyFunction| FUNCTION_TYPE_ALIAS
+3:19 |a| PARAMETER_DECLARATION
+''');
+  }
+
+  Future<void> test_typedef_functionType_functionTypeParameter() async {
+    var testCode = TestCode.parseNormalized(r'''
+typedef MyFunction = int Function(bool Function() foo);
+''');
+    addTestFile(testCode.code);
+    await prepareHighlights();
+    assertHighlightText(testCode, -1, r'''
 1:1 |typedef| KEYWORD
-1:9 |void| KEYWORD
-1:14 |MyFunction| FUNCTION_TYPE_ALIAS
-2:1 |void| KEYWORD
-2:6 |f| TOP_LEVEL_FUNCTION_DECLARATION
-2:8 |MyFunction| FUNCTION_TYPE_ALIAS
-2:19 |a| PARAMETER_DECLARATION
+1:9 |MyFunction| FUNCTION_TYPE_ALIAS
+1:22 |int| CLASS
+1:26 |Function| KEYWORD
+1:35 |bool| CLASS
+1:40 |Function| KEYWORD
+1:51 |foo| PARAMETER_DECLARATION
 ''');
   }
 

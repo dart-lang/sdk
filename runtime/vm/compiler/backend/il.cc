@@ -4612,18 +4612,14 @@ void FunctionEntryInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   // NOTE: Because of the presence of multiple entry-points, we generate several
   // times the same intrinsification & frame setup. That's why we cannot rely on
   // the constant pool being `false` when we come in here.
-#if defined(TARGET_USES_OBJECT_POOL)
   __ set_constant_pool_allowed(false);
-#endif
 
   if (compiler->TryIntrinsify() && compiler->skip_body_compilation()) {
     return;
   }
   compiler->EmitPrologue();
 
-#if defined(TARGET_USES_OBJECT_POOL)
   ASSERT(__ constant_pool_allowed());
-#endif
 
   if (!compiler->is_optimizing()) {
     if (compiler->NeedsEdgeCounter(this)) {
@@ -4721,15 +4717,11 @@ void OsrEntryInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   // NOTE: Because the graph can have multiple entrypoints, we generate several
   // times the same intrinsification & frame setup. That's why we cannot rely on
   // the constant pool being `false` when we come in here.
-#if defined(TARGET_USES_OBJECT_POOL)
   __ set_constant_pool_allowed(false);
-#endif
 
   compiler->EmitPrologue();
 
-#if defined(TARGET_USES_OBJECT_POOL)
   ASSERT(__ constant_pool_allowed());
-#endif
 
   if (HasParallelMove()) {
     if (compiler::Assembler::EmittingComments()) {
@@ -5373,8 +5365,7 @@ void LoadClassIdInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
 
 LocationSummary* TestRangeInstr::MakeLocationSummary(Zone* zone,
                                                      bool opt) const {
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64) ||                   \
-    defined(TARGET_ARCH_ARM)
+#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM)
   const bool needs_temp = (lower() != 0);
 #else
   const bool needs_temp = false;
@@ -5404,8 +5395,7 @@ Condition TestRangeInstr::EmitConditionCode(FlowGraphCompiler* compiler,
   if (lower == 0) {
     __ CompareImmediate(in, upper);
   } else {
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64) ||                   \
-    defined(TARGET_ARCH_ARM)
+#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM)
     Register temp = locs()->temp(0).reg();
 #else
     Register temp = TMP;
@@ -6238,10 +6228,6 @@ CachableIdempotentCallInstr::CachableIdempotentCallInstr(
              IsolateGroup::Current()->object_store()->ffi_resolver_function());
   ASSERT(AbstractType::Handle(function.result_type()).IsIntType());
   ASSERT(!function.IsNull());
-#if defined(TARGET_ARCH_IA32)
-  // No pool to cache in on IA32.
-  FATAL("Not supported on IA32.");
-#endif
 }
 
 Representation CachableIdempotentCallInstr::RequiredInputRepresentation(
@@ -6273,9 +6259,6 @@ LocationSummary* CachableIdempotentCallInstr::MakeLocationSummary(
 }
 
 void CachableIdempotentCallInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#else
   compiler::Label drop_args, done;
   const intptr_t cacheable_pool_index = __ object_pool_builder().AddImmediate(
       0, compiler::ObjectPoolBuilderEntry::kPatchable,
@@ -6320,7 +6303,6 @@ void CachableIdempotentCallInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   }
   __ Bind(&done);
   __ Comment("CachableIdempotentCall pool store - end");
-#endif
 }
 
 intptr_t AssertAssignableInstr::statistics_tag() const {
@@ -6686,11 +6668,7 @@ void CheckedStoreIntoSharedSlowPath::EmitNativeCode(
       Field::ZoneHandle(instruction()->field().Original());
   __ LoadObject(CheckedStoreIntoSharedStubABI::kFieldReg, original_field);
 
-#if defined(TARGET_ARCH_IA32)
-  __ MoveRegister(CheckedStoreIntoSharedStubABI::kValueReg, value());
-#else
   ASSERT(value() == CheckedStoreIntoSharedStubABI::kValueReg);
-#endif
 
   // CheckedStoreIntoSharedABI::kValueReg has value
 
@@ -6718,11 +6696,7 @@ void EnsureDeeplyImmutableSlowPath::EmitNativeCode(
   auto slow_path_env =
       compiler->SlowPathEnvironmentFor(instruction(), /*num_slow_path_args=*/0);
 
-#if defined(TARGET_ARCH_IA32)
-  __ MoveRegister(EnsureDeeplyImmutableStubABI::kValueReg, value());
-#else
   ASSERT(value() == EnsureDeeplyImmutableStubABI::kValueReg);
-#endif
 
   compiler->GenerateStubCall(instruction()->source(),
                              StubCode::EnsureDeeplyImmutable(),
@@ -7376,15 +7350,8 @@ void MemoryCopyInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   // The zero constant case should be handled via canonicalization.
   ASSERT(!constant_length || num_elements > 0);
 
-#if defined(TARGET_ARCH_IA32)
-  // We don't have enough registers to create temps for these, so we just
-  // define them to be the same as src_reg and dest_reg below.
-  const Register src_payload_reg = locs()->in(kSrcPos).reg();
-  const Register dest_payload_reg = locs()->in(kDestPos).reg();
-#else
   const Register src_payload_reg = locs()->temp(0).reg();
   const Register dest_payload_reg = locs()->temp(1).reg();
-#endif
 
   {
     const Register src_reg = locs()->in(kSrcPos).reg();
@@ -7402,10 +7369,6 @@ void MemoryCopyInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
 
   compiler::Label copy_forwards, done;
   if (!constant_length) {
-#if defined(TARGET_ARCH_IA32)
-    // Save ESI (THR), as we have to use it on the loop path.
-    __ PushRegister(ESI);
-#endif
     PrepareLengthRegForLoop(compiler, length_reg, &done);
   }
   // Omit the reversed loop for possible overlap if copying a single element.
@@ -7448,12 +7411,6 @@ void MemoryCopyInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
                  &done);
   }
   __ Bind(&done);
-#if defined(TARGET_ARCH_IA32)
-  if (!constant_length) {
-    // Restore ESI (THR).
-    __ PopRegister(ESI);
-  }
-#endif
 }
 
 // EmitUnrolledCopy on ARM is different enough that it is defined separately.
@@ -7475,12 +7432,7 @@ void MemoryCopyInstr::EmitUnrolledCopy(FlowGraphCompiler* compiler,
   const intptr_t mov_repeat = num_bytes / mov_size;
   ASSERT(num_bytes % mov_size == 0);
 
-#if defined(TARGET_ARCH_IA32)
-  // No TMP on IA32, so we have to allocate one instead.
-  const Register temp_reg = locs()->temp(0).reg();
-#else
   const Register temp_reg = TMP;
-#endif
   for (intptr_t i = 0; i < mov_repeat; i++) {
     const intptr_t offset = (reversed ? (mov_repeat - (i + 1)) : i) * mov_size;
     switch (mov_size) {
@@ -8328,11 +8280,7 @@ void FfiCallInstr::EmitReturnMoves(FlowGraphCompiler* compiler,
 LocationSummary* StoreFieldInstr::MakeLocationSummary(Zone* zone,
                                                       bool opt) const {
   const intptr_t kNumInputs = 2;
-#if defined(TARGET_ARCH_IA32)
-  const intptr_t kNumTemps = ShouldEmitStoreBarrier() ? 1 : 0;
-#else
   const intptr_t kNumTemps = 0;
-#endif
   LocationSummary* summary = new (zone)
       LocationSummary(zone, kNumInputs, kNumTemps, LocationSummary::kNoCall);
 
@@ -8368,11 +8316,7 @@ LocationSummary* StoreFieldInstr::MakeLocationSummary(Zone* zone,
     summary->set_in(kValuePos,
                     Location::RegisterLocation(kWriteBarrierValueReg));
   } else {
-#if defined(TARGET_ARCH_IA32)
-    // IA32 supports emitting `mov mem, Imm32` even for heap
-    // pointer immediates.
-    summary->set_in(kValuePos, LocationRegisterOrConstant(value()));
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
     // X64 supports emitting `mov mem, Imm32` only with non-pointer
     // immediate.
     summary->set_in(kValuePos, LocationRegisterOrSmiConstant(value()));
@@ -8380,11 +8324,6 @@ LocationSummary* StoreFieldInstr::MakeLocationSummary(Zone* zone,
     // No support for moving immediate to memory directly.
     summary->set_in(kValuePos, Location::RequiresRegister());
 #endif
-  }
-  if (kNumTemps == 1) {
-    summary->set_temp(0, Location::RequiresRegister());
-  } else {
-    ASSERT(kNumTemps == 0);
   }
   return summary;
 }
@@ -8550,7 +8489,7 @@ void CalculateElementAddressInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
     ASSERT(RepresentationUtils::IsUnboxedInteger(
         RequiredInputRepresentation(kIndexPos)));
     auto scale = ToScaleFactor(index_scale(), /*index_unboxed=*/true);
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#if defined(TARGET_ARCH_X64)
     if (scale == TIMES_16) {
       COMPILE_ASSERT(kSmiTagShift == 1);
       // A ScaleFactor of TIMES_16 is invalid for x86, so box the index as a Smi
@@ -8899,7 +8838,7 @@ SimdOpInstr* SimdOpInstr::CreateFromCall(Zone* zone,
       op->SetInputAt(0, call->ArgumentValueAt(1)->CopyWithType(zone));
       op->SetInputAt(1, new (zone) Value(receiver));
       return op;
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
     case MethodRecognizer::kFloat32x4GreaterThan:
       // cmppsgt does not exist, cmppsnlt gives wrong NaN result, need to flip
       // at the IL level to get the right SameAsFirstInput.
@@ -9240,8 +9179,8 @@ void SuspendInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
   compiler->GenerateStubCall(source(), stub, UntaggedPcDescriptors::kOther,
                              locs(), deopt_id(), env());
 
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
-  // On x86 (X64 and IA32) mismatch between calls and returns
+#if defined(TARGET_ARCH_X64)
+  // On X64 mismatch between calls and returns
   // significantly regresses performance. So suspend stub
   // does not return directly to the caller. Instead, a small
   // epilogue is generated right after the call to suspend stub,

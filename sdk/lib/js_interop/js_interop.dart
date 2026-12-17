@@ -2548,87 +2548,97 @@ extension ListOfNullableBoolToJSArray on List<bool?> {
 extension JSAnyOperatorExtension on JSAny? {
   // Arithmetic operators.
 
-  /// The result of <code>`this` + [any]</code> in JavaScript.
-  external JSAny add(JSAny? any);
+  /// The result of <code>this + [any]</code> in JavaScript.
+  ///
+  /// Deprecated equivalent of [plus]. The name `add` is a common collection
+  /// API name, and the type signature makes it easy to accidentally use the
+  /// `+` operator where the intention was to add to a collection. See
+  /// https://github.com/dart-lang/sdk/issues/64639.
+  @Deprecated('Use `JSAnyOperatorExtension.plus` instead.')
+  JSAny add(JSAny? any) => plus(any);
 
-  /// The result of <code>`this` - [any]</code> in JavaScript.
+  /// The result of <code>this + [any]</code> in JavaScript.
+  @Since('3.15')
+  external JSAny plus(JSAny? any);
+
+  /// The result of <code>this - [any]</code> in JavaScript.
   external JSAny subtract(JSAny? any);
 
-  /// The result of <code>`this` * [any]</code> in JavaScript.
+  /// The result of <code>this * [any]</code> in JavaScript.
   external JSAny multiply(JSAny? any);
 
-  /// The result of <code>`this` / [any]</code> in JavaScript.
+  /// The result of <code>this / [any]</code> in JavaScript.
   external JSAny divide(JSAny? any);
 
-  /// The result of <code>`this` % [any]</code> in JavaScript.
+  /// The result of <code>this % [any]</code> in JavaScript.
   external JSAny modulo(JSAny? any);
 
-  /// The result of <code>`this` ** [any]</code> in JavaScript.
+  /// The result of <code>this ** [any]</code> in JavaScript.
   external JSAny exponentiate(JSAny? any);
 
   // Comparison operators.
 
-  /// The result of <code>`this` > [any]</code> in JavaScript.
+  /// The result of <code>this > [any]</code> in JavaScript.
   external JSBoolean greaterThan(JSAny? any);
 
-  /// The result of <code>`this` >= [any]</code> in JavaScript.
+  /// The result of <code>this >= [any]</code> in JavaScript.
   external JSBoolean greaterThanOrEqualTo(JSAny? any);
 
-  /// The result of <code>`this` < [any]</code> in JavaScript.
+  /// The result of <code>this < [any]</code> in JavaScript.
   external JSBoolean lessThan(JSAny? any);
 
-  /// The result of <code>`this` <= [any]</code> in JavaScript.
+  /// The result of <code>this <= [any]</code> in JavaScript.
   external JSBoolean lessThanOrEqualTo(JSAny? any);
 
-  /// The result of <code>`this` == [any]</code> in JavaScript.
+  /// The result of <code>this == [any]</code> in JavaScript.
   external JSBoolean equals(JSAny? any);
 
-  /// The result of <code>`this` != [any]</code> in JavaScript.
+  /// The result of <code>this != [any]</code> in JavaScript.
   external JSBoolean notEquals(JSAny? any);
 
-  /// The result of <code>`this` === [any]</code> in JavaScript.
+  /// The result of <code>this === [any]</code> in JavaScript.
   external JSBoolean strictEquals(JSAny? any);
 
-  /// The result of <code>`this` !== [any]</code> in JavaScript.
+  /// The result of <code>this !== [any]</code> in JavaScript.
   external JSBoolean strictNotEquals(JSAny? any);
 
   // Bitwise operators.
 
-  /// The result of <code>`this` << [any]</code> in JavaScript.
+  /// The result of <code>this << [any]</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
   external JSAny leftShift(JSAny? any);
 
-  /// The result of <code>`this` >> [any]</code> in JavaScript.
+  /// The result of <code>this >> [any]</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
   external JSAny rightShift(JSAny? any);
 
-  /// The result of <code>`this` >>> [any]</code> in JavaScript.
+  /// The result of <code>this >>> [any]</code> in JavaScript.
   // TODO(srujzs): This should return `num` or `double` instead.
   external JSNumber unsignedRightShift(JSAny? any);
 
-  /// The result of <code>`this` & [any]</code> in JavaScript.
+  /// The result of <code>this & [any]</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
   external JSAny bitwiseAnd(JSAny? any);
 
-  /// The result of <code>`this` | [any]</code> in JavaScript.
+  /// The result of <code>this | [any]</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
   external JSAny bitwiseOr(JSAny? any);
 
-  /// The result of <code>`this` ^ [any]</code> in JavaScript.
+  /// The result of <code>this ^ [any]</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
   external JSAny bitwiseXor(JSAny? any);
 
-  /// The result of <code>`~this`</code> in JavaScript.
+  /// The result of <code>~this</code> in JavaScript.
   ///
   /// The result is either a [JSNumber] or a [JSBigInt].
   @Since('3.15')
@@ -2636,16 +2646,16 @@ extension JSAnyOperatorExtension on JSAny? {
 
   // Logical operators.
 
-  /// The result of <code>`this` && [any]</code> in JavaScript.
+  /// The result of <code>this && [any]</code> in JavaScript.
   external JSAny? and(JSAny? any);
 
-  /// The result of <code>`this` || [any]</code> in JavaScript.
+  /// The result of <code>this || [any]</code> in JavaScript.
   external JSAny? or(JSAny? any);
 
-  /// The result of <code>!`this`</code> in JavaScript.
+  /// The result of <code>!this</code> in JavaScript.
   external JSBoolean get not;
 
-  /// The result of <code>!!`this`</code> in JavaScript.
+  /// The result of <code>!!this</code> in JavaScript.
   external JSBoolean get isTruthy;
 }
 

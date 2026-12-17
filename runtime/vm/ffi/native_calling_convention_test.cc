@@ -163,8 +163,6 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_mixedx20) {
 
 // Test with 3-byte struct.
 //
-// On ia32, result pointer is passed on stack and passed back in eax.
-//
 // On x64, is passed and returned in registers, except for on Windows where it
 // is passed on stack because of its size not being a power of two.
 //
@@ -201,8 +199,6 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_struct3bytesx10) {
 // On arm hardfp, arm64, and x64 non-Windows the structs are passed in FPU
 // registers until exhausted, the rest is passed on the stack, and struct is
 // returned in FPU registers.
-//
-// On ia32 a return pointer and all arguments are passed on the stack.
 //
 // On x64 on Windows the structs are passed by pointer and pointer to the
 // return value is passed in.
@@ -336,8 +332,6 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_union16bytesHomogenousx10) {
 // the rest on the stack. Note that r1 goes unused and is not backfilled.
 //
 // On arm64 and Windows x64 passed by a pointer to copy.
-//
-// On ia32, wholly passed on stack.
 //
 // On non-Windows x64, wholly passed on stack, and the integer argument
 // backfills a still unoccupied integer register.
@@ -497,8 +491,6 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_struct16bytesMixedx10_3) {
 }
 #endif  // defined(TARGET_ARCH_X64)
 
-// On ia32 Windows a struct can be returned in registers, on non-Windows not.
-//
 // See the *.expect in ./unit_tests for this behavior.
 UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_struct8bytesx1) {
   const auto& int8type = *new (Z) NativePrimitiveType(kInt8);
@@ -663,13 +655,7 @@ UNIT_TEST_CASE_WITH_ZONE(NativeCallingConvention_regress46127) {
   const auto& native_calling_convention =
       RunSignatureTest(Z, "regress46127", arguments, struct_type);
 
-#if defined(TARGET_ARCH_IA32) &&                                               \
-    (defined(DART_TARGET_OS_ANDROID) || defined(DART_TARGET_OS_LINUX))
-  // We must count the result pointer passed on the stack as well.
-  EXPECT_EQ(4, native_calling_convention.StackTopInBytes());
-#else
   EXPECT_EQ(0, native_calling_convention.StackTopInBytes());
-#endif
 }
 
 // MacOS arm64 alignment of 12-byte homogenous float structs.

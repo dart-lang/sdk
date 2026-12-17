@@ -680,7 +680,7 @@ extension ListOfNullableBoolToJSArray on List<bool?> {
 extension JSAnyOperatorExtension on JSAny? {
   @patch
   @pragma('dart2js:prefer-inline')
-  JSAny add(JSAny? any) => js_util.add(this, any);
+  JSAny plus(JSAny? any) => js_util.add(this, any);
 
   @patch
   @pragma('dart2js:prefer-inline')

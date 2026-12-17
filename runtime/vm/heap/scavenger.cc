@@ -207,11 +207,8 @@ class ScavengerVisitor final : public ObjectPointerVisitor,
 
   DART_FORCE_INLINE void VisitPointers(ObjectPtr* first,
                                        ObjectPtr* last) override {
-#if !defined(TARGET_ARCH_IA32)
-    // Pointers embedded in Instructions are not aligned.
     ASSERT(Utils::IsAligned(first, sizeof(*first)));
     ASSERT(Utils::IsAligned(last, sizeof(*last)));
-#endif
     ObjectPtr visiting_object = visiting_old_object_;
     if (visiting_object == nullptr) {
       // Visiting new or root: never update remembered set.

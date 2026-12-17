@@ -10,9 +10,7 @@
 namespace dart {
 
 VM_UNIT_TEST_CASE(Id) {
-#if defined(TARGET_ARCH_IA32)
-  EXPECT_STREQ("ia32", CPU::Id());
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   EXPECT_STREQ("x64", CPU::Id());
 #elif defined(TARGET_ARCH_ARM)
 #if defined(HOST_ARCH_ARM)

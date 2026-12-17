@@ -1403,12 +1403,8 @@ class Instruction : public ZoneObject {
   void Unsupported(FlowGraphCompiler* compiler);
 
   static bool SlowPathSharingSupported(bool is_optimizing) {
-#if defined(TARGET_ARCH_IA32)
-    return false;
-#else
     return FLAG_enable_slow_path_sharing && FLAG_precompiled_mode &&
            is_optimizing;
-#endif
   }
 
   virtual bool UseSharedSlowPathStub(bool is_optimizing) const { return false; }
@@ -4612,15 +4608,7 @@ class AssertAssignableInstr
     return !CompilerState::Current().is_aot();
   }
   virtual intptr_t NumberOfInputsConsumedBeforeCall() const {
-#if !defined(TARGET_ARCH_IA32)
     return InputCount();
-#else
-    // The ia32 implementation calls the stub by pushing the input registers
-    // in the same order onto the stack thereby making the deopt-env correct.
-    // (Due to lack of registers we cannot use all-argument calling convention
-    // as in other architectures.)
-    return 0;
-#endif
   }
 
   virtual bool CanBecomeDeoptimizationTarget() const {
@@ -5798,8 +5786,7 @@ class StaticCallInstr : public TemplateDartCall<0> {
 //
 // The arguments flowing into this call must be const.
 //
-// The result is cached in the pool. Hence this instruction is not supported
-// on IA32.
+// The result is cached in the pool.
 class CachableIdempotentCallInstr : public TemplateDartCall<0> {
  public:
   // Instead of inputs to this IL instruction we should pass a

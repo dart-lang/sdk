@@ -338,7 +338,9 @@ void f() {
   print(x);
 }
 ''');
-    await assertNoFix(filter: (d) => d.offset == testCode.indexOf('@C\n') + 1);
+    await assertNoFix(
+      filter: (d) => d.offset == testCode.indexOf(RegExp('@C$eol')) + 1,
+    );
   }
 
   Future<void> test_field() async {

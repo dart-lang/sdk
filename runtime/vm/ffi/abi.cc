@@ -63,9 +63,7 @@ static_assert(offsetof(AbiAlignmentUint64, i) == 8,
 #error Unknown OS
 #endif
 
-#if defined(TARGET_ARCH_IA32)
-#define TARGET_ARCH_NAME IA32
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #define TARGET_ARCH_NAME X64
 #elif defined(TARGET_ARCH_ARM)
 #define TARGET_ARCH_NAME Arm

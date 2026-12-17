@@ -412,7 +412,6 @@ class CallSiteResetter : public ValueObject {
  private:
   Thread* thread_;
   Zone* zone_;
-  Instructions& instrs_;
   ObjectPool& pool_;
   Object& object_;
   String& name_;

@@ -1074,8 +1074,6 @@ ISOLATE_UNIT_TEST_CASE(LoadOptimizer_RedundantInitializerCallInLoop) {
   EXPECT(load_field_in_loop2->calls_initializer());
 }
 
-#if !defined(TARGET_ARCH_IA32)
-
 ISOLATE_UNIT_TEST_CASE(LoadOptimizer_RedundantInitializingStoreAOT) {
   const char* kScript = R"(
 class Vec3 {
@@ -1198,8 +1196,6 @@ main() {
 
   EXPECT(store1->instance()->definition() == allocate);
 }
-
-#endif  // !defined(TARGET_ARCH_IA32)
 
 ISOLATE_UNIT_TEST_CASE(AllocationSinking_Arrays) {
   const char* kScript = R"(
@@ -1462,8 +1458,6 @@ main() {
                "r1: (9223372036854775807, true), r2: (field1: "
                "9223372036854775807, field2: hey), sum: -2");
 }
-
-#if !defined(TARGET_ARCH_IA32)
 
 ISOLATE_UNIT_TEST_CASE(DelayAllocations_DelayAcrossCalls) {
   const char* kScript = R"(
@@ -1925,8 +1919,6 @@ ISOLATE_UNIT_TEST_CASE(AllocationSinking_NoViewDataMaterialization) {
   EXPECT(!function.HasOptimizedCode());
   EXPECT(!Bool::Cast(result).value());
 }
-
-#endif  // !defined(TARGET_ARCH_IA32)
 
 // Verify that temporary |Pointer| and |Struct| allocations are sunk away
 // in JIT mode.

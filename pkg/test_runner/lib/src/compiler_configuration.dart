@@ -605,8 +605,6 @@ class DevCompilerConfiguration extends CompilerConfiguration {
   /// the canary and null safety modes.
   final String buildOptionsDir;
 
-  bool get _isIA32 => _configuration.architecture == Architecture.ia32;
-
   DevCompilerConfiguration(super.configuration)
     : buildOptionsDir = [
         ddcGenDir,
@@ -631,7 +629,7 @@ class DevCompilerConfiguration extends CompilerConfiguration {
     // Internally the [DevCompilerCompilationCommand] will prepend the snapshot
     // or Dart library entrypoint that is executed by the VM.
     var dir = _useSdk ? '${_configuration.buildDirectory}/dart-sdk' : 'sdk';
-    var executable = _useSdk && !_isIA32 ? 'dartaotruntime' : 'dart';
+    var executable = _useSdk ? 'dartaotruntime' : 'dart';
     return '$dir/bin/$executable$executableExtension';
   }
 
@@ -711,12 +709,9 @@ class DevCompilerConfiguration extends CompilerConfiguration {
       args.add("$summary=$package");
     }
 
-    final snapshotName = !_isIA32
-        ? 'dartdevc_aot.dart.snapshot'
-        : 'dartdevc.dart.snapshot';
     var compilerPath = _useSdk && !_enableHostAsserts
         ? '${_configuration.buildDirectory}/dart-sdk/bin/snapshots/'
-              '$snapshotName'
+              'dartdevc_aot.dart.snapshot'
         : Repository.uri.resolve('pkg/dev_compiler/bin/dartdevc.dart').path;
     var command = DevCompilerCompilationCommand(
       outputFile,
@@ -873,8 +868,6 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
       _configuration.architecture == Architecture.x64 ||
       _configuration.architecture == Architecture.x64c;
 
-  bool get _isIA32 => _configuration.architecture == Architecture.ia32;
-
   bool get _isRiscv32 => _configuration.architecture == Architecture.riscv32;
 
   bool get _isSimRiscv32 =>
@@ -1018,7 +1011,7 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
         clang64 = "clang_arm64";
       }
       if (_isAndroid) {
-        if (_isArm || _isIA32) {
+        if (_isArm) {
           exec = "$buildDir/$clang32/gen_snapshot";
         } else if (_isArm64 || _isX64 || _isArmX64 || _isRiscv64) {
           exec = "$buildDir/$clang64/gen_snapshot";
@@ -1143,9 +1136,7 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
     List<String>? target;
     if (_isAndroid) {
       cc = '$ndkPath/toolchains/llvm/prebuilt/$host-x86_64/bin/clang';
-      if (_isIA32) {
-        ldFlags.add('--target=i686-linux-androideabi');
-      } else if (_isX64) {
+      if (_isX64) {
         ldFlags.add('--target=x86_64-linux-androideabi');
       } else if (_isArm || _isArmX64) {
         ldFlags.add('--target=arm-linux-androideabi');
@@ -1181,9 +1172,6 @@ class PrecompilerCompilerConfiguration extends CompilerConfiguration
       // Tell Mac linker to give up generating eh_frame from dwarf.
       ldFlags.add('-Wl,-no_compact_unwind');
       switch (_configuration.architecture) {
-        case Architecture.ia32:
-          target = ['-arch', 'i386'];
-          break;
         case Architecture.x64:
         case Architecture.x64c:
         case Architecture.simx64:
@@ -1792,9 +1780,7 @@ class FastaCompilerConfiguration extends CompilerConfiguration {
     var platformDill = dillDir.resolve("vm_platform.dill");
 
     var usePrecompiledBatch =
-        configuration.batch &&
-        configuration.precompiledCfe &&
-        configuration.architecture != Architecture.ia32;
+        configuration.batch && configuration.precompiledCfe;
     var dartExecutable = buildDirectory.resolve(
       configuration.useSdk ? "dart-sdk/bin/dart" : "dart",
     );

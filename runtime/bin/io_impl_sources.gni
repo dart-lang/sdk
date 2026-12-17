@@ -8,6 +8,7 @@ io_impl_sources = [
   "console.h",
   "console_posix.cc",
   "console_win.cc",
+  "dart_io_ffi.h",
   "eventhandler.cc",
   "eventhandler.h",
   "eventhandler_fuchsia.cc",

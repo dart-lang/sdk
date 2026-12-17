@@ -6,7 +6,6 @@
 
 #include <utility>
 
-#include "lib/ffi_dynamic_library.h"
 #include "platform/assert.h"
 #include "platform/globals.h"
 #include "vm/class_id.h"
@@ -2181,8 +2180,8 @@ Fragment FlowGraphBuilder::BuildTypedDataMemMove(const Function& function,
   Fragment body;
   // If we're copying at least this many elements, calling memmove via CCall
   // is faster than using the code currently emitted by MemoryCopy.
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
-  // On X86, the breakpoint for using CCall instead of generating a loop via
+#if defined(TARGET_ARCH_X64)
+  // On X64, the breakpoint for using CCall instead of generating a loop via
   // MemoryCopy() is around the same as the largest benchmark (1048576 elements)
   // on the machines we use.
   const intptr_t kCopyLengthForCCall = 1024 * 1024;
@@ -5446,7 +5445,6 @@ Fragment FlowGraphBuilder::FfiNativeLookupAddress(
   }
   const auto& ffi_resolver =
       Function::ZoneHandle(Z, IG->object_store()->ffi_resolver_function());
-#if !defined(TARGET_ARCH_IA32)
   // Access to the pool, use cacheable static call.
   Fragment body;
   body += Constant(asset_id);
@@ -5458,39 +5456,6 @@ Fragment FlowGraphBuilder::FfiNativeLookupAddress(
                              /*argument_names=*/Array::null_array(),
                              /*type_args_len=*/0);
   return body;
-#else  // !defined(TARGET_ARCH_IA32)
-  // IA32 only has JIT and no pool. This function will only be compiled if
-  // immediately run afterwards, so do the lookup here.
-  char* error = nullptr;
-#if !defined(DART_PRECOMPILER) || defined(TESTING)
-  const uintptr_t function_address =
-      FfiResolveInternal(asset_id, symbol, arg_n, &error);
-#else
-  const uintptr_t function_address = 0;
-  UNREACHABLE();  // JIT runtime should not contain AOT code
-#endif
-  if (error == nullptr) {
-    Fragment body;
-    body += UnboxedIntConstant(function_address, kUnboxedAddress);
-    body += ConvertUnboxedToUntagged();
-    return body;
-  } else {
-    free(error);
-    // Lookup failed, we want to throw an error consistent with AOT, just
-    // compile into a lookup so that we can throw the error from the same
-    // error path.
-    Fragment body;
-    body += Constant(asset_id);
-    body += Constant(symbol);
-    body += Constant(Smi::ZoneHandle(Smi::New(arg_n)));
-    // Non-cacheable call, this is IA32.
-    body += StaticCall(TokenPosition::kNoSource, ffi_resolver,
-                       /*argument_count=*/3, ICData::kStatic);
-    body += UnboxTruncate(kUnboxedAddress);
-    body += ConvertUnboxedToUntagged();
-    return body;
-  }
-#endif  // !defined(TARGET_ARCH_IA32)
 }
 
 Fragment FlowGraphBuilder::FfiNativeFunctionBody(const Function& function) {

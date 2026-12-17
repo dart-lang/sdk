@@ -65,9 +65,9 @@ declare_args() {
 # ......dartvm or dartvm.exe (executable)
 # ......dart.lib (import library for VM native extensions on Windows)
 # ......dartaotruntime or dartaotruntime.exe (executable)
-# ......utils/gen_snapshot or utils/gen_snapshot.exe (if not on ia32)
+# ......utils/gen_snapshot or utils/gen_snapshot.exe
 # ......snapshots/
-# ........analysis_server_aot.dart.snapshot (AOT snapshot, if not on ia32)
+# ........analysis_server_aot.dart.snapshot (AOT snapshot)
 # ........dart2bytecode.snapshot (AOT snapshot, for selected targets)
 # ........dart2js_aot.dart.snapshot (AOT snapshot)
 # ........dart2wasm_product.snapshot (AOT snapshot)
@@ -94,10 +94,10 @@ declare_args() {
 # ......_internal/
 # ........dart2js_platform.dill
 # ........dart2js_server_platform.dill
-# ........dart2wasm_outline.dill (if not on ia32)
-# ........dart2wasm_platform.dill (if not on ia32)
-# ........dart2wasm_js_compatibility_outline.dill (if not on ia32)
-# ........dart2wasm_js_compatibility_platform.dill (if not on ia32)
+# ........dart2wasm_outline.dill
+# ........dart2wasm_platform.dill
+# ........dart2wasm_js_compatibility_outline.dill
+# ........dart2wasm_js_compatibility_platform.dill
 # ........ddc_outline.dill
 # ........ddc_platform.dill
 # ........vm_platform.dill
@@ -133,47 +133,38 @@ declare_args() {
 # ......api_readme.md
 
 # Snapshots that go under bin/snapshots
-_sdk_snapshots = []
-if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-  _sdk_snapshots += [
-    [
-      "analysis_server_aot_product",
-      "../utils/analysis_server:analysis_server_aot_product",
-      "analysis_server_aot",
-    ],
-    [
-      "frontend_server_aot_product",
-      "../utils/kernel-service:frontend_server_aot_product",
-      "frontend_server_aot",
-    ],
-    [
-      "dartdev_aot",
-      "../utils/dartdev:dartdev_aot",
-      "dartdev_aot",
-    ],
-    [
-      "dds_aot_product",
-      "../utils/dds:dds_aot",
-      "dds_aot",
-    ],
-    [
-      "dart_tooling_daemon_aot_product",
-      "../utils/dtd:dtd_aot",
-      "dart_tooling_daemon_aot",
-    ],
-  ]
-  if (include_experimental_vm_service) {
-    _sdk_snapshots += [ [
-          "dart_runtime_service_vm_aot",
-          "../utils/dart_runtime_service_vm:dart_runtime_service_vm_aot",
-          "dart_runtime_service_vm_aot",
-        ] ]
-  }
-} else {
+_sdk_snapshots = [
+  [
+    "analysis_server_aot_product",
+    "../utils/analysis_server:analysis_server_aot_product",
+    "analysis_server_aot",
+  ],
+  [
+    "frontend_server_aot_product",
+    "../utils/kernel-service:frontend_server_aot_product",
+    "frontend_server_aot",
+  ],
+  [
+    "dartdev_aot",
+    "../utils/dartdev:dartdev_aot",
+    "dartdev_aot",
+  ],
+  [
+    "dds_aot_product",
+    "../utils/dds:dds_aot",
+    "dds_aot",
+  ],
+  [
+    "dart_tooling_daemon_aot_product",
+    "../utils/dtd:dtd_aot",
+    "dart_tooling_daemon_aot",
+  ],
+]
+if (include_experimental_vm_service) {
   _sdk_snapshots += [ [
-        "dds",
-        "../utils/dds:dds",
-        "dds",
+        "dart_runtime_service_vm_aot",
+        "../utils/dart_runtime_service_vm:dart_runtime_service_vm_aot",
+        "dart_runtime_service_vm_aot",
       ] ]
 }
 
@@ -192,8 +183,8 @@ if (dart_snapshot_kind == "app-jit") {
   }
 }
 
-# dart2bytecode is an AOT snapshot, which is not supported on the ia32
-# architecture. It is only included as needed on a subset of OS targets.
+# dart2bytecode is an AOT snapshot. It is only included as needed on a subset
+# of OS targets.
 if ((dart_target_arch == "x64" || dart_target_arch == "arm64") &&
     (dart_dynamic_modules || target_os == "linux" || target_os == "mac")) {
   _sdk_snapshots += [ [
@@ -203,33 +194,31 @@ if ((dart_target_arch == "x64" || dart_target_arch == "arm64") &&
       ] ]
 }
 
-if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-  _sdk_snapshots += [
-    [
-      "dart2js_aot_product",
-      "../utils/compiler:dart2js_sdk_aot_product",
-      "dart2js_aot",
-    ],
-    [
-      "dartdevc_aot_product",
-      "../utils/ddc:dartdevc_aot_product",
-      "dartdevc_aot",
-    ],
-    [
-      "kernel_worker_aot_product",
-      "../utils/bazel:kernel_worker_aot_product",
-      "kernel_worker_aot",
-    ],
+_sdk_snapshots += [
+  [
+    "dart2js_aot_product",
+    "../utils/compiler:dart2js_sdk_aot_product",
+    "dart2js_aot",
+  ],
+  [
+    "dartdevc_aot_product",
+    "../utils/ddc:dartdevc_aot_product",
+    "dartdevc_aot",
+  ],
+  [
+    "kernel_worker_aot_product",
+    "../utils/bazel:kernel_worker_aot_product",
+    "kernel_worker_aot",
+  ],
 
-    # Remove these JIT snapshot in Dart SDK version 3.7
-    # Please see https://github.com/dart-lang/build/pull/3742 for details.
-    [
-      "dartdevc",
-      "../utils/ddc:dartdevc",
-      "dartdevc",
-    ],
-  ]
-}
+  # Remove these JIT snapshot in Dart SDK version 3.7
+  # Please see https://github.com/dart-lang/build/pull/3742 for details.
+  [
+    "dartdevc",
+    "../utils/ddc:dartdevc",
+    "dartdevc",
+  ],
+]
 
 # Libraries that go under lib/
 _sdk_libraries = [
@@ -361,25 +350,15 @@ if (target_os != current_os && target_os == "fuchsia") {
   }
 }
 
-if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-  copy("copy_dart") {
-    visibility = [ ":*" ]
-    deps = [ "../runtime/bin:dart" ]
-    src_dir = get_label_info("../runtime/bin:dart", "root_out_dir")
-    sources = [ "$src_dir/${dart_stripped_binary}${executable_suffix}" ]
-    if (_has_dot_sym) {
-      sources += [ "$src_dir/dart.sym" ]
-    }
-    outputs = [ "$root_out_dir/$dart_sdk_output/bin/{{source_file_part}}" ]
+copy("copy_dart") {
+  visibility = [ ":*" ]
+  deps = [ "../runtime/bin:dart" ]
+  src_dir = get_label_info("../runtime/bin:dart", "root_out_dir")
+  sources = [ "$src_dir/${dart_stripped_binary}${executable_suffix}" ]
+  if (_has_dot_sym) {
+    sources += [ "$src_dir/dart.sym" ]
   }
-} else {
-  copy("copy_dart") {
-    visibility = [ ":*" ]
-    deps = [ "../runtime/bin:dartvm" ]
-    src_dir = get_label_info("../runtime/bin:dartvm", "root_out_dir")
-    sources = [ "$src_dir/${dartvm_stripped_binary}${executable_suffix}" ]
-    outputs = [ "$root_out_dir/$dart_sdk_output/bin/dart${executable_suffix}" ]
-  }
+  outputs = [ "$root_out_dir/$dart_sdk_output/bin/{{source_file_part}}" ]
 }
 
 copy("copy_dart_aotruntime") {
@@ -859,18 +838,13 @@ group("create_most_sdk") {
     public_deps += [ ":copy_prebuilt_devtools" ]
   }
 
-  # We do not support AOT on ia32 and should therefore not add the
-  # dart native compilation files since there is no AOT compiler/runtime
-  # available.
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    public_deps += [
-      ":copy_dart2wasm_platform",
-      ":copy_dart2wasm_snapshot",
-      ":group_dart2native",
-    ]
-    if (dart_include_wasm_opt) {
-      public_deps += [ ":copy_wasm_opt" ]
-    }
+  public_deps += [
+    ":copy_dart2wasm_platform",
+    ":copy_dart2wasm_snapshot",
+    ":group_dart2native",
+  ]
+  if (dart_include_wasm_opt) {
+    public_deps += [ ":copy_wasm_opt" ]
   }
 }
 
@@ -884,8 +858,7 @@ group("create_sdk") {
   # The cross-compilation gen_snapshot binaries do not go into the SDK itself,
   # but are included here as dependencies for the SDK builders, which will
   # upload them separately.
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86" &&
-      dart_target_arch != "arm" && dart_target_arch != "riscv32") {
+  if (dart_target_arch != "arm" && dart_target_arch != "riscv32") {
     public_deps += [
       "../runtime/bin:gen_snapshot_product_linux_arm",
       "../runtime/bin:gen_snapshot_product_linux_arm64",

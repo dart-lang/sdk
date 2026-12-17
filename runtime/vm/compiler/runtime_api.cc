@@ -285,12 +285,6 @@ word LookupFieldOffsetInBytes(const Field& field) {
   return field.TargetOffset();
 }
 
-#if defined(TARGET_ARCH_IA32)
-uword SymbolsPredefinedAddress() {
-  return reinterpret_cast<uword>(dart::Symbols::PredefinedAddress());
-}
-#endif
-
 const Code& StubCodeAllocateArray() {
   return dart::StubCode::AllocateArray();
 }
@@ -609,49 +603,6 @@ const word MegamorphicCache::kSpreadFactor =
 
 #define DEFINE_ENUM(Name, Elements)
 
-#if defined(TARGET_ARCH_IA32)
-
-#define DEFINE_FIELD(clazz, name)                                              \
-  word clazz::name() {                                                         \
-    return clazz##_##name;                                                     \
-  }
-
-#define DEFINE_ARRAY(clazz, name)                                              \
-  word clazz::name(intptr_t index) {                                           \
-    return clazz##_elements_start_offset + index * clazz##_element_size;       \
-  }
-
-#define DEFINE_SIZEOF(clazz, name, what)                                       \
-  word clazz::name() {                                                         \
-    return clazz##_##name;                                                     \
-  }
-
-#define DEFINE_RANGE(Class, Getter, Type, First, Last, Filter)                 \
-  word Class::Getter(Type index) {                                             \
-    return Class##_##Getter[static_cast<intptr_t>(index) -                     \
-                            static_cast<intptr_t>(First)];                     \
-  }
-
-JIT_OFFSETS_LIST(DEFINE_FIELD,
-                 DEFINE_ARRAY,
-                 DEFINE_SIZEOF,
-                 DEFINE_ARRAY_SIZEOF,
-                 DEFINE_PAYLOAD_SIZEOF,
-                 DEFINE_RANGE,
-                 DEFINE_CONSTANT,
-                 DEFINE_ENUM)
-
-COMMON_OFFSETS_LIST(DEFINE_FIELD,
-                    DEFINE_ARRAY,
-                    DEFINE_SIZEOF,
-                    DEFINE_ARRAY_SIZEOF,
-                    DEFINE_PAYLOAD_SIZEOF,
-                    DEFINE_RANGE,
-                    DEFINE_CONSTANT,
-                    DEFINE_ENUM)
-
-#else
-
 #define DEFINE_JIT_FIELD(clazz, name)                                          \
   word clazz::name() {                                                         \
     if (FLAG_precompiled_mode) {                                               \
@@ -810,8 +761,6 @@ COMMON_OFFSETS_LIST(DEFINE_FIELD,
                     DEFINE_CONSTANT,
                     DEFINE_ENUM)
 
-#endif
-
 #undef DEFINE_FIELD
 #undef DEFINE_ARRAY
 #undef DEFINE_SIZEOF
@@ -949,26 +898,6 @@ double DoubleValue(const dart::Object& a) {
   RELEASE_ASSERT(IsDouble(a));
   return dart::Double::Cast(a).value();
 }
-
-#if defined(TARGET_ARCH_IA32)
-uword Code::EntryPointOf(const dart::Code& code) {
-  static_assert(kHostWordSize == kWordSize,
-                "Can't embed raw pointers to runtime objects when host and "
-                "target word sizes are different");
-  return code.EntryPoint();
-}
-
-bool CanEmbedAsRawPointerInGeneratedCode(const dart::Object& obj) {
-  return obj.IsSmi() || obj.IsNull() || obj.IsCode();
-}
-
-word ToRawPointer(const dart::Object& a) {
-  static_assert(kHostWordSize == kWordSize,
-                "Can't embed raw pointers to runtime objects when host and "
-                "target word sizes are different");
-  return static_cast<word>(a.ptr());
-}
-#endif  // defined(TARGET_ARCH_IA32)
 
 word RegExp::function_offset(classid_t cid, bool sticky) {
 #if !defined(DART_COMPRESSED_POINTERS)

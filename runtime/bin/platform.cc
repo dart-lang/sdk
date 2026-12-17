@@ -4,6 +4,7 @@
 
 #include "bin/platform.h"
 
+#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 #include "bin/file.h"
 #include "bin/utils.h"
@@ -14,8 +15,8 @@ namespace bin {
 
 AcqRelAtomic<const char*> Platform::resolved_executable_name_ = nullptr;
 
-void FUNCTION_NAME(Platform_NumberOfProcessors)(Dart_NativeArguments args) {
-  Dart_SetReturnValue(args, Dart_NewInteger(Platform::NumberOfProcessors()));
+extern "C" intptr_t DartIo_Platform_NumberOfProcessors() {
+  return Platform::NumberOfProcessors();
 }
 
 void FUNCTION_NAME(Platform_OperatingSystem)(Dart_NativeArguments args) {

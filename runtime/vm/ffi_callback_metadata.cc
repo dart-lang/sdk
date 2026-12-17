@@ -668,20 +668,6 @@ FfiCallbackMetadata::Trampoline FfiCallbackMetadata::CreateSyncFfiCallbackImpl(
                                        ? TrampolineType::kSync
                                        : TrampolineType::kSyncIsolateGroupBound;
 
-#if defined(TARGET_ARCH_IA32)
-  // On ia32, store the stack delta that we need to use when returning.
-  const intptr_t stack_return_delta =
-      function.FfiCSignatureReturnsStruct() && CallingConventions::kUsesRet4
-          ? compiler::target::kWordSize
-          : 0;
-  if (stack_return_delta != 0) {
-    ASSERT(stack_return_delta == 4);
-    trampoline_type = isolate != nullptr
-                          ? TrampolineType::kSyncStackDelta4
-                          : TrampolineType::kSyncIsolateGroupBoundStackDelta4;
-  }
-#endif
-
   PersistentHandle* function_handle = nullptr;
   const uword target_entry_point = GetEntryPoint(zone, function);
 #if defined(DART_INTERPRETED_FFI_CALLBACKS)

@@ -36,7 +36,7 @@ class DispatchTable {
   // Max consecutive sub immediate value
   static constexpr intptr_t kOriginElement = 2048 / 8;
 #else
-  static constexpr intptr_t kOriginElement = 0;
+#error Unknown architecture.
 #endif
 
 #if defined(TARGET_ARCH_X64)
@@ -55,8 +55,7 @@ class DispatchTable {
   // Origin + Max consecutive add immediate value
   static constexpr intptr_t kLargestSmallOffset = 4096 / 8;
 #else
-  // No AOT on IA32
-  static constexpr intptr_t kLargestSmallOffset = 0;
+#error Unknown architecture.
 #endif
 
   // Dispatch table array pointer to put into the dispatch table register.

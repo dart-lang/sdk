@@ -123,9 +123,9 @@ Suspend stub does the following:
   If such method is not used, then Suspend stub returns its argument (so suspendable function
   could customize its return value).
 
-- On architectures other than x64/ia32, the frame of the suspendable function is removed and
+- On architectures other than x64, the frame of the suspendable function is removed and
   stub returns directly to the caller of the suspendable function.
-  On x64/ia32, in order to maintain call/return balance and avoid performance penalty,
+  On x64, in order to maintain call/return balance and avoid performance penalty,
   Suspend stub returns to the suspendable function which immediately returns to its caller.
 
 For more details see `StubCodeCompiler::GenerateSuspendStub` in [stub_code_compiler.cc](https://github.com/dart-lang/sdk/blob/main/runtime/vm/compiler/stub_code_compiler.cc#:~:text=StubCodeCompiler::GenerateSuspendStub).
@@ -149,7 +149,7 @@ Resume stub does the following:
   + In JIT mode, if there is a resumption breakpoint set by debugger.
 
 - Otherwise, jumps to `SuspendState.pc` to resume execution of the suspended function.
-  On x64/ia32 the continuation PC is adjusted by adding `SuspendStubABI::kResumePcDistance`
+  On x64 the continuation PC is adjusted by adding `SuspendStubABI::kResumePcDistance`
   to skip over the epilogue which immediately follows the Suspend stub call to maintain
   call/return balance.
 
@@ -214,7 +214,7 @@ When compiling suspendable functions, the following IL instructions are used:
 - `Call1ArgStub` instruction is used to call one-argument stubs such as InitSuspendableFunction.
 
 - `Suspend` instruction is used to call Suspend stub. After calling Suspend stub,
-  on x64/ia32 it also generates an epilogue right after the stub, in order to
+  on x64 it also generates an epilogue right after the stub, in order to
   return to the caller after suspending without disrupting call/return balance.
   Due to this extra epilogue following the Suspend stub call, the resumption PC is
   not the same as the return address of the Suspend stub. So `Suspend` instruction

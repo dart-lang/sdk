@@ -210,7 +210,7 @@ void TestPipeline::CompileGraphAndAttachFunction() {
   Zone* zone = thread_->zone();
   const bool optimized = true;
 
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#if defined(TARGET_ARCH_X64)
   const intptr_t far_branch_level = 0;
 #else
   const intptr_t far_branch_level = 1;

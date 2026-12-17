@@ -16,7 +16,7 @@
 
 namespace dart {
 
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
 
 DECLARE_FLAG(int, lower_pc_relative_call_distance);
 DECLARE_FLAG(int, upper_pc_relative_call_distance);
@@ -469,6 +469,6 @@ UNIT_TEST_CASE(PCRelativeCallPatterns) {
   }
 }
 
-#endif  // defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#endif  // defined(DART_PRECOMPILER)
 
 }  // namespace dart

@@ -6603,9 +6603,7 @@ DART_EXPORT Dart_Handle Dart_SortClasses() {
 }
 
 DART_EXPORT Dart_Handle Dart_Precompile() {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6627,7 +6625,7 @@ DART_EXPORT Dart_Handle Dart_Precompile() {
 }
 
 // Used for StreamingWriteStream/BlobImageWriter sizes for ELF and blobs.
-#if !defined(TARGET_ARCH_IA32) && defined(DART_PRECOMPILER)
+#if defined(DART_PRECOMPILER)
 static constexpr intptr_t kAssemblyInitialSize = 512 * KB;
 static constexpr intptr_t kInitialSize = 2 * MB;
 static constexpr intptr_t kInitialDebugSize = 1 * MB;
@@ -6846,9 +6844,7 @@ Dart_CreateAppAOTSnapshotAsAssembly(Dart_StreamingWriteCallback callback,
                                     void* callback_data,
                                     bool strip,
                                     void* debug_callback_data) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6873,9 +6869,7 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAsAssemblies(
     bool strip,
     Dart_StreamingWriteCallback write_callback,
     Dart_StreamingCloseCallback close_callback) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6893,9 +6887,7 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAsAssemblies(
 DART_EXPORT Dart_Handle
 Dart_WriteCallbackStub(Dart_StreamingWriteCallback callback,
                        void* callback_data) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6917,9 +6909,7 @@ Dart_CreateAppAOTSnapshotAsElf(Dart_StreamingWriteCallback callback,
                                void* callback_data,
                                bool strip,
                                void* debug_callback_data) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6943,9 +6933,7 @@ Dart_CreateAppAOTSnapshotAsElfs(Dart_CreateLoadingUnitCallback next_callback,
                                 bool strip,
                                 Dart_StreamingWriteCallback write_callback,
                                 Dart_StreamingCloseCallback close_callback) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -6966,9 +6954,7 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAsPECoffObjs(
     bool strip,
     Dart_StreamingWriteCallback write_callback,
     Dart_StreamingCloseCallback close_callback) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #elif !(defined(DART_TARGET_OS_WINDOWS) && defined(TARGET_ARCH_X64))
@@ -6994,9 +6980,7 @@ Dart_CreateAppAOTSnapshotAsBinary(Dart_AotBinaryFormat snapshot_format,
                                   void* debug_callback_data,
                                   const char* identifier,
                                   const char* path) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -7029,9 +7013,7 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAndRelocatableObject(
     void* debug_callback_data,
     const char* identifier,
     const char* path) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -7055,9 +7037,7 @@ DART_EXPORT Dart_Handle Dart_CreateAppAOTSnapshotAndRelocatableObject(
 }
 
 DART_EXPORT Dart_Handle Dart_LoadingUnitLibraryUris(intptr_t loading_unit_id) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("AOT compilation is not supported on IA32.");
-#elif !defined(DART_PRECOMPILER)
+#if !defined(DART_PRECOMPILER)
   return Api::NewError(
       "This VM was built without support for AOT compilation.");
 #else
@@ -7073,7 +7053,7 @@ DART_EXPORT Dart_Handle Dart_LoadingUnitLibraryUris(intptr_t loading_unit_id) {
 #endif
 }
 
-#if !defined(TARGET_ARCH_IA32) && !defined(DART_PRECOMPILED_RUNTIME)
+#if !defined(DART_PRECOMPILED_RUNTIME)
 static void KillNonMainIsolatesSlow(Thread* thread, Isolate* main_isolate) {
   auto group = main_isolate->group();
   while (true) {
@@ -7095,16 +7075,14 @@ static void KillNonMainIsolatesSlow(Thread* thread, Isolate* main_isolate) {
     OS::SleepMicros(10 * 1000);
   }
 }
-#endif  // !defined(TARGET_ARCH_IA32) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
 DART_EXPORT Dart_Handle
 Dart_CreateAppJITSnapshotAsBlobs(uint8_t** isolate_snapshot_data_buffer,
                                  intptr_t* isolate_snapshot_data_size,
                                  uint8_t** isolate_snapshot_instructions_buffer,
                                  intptr_t* isolate_snapshot_instructions_size) {
-#if defined(TARGET_ARCH_IA32)
-  return Api::NewError("Snapshots with code are not supported on IA32.");
-#elif defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_PRECOMPILED_RUNTIME)
   return Api::NewError("JIT app snapshots cannot be taken from an AOT runtime");
 #else
   DARTSCOPE(Thread::Current());

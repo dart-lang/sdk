@@ -491,7 +491,6 @@ class OptionsParser {
       var architectures = data["arch"] as List<String>;
       if (architectures.contains("all")) {
         architectures = [
-          "ia32",
           "x64",
           "x64c",
           "simarm",

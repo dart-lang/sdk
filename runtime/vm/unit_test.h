@@ -125,8 +125,8 @@
 #define ASSEMBLER_TEST_RUN(name, test)                                         \
   ASSEMBLER_TEST_RUN_WITH_EXPECTATION(name, test, "Pass")
 
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
-// We don't have simulators for these architectures, but define the macros so
+#if defined(TARGET_ARCH_X64)
+// We don't have a simulator for this architecture, but define the macros so
 // they can be used in architecture-independent tests.
 #define EXECUTE_TEST_CODE_INT32(name, entry) reinterpret_cast<name>(entry)()
 #define EXECUTE_TEST_CODE_INT64(name, entry) reinterpret_cast<name>(entry)()

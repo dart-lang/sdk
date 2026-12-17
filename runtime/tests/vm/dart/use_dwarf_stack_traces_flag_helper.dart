@@ -475,7 +475,6 @@ Iterable<int> dsoBaseAddresses(Iterable<String> lines) =>
 const machOArchNames = <String, String>{
   "ARM": "arm",
   "ARM64": "arm64",
-  "IA32": "ia32",
   "X64": "x64",
 };
 

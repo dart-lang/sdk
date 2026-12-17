@@ -12,9 +12,6 @@ main/no_main_test/01: Skip
 [ $compiler == dartkp ]
 unsorted/disassemble_test: SkipByDesign # JIT only test
 
-[ $arch == ia32 && $mode == debug ]
-*: Pass, Slow # The CFE is not run from AppJit snapshot, JIT warmup in debug mode very slow
-
 # ===== dartk + vm status lines =====
 [ $compiler == dartk && $runtime == vm ]
 const/const2_test: Crash # Flaky

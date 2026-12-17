@@ -922,9 +922,7 @@ int RunMain(int argc, char** argv) {
     // so generated code should not depend on the CPU features
     // of the system where snapshot was generated.
     vm_options.AddArgument("--target_unknown_cpu");
-#if !defined(TARGET_ARCH_IA32)
     vm_options.AddArgument("--link_natives_lazily");
-#endif
   }
 
   char* error = Dart_SetVMFlags(vm_options.count(), vm_options.arguments());

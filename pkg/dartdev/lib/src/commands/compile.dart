@@ -637,14 +637,6 @@ Remove debugging information from the output and save it separately to the speci
 
   @override
   FutureOr<int> run() async {
-    // AOT compilation isn't supported on ia32. Currently, generating an
-    // executable only supports AOT runtimes, so these commands are disabled.
-    if (Platform.version.contains('ia32')) {
-      log.stderr(
-        "'dart compile $commandName' is not supported on x86 architectures.",
-      );
-      return 64;
-    }
     // Kernel is always generated using the host's dartaotruntime and
     // gen_kernel_aot.dart.snapshot, even during cross compilation.
     if (!checkArtifactExists(sdk.genKernelSnapshot) ||

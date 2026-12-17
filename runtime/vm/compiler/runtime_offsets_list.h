@@ -91,7 +91,6 @@
   CONSTANT(CallbackContext, kNumDoubleArguments)                               \
   CONSTANT(CallbackMetadata, kCall)                                            \
   CONSTANT(CallbackMetadata, kTailCall)                                        \
-  CONSTANT(CallbackMetadata, kCallRet4)                                        \
   CONSTANT(Context, kMaxElements)                                              \
   CONSTANT(Class, kNoTypeArguments)                                            \
   CONSTANT(Class, kConstBitPos)                                                \

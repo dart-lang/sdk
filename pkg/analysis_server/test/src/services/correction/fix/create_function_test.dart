@@ -165,7 +165,7 @@ class A {}
     newFile('$testPackageLibPath/b.dart', r'''
 import 'package:test/a.dart';
 
-useFunction(int g(A a)) {}
+useFunction(int Function(A a) g) {}
 ''');
     await resolveTestCode('''
 import 'package:test/b.dart';

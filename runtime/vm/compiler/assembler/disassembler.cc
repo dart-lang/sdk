@@ -216,22 +216,7 @@ void Disassembler::DisassembleCodeHelper(const char* function_fullname,
   code.Disassemble();
   THR_Print("}\n");
 
-#if defined(TARGET_ARCH_IA32)
-  if (code.pointer_offsets_length() > 0) {
-    THR_Print("Pointer offsets for function: {\n");
-    // Pointer offsets are stored in descending order.
-    Object& obj = Object::Handle(zone);
-    for (intptr_t i = code.pointer_offsets_length() - 1; i >= 0; i--) {
-      const uword addr = code.GetPointerOffsetAt(i) + code.PayloadStart();
-      obj = LoadUnaligned(reinterpret_cast<ObjectPtr*>(addr));
-      THR_Print(" %d : %#" Px " '%s'\n", code.GetPointerOffsetAt(i), addr,
-                obj.ToCString());
-    }
-    THR_Print("}\n");
-  }
-#else
   ASSERT(code.pointer_offsets_length() == 0);
-#endif
 
   if (FLAG_precompiled_mode) {
     // Global object pool emitted after it is finalized instead of per-function.

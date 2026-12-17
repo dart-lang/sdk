@@ -17,9 +17,7 @@
 #include "vm/growable_array.h"
 #include "vm/hash_map.h"
 
-#if defined(TARGET_ARCH_IA32)
-#include "vm/compiler/assembler/assembler_ia32.h"
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #include "vm/compiler/assembler/assembler_x64.h"
 #elif defined(TARGET_ARCH_ARM)
 #include "vm/compiler/assembler/assembler_arm.h"

@@ -141,7 +141,7 @@ struct GrowableArrayStorageTraits {
 };
 }  // namespace
 
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
 
 static void RelocateCodeObjects(
     GrowableArray<CodePtr>* code_objects,
@@ -153,7 +153,7 @@ static void RelocateCodeObjects(
   CodeRelocator::Relocate(thread, code_objects, image_writer_commands);
 }
 
-#endif  // defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#endif  // defined(DART_PRECOMPILER)
 
 class SerializationCluster : public ZoneObject {
  public:
@@ -2210,7 +2210,7 @@ class FieldDeserializationCluster : public DeserializationCluster {
           static_type_exactness_state;
 #else
       // We might produce core snapshots using X64 VM and then consume
-      // them in IA32 or ARM VM. In which case we need to simply ignore
+      // them in ARM VM. In which case we need to simply ignore
       // static type exactness state written into snapshot because non-X64
       // builds don't have this feature enabled.
       // TODO(dartbug.com/34170) Support other architectures.
@@ -8512,7 +8512,7 @@ void Serializer::PrepareInstructions(
     }
   }
 
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
   if (kind() == Snapshot::kFullAOT) {
     // Group the code objects whose instructions are not being deferred in this
     // snapshot unit in the order they will be written: first the code objects
@@ -8693,7 +8693,7 @@ void Serializer::PrepareInstructions(
           {offset_space, instructions_table_rodata_offset_});
     }
   }
-#endif  // defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#endif  // defined(DART_PRECOMPILER)
 }
 
 void Serializer::WriteInstructions(InstructionsPtr instr,

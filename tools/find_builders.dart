@@ -19,8 +19,9 @@ import 'package:args/args.dart';
 
 Future<void> main(List<String> args) async {
   final parser = ArgParser()
-    ..addMultiOption('only', help: 'Filter configurations (e.g. debug, ia32)')
-    ..addFlag('help', abbr: 'h', help: 'Show this help message', negatable: false);
+    ..addMultiOption('only', help: 'Filter configurations (e.g. debug, x64)')
+    ..addFlag('help',
+        abbr: 'h', help: 'Show this help message', negatable: false);
 
   final parsedArgs = parser.parse(args);
   if (parsedArgs['help'] as bool) {
@@ -45,8 +46,6 @@ Future<void> main(List<String> args) async {
   print('Cq-Include-Trybots: dart/try:$gerritTryList');
 }
 
-
-
 Future<List<String>> _testGetConfigurations(String testName) async {
   final requestUrl = Uri(
     scheme: 'https',
@@ -59,8 +58,7 @@ Future<List<String>> _testGetConfigurations(String testName) async {
   final results = object['results'] as List?;
   if (results == null) return [];
   return [
-    for (final result in results.cast<Map>())
-      result['configuration'],
+    for (final result in results.cast<Map>()) result['configuration'],
   ];
 }
 
