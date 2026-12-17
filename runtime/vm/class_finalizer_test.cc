@@ -249,7 +249,7 @@ TEST_CASE(SuperclassBaseTables_Simple) {
   check_ta(M,
            "[null, <Type: List<C5X0>, Type: List<Map<C5X0, C5X1>>>, "
            "<Type: int, Type: List<C5X0>, Type: Map<C5X0, C5X1>>, sentinel]");
-  check_ta(N, "[null, <TypeParameter: X0, TypeParameter: X1>, sentinel]");
+  check_ta(N, "[null, sentinel, sentinel]");
   check_ta(Q, "[null, <Type: List<C1X0>>, sentinel]");
 
   // Verify canonicalization shares identical TypeArguments vectors across
@@ -772,6 +772,26 @@ TEST_CASE(SuperclassInterfaceTables_UninstantiatedIdentitySentinel) {
   check_ta(PairId, "[sentinel]");
   check_ta(PairConcrete, "[<Type: int, Type: String>]");
   check_ta(PairPartial, "[<TypeParameter: C2X0, Type: String>]");
+
+  // Also verify bases_ta normalizes uninstantiated identity vectors to
+  // Object::sentinel() for strict superclasses (e.g. IdSameSub, IdExtSub)
+  // while preserving non-identity entries (IdConcreteSub, IdGenSub, SwapSub).
+  auto check_bases_ta = [&](const Class& cls, const char* expected) {
+    const Array& bases_ta =
+        Array::Handle(zone, class_table->GetBasesTA(cls.id()));
+    EXPECT_STREQ(expected, TypeArgumentsArrayToString(zone, bases_ta).c_str());
+  };
+  check_bases_ta(IdSameSub, "[null, sentinel, sentinel]");
+  check_bases_ta(IdExtSub, "[null, sentinel, sentinel]");
+  check_bases_ta(IdConcreteSub, "[null, <Type: int>, sentinel]");
+  check_bases_ta(IdRawSub, "[null, null, sentinel]");
+  check_bases_ta(IdRawPrefixSub, "[null, null, sentinel]");
+  check_bases_ta(IdGenSub, "[null, <Type: List<C1X0>>, sentinel]");
+  check_bases_ta(
+      SwapSub, "[null, <TypeParameter: C1X0, TypeParameter: C1X0>, sentinel]");
+  check_bases_ta(PairConcrete, "[null, <Type: int, Type: String>, sentinel]");
+  check_bases_ta(PairPartial,
+                 "[null, <TypeParameter: C2X0, Type: String>, sentinel]");
 }
 
 ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_CoreClasses) {
@@ -827,6 +847,21 @@ ISOLATE_UNIT_TEST_CASE(SuperclassBaseTables_CoreClasses) {
     EXPECT(bases_ta.IsOld());
     EXPECT_EQ(len, bases_ta.Length());
     EXPECT(bases_ta.At(len - 1) == Object::sentinel().ptr());
+    for (intptr_t i = 0; i < len - 1; i++) {
+      const classid_t base_cid = bases[ClassTable::kBasesFirstElementIndex + i];
+      iface_cls = class_table->At(base_cid);
+      elem = bases_ta.At(i);
+      if (elem.ptr() == Object::sentinel().ptr()) {
+        EXPECT_GT(iface_cls.NumTypeParameters(thread), 0);
+      } else if (!elem.IsNull()) {
+        EXPECT(elem.IsTypeArguments());
+        tas ^= elem.ptr();
+        EXPECT(tas.IsOld());
+        EXPECT(tas.IsCanonical());
+        EXPECT_EQ(iface_cls.NumTypeParameters(thread), tas.Length());
+        EXPECT(tas.IsInstantiated() || !tas.IsUninstantiatedIdentity());
+      }
+    }
 
     const classid_t* interfaces = class_table->GetInterfaces(cid);
     interfaces_ta = class_table->GetInterfacesTA(cid);
