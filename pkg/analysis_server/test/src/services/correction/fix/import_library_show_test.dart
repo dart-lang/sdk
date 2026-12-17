@@ -273,6 +273,25 @@ class ImportLibraryShowTest extends FixProcessorForBuiltInDiagnosticTest {
   @override
   FixKind get kind => DartFixKind.importLibraryCombinator;
 
+  Future<void> test_class_notShown_importInLibrary() async {
+    newFile('$testPackageLibPath/lib.dart', '''
+class A {}
+class B {}
+''');
+    newFile('$testPackageLibPath/main.dart', '''
+import 'package:test/lib.dart' show A;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+void f(A a, B b) {}
+''');
+    await assertHasFix('''
+import 'package:test/lib.dart' show A, B;
+part 'test.dart';
+''', target: '$testPackageLibPath/main.dart');
+  }
+
   Future<void> test_class_notShown_importInPart() async {
     newFile('$testPackageLibPath/lib.dart', '''
 class A {}
@@ -314,6 +333,35 @@ void f(String s, lib.C c) {
   s.m();
 }
 ''');
+  }
+
+  Future<void>
+  test_extension_aliased_notShown_method_prefixShadowedInPart() async {
+    newFile('$testPackageLibPath/lib.dart', '''
+class C {}
+extension E on String {
+  void m() {}
+}
+''');
+    newFile('$testPackageLibPath/main.dart', '''
+import 'package:test/lib.dart' as lib show C;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:async' deferred as lib;
+void f(String s) {
+  s.m();
+}
+''');
+    await assertHasFix(
+      '''
+import 'package:test/lib.dart' as lib show C, E;
+part 'test.dart';
+''',
+      target: '$testPackageLibPath/main.dart',
+      filter: (error) => error.offset == testCode.indexOf('m();'),
+    );
   }
 
   Future<void> test_extension_notShown_getter() async {
