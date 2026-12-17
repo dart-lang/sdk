@@ -628,11 +628,15 @@ class Translator with KernelNodes {
           loadingMap.dedicatedModule[loadId]!,
     };
 
-    // Remove empty modules.
+    // Remove skipped and empty modules.
     _outputToBuilder.removeWhere((outputModule, moduleBuilder) {
       if (moduleBuilder == mainModule) {
-        assert(!moduleBuilder.hasNoEffect);
+        assert(!outputModule.skipEmit && !moduleBuilder.hasNoEffect);
         return false;
+      }
+      if (outputModule.skipEmit) {
+        assert(!neededForLoadList.contains(outputModule));
+        return true;
       }
       return moduleBuilder.hasNoEffect &&
           !neededForLoadList.contains(outputModule);
@@ -909,6 +913,8 @@ class Translator with KernelNodes {
     this,
     'table',
   );
+  final Map<w.ModuleBuilder, Map<w.ImportedFunction, w.ImportedFunction>>
+  _reimportedFunctions = {};
 
   /// Generates a set of instructions to call [function] adding indirection
   /// if the call crosses a module boundary. Calls the function directly if it
@@ -925,6 +931,25 @@ class Translator with KernelNodes {
     if (targetModuleBuilder == b.moduleBuilder) {
       b.call(function);
       return b.emitUnreachableIfNoResult(function.type.outputs);
+    }
+
+    // Unassigned JS interop imports default to the skipped dummy module to
+    // avoid extra modules while staying in `functions` for JS emission.
+    // Re-import them directly since that module is never emitted.
+    if (function is w.ImportedFunction &&
+        _builderToOutput[targetModuleBuilder]!.skipEmit) {
+      final imported =
+          (_reimportedFunctions[b.moduleBuilder] ??= {})[function] ??=
+              b.moduleBuilder.functions.import(
+                  function.module,
+                  function.name,
+                  function.type,
+                  function.functionName,
+                )
+                ..isPure = function.isPure
+                ..inlineHint = function.inlineHint;
+      b.call(imported);
+      return b.emitUnreachableIfNoResult(imported.type.outputs);
     }
 
     // If the target function is already available via the dispatch table, use

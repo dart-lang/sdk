@@ -89,6 +89,19 @@ Future<void> main(List<String> args) async {
       });
     });
 
+    // Emitted deferred modules must be the same as modules referenced in the
+    // deferred map.
+    final referencedModules = loadIdToModules.values.expand((m) => m).toSet();
+    final emittedDeferredModules = Directory(tmpDirPath)
+        .listSync()
+        .whereType<File>()
+        .map((f) => path.basename(f.path))
+        .where(
+          (name) => name.startsWith('out_module') && name.endsWith('.wasm'),
+        )
+        .toSet();
+    Expect.setEquals(referencedModules, emittedDeferredModules);
+
     // Fill in the helper JS file with the module mapping.
     final loadIdLookup = const JsonEncoder().convert(loadIdToModules);
     final helpersTemplate = await File(helperJs).readAsString();
