@@ -242,7 +242,9 @@ DART_FORCE_INLINE static const KBCInstr* SavedCallerPC(ObjectPtr* FP) {
 }
 
 DART_FORCE_INLINE static FunctionPtr FrameFunction(ObjectPtr* FP) {
-  return Function::RawCast(FP[kKBCFunctionSlotFromFp]);
+  // Prefer static_cast, as Function::RawCast is too expensive here. Invoke
+  // checks the function slot when the frame is entered.
+  return static_cast<FunctionPtr>(FP[kKBCFunctionSlotFromFp]);
 }
 
 void LookupCache::Clear() {
@@ -933,6 +935,9 @@ DART_FORCE_INLINE bool Interpreter::Invoke(Thread* thread,
                                            ObjectPtr** SP) {
   ObjectPtr* callee_fp = call_top + kKBCDartFrameFixedSize;
   FunctionPtr function = FrameFunction(callee_fp);
+  // Callers store the callee without checking its type, and FrameFunction
+  // doesn't check it either, so check it once here when the frame is entered.
+  ASSERT(function->IsFunction());
 
   for (;;) {
     if (Function::IsInterpreted(function)) {
@@ -989,9 +994,9 @@ DART_FORCE_INLINE bool Interpreter::InstanceCall(Thread* thread,
       return false;
     }
 
-    target = static_cast<FunctionPtr>(top[4]);
-    target_name = static_cast<StringPtr>(top[2]);
-    argdesc_ = static_cast<ArrayPtr>(top[3]);
+    target = Function::RawCast(top[4]);
+    target_name = String::RawCast(top[2]);
+    argdesc_ = Array::RawCast(top[3]);
   }
 
   if (target != Function::null()) {
@@ -1403,13 +1408,13 @@ bool Interpreter::CopyParameters(Thread* thread,
       ASSERT(reg == KernelBytecode::DecodeA(load_value));
       ASSERT(reg >= num_reserved_locals);
 
-      StringPtr name = static_cast<StringPtr>(
-          LOAD_CONSTANT(KernelBytecode::DecodeE(load_name)));
+      StringPtr name =
+          String::RawCast(LOAD_CONSTANT(KernelBytecode::DecodeE(load_name)));
       if (name ==
           argdesc_->untag()->element(ArgumentsDescriptor::name_index(i))) {
         // Parameter was passed. Fetch passed value.
         const intptr_t arg_index =
-            Smi::Value(static_cast<SmiPtr>(argdesc_->untag()->element(
+            Smi::Value(Smi::RawCast(argdesc_->untag()->element(
                 ArgumentsDescriptor::position_index(i))));
         (*FP)[reg] = first_arg[arg_index];
         ++i;  // Consume passed argument.
@@ -1487,14 +1492,12 @@ bool Interpreter::AssertAssignable(Thread* thread,
     InstancePtr instance = Instance::RawCast(args[0]);
     AbstractTypePtr dst_type = AbstractType::RawCast(args[1]);
     TypeArgumentsPtr instantiator_type_arguments =
-        static_cast<TypeArgumentsPtr>(args[2]);
-    TypeArgumentsPtr function_type_arguments =
-        static_cast<TypeArgumentsPtr>(args[3]);
+        TypeArguments::RawCast(args[2]);
+    TypeArgumentsPtr function_type_arguments = TypeArguments::RawCast(args[3]);
 
     const intptr_t cid = instance->GetClassId();
 
-    TypeArgumentsPtr instance_type_arguments =
-        static_cast<TypeArgumentsPtr>(null_value);
+    TypeArgumentsPtr instance_type_arguments = TypeArguments::null();
     ObjectPtr instance_cid_or_function;
 
     TypeArgumentsPtr parent_function_type_arguments;
@@ -1520,10 +1523,8 @@ bool Interpreter::AssertAssignable(Thread* thread,
                         instance_class->untag()
                             ->host_type_arguments_field_offset_in_words_);
       }
-      parent_function_type_arguments =
-          static_cast<TypeArgumentsPtr>(null_value);
-      delayed_function_type_arguments =
-          static_cast<TypeArgumentsPtr>(null_value);
+      parent_function_type_arguments = TypeArguments::null();
+      delayed_function_type_arguments = TypeArguments::null();
     }
 
     ArrayPtr entries = cache->untag()->cache();
@@ -1663,10 +1664,10 @@ bool Interpreter::AssertAssignableField(Thread* thread,
     }
 
     // Reload objects after the call which may trigger GC.
-    instance = static_cast<InstancePtr>(SP[1]);
-    field = static_cast<FieldPtr>(SP[2]);
-    value = static_cast<InstancePtr>(SP[3]);
-    cache = static_cast<SubtypeTestCachePtr>(SP[4]);
+    instance = Instance::RawCast(SP[1]);
+    field = Field::RawCast(SP[2]);
+    value = Instance::RawCast(SP[3]);
+    cache = SubtypeTestCache::RawCast(SP[4]);
     field_type = field->untag()->type();
 
     subtype_test_cache_ = cache;
@@ -1903,7 +1904,7 @@ bool Interpreter::AllocateContext(Thread* thread,
                   reinterpret_cast<ObjectPtr*>(&result))) {
     result->untag()->num_variables_ = num_context_variables;
     ObjectPtr null_value = Object::null();
-    result->untag()->set_parent(static_cast<ContextPtr>(null_value));
+    result->untag()->set_parent(Context::null());
     for (intptr_t i = 0; i < num_context_variables; i++) {
       result->untag()->set_element(i, null_value, thread);
     }
@@ -2349,8 +2350,7 @@ SwitchDispatchNoSingleStep:
   {
     BYTECODE(InstantiateTypeArgumentsTOS, A_E);
     // Stack: instantiator type args, function type args
-    TypeArgumentsPtr type_arguments =
-        static_cast<TypeArgumentsPtr>(LOAD_CONSTANT(rE));
+    TypeArgumentsPtr type_arguments = TypeArguments::RawCast(LOAD_CONSTANT(rE));
 
     ObjectPtr instantiator_type_args = SP[-1];
     ObjectPtr function_type_args = SP[0];
@@ -2486,7 +2486,7 @@ SwitchDispatchNoSingleStep:
       ASSERT(target->IsFunction());
       ObjectPtr* call_base = SP - argc;
       ObjectPtr* call_top = SP;
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx + 1));
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx + 1));
       if (!Invoke(thread, call_base, call_top, &pc, &FP, &SP)) {
         HANDLE_EXCEPTION;
       }
@@ -2516,7 +2516,7 @@ SwitchDispatchNoSingleStep:
       ASSERT(target->IsFunction());
       ObjectPtr* call_base = SP - argc;
       ObjectPtr* call_top = SP;
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx + 1));
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx + 1));
       if (!Invoke(thread, call_base, call_top, &pc, &FP, &SP)) {
         HANDLE_EXCEPTION;
       }
@@ -2538,8 +2538,8 @@ SwitchDispatchNoSingleStep:
 
       InterpreterHelpers::IncrementUsageCounter(FrameFunction(FP));
       StringPtr target_name =
-          static_cast<FunctionPtr>(LOAD_CONSTANT(kidx))->untag()->name();
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx + 1));
+          Function::RawCast(LOAD_CONSTANT(kidx))->untag()->name();
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx + 1));
       if (!InstanceCall(thread, target_name, call_base, call_top, &pc, &FP,
                         &SP)) {
         HANDLE_EXCEPTION;
@@ -2561,8 +2561,8 @@ SwitchDispatchNoSingleStep:
 
       InterpreterHelpers::IncrementUsageCounter(FrameFunction(FP));
       StringPtr target_name =
-          static_cast<FunctionPtr>(LOAD_CONSTANT(kidx))->untag()->name();
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx + 1));
+          Function::RawCast(LOAD_CONSTANT(kidx))->untag()->name();
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx + 1));
       if (!InstanceCall(thread, target_name, call_base, call_top, &pc, &FP,
                         &SP)) {
         HANDLE_EXCEPTION;
@@ -2589,7 +2589,7 @@ SwitchDispatchNoSingleStep:
         SP[0] = Symbols::call().ptr();
         goto ThrowNullError;
       }
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx));
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx));
       call_top[0] = receiver->untag()->function();
 
       if (!Invoke(thread, call_base, call_top, &pc, &FP, &SP)) {
@@ -2613,8 +2613,8 @@ SwitchDispatchNoSingleStep:
 
       InterpreterHelpers::IncrementUsageCounter(FrameFunction(FP));
       StringPtr target_name =
-          static_cast<FunctionPtr>(LOAD_CONSTANT(kidx))->untag()->name();
-      argdesc_ = static_cast<ArrayPtr>(LOAD_CONSTANT(kidx + 1));
+          Function::RawCast(LOAD_CONSTANT(kidx))->untag()->name();
+      argdesc_ = Array::RawCast(LOAD_CONSTANT(kidx + 1));
       if (!InstanceCall(thread, target_name, call_base, call_top, &pc, &FP,
                         &SP)) {
         HANDLE_EXCEPTION;
@@ -2774,9 +2774,8 @@ SwitchDispatchNoSingleStep:
       // Pop entry frame.
       ObjectPtr* entry_fp = SavedCallerFP(FP);
       // Restore exit frame info saved in entry frame.
-      pp_ = static_cast<ObjectPoolPtr>(entry_fp[kKBCSavedPpSlotFromEntryFp]);
-      argdesc_ =
-          static_cast<ArrayPtr>(entry_fp[kKBCSavedArgDescSlotFromEntryFp]);
+      pp_ = ObjectPool::RawCast(entry_fp[kKBCSavedPpSlotFromEntryFp]);
+      argdesc_ = Array::RawCast(entry_fp[kKBCSavedArgDescSlotFromEntryFp]);
       uword exit_fp = static_cast<uword>(entry_fp[kKBCExitLinkSlotFromEntryFp]);
       thread->set_top_exit_frame_info(exit_fp);
       thread->set_top_resource(top_resource);
@@ -2955,8 +2954,8 @@ SwitchDispatchNoSingleStep:
 
   {
     BYTECODE(StoreContextParent, 0);
-    ContextPtr instance = static_cast<ContextPtr>(SP[-1]);
-    ContextPtr value = static_cast<ContextPtr>(SP[0]);
+    ContextPtr instance = Context::RawCast(SP[-1]);
+    ContextPtr value = Context::RawCast(SP[0]);
     SP -= 2;  // Drop instance and value.
     instance->untag()->set_parent(value);
     DISPATCH();
@@ -2965,8 +2964,8 @@ SwitchDispatchNoSingleStep:
   {
     BYTECODE(StoreContextVar, A_E);
     const intptr_t index = rE;
-    ContextPtr instance = static_cast<ContextPtr>(SP[-1]);
-    ObjectPtr value = static_cast<ContextPtr>(SP[0]);
+    ContextPtr instance = Context::RawCast(SP[-1]);
+    ObjectPtr value = SP[0];
     SP -= 2;  // Drop instance and value.
     ASSERT(index < instance->untag()->num_variables_);
     instance->untag()->set_element(index, value, thread);
@@ -2999,7 +2998,7 @@ SwitchDispatchNoSingleStep:
 
   {
     BYTECODE(LoadContextParent, 0);
-    ContextPtr instance = static_cast<ContextPtr>(SP[0]);
+    ContextPtr instance = Context::RawCast(SP[0]);
     SP[0] = instance->untag()->parent();
     DISPATCH();
   }
@@ -3142,7 +3141,7 @@ SwitchDispatchNoSingleStep:
   {
     BYTECODE(AllocateRecord, D);
     RecordTypePtr type = RecordType::RawCast(LOAD_CONSTANT(rD));
-    RecordShape shape(Smi::RawCast(type->untag()->shape()));
+    RecordShape shape(type->untag()->shape());
     ++SP;
     if (!AllocateRecord(thread, shape, pc, FP, SP)) {
       HANDLE_EXCEPTION;
@@ -3758,12 +3757,12 @@ SwitchDispatchNoSingleStep:
                   : thread->isolate_group()->coverage();
 
     if (coverage_enabled) {
-      TypedDataPtr coverage_array =
-          Function::GetBytecode(FrameFunction(FP))->untag()->coverage_array();
+      BytecodePtr bytecode = Function::GetBytecode(FrameFunction(FP));
+      TypedDataPtr coverage_array = bytecode->untag()->coverage_array();
 
       if (coverage_array == TypedData::null()) [[unlikely]] {
         SP[1] = Object::null();  // Allocate stack space for result.
-        SP[2] = Function::GetBytecode(FrameFunction(FP));
+        SP[2] = bytecode;
         Exit(thread, FP, SP + 3, pc);
         INVOKE_RUNTIME(DRT_AllocateBytecodeCoverageArray,
                        NativeArguments(thread, 1, SP + 2, SP + 1));
@@ -3985,9 +3984,8 @@ SwitchDispatchNoSingleStep:
 #if !defined(PRODUCT)
     if (Field::NeedsLoadGuardBit::decode(field->untag()->kind_bits_))
         [[unlikely]] {
-      if (!AssertAssignableField<true>(thread, pc, FP, SP,
-                                       Instance::RawCast(null_value), field,
-                                       Instance::RawCast(value))) {
+      if (!AssertAssignableField<true>(thread, pc, FP, SP, Instance::null(),
+                                       field, Instance::RawCast(value))) {
         HANDLE_EXCEPTION;
       }
     }
@@ -4029,9 +4027,8 @@ SwitchDispatchNoSingleStep:
 #if !defined(PRODUCT)
     if (Field::NeedsLoadGuardBit::decode(field->untag()->kind_bits_))
         [[unlikely]] {
-      if (!AssertAssignableField<true>(thread, pc, FP, SP,
-                                       Instance::RawCast(null_value), field,
-                                       Instance::RawCast(value))) {
+      if (!AssertAssignableField<true>(thread, pc, FP, SP, Instance::null(),
+                                       field, Instance::RawCast(value))) {
         HANDLE_EXCEPTION;
       }
     }
@@ -4910,8 +4907,8 @@ SwitchDispatchNoSingleStep:
     pc = pc_;
     if (IsEntryFrameMarker(pc)) {
       sp_ = nullptr;
-      pp_ = static_cast<ObjectPoolPtr>(fp_[kKBCSavedPpSlotFromEntryFp]);
-      argdesc_ = static_cast<ArrayPtr>(fp_[kKBCSavedArgDescSlotFromEntryFp]);
+      pp_ = ObjectPool::RawCast(fp_[kKBCSavedPpSlotFromEntryFp]);
+      argdesc_ = Array::RawCast(fp_[kKBCSavedArgDescSlotFromEntryFp]);
       uword exit_fp = static_cast<uword>(fp_[kKBCExitLinkSlotFromEntryFp]);
       thread->set_top_exit_frame_info(exit_fp);
       thread->set_top_resource(top_resource);
