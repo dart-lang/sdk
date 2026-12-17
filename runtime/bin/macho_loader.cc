@@ -217,12 +217,7 @@ bool LoadedMachODylib::ReadHeader() {
   CHECK_ERROR(header_.filetype == dart::mach_o::MH_DYLIB,
               "Can only load Mach-O dynamic libraries.");
 
-#if defined(TARGET_ARCH_IA32)
-  CHECK_ERROR(header_.cputype == dart::mach_o::CPU_TYPE_I386,
-              "Architecture mismatch.");
-  CHECK_ERROR(header_.cpusubtype == dart::mach_o::CPU_SUBTYPE_I386_ALL,
-              "Unexpected subtype of X86 specified");
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   CHECK_ERROR(header_.cputype == dart::mach_o::CPU_TYPE_X86_64,
               "Architecture mismatch.");
   CHECK_ERROR(header_.cpusubtype == dart::mach_o::CPU_SUBTYPE_X86_64_ALL,

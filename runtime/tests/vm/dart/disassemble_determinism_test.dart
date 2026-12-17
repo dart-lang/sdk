@@ -8,6 +8,7 @@
 
 import 'dart:async';
 import 'dart:io';
+
 import 'snapshot_test_helper.dart';
 
 import 'package:expect/expect.dart';
@@ -28,9 +29,6 @@ Future<void> main(List<String> args) async {
   }
   if (Platform.executable.contains("Product")) {
     return; // No disassembler in product mode.
-  }
-  if (Platform.executable.contains("IA32")) {
-    return; // Our IA32 code is not position independent.
   }
 
   final result1 = await runDart('GENERATE DISASSEMBLY 1', [

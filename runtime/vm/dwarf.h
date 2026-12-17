@@ -163,7 +163,6 @@ class Dwarf : public ZoneObject {
   void WriteDebugInfo(DwarfWriteStream* stream);
   void WriteAddressRanges(DwarfWriteStream* stream);
 
-#if !defined(TARGET_ARCH_IA32)
   static constexpr uint8_t DW_EH_PE_udata4 = 0x03;
   static constexpr uint8_t DW_EH_PE_sdata4 = 0x0b;
   static constexpr uint8_t DW_EH_PE_pcrel = 0x10;
@@ -187,7 +186,6 @@ class Dwarf : public ZoneObject {
   static void WriteCallFrameInformationRecords(
       DebugInfoStream* stream,
       GrowableArray<FrameDescriptionEntry>& fdes);
-#endif
 
  private:
   friend class DwarfLineNumberProgramWriter;

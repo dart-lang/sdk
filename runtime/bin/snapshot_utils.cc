@@ -914,15 +914,9 @@ void Snapshot::GenerateAppJIT(const char* snapshot_filename) {
   intptr_t snapshot_data_size = 0;
   uint8_t* snapshot_text_buffer = nullptr;
   intptr_t snapshot_text_size = 0;
-#if defined(TARGET_ARCH_IA32)
-  // Snapshots with code are not supported on IA32.
-  Dart_Handle result =
-      Dart_CreateSnapshot(&snapshot_data_buffer, &snapshot_data_size);
-#else
   Dart_Handle result = Dart_CreateAppJITSnapshotAsBlobs(
       &snapshot_data_buffer, &snapshot_data_size, &snapshot_text_buffer,
       &snapshot_text_size);
-#endif
   if (Dart_IsError(result)) {
     ErrorExit(kErrorExitCode, "%s\n", Dart_GetError(result));
   }

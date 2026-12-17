@@ -603,7 +603,6 @@ class FlowGraphCompiler : public ValueObject {
                                 const String& dst_name,
                                 LocationSummary* locs);
 
-#if !defined(TARGET_ARCH_IA32)
   void GenerateCallerChecksForAssertAssignable(CompileType* receiver_type,
                                                const AbstractType& dst_type,
                                                compiler::Label* done);
@@ -619,7 +618,6 @@ class FlowGraphCompiler : public ValueObject {
   static void GenerateIndirectTTSCall(compiler::Assembler* assembler,
                                       Register reg_with_type,
                                       intptr_t sub_type_cache_index);
-#endif
 
   void GenerateStubCall(const InstructionSource& source,
                         const Code& stub,
@@ -1131,7 +1129,7 @@ class FlowGraphCompiler : public ValueObject {
   TypeTestStubKind GetTypeTestStubKindForTypeParameter(
       const TypeParameter& type_param);
 
-  // Takes input from TypeTestABI registers (or stack on IA32), see
+  // Takes input from TypeTestABI registers, see
   // StubCodeCompiler::GenerateSubtypeNTestCacheStub for caller-save registers.
   SubtypeTestCachePtr GenerateCallSubtypeTestStub(
       TypeTestStubKind test_kind,

@@ -18,8 +18,6 @@
 #include "vm/unit_test.h"
 #include "vm/zone_text_buffer.h"
 
-#if !defined(TARGET_ARCH_IA32)
-
 namespace dart {
 
 DECLARE_FLAG(int, max_subtype_cache_entries);
@@ -2712,5 +2710,3 @@ ISOLATE_UNIT_TEST_CASE(TTS_Namer_Dangling_Reference) {
 }
 
 }  // namespace dart
-
-#endif  // !defined(TARGET_ARCH_IA32)

@@ -76,7 +76,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -1014,7 +1013,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -1962,7 +1960,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -2911,7 +2908,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -3855,7 +3851,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -4800,7 +4795,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -5739,7 +5733,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -6683,7 +6676,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -7613,7 +7605,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -8553,7 +8544,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -9494,7 +9484,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -10430,7 +10419,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -11367,7 +11355,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
 static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
@@ -12298,7 +12285,6 @@ static constexpr dart::compiler::target::word
     CallbackContext_kNumDoubleArguments = 0x8;
 static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
 static constexpr dart::compiler::target::word Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
@@ -13242,8 +13228,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -14279,8 +14263,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -15321,8 +15303,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -16365,8 +16345,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -17409,8 +17387,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -18455,8 +18431,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -19493,8 +19467,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -20533,8 +20505,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -21561,8 +21531,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -22594,8 +22562,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -23629,8 +23595,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -24664,8 +24628,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -25701,8 +25663,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0xfffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;
@@ -26730,8 +26690,6 @@ static constexpr dart::compiler::target::word
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCall = 0x0;
 static constexpr dart::compiler::target::word AOT_CallbackMetadata_kTailCall =
     0x1;
-static constexpr dart::compiler::target::word AOT_CallbackMetadata_kCallRet4 =
-    0x2;
 static constexpr dart::compiler::target::word AOT_Context_kMaxElements =
     0x7ffffffffffffff;
 static constexpr dart::compiler::target::word AOT_Class_kNoTypeArguments = -1;

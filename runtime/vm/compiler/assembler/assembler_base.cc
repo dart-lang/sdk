@@ -347,11 +347,7 @@ void AssemblerBase::LoadTypeClassId(Register dst, Register src) {
   if (dst != src) {
     EnsureHasClassIdInDEBUG(kTypeCid, src, dst);
   } else {
-#if !defined(TARGET_ARCH_IA32)
     EnsureHasClassIdInDEBUG(kTypeCid, src, TMP);
-#else
-    // Skip check on IA32 since we don't have TMP.
-#endif
   }
   LoadFromSlot(dst, src, Slot::AbstractType_flags());
   LsrImmediate(dst, compiler::target::UntaggedType::kTypeClassIdShift);
@@ -546,27 +542,6 @@ void AssemblerBuffer::ExtendCapacity() {
   ASSERT(Size() == old_size);
 }
 
-class PatchCodeWithHandle : public AssemblerFixup {
- public:
-  PatchCodeWithHandle(ZoneGrowableArray<intptr_t>* pointer_offsets,
-                      const Object& object)
-      : pointer_offsets_(pointer_offsets), object_(object) {}
-
-  void Process(const MemoryRegion& region, intptr_t position) {
-    // Patch the handle into the code. Once the instructions are installed into
-    // a raw code object and the pointer offsets are setup, the handle is
-    // resolved.
-    region.StoreUnaligned<const Object*>(position, &object_);
-    pointer_offsets_->Add(position);
-  }
-
-  virtual bool IsPointerOffset() const { return true; }
-
- private:
-  ZoneGrowableArray<intptr_t>* pointer_offsets_;
-  const Object& object_;
-};
-
 intptr_t AssemblerBuffer::CountPointerOffsets() const {
   intptr_t count = 0;
   AssemblerFixup* current = fixup_;
@@ -576,17 +551,6 @@ intptr_t AssemblerBuffer::CountPointerOffsets() const {
   }
   return count;
 }
-
-#if defined(TARGET_ARCH_IA32)
-void AssemblerBuffer::EmitObject(const Object& object) {
-  // Since we are going to store the handle as part of the fixup information
-  // the handle needs to be a zone handle.
-  DEBUG_ASSERT(IsNotTemporaryScopedHandle(object));
-  ASSERT(IsInOldSpace(object));
-  EmitFixup(new PatchCodeWithHandle(pointer_offsets_, object));
-  cursor_ += target::kWordSize;  // Reserve space for pointer.
-}
-#endif
 
 // Shared macros are implemented here.
 void AssemblerBase::Unimplemented(const char* message) {

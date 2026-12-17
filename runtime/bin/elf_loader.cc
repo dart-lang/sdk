@@ -181,9 +181,7 @@ bool LoadedElf::ReadHeader() {
   CHECK_ERROR(header_.type == dart::elf::ET_DYN,
               "Can only load dynamic libraries.");
 
-#if defined(TARGET_ARCH_IA32)
-  CHECK_ERROR(header_.machine == dart::elf::EM_386, "Architecture mismatch.");
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   CHECK_ERROR(header_.machine == dart::elf::EM_X86_64,
               "Architecture mismatch.");
 #elif defined(TARGET_ARCH_ARM)

@@ -416,14 +416,6 @@ class ArgumentAllocator : public ValueObject {
   }
 #endif  // defined(TARGET_ARCH_X64) && defined(DART_TARGET_OS_WINDOWS)
 
-#if defined(TARGET_ARCH_IA32)
-  const NativeLocation& AllocateCompound(const NativeCompoundType& payload_type,
-                                         bool is_vararg,
-                                         bool is_result) {
-    return AllocateStack(payload_type);
-  }
-#endif  // defined(TARGET_ARCH_IA32)
-
 #if defined(TARGET_ARCH_ARM)
   // Transfer homogeneous floats in FPU registers, and allocate the rest
   // in 4 or 8 size chunks in registers and stack.
@@ -804,7 +796,6 @@ static NativeLocations& ArgumentLocations(
   return result;
 }
 
-#if !defined(TARGET_ARCH_IA32)
 static const NativeLocation& PointerToMemoryResultLocation(
     Zone* zone,
     const NativeCompoundType& payload_type) {
@@ -818,23 +809,6 @@ static const NativeLocation& PointerToMemoryResultLocation(
   return *new (zone) PointerToMemoryLocation(
       pointer_location, pointer_return_location, payload_type);
 }
-#endif  // !defined(TARGET_ARCH_IA32)
-
-#if defined(TARGET_ARCH_IA32)
-// ia32 Passes pointers to result locations on the stack.
-static const NativeLocation& PointerToMemoryResultLocation(
-    Zone* zone,
-    const NativeCompoundType& payload_type) {
-  const auto& pointer_type = *new (zone) NativePrimitiveType(kAddress);
-  const auto& pointer_location = *new (zone) NativeStackLocation(
-      pointer_type, pointer_type, CallingConventions::kStackPointerRegister, 0);
-  const auto& pointer_return_location = *new (zone) NativeRegistersLocation(
-      zone, pointer_type, pointer_type,
-      CallingConventions::kPointerToReturnStructRegisterReturn);
-  return *new (zone) PointerToMemoryLocation(
-      pointer_location, pointer_return_location, payload_type);
-}
-#endif  // defined(TARGET_ARCH_IA32)
 
 #if defined(TARGET_ARCH_X64) && !defined(DART_TARGET_OS_WINDOWS)
 static const NativeLocation& CompoundResultLocation(
@@ -918,39 +892,6 @@ static const NativeLocation& CompoundResultLocation(
   return PointerToMemoryResultLocation(zone, payload_type);
 }
 #endif  // defined(TARGET_ARCH_X64) && defined(DART_TARGET_OS_WINDOWS)
-
-#if defined(TARGET_ARCH_IA32) && !defined(DART_TARGET_OS_WINDOWS)
-static const NativeLocation& CompoundResultLocation(
-    Zone* zone,
-    const NativeCompoundType& payload_type,
-    bool has_varargs) {
-  return PointerToMemoryResultLocation(zone, payload_type);
-}
-#endif  // defined(TARGET_ARCH_IA32) && !defined(DART_TARGET_OS_WINDOWS)
-
-#if defined(TARGET_ARCH_IA32) && defined(DART_TARGET_OS_WINDOWS)
-// Windows uses up to two return registers, while Linux does not.
-static const NativeLocation& CompoundResultLocation(
-    Zone* zone,
-    const NativeCompoundType& payload_type,
-    bool has_varargs) {
-  const intptr_t size = payload_type.SizeInBytes();
-  if (size <= 8 && Utils::IsPowerOfTwo(size)) {
-    NativeLocations& multiple_locations =
-        *new (zone) NativeLocations(zone, size > 4 ? 2 : 1);
-    const auto& type = *new (zone) NativePrimitiveType(kUint32);
-    multiple_locations.Add(new (zone) NativeRegistersLocation(
-        zone, type, type, CallingConventions::kReturnReg));
-    if (size > 4) {
-      multiple_locations.Add(new (zone) NativeRegistersLocation(
-          zone, type, type, CallingConventions::kSecondReturnReg));
-    }
-    return *new (zone)
-        MultipleNativeLocations(payload_type, multiple_locations);
-  }
-  return PointerToMemoryResultLocation(zone, payload_type);
-}
-#endif  // defined(TARGET_ARCH_IA32) && defined(DART_TARGET_OS_WINDOWS)
 
 #if defined(TARGET_ARCH_ARM)
 // Arm passes homogenous float return values in FPU registers and small

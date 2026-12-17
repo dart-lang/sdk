@@ -118,7 +118,6 @@ namespace dart {
   V(OneArgUnoptimizedStaticCall)                                               \
   V(TwoArgsUnoptimizedStaticCall)                                              \
   V(AssertSubtype)                                                             \
-  V(AssertAssignable)                                                          \
   V(IsTopType)                                                                 \
   V(NullIsAssignableToType)                                                    \
   V(Subtype1TestCache)                                                         \

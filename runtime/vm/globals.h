@@ -91,12 +91,6 @@ const intptr_t kDefaultNewGenSemiMaxSize = (kWordSize <= 4) ? 8 : 16;
 #define ONLY_IN_PRECOMPILED(code)
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
 
-#if defined(TARGET_ARCH_IA32)
-#define NOT_IN_IA32(code)
-#else
-#define NOT_IN_IA32(code) code
-#endif
-
 #if defined(DART_PRECOMPILED_RUNTIME)
 #define NOT_IN_PRECOMPILED_RUNTIME(code)
 #else
@@ -213,19 +207,6 @@ static constexpr uword kZapUninitializedWord = 0xabababababababab;
   reinterpret_cast<uintptr_t>(_AddressOfReturnAddress()) - kWordSize
 #else
 #define GET_FP_REGISTER() 0
-#endif
-
-#if defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_ARM64) ||                  \
-    defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_RISCV32) ||                \
-    defined(TARGET_ARCH_RISCV64)
-#define TARGET_USES_OBJECT_POOL 1
-#endif
-
-#if defined(DART_PRECOMPILER) &&                                               \
-    (defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM) ||                   \
-     defined(TARGET_ARCH_ARM64) || defined(TARGET_ARCH_RISCV32) ||             \
-     defined(TARGET_ARCH_RISCV64))
-#define DART_SUPPORT_PRECOMPILATION 1
 #endif
 
 }  // namespace dart

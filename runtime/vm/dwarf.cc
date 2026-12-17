@@ -924,7 +924,6 @@ void Dwarf::WriteLineNumberProgram(DwarfWriteStream* stream) {
   write_stage_ = WriteStage::kLineNumberProgram;
 }
 
-#if !defined(TARGET_ARCH_IA32)
 void Dwarf::WriteCallFrameInformationRecords(
     DebugInfoStream* stream,
     GrowableArray<FrameDescriptionEntry>& fdes) {
@@ -1009,7 +1008,6 @@ void Dwarf::WriteCallFrameInformationRecords(
 
   stream->u4(0);  // end of section (FDE with zero length)
 }
-#endif
 
 #endif  // DART_PRECOMPILER
 

@@ -206,36 +206,6 @@ class ForwardHeapPointersHandleVisitor : public HandleVisitor {
   DISALLOW_COPY_AND_ASSIGN(ForwardHeapPointersHandleVisitor);
 };
 
-// On IA32, object pointers are embedded directly in the instruction stream,
-// which is normally write-protected, so we need to make it temporarily writable
-// to forward the pointers. On all other architectures, object pointers are
-// accessed through ObjectPools.
-#if defined(TARGET_ARCH_IA32)
-class WritableCodeLiteralsScope : public ValueObject {
- public:
-  explicit WritableCodeLiteralsScope(Heap* heap) : heap_(heap) {
-    if (FLAG_write_protect_code) {
-      heap_->WriteProtectCode(false);
-    }
-  }
-
-  ~WritableCodeLiteralsScope() {
-    if (FLAG_write_protect_code) {
-      heap_->WriteProtectCode(true);
-    }
-  }
-
- private:
-  Heap* heap_;
-};
-#else
-class WritableCodeLiteralsScope : public ValueObject {
- public:
-  explicit WritableCodeLiteralsScope(Heap* heap) {}
-  ~WritableCodeLiteralsScope() {}
-};
-#endif
-
 Become::Become() {
   IsolateGroup* group = Thread::Current()->isolate_group();
   ASSERT(group->become() == nullptr);  // Only one outstanding become at a time.
@@ -372,7 +342,6 @@ void Become::FollowForwardingPointers(Thread* thread) {
 
   {
     // Heap pointers.
-    WritableCodeLiteralsScope writable_code(heap);
     ForwardHeapPointersVisitor object_visitor(&pointer_visitor);
     heap->VisitObjects(&object_visitor);
     pointer_visitor.VisitingObject(nullptr);

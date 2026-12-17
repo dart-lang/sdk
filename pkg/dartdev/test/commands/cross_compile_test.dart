@@ -25,9 +25,7 @@ void main() {
   // Cross compilation is not available on 32-bit architectures.
   final hostArch = Target.current.architecture;
   final bool isRunningOn32Bit =
-      hostArch == Architecture.ia32 ||
-      hostArch == Architecture.arm ||
-      hostArch == Architecture.riscv32;
+      hostArch == Architecture.arm || hostArch == Architecture.riscv32;
 
   group(
     'cross compile -',

@@ -267,15 +267,8 @@ void StubCodeCompiler::GenerateInitLateInstanceFieldStub(bool is_final) {
     __ BranchIf(NOT_EQUAL, &throw_exception);
   }
 
-#if defined(TARGET_ARCH_IA32)
-  // On IA32 StoreIntoObject clobbers value register, so scratch
-  // register is used in StoreIntoObject to preserve kResultReg.
-  __ MoveRegister(kScratchReg, InitInstanceFieldABI::kResultReg);
-  __ StoreIntoObject(kInstanceReg, Address(kAddressReg, 0), kScratchReg);
-#else
   __ StoreCompressedIntoObject(kInstanceReg, Address(kAddressReg, 0),
                                InitInstanceFieldABI::kResultReg);
-#endif  // defined(TARGET_ARCH_IA32)
 
   __ LeaveStubFrame();
   __ Ret();
@@ -332,31 +325,6 @@ void StubCodeCompiler::GenerateAssertSubtypeStub() {
   __ Drop(5);  // Drop unused result as well as arguments.
   __ LeaveStubFrame();
   __ Ret();
-}
-
-void StubCodeCompiler::GenerateAssertAssignableStub() {
-#if !defined(TARGET_ARCH_IA32)
-  __ Breakpoint();
-#else
-  __ EnterStubFrame();
-  __ PushObject(Object::null_object());  // Make room for the result.
-  __ pushl(Address(
-      EBP, target::kWordSize * AssertAssignableStubABI::kInstanceSlotFromFp));
-  __ pushl(Address(
-      EBP, target::kWordSize * AssertAssignableStubABI::kDstTypeSlotFromFp));
-  __ pushl(Address(
-      EBP,
-      target::kWordSize * AssertAssignableStubABI::kInstantiatorTAVSlotFromFp));
-  __ pushl(Address(EBP, target::kWordSize *
-                            AssertAssignableStubABI::kFunctionTAVSlotFromFp));
-  __ PushRegistersInOrder({AssertAssignableStubABI::kDstNameReg,
-                           AssertAssignableStubABI::kSubtypeTestReg});
-  __ PushObject(Smi::ZoneHandle(Smi::New(kTypeCheckFromInline)));
-  __ CallRuntime(kTypeCheckRuntimeEntry, /*argument_count=*/7);
-  __ Drop(8);
-  __ LeaveStubFrame();
-  __ Ret();
-#endif
 }
 
 // Instantiate type arguments from instantiator and function type args.
@@ -434,14 +402,7 @@ void StubCodeCompiler::GenerateInstantiateTypeArgumentsStub() {
   __ CompareImmediate(
       InstantiationABI::kScratchReg,
       target::ToRawSmi(TypeArguments::Cache::kMaxLinearCacheSize));
-#if defined(TARGET_ARCH_IA32)
-  // We just don't have enough registers to do hash-based cache searching in a
-  // way that doesn't overly complicate the generation code, so just go to
-  // runtime.
-  __ BranchIf(GREATER, &call_runtime);
-#else
   __ BranchIf(GREATER, &hash_cache_search);
-#endif
 
   __ Comment("Check linear cache");
   // Move kEntryReg to the start of the first entry.
@@ -453,7 +414,6 @@ void StubCodeCompiler::GenerateInstantiateTypeArgumentsStub() {
                                  target::kCompressedWordSize);
   __ Jump(&linear_cache_loop, compiler::Assembler::kNearJump);
 
-#if !defined(TARGET_ARCH_IA32)
   __ Bind(&hash_cache_search);
   __ Comment("Check hash-based cache");
 
@@ -536,7 +496,6 @@ void StubCodeCompiler::GenerateInstantiateTypeArgumentsStub() {
     __ Comment("Restore spilled registers on cache miss");
     __ PopRegisters(saved_registers);
   }
-#endif
 
   // Instantiate non-null type arguments.
   // A runtime call to instantiate the type arguments is required.
@@ -567,13 +526,11 @@ void StubCodeCompiler::GenerateInstantiateTypeArgumentsStub() {
   __ LeaveStubFrame();
   __ Ret();
 
-#if !defined(TARGET_ARCH_IA32)
   __ Bind(&pop_before_success);
   if (!saved_registers.IsEmpty()) {
     __ Comment("Restore spilled registers on cache hit");
     __ PopRegisters(saved_registers);
   }
-#endif
 
   __ Bind(&cache_hit);
   __ Comment("Cache hit");
@@ -775,7 +732,7 @@ static void EnsureIsSomeKindOfType(Assembler* assembler,
 // - TypeTestABI::kDstTypeReg: Destination type.
 //
 // Non-preserved scratch registers:
-// - TypeTestABI::kScratchReg (only on non-IA32 architectures)
+// - TypeTestABI::kScratchReg
 //
 // Outputs:
 // - TypeTestABI::kSubtypeTestCacheReg: 0 if the value is guaranteed assignable,
@@ -783,25 +740,12 @@ static void EnsureIsSomeKindOfType(Assembler* assembler,
 //
 // All registers other than outputs and non-preserved scratches are preserved.
 void StubCodeCompiler::GenerateIsTopTypeStub() {
-  // The only case where the original value of kSubtypeTestCacheReg is needed
-  // after the stub call is on IA32, where it's currently preserved on the stack
-  // before calling the stub (as it's also CODE_REG on that architecture), so we
-  // both use it as a scratch and clobber it for the return value.
   const Register scratch1_reg = TypeTestABI::kSubtypeTestCacheReg;
   // We reuse the first scratch register as the output register because we're
   // always guaranteed to have a type in it (starting with kDstType), and all
   // non-Smi ObjectPtrs are non-zero values.
   const Register output_reg = scratch1_reg;
-#if defined(TARGET_ARCH_IA32)
-  // The remaining scratch registers are preserved and restored before exit on
-  // IA32. Because  we have few registers to choose from (which are all used in
-  // TypeTestABI), use specific TestTypeABI registers.
-  const Register scratch2_reg = TypeTestABI::kFunctionTypeArgumentsReg;
-  // Preserve non-output scratch registers.
-  __ PushRegister(scratch2_reg);
-#else
   const Register scratch2_reg = TypeTestABI::kScratchReg;
-#endif
   static_assert(scratch1_reg != scratch2_reg,
                 "both scratch registers are the same");
 
@@ -837,10 +781,6 @@ void StubCodeCompiler::GenerateIsTopTypeStub() {
   __ Bind(&is_top_type);
   __ LoadImmediate(output_reg, 0);
   __ Bind(&done);
-#if defined(TARGET_ARCH_IA32)
-  // Restore preserved scratch registers.
-  __ PopRegister(scratch2_reg);
-#endif
   __ Ret();
   // An uncommon case, so off the main trunk of the function.
   __ Bind(&unwrap_future_or);
@@ -868,7 +808,7 @@ void StubCodeCompiler::GenerateIsTopTypeStub() {
 // - TypeTestABI::kFunctionTypeArgumentsReg: Function TAV.
 //
 // Non-preserved non-output scratch registers:
-// - TypeTestABI::kScratchReg (only on non-IA32 architectures)
+// - TypeTestABI::kScratchReg
 //
 // Outputs:
 // - TypeTestABI::kSubtypeTestCacheReg: 0 if the value is guaranteed assignable,
@@ -876,26 +816,12 @@ void StubCodeCompiler::GenerateIsTopTypeStub() {
 //
 // All registers other than outputs and non-preserved scratches are preserved.
 void StubCodeCompiler::GenerateNullIsAssignableToTypeStub() {
-  // The only case where the original value of kSubtypeTestCacheReg is needed
-  // after the stub call is on IA32, where it's currently preserved on the stack
-  // before calling the stub (as it's also CODE_REG on that architecture), so we
-  // both use it as a scratch to hold the current type to inspect and also
-  // clobber it for the return value.
   const Register kCurrentTypeReg = TypeTestABI::kSubtypeTestCacheReg;
   // We reuse the first scratch register as the output register because we're
   // always guaranteed to have a type in it (starting with the contents of
   // kDstTypeReg), and all non-Smi ObjectPtrs are non-zero values.
   const Register kOutputReg = kCurrentTypeReg;
-#if defined(TARGET_ARCH_IA32)
-  // The remaining scratch registers are preserved and restored before exit on
-  // IA32. Because  we have few registers to choose from (which are all used in
-  // TypeTestABI), use specific TestTypeABI registers.
-  const Register kScratchReg = TypeTestABI::kFunctionTypeArgumentsReg;
-  // Preserve non-output scratch registers.
-  __ PushRegister(kScratchReg);
-#else
   const Register kScratchReg = TypeTestABI::kScratchReg;
-#endif
   static_assert(kCurrentTypeReg != kScratchReg,
                 "code assumes distinct scratch registers");
 
@@ -946,7 +872,6 @@ void StubCodeCompiler::GenerateNullIsAssignableToTypeStub() {
       kScratchReg);
   __ BranchIf(NOT_EQUAL, &is_assignable);
 
-  // Don't set kScratchReg in here as on IA32, that's the function TAV reg.
   auto handle_case = [&](Register tav) {
     // We can reuse kCurrentTypeReg to hold the index because we no longer
     // need the type parameter afterwards.
@@ -971,24 +896,14 @@ void StubCodeCompiler::GenerateNullIsAssignableToTypeStub() {
                  NOT_ZERO, &function_type_param, Assembler::kNearJump);
   handle_case(TypeTestABI::kInstantiatorTypeArgumentsReg);
   __ Bind(&function_type_param);
-#if defined(TARGET_ARCH_IA32)
-  // Function TAV is on top of stack because we're using that register as
-  // kScratchReg.
-  __ LoadFromStack(TypeTestABI::kFunctionTypeArgumentsReg, 0);
-#endif
   handle_case(TypeTestABI::kFunctionTypeArgumentsReg);
 
   __ Bind(&is_assignable);
   __ LoadImmediate(kOutputReg, 0);
   __ Bind(&done);
-#if defined(TARGET_ARCH_IA32)
-  // Restore preserved scratch registers.
-  __ PopRegister(kScratchReg);
-#endif
   __ Ret();
 }
 
-#if !defined(TARGET_ARCH_IA32)
 // The <X>TypeTestStubs are used to test whether a given value is of a given
 // type. All variants have the same calling convention:
 //
@@ -1231,17 +1146,6 @@ void StubCodeCompiler::GenerateSlowTypeTestStub() {
   __ LeaveStubFrame();
   __ Ret();
 }
-#else
-// Type testing stubs are not implemented on IA32.
-#define GENERATE_BREAKPOINT_STUB(Name)                                         \
-  void StubCodeCompiler::Generate##Name##Stub() {                              \
-    __ Breakpoint();                                                           \
-  }
-
-VM_TYPE_TESTING_STUB_CODE_LIST(GENERATE_BREAKPOINT_STUB)
-
-#undef GENERATE_BREAKPOINT_STUB
-#endif  // !defined(TARGET_ARCH_IA32)
 
 // Called for inline allocation of closure.
 // Input (preserved):
@@ -1311,7 +1215,7 @@ void StubCodeCompiler::GenerateAllocateClosureStub(intptr_t num_elements) {
     }
     __ LoadImmediate(scratch_reg, target::ToRawSmi(0));
     __ StoreToSlotNoBarrier(scratch_reg, result_reg, Slot::Closure_hash());
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
     if (FLAG_precompiled_mode) {
       // Set the closure entry point in precompiled mode, either to the function
       // entry point in bare instructions mode or to 0 otherwise (to catch
@@ -1372,12 +1276,6 @@ void StubCodeCompiler::GenerateAllocateClosure4Stub() {
 // This stub exists solely for performance reasons: default allocation
 // stub is slower as it doesn't use specialized inline allocation.
 void StubCodeCompiler::GenerateAllocateGrowableArrayStub() {
-#if defined(TARGET_ARCH_IA32)
-  // This stub is not used on IA32 because IA32 version of
-  // StubCodeCompiler::GenerateAllocationStubForClass uses inline
-  // allocation. Also, AllocateObjectSlow stub is not generated on IA32.
-  __ Breakpoint();
-#else
   const intptr_t instance_size = target::RoundedAllocationSize(
       target::GrowableObjectArray::InstanceSize());
 
@@ -1402,7 +1300,6 @@ void StubCodeCompiler::GenerateAllocateGrowableArrayStub() {
   __ LoadImmediate(AllocateObjectABI::kTagsReg, tags);
   __ Jump(
       Address(THR, target::Thread::allocate_object_slow_entry_point_offset()));
-#endif  // defined(TARGET_ARCH_IA32)
 }
 
 void StubCodeCompiler::GenerateAllocateRecordStub() {
@@ -2188,11 +2085,11 @@ void StubCodeCompiler::GenerateSuspendStub(
   if (FLAG_target_thread_sanitizer) {
     __ TsanFuncExit();
   }
-#if !defined(TARGET_ARCH_X64) && !defined(TARGET_ARCH_IA32)
-  // Drop caller frame on all architectures except x86 (X64/IA32) which
+#if !defined(TARGET_ARCH_X64)
+  // Drop caller frame on all architectures except X64 which
   // needs to maintain call/return balance to avoid performance regressions.
   __ LeaveDartFrame();
-#elif defined(TARGET_ARCH_X64)
+#else
   // Restore PP in JIT mode on x64 as epilogue following SuspendStub call
   // will only unwind frame and return.
   if (!FLAG_precompiled_mode) {
@@ -2249,17 +2146,10 @@ void StubCodeCompiler::GenerateSuspendStub(
     __ PushRegister(kArgument);
   }
   {
-#if defined(TARGET_ARCH_IA32)
-    LeafRuntimeScope rt(assembler, /*frame_size=*/2 * target::kWordSize,
-                        /*preserve_registers=*/false);
-    __ movl(Address(ESP, 1 * target::kWordSize), THR);
-    __ movl(Address(ESP, 0 * target::kWordSize), kSuspendState);
-#else
     LeafRuntimeScope rt(assembler, /*frame_size=*/0,
                         /*preserve_registers=*/false);
     __ MoveRegister(CallingConventions::ArgumentRegisters[0], kSuspendState);
     __ MoveRegister(CallingConventions::ArgumentRegisters[1], THR);
-#endif
     rt.Call(kEnsureRememberedAndMarkingDeferredRuntimeEntry, 2);
   }
   if (!call_suspend_function) {
@@ -2416,9 +2306,7 @@ void StubCodeCompiler::GenerateResumeStub() {
             target::frame_layout.code_from_fp * target::kWordSize);
     __ StoreToOffset(CODE_REG, FPREG,
                      target::frame_layout.code_from_fp * target::kWordSize);
-#if !defined(TARGET_ARCH_IA32)
     __ LoadPoolPointer(PP);
-#endif
   }
   // Do not copy fixed frame between the first local and FP.
   __ AddImmediate(kFrameSize, (target::frame_layout.first_local_from_fp + 1) *
@@ -2453,8 +2341,8 @@ void StubCodeCompiler::GenerateResumeStub() {
   __ StoreZero(FieldAddress(kSuspendState, target::SuspendState::pc_offset()),
                kTemp);
 
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
-  // Adjust resume PC to skip extra epilogue generated on x86
+#if defined(TARGET_ARCH_X64)
+  // Adjust resume PC to skip extra epilogue generated on x64
   // right after the call to suspend stub in order to maintain
   // call/return balance.
   __ AddImmediate(kResumePc, SuspendStubABI::kResumePcDistance);
@@ -2519,9 +2407,7 @@ void StubCodeCompiler::GenerateResumeStub() {
   if (!FLAG_precompiled_mode) {
     __ LoadFromOffset(CODE_REG, THR, target::Thread::resume_stub_offset());
   }
-#if !defined(TARGET_ARCH_IA32)
   __ set_constant_pool_allowed(false);
-#endif
   __ EnterStubFrame();
   __ PushObject(NullObject());  // Make room for (unused) result.
   __ PushRegistersInOrder({kException, kStackTrace});
@@ -2767,8 +2653,8 @@ void StubCodeCompiler::GenerateCloneSuspendStateStub() {
 }
 
 void StubCodeCompiler::GenerateResumeInterpreterStub() {
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
-  // On X64/IA32 execution is resumed at PC + kResumePcDistance.
+#if defined(TARGET_ARCH_X64)
+  // On X64 execution is resumed at PC + kResumePcDistance.
   const intptr_t start = __ CodeSize();
   for (intptr_t i = 0; i < SuspendStubABI::kResumePcDistance; ++i) {
     __ nop();
@@ -2802,7 +2688,6 @@ void StubCodeCompiler::GenerateFfiAsyncCallbackSendStub() {
   __ Ret();
 }
 
-#if !defined(TARGET_ARCH_IA32)
 static void GenerateSubtypeTestCacheLoopBody(Assembler* assembler,
                                              int n,
                                              Register null_reg,
@@ -3487,7 +3372,6 @@ void StubCodeCompiler::GenerateSubtypeTestCacheSearch(
       cache_entry_end_reg, cache_contents_size_reg, probe_distance_reg,
       gen_found, gen_not_found);
 }
-#endif
 
 // See comment on [GenerateSubtypeNTestCacheStub].
 void StubCodeCompiler::GenerateSubtype1TestCacheStub() {

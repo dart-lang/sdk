@@ -513,15 +513,9 @@ void Heap::CollectOldSpaceGarbage(Thread* thread,
   ASSERT(type != GCType::kScavenge);
   ASSERT(reason != GCReason::kNewSpace);
   ASSERT(reason != GCReason::kStoreBuffer);
-#if defined(TARGET_ARCH_IA32)
-  if (type == GCType::kMarkCompact) {
-    type = GCType::kMarkSweep;
-  }
-#else
   if (FLAG_use_compactor) {
     type = GCType::kMarkCompact;
   }
-#endif
   {
     GcSafepointOperationScope safepoint_operation(thread);
     if (reason == GCReason::kFinalize) {

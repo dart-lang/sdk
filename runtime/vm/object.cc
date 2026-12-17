@@ -4444,9 +4444,6 @@ void Class::SetTraceAllocation(bool trace_allocation) const {
   if (changed) {
     auto class_table = isolate_group->class_table();
     class_table->SetTraceAllocationFor(id(), trace_allocation);
-#ifdef TARGET_ARCH_IA32
-    DisableAllocationStub();
-#endif
   }
 #else
   UNREACHABLE();
@@ -18422,9 +18419,6 @@ CodePtr Code::FinalizeCode(FlowGraphCompiler* compiler,
   // pages read-only.
   intptr_t pointer_offset_count = assembler->CountPointerOffsets();
   Code& code = Code::ZoneHandle(Code::New(pointer_offset_count));
-#ifdef TARGET_ARCH_IA32
-  assembler->GetSelfHandle() = code.ptr();
-#endif
   Instructions& instrs = Instructions::ZoneHandle(Instructions::New(
       assembler->CodeSize(), assembler->has_monomorphic_entry(),
       assembler->should_be_aligned()));
@@ -27731,9 +27725,6 @@ EntryPointPragma FindEntryPointPragma(IsolateGroup* IG,
 // never land in a function which expects parameters in registers from a
 // dynamic call site.
 intptr_t Function::MaxNumberOfParametersInRegisters(Zone* zone) const {
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM64) ||                  \
-    defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_RISCV32) ||                \
-    defined(TARGET_ARCH_RISCV64)
   if (!FLAG_precompiled_mode) {
     return 0;
   }
@@ -27787,8 +27778,6 @@ intptr_t Function::MaxNumberOfParametersInRegisters(Zone* zone) const {
   }
 
   return num_fixed_parameters();
-#endif
-  return 0;
 }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 

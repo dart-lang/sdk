@@ -41,10 +41,6 @@ config("define_target_arch_arm64") {
   defines = [ "TARGET_ARCH_ARM64" ]
 }
 
-config("define_target_arch_ia32") {
-  defines = [ "TARGET_ARCH_IA32" ]
-}
-
 config("define_target_arch_x64") {
   defines = [ "TARGET_ARCH_X64" ]
 }

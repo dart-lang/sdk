@@ -1102,11 +1102,9 @@ void PageSpace::CollectGarbageHelper(Thread* thread,
   if (marker_ == nullptr) {
     ASSERT(phase() == kDone);
     marker_ = new GCMarker(isolate_group, heap_);
-#if !defined(TARGET_ARCH_IA32)
     if (FLAG_use_incremental_compactor) {
       GCIncrementalCompactor::Prologue(this);
     }
-#endif
   } else {
     ASSERT(phase() == kAwaitingFinalization);
   }
@@ -1138,11 +1136,9 @@ void PageSpace::CollectGarbageHelper(Thread* thread,
   bool has_reservation = MarkReservation();
 
   bool new_space_is_swept = false;
-#if !defined(TARGET_ARCH_IA32)
   if (FLAG_use_incremental_compactor) {
     new_space_is_swept = GCIncrementalCompactor::Epilogue(this);
   }
-#endif
 
   // Reset the freelists and setup sweeping.
   for (intptr_t i = 0; i < num_freelists_; i++) {

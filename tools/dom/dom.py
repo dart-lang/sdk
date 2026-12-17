@@ -54,7 +54,7 @@ def build():
     return call([
         os.path.join('tools', 'build.py'),
         '--mode=release',
-        '--arch=ia32',
+        '--arch=x64',
         'runtime',
     ])
 
@@ -122,7 +122,7 @@ def test_dart2js(browser, argv):
         browser,
         '--mode=release',
         '--checked',
-        '--arch=ia32',
+        '--arch=x64',
         '-v',
     ]
     if argv:

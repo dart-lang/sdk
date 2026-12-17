@@ -767,7 +767,6 @@ ISOLATE_UNIT_TEST_CASE(IRTest_LoadThread) {
   EXPECT_EQ(reinterpret_cast<intptr_t>(thread), result_int);
 }
 
-#if !defined(TARGET_ARCH_IA32)
 ISOLATE_UNIT_TEST_CASE(IRTest_CachableIdempotentCall) {
   // clang-format off
   CStringUniquePtr kScript(OS::SCreate(nullptr, R"(
@@ -866,7 +865,6 @@ ISOLATE_UNIT_TEST_CASE(IRTest_CachableIdempotentCall) {
     EXPECT_EQ(11, int_value);
   }
 }
-#endif
 
 // Helper to set up an inlined FfiCall by replacing a StaticCall.
 FlowGraph* SetupFfiFlowgraph(TestPipeline* pipeline,

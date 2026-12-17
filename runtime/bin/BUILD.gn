@@ -1041,34 +1041,26 @@ dart_executable("dartaotruntime_product") {
   ]
 }
 
-if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-  dart_executable("dart") {
-    use_product_mode = true
-    extra_configs = [ "..:dartdev_config" ]
-    extra_deps = [
-      ":shared_object_loaders_product",
-      "..:libdart_aotruntime_product",
-      "../platform:libdart_platform_aotruntime_product",
-    ]
-    extra_sources = [
-      "common_options.h",
-      "dartdev.cc",
-      "dartdev.h",
-      "dartdev_options.cc",
-      "dartdev_options.h",
-      "gzip.cc",
-      "gzip.h",
-      "loader.cc",
-      "loader.h",
-      "snapshot_empty.cc",
-    ]
-  }
-} else {
-  copy("dart") {
-    deps = [ ":dartvm" ]
-    sources = [ "$root_build_dir/dartvm${executable_suffix}" ]
-    outputs = [ "$root_build_dir/dart${executable_suffix}" ]
-  }
+dart_executable("dart") {
+  use_product_mode = true
+  extra_configs = [ "..:dartdev_config" ]
+  extra_deps = [
+    ":shared_object_loaders_product",
+    "..:libdart_aotruntime_product",
+    "../platform:libdart_platform_aotruntime_product",
+  ]
+  extra_sources = [
+    "common_options.h",
+    "dartdev.cc",
+    "dartdev.h",
+    "dartdev_options.cc",
+    "dartdev_options.h",
+    "gzip.cc",
+    "gzip.h",
+    "loader.cc",
+    "loader.h",
+    "snapshot_empty.cc",
+  ]
 }
 
 # This flag is set in runtime/runtime_args.gni.
@@ -1139,11 +1131,8 @@ source_set("run_vm_tests_set") {
     "..:dart_config",
     "..:dart_os_config",
     "..:dart_maybe_product_config",
+    "..:dart_precompiler_config",
   ]
-
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    configs += [ "..:dart_precompiler_config" ]
-  }
 
   deps = [ "//third_party/boringssl" ]  # for secure_socket_utils_test
   if (dart_support_perfetto) {
@@ -1195,12 +1184,9 @@ executable("run_vm_tests") {
     "..:dart_config",
     "..:dart_os_config",
     "..:dart_maybe_product_config",
+    "..:dart_precompiler_config",
     ":export_api_symbols",
   ]
-
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    configs += [ "..:dart_precompiler_config" ]
-  }
 
   deps = [
     ":common_embedder_dart_io",
@@ -1214,11 +1200,6 @@ executable("run_vm_tests") {
   ]
   if (dart_support_perfetto) {
     deps += [ "//third_party/perfetto:libprotozero" ]  # for timeline_test
-  }
-  if (dart_target_arch == "ia32" || dart_target_arch == "x86") {
-    # snapshot_utils.cc is compiled without DART_PRECOMPILER and
-    # needs shared object loaders.
-    deps += [ ":shared_object_loaders" ]
   }
 
   if (is_win) {

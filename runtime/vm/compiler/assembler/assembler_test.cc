@@ -73,15 +73,8 @@ namespace compiler {
 #define __ assembler->
 
 ASSEMBLER_TEST_GENERATE(InstantiateTypeArgumentsHashKeys, assembler) {
-#if defined(TARGET_ARCH_IA32)
-  const Register kArg1Reg = EAX;
-  const Register kArg2Reg = ECX;
-  __ movl(kArg1Reg, Address(ESP, 2 * target::kWordSize));
-  __ movl(kArg2Reg, Address(ESP, 1 * target::kWordSize));
-#else
   const Register kArg1Reg = CallingConventions::ArgumentRegisters[0];
   const Register kArg2Reg = CallingConventions::ArgumentRegisters[1];
-#endif
   __ CombineHashes(kArg1Reg, kArg2Reg);
   __ FinalizeHash(kArg1Reg, kArg2Reg);
   __ MoveRegister(CallingConventions::kReturnReg, kArg1Reg);
@@ -141,13 +134,8 @@ ASSEMBLER_TEST_RUN(InstantiateTypeArgumentsHashKeys, test) {
 
 #define __ assembler->
 
-#if defined(TARGET_ARCH_IA32)
-const Register kArg1Reg = EAX;
-const Register kArg2Reg = ECX;
-#else
 const Register kArg1Reg = CallingConventions::ArgumentRegisters[0];
 const Register kArg2Reg = CallingConventions::ArgumentRegisters[1];
-#endif
 
 #define LOAD_FROM_BOX_TEST(SIZE, TYPE, VALUE, SAME_REGISTER)                   \
   ASSEMBLER_TEST_GENERATE(Load##SIZE##FromBoxOrSmi##VALUE##SAME_REGISTER,      \
@@ -316,19 +304,12 @@ void CheckRegRegImmOperation(
   }
 }
 
-#if defined(TARGET_ARCH_IA32)
-const Register RegRegImmTests::kInputReg = kNoRegister;
-// IA32 passes arguments on the stack, so any caller-saved register
-// other than the return register and SP/FP will do.
-const Register RegRegImmTests::kDistinctReg = ECX;
-#else
 const Register RegRegImmTests::kInputReg =
     CallingConventions::ArgumentRegisters[0];
 // The second argument register is caller-saved on
 // every calling convention we support, and never TMP or TMP2.
 const Register RegRegImmTests::kDistinctReg =
     CallingConventions::ArgumentRegisters[1];
-#endif
 const Register RegRegImmTests::kReturnReg = CallingConventions::kReturnReg;
 
 // Fixed per architecture, so checking once covers every indirect test below.
@@ -339,13 +320,8 @@ UNIT_TEST_CASE(IndirectAssemblerTestRegisters) {
 }
 
 // Stages the input in kDistinctReg so the operation under test has dst != src.
-#if defined(TARGET_ARCH_IA32)
-#define LOAD_INDIRECT_INPUT()                                                  \
-  __ movl(RegRegImmTests::kDistinctReg, Address(ESP, 4))
-#else
 #define LOAD_INDIRECT_INPUT()                                                  \
   __ MoveRegister(RegRegImmTests::kDistinctReg, RegRegImmTests::kInputReg)
-#endif
 
 // The inputs and expectation are the same as the direct tests,
 // but with dst != src.
@@ -411,22 +387,12 @@ UNIT_TEST_CASE(IndirectAssemblerTestRegisters) {
   V(kMaxUint64, kEightBytes)
 #endif
 
-#if defined(TARGET_ARCH_IA32)
-#define AND_ASSEMBLER_TEST_GENERATE(rhs, sz)                                   \
-  ASSEMBLER_TEST_GENERATE(AndImmediate_X_##rhs##_##sz, assembler) {            \
-    __ movl(RegRegImmTests::kReturnReg, Address(ESP, 4));                      \
-    __ AndImmediate(RegRegImmTests::kReturnReg, RegRegImmTests::kReturnReg,    \
-                    rhs, sz);                                                  \
-    __ Ret();                                                                  \
-  }
-#else
 #define AND_ASSEMBLER_TEST_GENERATE(rhs, sz)                                   \
   ASSEMBLER_TEST_GENERATE(AndImmediate_X_##rhs##_##sz, assembler) {            \
     __ AndImmediate(RegRegImmTests::kReturnReg, RegRegImmTests::kInputReg,     \
                     rhs, sz);                                                  \
     __ Ret();                                                                  \
   }
-#endif
 
 intptr_t RegRegImmTests::And(intptr_t value, intptr_t rhs, OperandSize sz) {
   // On all architectures, the result is zero-extended for non-word-sized sz.
@@ -500,22 +466,12 @@ FOR_EACH_RHS_AND_SIZE(AND_ASSEMBLER_TEST_INDIRECT)
   V(31, kUnsignedFourBytes)
 #endif
 
-#if defined(TARGET_ARCH_IA32)
-#define LSL_ASSEMBLER_TEST_GENERATE(shift, sz)                                 \
-  ASSEMBLER_TEST_GENERATE(LslImmediate_X_##shift##_##sz, assembler) {          \
-    __ movl(RegRegImmTests::kReturnReg, Address(ESP, 4));                      \
-    __ LslImmediate(RegRegImmTests::kReturnReg, RegRegImmTests::kReturnReg,    \
-                    shift, sz);                                                \
-    __ Ret();                                                                  \
-  }
-#else
 #define LSL_ASSEMBLER_TEST_GENERATE(shift, sz)                                 \
   ASSEMBLER_TEST_GENERATE(LslImmediate_X_##shift##_##sz, assembler) {          \
     __ LslImmediate(RegRegImmTests::kReturnReg, RegRegImmTests::kInputReg,     \
                     shift, sz);                                                \
     __ Ret();                                                                  \
   }
-#endif
 
 #define LSL_ASSEMBLER_TEST_RUN(shift, sz)                                      \
   ASSEMBLER_TEST_RUN(LslImmediate_X_##shift##_##sz, test) {                    \
@@ -537,18 +493,6 @@ FOR_EACH_SHIFT_AND_UNSIGNED_SIZE(LSL_ASSEMBLER_TEST_INDIRECT)
 #undef LSL_ASSEMBLER_TEST_RUN
 #undef LSL_ASSEMBLER_TEST_GENERATE
 
-#if defined(TARGET_ARCH_IA32)
-#define ASR_ASSEMBLER_TEST_GENERATE(shift, sz)                                 \
-  ASSEMBLER_TEST_GENERATE(ArithmeticShiftRightImmediate_X_##shift##_##sz,      \
-                          assembler) {                                         \
-    if (Assembler::IsSignedOperand(sz)) {                                      \
-      __ movl(RegRegImmTests::kReturnReg, Address(ESP, 4));                    \
-      __ ArithmeticShiftRightImmediate(RegRegImmTests::kReturnReg,             \
-                                       RegRegImmTests::kReturnReg, shift, sz); \
-    }                                                                          \
-    __ Ret();                                                                  \
-  }
-#else
 #define ASR_ASSEMBLER_TEST_GENERATE(shift, sz)                                 \
   ASSEMBLER_TEST_GENERATE(ArithmeticShiftRightImmediate_X_##shift##_##sz,      \
                           assembler) {                                         \
@@ -556,7 +500,6 @@ FOR_EACH_SHIFT_AND_UNSIGNED_SIZE(LSL_ASSEMBLER_TEST_INDIRECT)
                                      RegRegImmTests::kInputReg, shift, sz);    \
     __ Ret();                                                                  \
   }
-#endif
 
 #define ASR_ASSEMBLER_TEST_RUN(shift, sz)                                      \
   ASSEMBLER_TEST_RUN(ArithmeticShiftRightImmediate_X_##shift##_##sz, test) {   \

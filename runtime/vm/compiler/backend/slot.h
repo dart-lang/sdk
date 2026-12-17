@@ -176,7 +176,7 @@ class ParsedFunction;
 
 // Native slots containing untagged addresses that do not exist in JIT mode.
 // See UNTAGGED_NATIVE_DART_SLOTS_LIST for the format.
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
 #define AOT_ONLY_UNTAGGED_NATIVE_DART_SLOTS_LIST(V)                            \
   V(Closure, UntaggedClosure, entry_point, false, FINAL)
 #else

@@ -2,10 +2,10 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-// A combined disassembler for IA32 and X64.
+// A disassembler for X64.
 
 #include "vm/globals.h"  // Needed here to get TARGET_ARCH_xxx.
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#if defined(TARGET_ARCH_X64)
 
 #include "vm/compiler/assembler/disassembler.h"
 
@@ -287,12 +287,7 @@ class DisassemblerX64 : public ValueObject {
   }
 
   const char* operand_size_code() {
-#if defined(TARGET_ARCH_X64)
     return &"b\0w\0l\0q\0"[2 * operand_size()];
-#else
-    // We omit the 'l' suffix on IA32.
-    return &"b\0w\0\0\0q\0"[2 * operand_size()];
-#endif
   }
 
   // Disassembler helper functions.
@@ -405,14 +400,9 @@ int DisassemblerX64::PrintRightOperandHelper(
   switch (mod) {
     case 0:
       if ((rm & 7) == 5) {
-#if defined(TARGET_ARCH_IA32)
-        int32_t abs = LoadUnaligned(reinterpret_cast<int32_t*>(modrmp + 1));
-        Print("[0x%08x]", abs);
-#else
         int32_t disp = LoadUnaligned(reinterpret_cast<int32_t*>(modrmp + 1));
         Print("[rip");
         PrintDisp(disp, "]");
-#endif
         return 5;
       } else if ((rm & 7) == 4) {
         // Codes for SIB byte.
@@ -566,21 +556,12 @@ void DisassemblerX64::PrintImmediateValue(int64_t value,
         }
       }
     } else {
-// Natural-sized immediates.
-#if defined(TARGET_ARCH_X64)
+      // Natural-sized immediates.
       if (value < 0 && signed_value) {
         Print("-%#" Px64, -value);
       } else {
         Print("%#" Px64, value);
       }
-#else
-      int32_t v32 = static_cast<int32_t>(value);
-      if (v32 < 0 && signed_value) {
-        Print("-%#" Px32, -v32);
-      } else {
-        Print("%#" Px32, v32);
-      }
-#endif
     }
   }
 }
@@ -792,11 +773,7 @@ void DisassemblerX64::PrintJump(uint8_t* pc, int32_t disp) {
 }
 
 void DisassemblerX64::PrintAddress(uint8_t* addr_byte_ptr) {
-#if defined(TARGET_ARCH_X64)
   Print("%#018" Px64 "", reinterpret_cast<uint64_t>(addr_byte_ptr));
-#else
-  Print("%#010" Px32 "", reinterpret_cast<uint32_t>(addr_byte_ptr));
-#endif
 
   // Try to print as stub name.
   uword addr = reinterpret_cast<uword>(addr_byte_ptr);
@@ -1127,13 +1104,11 @@ bool DisassemblerX64::DecodeInstructionType(uint8_t** data) {
     current = **data;
     if (current == OPERAND_SIZE_OVERRIDE_PREFIX) {  // Group 3 prefix.
       operand_size_ = current;
-#if defined(TARGET_ARCH_X64)
     } else if ((current & 0xF0) == 0x40) {
       // REX prefix.
       setRex(current);
-// TODO(srdjan): Should we enable printing of REX.W?
-// if (rex_w()) Print("REX.W ");
-#endif
+      // TODO(srdjan): Should we enable printing of REX.W?
+      // if (rex_w()) Print("REX.W ");
     } else if ((current & 0xFE) == 0xF2) {  // Group 1 prefix (0xF2 or 0xF3).
       group_1_prefix_ = current;
     } else if (current == 0x3E) {
@@ -1988,42 +1963,6 @@ int DisassemblerX64::InstructionDecode(uword pc) {
         data += F6F7Instruction(data);
         break;
 
-      // These encodings for inc and dec are IA32 only, but we don't get here
-      // on X64 - the REX prefix recognizer catches them earlier.
-      case 0x40:
-      case 0x41:
-      case 0x42:
-      case 0x43:
-      case 0x44:
-      case 0x45:
-      case 0x46:
-      case 0x47:
-        Print("inc %s", NameOfCPURegister(*data & 7));
-        data += 1;
-        break;
-
-      case 0x48:
-      case 0x49:
-      case 0x4a:
-      case 0x4b:
-      case 0x4c:
-      case 0x4d:
-      case 0x4e:
-      case 0x4f:
-        Print("dec %s", NameOfCPURegister(*data & 7));
-        data += 1;
-        break;
-
-#if defined(TARGET_ARCH_IA32)
-      case 0x61:
-        Print("popad");
-        break;
-
-      case 0x60:
-        Print("pushad");
-        break;
-#endif
-
       default:
         UnimplementedInstruction(*data);
         return 1;
@@ -2068,30 +2007,16 @@ void Disassembler::DecodeInstruction(char* hex_buffer,
   }
 
   *object = nullptr;
-#if defined(TARGET_ARCH_X64)
   if (!code.IsNull()) {
     *object = &Object::Handle();
     if (!DecodeLoadObjectFromPoolOrThread(pc, code, *object)) {
       *object = nullptr;
     }
   }
-#else
-  if (!code.IsNull() && code.is_alive()) {
-    intptr_t offsets_length = code.pointer_offsets_length();
-    for (intptr_t i = 0; i < offsets_length; i++) {
-      uword addr = code.GetPointerOffsetAt(i) + code.PayloadStart();
-      if ((pc <= addr) && (addr < (pc + instruction_length))) {
-        *object =
-            &Object::Handle(LoadUnaligned(reinterpret_cast<ObjectPtr*>(addr)));
-        break;
-      }
-    }
-  }
-#endif
 }
 
 #endif  // !defined(PRODUCT) || defined(FORCE_INCLUDE_DISASSEMBLER)
 
 }  // namespace dart
 
-#endif  // defined(TARGET_ARCH_X64) || defined (TARGET_ARCH_IA32)
+#endif  // defined(TARGET_ARCH_X64)

@@ -210,10 +210,8 @@ CodePtr StubCode::GetAllocationStubForClass(const Class& cls) {
   switch (cls.id()) {
     case kArrayCid:
       return StubCode::AllocateArray().ptr();
-#if !defined(TARGET_ARCH_IA32)
     case kGrowableObjectArrayCid:
       return StubCode::AllocateGrowableArray().ptr();
-#endif  // !defined(TARGET_ARCH_IA32)
     case kContextCid:
       return StubCode::AllocateContext().ptr();
     case kUnhandledExceptionCid:

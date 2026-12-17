@@ -241,12 +241,6 @@ then that is used instead.''',
       genSnapshotBinary = targetBinaries.genSnapshot;
       dartAotRuntimeBinary = targetBinaries.dartAotRuntime!;
     }
-    // AOT compilation isn't supported on ia32. Currently, generating an
-    // executable only supports AOT runtimes, so these commands are disabled.
-    if (Platform.version.contains('ia32')) {
-      log.stderr("'dart build' is not supported on x86 architectures.");
-      return 64;
-    }
 
     if (args.rest.isNotEmpty) {
       usageException('Unexpected arguments: ${args.rest.join(' ')}');

@@ -904,7 +904,6 @@ class NoteSection : public BitsContainer {
                       kNoteAlignment) {}
 };
 
-#if !defined(TARGET_ARCH_IA32)
 class EhFrameHdrSection : public ElfSection {
  public:
   EhFrameHdrSection(Zone* zone,
@@ -966,7 +965,6 @@ class EhFrameHdrSection : public ElfSection {
   const ElfSection* const eh_frame_;
   GrowableArray<Dwarf::FrameDescriptionEntry> fdes_;
 };
-#endif  // !defined(TARGET_ARCH_IA32)
 
 // Abstract bits container that allows merging by just appending the portion
 // information (with properly adjusted offsets) of the other to this one.
@@ -1326,7 +1324,6 @@ void ElfWriter::InitializeSymbolTables() {
 }
 
 void ElfWriter::FinalizeEhFrame() {
-#if !defined(TARGET_ARCH_IA32)
   auto text_section = section_table_->FindTextSection();
   // No text section added means no .eh_frame.
   if (text_section == nullptr) return;
@@ -1373,7 +1370,6 @@ void ElfWriter::FinalizeEhFrame() {
     section_table_->Add(unwinding_instructions_frame, kTextName);
   }
 #endif
-#endif  // !defined(TARGET_ARCH_IA32)
 }
 
 void ElfWriter::FinalizeDwarfSections() {
@@ -1998,9 +1994,7 @@ void ElfHeader::Write(ElfWriteStream* stream) const {
 
   stream->WriteHalf(elf::ET_DYN);  // Shared library.
 
-#if defined(TARGET_ARCH_IA32)
-  stream->WriteHalf(elf::EM_386);
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   stream->WriteHalf(elf::EM_X86_64);
 #elif defined(TARGET_ARCH_ARM)
   stream->WriteHalf(elf::EM_ARM);

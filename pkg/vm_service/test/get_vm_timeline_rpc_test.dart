@@ -117,11 +117,9 @@ void allEventsHaveIsolateNumber(List<TimelineEvent> events) {
 //
 // We first compile the testee to kernel and run the subprocess on the kernel
 // file. That avoids cases where the testee has to run a lot of code in the
-// kernel-isolate (e.g. due to ia32's kernel-service not being app-jit
-// trained). We do that because otherwise the --complete-timeline will
-// collect a lot of data, possibly leading to OOMs or timeouts.
-//
-// If this test times out on ia32, we may need to do the same.
+// kernel-isolate (e.g. if kernel-service is not app-jit trained). We do that
+// because otherwise the --complete-timeline will collect a lot of data,
+// possibly leading to OOMs or timeouts.
 void main([args = const <String>[]]) =>
     VMTestHarness('get_vm_timeline_rpc_lib.dart', args).addTest(
       (VmService service) async {

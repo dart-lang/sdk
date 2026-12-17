@@ -32,9 +32,6 @@ String usingTargetOSMessage(OS targetOS) =>
 final String targetingHostOSMessage = usingTargetOSMessage(Target.current.os);
 
 void defineCompileTests() {
-  // AOT compilation is not available on IA32.
-  final bool isRunningOnIA32 = Target.current.architecture == Architecture.ia32;
-
   if (Platform.isMacOS) {
     test('Compile exe for MacOS signing', () async {
       final p = project(mainSrc: '''void main() {}''');
@@ -69,7 +66,7 @@ void defineCompileTests() {
 
       final signingResult = await codeSigningProcess.exitCode;
       expect(signingResult, 0);
-    }, skip: isRunningOnIA32);
+    });
 
     test('Changing snapshot contents fails to validate', () async {
       final p = project(mainSrc: '''void main() {}''');
@@ -142,7 +139,7 @@ void defineCompileTests() {
 
       expect(result.stderr, isNotEmpty);
       expect(result.exitCode, 1);
-    }, skip: isRunningOnIA32);
+    });
   }
 
   // *** NOTE ***: These tests *must* be run with the `--use-sdk` option
@@ -288,33 +285,7 @@ void defineCompileTests() {
     expect(result.stdout, contains('I love executables'));
   }
 
-  test('Compile and run executable', basicCompileTest, skip: isRunningOnIA32);
-
-  test('Compile to executable disabled on IA32', () async {
-    final p = project(mainSrc: 'void main() { print("I love executables"); }');
-    final inFile = path.canonicalize(path.join(p.dirPath, p.relativeFilePath));
-
-    final result = await p.run(['compile', 'exe', inFile]);
-
-    expect(
-      result.stderr,
-      "'dart compile exe' is not supported on x86 architectures.\n",
-    );
-    expect(result.exitCode, 64);
-  }, skip: !isRunningOnIA32);
-
-  test('Compile to AOT snapshot disabled on IA32', () async {
-    final p = project(mainSrc: 'void main() { print("I love executables"); }');
-    final inFile = path.canonicalize(path.join(p.dirPath, p.relativeFilePath));
-
-    final result = await p.run(['compile', 'aot-snapshot', inFile]);
-
-    expect(
-      result.stderr,
-      "'dart compile aot-snapshot' is not supported on x86 architectures.\n",
-    );
-    expect(result.exitCode, 64);
-  }, skip: !isRunningOnIA32);
+  test('Compile and run executable', basicCompileTest);
 
   test('Compile and run executable with options', () async {
     final p = project(
@@ -348,7 +319,7 @@ void defineCompileTests() {
     expect(result.stderr, isEmpty);
     expect(result.exitCode, 0);
     expect(result.stdout, contains('42'));
-  }, skip: isRunningOnIA32);
+  });
 
   test(
     'Regression test for https://github.com/dart-lang/sdk/issues/45347',
@@ -382,7 +353,6 @@ void defineCompileTests() {
       expect(result.stderr, isEmpty);
       expect(result.exitCode, 0);
     },
-    skip: isRunningOnIA32,
   );
 
   test('Compile and run aot snapshot', () async {
@@ -424,7 +394,7 @@ void defineCompileTests() {
     expect(result.stdout, contains('I love AOT'));
     expect(result.stderr, isEmpty);
     expect(result.exitCode, 0);
-  }, skip: isRunningOnIA32);
+  });
 
   for (var sanitizer in ['asan', 'msan', 'tsan']) {
     test('Compile and run aot snapshot - $sanitizer', () async {
@@ -584,7 +554,7 @@ void main() {
       false,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile exe with sound null safety', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -601,7 +571,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile and run exe (default sound null safety)', () async {
     final p = project(
@@ -628,7 +598,7 @@ void main() {
     expect(result.stderr, isEmpty);
     expect(result.exitCode, 0);
     expect(result.stdout, contains('sound'));
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile and run exe with DART_VM_OPTIONS', () async {
     final p = project(
@@ -678,7 +648,7 @@ void main() {
     // This value should be consistent as long as --random_seed is processed.
     expect(result.stdout, contains('21'));
     expect(result.exitCode, 0);
-  }, skip: isRunningOnIA32);
+  });
 
   test(
     'Compile and run exe with DART_VM_OPTIONS - multiple options',
@@ -741,7 +711,6 @@ void main() {
         '--old_gen_growth_space_ratio=10',
       ]);
     },
-    skip: isRunningOnIA32,
   );
 
   test('Compile exe without info', () async {
@@ -768,7 +737,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile exe without warnings', () async {
     final p = project(
@@ -796,7 +765,7 @@ void main() {
     expect(result.stdout, isNot(contains(soundNullSafetyMessage)));
     expect(result.stderr, isEmpty);
     expect(result.exitCode, 0);
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile exe with asserts', () async {
     final p = project(
@@ -827,7 +796,7 @@ void main() {
     final runResult = await Process.run(outFile, []);
     expect(runResult.stdout, isEmpty);
     expect(runResult.stderr, contains(failedAssertionError));
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile exe with defines', () async {
     final p = project(
@@ -863,7 +832,7 @@ void main() {
       '17',
       'true',
     ]);
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile exe from kernel', () async {
     final p = project(
@@ -891,7 +860,7 @@ void main() {}
       true,
       reason: 'File not found: $exeOutFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile wasm with error', () async {
     final p = project(
@@ -917,7 +886,7 @@ void main() {
       false,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile wasm standalone', () async {
     final p = project(
@@ -946,7 +915,7 @@ void main() {
       true,
       reason: 'Expected output file to exist: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile JS with sound null safety', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -964,7 +933,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile JS with sound null safety flag', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -989,7 +958,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile JS DDC with sound null safety', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -1006,7 +975,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile JS without info', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -1079,7 +1048,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile AOT snapshot without info', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -1105,7 +1074,7 @@ void main() {
       true,
       reason: 'File not found: $outFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile AOT snapshot without warnings', () async {
     final p = project(
@@ -1133,7 +1102,7 @@ void main() {
     expect(result.stdout, isNot(contains(soundNullSafetyMessage)));
     expect(result.stderr, isEmpty);
     expect(result.exitCode, 0);
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile AOT snapshot with asserts', () async {
     final p = project(
@@ -1167,7 +1136,7 @@ void main() {
     ]);
     expect(result.stdout, isEmpty);
     expect(result.stderr, contains(failedAssertionError));
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile AOT snapshot from kernel', () async {
     final p = project(
@@ -1201,7 +1170,7 @@ void main() {}
       true,
       reason: 'File not found: $aotOutFile',
     );
-  }, skip: isRunningOnIA32);
+  });
 
   test('Compile kernel with invalid output directory', () async {
     final p = project(mainSrc: '''void main() {}''');
@@ -1551,27 +1520,22 @@ void main() {
     test(
       'compile aot-snapshot',
       () => testDepFileGeneration('aot-snapshot'),
-      skip: isRunningOnIA32,
     );
     test(
       'compile exe',
       () => testDepFileGeneration('exe'),
-      skip: isRunningOnIA32,
     );
     test(
       'compile jit-snapshot',
       () => testDepFileGeneration('jit-snapshot'),
-      skip: isRunningOnIA32,
     );
     test(
       'compile kernel',
       () => testDepFileGeneration('kernel'),
-      skip: isRunningOnIA32,
     );
     test(
       'compile wasm',
       () => testDepFileGeneration('wasm'),
-      skip: isRunningOnIA32,
     );
   });
 }

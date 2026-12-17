@@ -10,9 +10,6 @@ isolate/ping_pause_test: Skip # Issue https://dartbug.com/37787
 html/*: Skip # TODO(ahe): Make dart:html available.
 js/*: Skip # TODO(ahe): Make dart:js available.
 
-[ $arch == ia32 && $mode == debug ]
-*: Pass, Slow # The CFE is not run from AppJit snapshot, JIT warmup in debug mode very slow
-
 [ $compiler == app_jitk && ($mode == product || $mode == release) ]
 isolate/spawn_uri_nested_vm_test: Skip # Timeout, Issue 33385
 

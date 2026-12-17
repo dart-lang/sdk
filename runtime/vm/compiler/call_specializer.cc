@@ -1335,7 +1335,7 @@ void CallSpecializer::VisitStaticCall(StaticCallInstr* call) {
 
 void CallSpecializer::VisitLoadCodeUnits(LoadCodeUnitsInstr* instr) {
 // TODO(zerny): Use kUnboxedUint32 once it is fully supported/optimized.
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_ARM)
+#if defined(TARGET_ARCH_ARM)
   if (!instr->can_pack_into_smi()) instr->set_representation(kUnboxedInt64);
 #endif
 }
@@ -3554,7 +3554,6 @@ bool CallSpecializer::TryInlineRecognizedMethod(
     case MethodRecognizer::kInt32x4BitOr:
     case MethodRecognizer::kInt32x4BitXor:
     case MethodRecognizer::kInt32x4Not:
-#if !defined(TARGET_ARCH_IA32)
     case MethodRecognizer::kInt32x4Negate:
     case MethodRecognizer::kInt32x4Equal:
     case MethodRecognizer::kInt32x4NotEqual:
@@ -3567,7 +3566,6 @@ bool CallSpecializer::TryInlineRecognizedMethod(
     case MethodRecognizer::kInt32x4LessThan:
     case MethodRecognizer::kInt32x4LessThanOrEqual:
     case MethodRecognizer::kInt32x4Abs:
-#endif
       return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
                           graph_entry, entry, last, result);
 
@@ -3586,7 +3584,6 @@ bool CallSpecializer::TryInlineRecognizedMethod(
       return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
                           graph_entry, entry, last, result);
 
-#if !defined(TARGET_ARCH_IA32)
     case MethodRecognizer::kInt32x4AnyTrue:
     case MethodRecognizer::kInt32x4AllTrue:
 #if defined(TARGET_ARCH_X64)
@@ -3598,7 +3595,6 @@ bool CallSpecializer::TryInlineRecognizedMethod(
 #endif
       return InlineSimdOp(flow_graph, is_dynamic_call, call, receiver, kind,
                           graph_entry, entry, last, result);
-#endif
 
     case MethodRecognizer::kMathIntPow:
       return InlineMathIntPow(flow_graph, call, graph_entry, entry, last,

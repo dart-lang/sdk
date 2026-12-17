@@ -7,9 +7,7 @@
 
 #include "vm/globals.h"
 
-#if defined(TARGET_ARCH_IA32)
-#include "vm/instructions_ia32.h"
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #include "vm/instructions_x64.h"
 #elif defined(TARGET_ARCH_ARM)
 #include "vm/instructions_arm.h"
@@ -29,8 +27,6 @@ class Code;
 bool ObjectAtPoolIndex(const Code& code, intptr_t index, Object* obj);
 bool DecodeLoadObjectFromPoolOrThread(uword pc, const Code& code, Object* obj);
 
-#if !defined(TARGET_ARCH_IA32)
-
 class TypeTestingStubCallPattern : public ValueObject {
  public:
   explicit TypeTestingStubCallPattern(uword pc) : pc_(pc) {}
@@ -40,8 +36,6 @@ class TypeTestingStubCallPattern : public ValueObject {
  private:
   const uword pc_;
 };
-
-#endif  // !defined(TARGET_ARCH_IA32)
 
 }  // namespace dart
 

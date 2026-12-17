@@ -6,9 +6,6 @@
 
 io/process_sync_test: Pass, Slow # Spawns synchronously subprocesses in sequence.
 
-[ $arch == ia32 && $builder_tag == optimization_counter_threshold ]
-io/file_lock_test: SkipSlow # Timeout
-
 [ $builder_tag == optimization_counter_threshold && $compiler == dartk ]
 map_insert_remove_oom_test: Skip # Heap limit too low.
 

@@ -9,7 +9,6 @@
 #include "vm/cpu.h"
 #include "vm/instructions.h"
 #include "vm/object.h"
-#include "vm/virtual_memory.h"
 
 namespace dart {
 
@@ -27,23 +26,6 @@ DEFINE_FLAG(bool,
             write_protect_code,
             kShouldWriteProtectCodeByDefault,
             "Write protect jitted code");
-
-#if defined(TARGET_ARCH_IA32)
-WritableInstructionsScope::WritableInstructionsScope(uword address,
-                                                     intptr_t size)
-    : address_(address), size_(size) {
-  if (FLAG_write_protect_code) {
-    VirtualMemory::Protect(reinterpret_cast<void*>(address), size,
-                           VirtualMemory::kReadWrite);
-  }
-}
-
-WritableInstructionsScope::~WritableInstructionsScope() {
-  if (FLAG_write_protect_code) {
-    VirtualMemory::WriteProtectCode(reinterpret_cast<void*>(address_), size_);
-  }
-}
-#endif  // defined(TARGET_ARCH_IA32)
 
 bool MatchesPattern(uword end, const int16_t* pattern, intptr_t size) {
   // When breaking within generated code in GDB, it may overwrite individual

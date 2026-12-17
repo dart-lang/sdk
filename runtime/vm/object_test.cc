@@ -8181,11 +8181,7 @@ static CodePtr CreateInvokeInstantiateTypeArgumentsStub(Thread* thread) {
   invoke_instantiate_tav.set_owner(function);
   invoke_instantiate_tav.set_exception_handlers(
       ExceptionHandlers::Handle(zone, ExceptionHandlers::New(0)));
-#if defined(TARGET_ARCH_IA32)
-  EXPECT_EQ(0, pool.Length());
-#else
   EXPECT_EQ(1, pool.Length());  // The InstantiateTypeArguments stub.
-#endif
   return invoke_instantiate_tav.ptr();
 }
 
@@ -8261,7 +8257,7 @@ static void TypeArgumentsHashCacheTest(Thread* thread, intptr_t num_classes) {
     // The first call to InstantiateAndCanonicalizeFrom shouldn't have a cache
     // hit since the instantiator type arguments should be unique for each
     // iteration, and after that we do a check that the InstantiateTypeArguments
-    // stub finds the entry (unless the cache is hash-based on IA32).
+    // stub finds the entry.
     TESTING_runtime_fail_on_existing_cache_entry = true;
 #endif
 
@@ -8296,24 +8292,16 @@ static void TypeArgumentsHashCacheTest(Thread* thread, intptr_t num_classes) {
       storage_changed = cache.NumEntries() != old_capacity;
     }
 
-#if defined(TARGET_ARCH_IA32)
-    const bool stub_checks_hash_caches = false;
-#else
-    const bool stub_checks_hash_caches = true;
-#endif
-    // Now check that we get the expected result from calling the stub if it
-    // checks the cache (e.g., in all cases but hash-based caches on IA32).
-    if (updated_cache_is_linear || stub_checks_hash_caches) {
-      invoke_instantiate_tav_arguments.SetAt(0, decl_type_d_type_args);
-      invoke_instantiate_tav_arguments.SetAt(1, instantiator_type_args);
-      invoke_instantiate_tav_arguments.SetAt(2, function_type_args);
-      result_type_args ^= DartEntry::InvokeCode(
-          invoke_instantiate_tav, invoke_instantiate_tav_args_descriptor,
-          invoke_instantiate_tav_arguments, thread);
-      EXPECT_EQ(1, result_type_args.Length());
-      result_type = result_type_args.TypeAt(0);
-      EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(decl_type_c, result_type);
-    }
+    // Now check that we get the expected result from calling the stub.
+    invoke_instantiate_tav_arguments.SetAt(0, decl_type_d_type_args);
+    invoke_instantiate_tav_arguments.SetAt(1, instantiator_type_args);
+    invoke_instantiate_tav_arguments.SetAt(2, function_type_args);
+    result_type_args ^= DartEntry::InvokeCode(
+        invoke_instantiate_tav, invoke_instantiate_tav_args_descriptor,
+        invoke_instantiate_tav_arguments, thread);
+    EXPECT_EQ(1, result_type_args.Length());
+    result_type = result_type_args.TypeAt(0);
+    EXPECT_TYPES_SYNTACTICALLY_EQUIVALENT(decl_type_c, result_type);
 
 #if !defined(PRODUCT)
     // Setting to false prior to re-calling InstantiateAndCanonicalizeFrom with

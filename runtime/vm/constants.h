@@ -5,9 +5,7 @@
 #ifndef RUNTIME_VM_CONSTANTS_H_
 #define RUNTIME_VM_CONSTANTS_H_
 
-#if defined(TARGET_ARCH_IA32)
-#include "vm/constants_ia32.h"
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #include "vm/constants_x64.h"
 #elif defined(TARGET_ARCH_ARM)
 #include "vm/constants_arm.h"
@@ -66,12 +64,12 @@ class RegisterNames {
   }
 #endif  // defined(TARGET_ARCH_ARM)
 
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#if defined(TARGET_ARCH_X64)
   static const char* RegisterByteName(ByteRegister reg) {
     ASSERT((0 <= reg) && (reg < kNumberOfByteRegisters));
     return cpu_reg_byte_names[reg];
   }
-#endif  // defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#endif  // defined(TARGET_ARCH_X64)
 };
 
 static constexpr bool IsArgumentRegister(Register reg) {
@@ -86,11 +84,9 @@ static constexpr bool IsCalleeSavedRegister(Register reg) {
   return ((1 << reg) & CallingConventions::kCalleeSaveCpuRegisters) != 0;
 }
 
-#if !defined(TARGET_ARCH_IA32)
 constexpr bool IsAbiPreservedRegister(Register reg) {
   return (kAbiPreservedCpuRegs & (1 << reg)) != 0;
 }
-#endif
 
 static inline ScaleFactor ToScaleFactor(intptr_t index_scale,
                                         bool index_unboxed) {

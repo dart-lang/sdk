@@ -312,7 +312,7 @@ class Label : public ZoneObject {
   bool HasNear() const { return unresolved_ != 0; }
 
  private:
-#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_IA32)
+#if defined(TARGET_ARCH_X64)
   static constexpr int kMaxUnresolvedBranches = 20;
 #else
   static constexpr int kMaxUnresolvedBranches = 1;  // Unused on non-Intel.
@@ -437,9 +437,9 @@ class AssemblerBuffer : public ValueObject {
   template <typename T>
   void Emit(T value) {
     ASSERT(HasEnsuredCapacity());
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64) ||                   \
-    defined(TARGET_ARCH_RISCV32) || defined(TARGET_ARCH_RISCV64)
-    // Variable-length instructions in ia32/x64 have unaligned immediates.
+#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_RISCV32) ||                \
+    defined(TARGET_ARCH_RISCV64)
+    // Variable-length instructions in x64 have unaligned immediates.
     // Instruction parcels in RISC-V are only 2-byte aligned.
     StoreUnaligned(reinterpret_cast<T*>(cursor_), value);
 #else
@@ -462,9 +462,9 @@ class AssemblerBuffer : public ValueObject {
   T Load(intptr_t position) {
     ASSERT(position >= 0 &&
            position <= (Size() - static_cast<intptr_t>(sizeof(T))));
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64) ||                   \
-    defined(TARGET_ARCH_RISCV32) || defined(TARGET_ARCH_RISCV64)
-    // Variable-length instructions in ia32/x64 have unaligned immediates.
+#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_RISCV32) ||                \
+    defined(TARGET_ARCH_RISCV64)
+    // Variable-length instructions in x64 have unaligned immediates.
     // Instruction parcels in RISC-V are only 2-byte aligned.
     return LoadUnaligned(reinterpret_cast<T*>(contents_ + position));
 #else
@@ -477,9 +477,9 @@ class AssemblerBuffer : public ValueObject {
   void Store(intptr_t position, T value) {
     ASSERT(position >= 0 &&
            position <= (Size() - static_cast<intptr_t>(sizeof(T))));
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64) ||                   \
-    defined(TARGET_ARCH_RISCV32) || defined(TARGET_ARCH_RISCV64)
-    // Variable-length instructions in ia32/x64 have unaligned immediates.
+#if defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_RISCV32) ||                \
+    defined(TARGET_ARCH_RISCV64)
+    // Variable-length instructions in x64 have unaligned immediates.
     // Instruction parcels in RISC-V are only 2-byte aligned.
     StoreUnaligned(reinterpret_cast<T*>(contents_ + position), value);
 #else
@@ -494,11 +494,6 @@ class AssemblerBuffer : public ValueObject {
 #endif
     return *pointer_offsets_;
   }
-
-#if defined(TARGET_ARCH_IA32)
-  // Emit an object pointer directly in the code.
-  void EmitObject(const Object& object);
-#endif
 
   // Emit a fixup at the current location.
   void EmitFixup(AssemblerFixup* fixup) {
@@ -604,7 +599,7 @@ class AssemblerBase : public StackResource {
         object_pool_builder_(object_pool_builder) {}
   virtual ~AssemblerBase();
 
-  // Used for near/far jumps on IA32/X64, ignored for ARM.
+  // Used for near/far jumps on X64, ignored for ARM.
   enum JumpDistance : bool {
     kFarJump = false,
     kNearJump = true,
@@ -793,14 +788,6 @@ class AssemblerBase : public StackResource {
                      const Address& address,
                      OperandSize sz = kWordBytes) = 0;
 
-  // When emitting the write barrier code on IA32, either the caller must
-  // allocate a scratch register or the implementation chooses a register to
-  // save and restore and uses that as a scratch register internally.
-  // Thus, the scratch register is an additional optional argument to
-  // StoreIntoObject, StoreIntoArray, StoreIntoObjectOffset, and StoreBarrier
-  // that defaults to TMP on other architectures. (TMP is kNoRegister on IA32,
-  // so the default value invokes the correct behavior.)
-
   // Store into a heap object and applies the appropriate write barriers.
   // (See StoreBarrier for which are applied on a given architecture.)
   //
@@ -838,10 +825,8 @@ class AssemblerBase : public StackResource {
   // appropriate address from the base register and offset and calls the
   // corresponding address-taking method. These should be overridden for
   // architectures where offsets should not be converted to addresses without
-  // additional precautions, for when the ARM-specific Assembler needs
-  // to override with an overloaded version for the Condition argument,
-  // or for when the IA32-specific Assembler needs to override with an
-  // overloaded version for adding a scratch register argument.
+  // additional precautions, or for when the ARM-specific Assembler needs
+  // to override with an overloaded version for the Condition argument.
 
   void LoadAcquireFromOffset(Register dst,
                              Register base,
@@ -1267,7 +1252,7 @@ class AssemblerBase : public StackResource {
   // [low] and [high] are inclusive.
   // If [temp] is kNoRegister, then [value] is overwritten.
   // Note: Using a valid [temp] register generates an additional
-  //       instruction on x64/ia32.
+  //       instruction on x64.
   virtual void RangeCheck(Register value,
                           Register temp,
                           intptr_t low,
@@ -1354,21 +1339,14 @@ class AssemblerBase : public StackResource {
   intptr_t unchecked_entry_offset_ = 0;
 
  private:
-  // Apply the generational write barrier on all architectures and incremental
-  // write barrier on non-IA32 architectures.
-  //
-  // On IA32, since the incremental write barrier is not applied,
-  // concurrent marking cannot be enabled.
+  // Apply the generational and incremental write barriers.
   virtual void StoreBarrier(Register object,  // Object being stored into.
                             Register value,   // Value being stored.
                             CanBeSmi can_be_smi,
                             Register scratch) = 0;
 
-  // Apply the generational write barrier on all architectures and incremental
-  // write barrier on non-IA32 architectures when storing into an array.
-  //
-  // On IA32, since the incremental write barrier is not applied,
-  // concurrent marking cannot be enabled.
+  // Apply the generational and incremental write barriers when storing into
+  // an array.
   virtual void ArrayStoreBarrier(Register object,  // Object being stored into.
                                  Register slot,    // Slot being stored into.
                                  Register value,   // Value being stored.

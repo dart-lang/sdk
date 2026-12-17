@@ -40,26 +40,16 @@ group("runtime") {
 
   # The following dependencies allow dartdev to start the resident frontend
   # server and DDS.
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    deps += [
-      "runtime/bin:dartaotruntime",
-      "runtime/bin:dartaotruntime_product",
-      "utils/dart_runtime_service_vm",
-      "utils/dart_runtime_service_vm:dart_runtime_service_vm_aot_snapshot",
-      "utils/dartdev:dartdev_aot_snapshot",
-      "utils/dds:dds_aot",
-      "utils/dtd:dtd_aot",
-      "utils/kernel-service:frontend_server_aot_product",
-    ]
-  } else {
-    deps += [
-      "utils/dart_runtime_service_vm",
-      "utils/dartdev",
-      "utils/dds",
-      "utils/dtd",
-      "utils/kernel-service:frontend_server",
-    ]
-  }
+  deps += [
+    "runtime/bin:dartaotruntime",
+    "runtime/bin:dartaotruntime_product",
+    "utils/dart_runtime_service_vm",
+    "utils/dart_runtime_service_vm:dart_runtime_service_vm_aot_snapshot",
+    "utils/dartdev:dartdev_aot_snapshot",
+    "utils/dds:dds_aot",
+    "utils/dtd:dtd_aot",
+    "utils/kernel-service:frontend_server_aot_product",
+  ]
 
   # AOT samples use dlopen to load AOT snapshots and it works only on
   # 64-bit Linux right now.
@@ -126,8 +116,7 @@ group("runtime_precompiled") {
     deps += [ "utils/dart2bytecode:dart2bytecode_snapshot" ]
     deps += [ "utils/dynamic_module_runner:dynamic_module_runner_snapshot" ]
   }
-  if (include_experimental_vm_service && dart_target_arch != "ia32" &&
-      dart_target_arch != "x86") {
+  if (include_experimental_vm_service) {
     deps +=
         [ "utils/dart_runtime_service_vm:dart_runtime_service_vm_aot_snapshot" ]
   }
@@ -138,15 +127,10 @@ group("create_sdk") {
 }
 
 group("dart2js") {
-  import("runtime/runtime_args.gni")
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    deps = [
-      ":runtime_precompiled",
-      "utils/compiler:dart2js_sdk_aot",
-    ]
-  } else {
-    deps = [ "utils/compiler:dart2js" ]
-  }
+  deps = [
+    ":runtime_precompiled",
+    "utils/compiler:dart2js_sdk_aot",
+  ]
 }
 
 group("dart2wasm_platform") {
@@ -203,19 +187,11 @@ group("dartanalyzer") {
 }
 
 group("ddc") {
-  import("runtime/runtime_args.gni")
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    deps = [
-      ":runtime_precompiled",
-      "utils/bazel:kernel_worker_aot",
-      "utils/ddc:dartdevc_aot",
-    ]
-  } else {
-    deps = [
-      "utils/bazel:kernel_worker",
-      "utils/ddc:dartdevc",
-    ]
-  }
+  deps = [
+    ":runtime_precompiled",
+    "utils/bazel:kernel_worker_aot",
+    "utils/ddc:dartdevc_aot",
+  ]
 }
 
 group("dartpad") {
@@ -223,13 +199,10 @@ group("dartpad") {
 }
 
 group("analysis_server") {
-  import("runtime/runtime_args.gni")
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    deps = [
-      ":runtime_precompiled",
-      "utils/analysis_server",
-    ]
-  }
+  deps = [
+    ":runtime_precompiled",
+    "utils/analysis_server",
+  ]
 }
 
 group("tools") {
@@ -256,11 +229,10 @@ group("dart2wasm_bot") {
 }
 
 group("front-end_bot") {
-  import("runtime/runtime_args.gni")
-  deps = [ "sdk:create_most_sdk" ]
-  if (dart_target_arch != "ia32" && dart_target_arch != "x86") {
-    deps += [ "utils/front_end" ]
-  }
+  deps = [
+    "sdk:create_most_sdk",
+    "utils/front_end",
+  ]
 }
 
 group("analyzer_bot") {
@@ -551,7 +523,7 @@ if (is_fuchsia) {
   }
 }
 
-if (is_linux && current_cpu != "riscv32") {
+if (is_linux && current_cpu != "riscv32" && current_cpu != "x86") {
   group("debian_package") {
     public_deps = [ "tools/debian_package" ]
   }

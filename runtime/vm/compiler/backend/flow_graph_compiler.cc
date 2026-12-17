@@ -616,14 +616,12 @@ void FlowGraphCompiler::EmitFunctionEntrySourcePositionDescriptorIfNeeded() {
 void FlowGraphCompiler::CompileGraph() {
   InitCompiler();
 
-#if !defined(TARGET_ARCH_IA32)
   // For JIT we have multiple entrypoints functionality which moved the frame
   // setup into the [TargetEntryInstr] (which will set the constant pool
   // allowed bit to true).  Despite this we still have to set the
   // constant pool allowed bit to true here as well, because we can generate
   // code for [CatchEntryInstr]s, which need the pool.
   assembler()->set_constant_pool_allowed(true);
-#endif
 
   EmitFunctionEntrySourcePositionDescriptorIfNeeded();
   VisitBlocks();
@@ -633,9 +631,7 @@ void FlowGraphCompiler::CompileGraph() {
 #endif
 
   if (!skip_body_compilation()) {
-#if !defined(TARGET_ARCH_IA32)
     ASSERT(assembler()->constant_pool_allowed());
-#endif
     GenerateDeferredCode();
   }
 
@@ -2406,30 +2402,13 @@ SubtypeTestCachePtr FlowGraphCompiler::GenerateSubtype1TestCacheLookup(
   __ Breakpoint();
   __ Bind(&ok);
 #endif
-  // We don't use TypeTestABI::kScratchReg for the first scratch register as
-  // it is not defined on IA32. Instead, we use the subtype test cache
-  // register, as it is clobbered by the subtype test cache stub call anyway.
   const Register kScratch1Reg = TypeTestABI::kSubtypeTestCacheReg;
-#if defined(TARGET_ARCH_IA32)
-  // We don't use TypeTestABI::kScratchReg as it is not defined on IA32.
-  // Instead, we pick another TypeTestABI register and push/pop it around
-  // the uses of the second scratch register.
-  const Register kScratch2Reg = TypeTestABI::kDstTypeReg;
-  __ PushRegister(kScratch2Reg);
-#else
-  // We can use TypeTestABI::kScratchReg for the second scratch register, as
-  // IA32 is handled separately.
   const Register kScratch2Reg = TypeTestABI::kScratchReg;
-#endif
   static_assert(kScratch1Reg != kScratch2Reg,
                 "Scratch registers must be distinct");
   // Check immediate superclass equality.
   __ LoadClassId(kScratch2Reg, TypeTestABI::kInstanceReg);
   __ LoadClassById(kScratch1Reg, kScratch2Reg);
-#if defined(TARGET_ARCH_IA32)
-  // kScratch2 is no longer used, so restore it.
-  __ PopRegister(kScratch2Reg);
-#endif
   __ LoadCompressedFieldFromOffset(
       kScratch1Reg, kScratch1Reg, compiler::target::Class::super_type_offset());
   // Check for a null super type. Instances whose class has a null super type
@@ -2472,9 +2451,6 @@ FlowGraphCompiler::GenerateInstantiatedTypeWithArgumentsTest(
       TypeArguments::ZoneHandle(zone(), Type::Cast(type).arguments());
   const bool is_raw_type = type_arguments.IsNull() ||
                            type_arguments.IsRaw(0, type_arguments.Length());
-  // We don't use TypeTestABI::kScratchReg as it is not defined on IA32.
-  // Instead, we use the subtype test cache register, as it is clobbered by the
-  // subtype test cache stub call anyway.
   const Register kScratchReg = TypeTestABI::kSubtypeTestCacheReg;
   if (is_raw_type) {
     // dynamic type argument, check only classes.
@@ -2511,8 +2487,6 @@ FlowGraphCompiler::GenerateInstantiatedTypeWithArgumentsTest(
 // exhaustive.
 //
 // See [GenerateInlineInstanceof] for calling convention.
-//
-// Uses kScratchReg, so this implementation cannot be shared with IA32.
 TypeTestOutcome FlowGraphCompiler::GenerateInstantiatedTypeNoArgumentsTest(
     const InstructionSource& source,
     const AbstractType& type,
@@ -2525,9 +2499,6 @@ TypeTestOutcome FlowGraphCompiler::GenerateInstantiatedTypeNoArgumentsTest(
   const Class& type_class = Class::Handle(zone(), type.type_class());
   ASSERT(type_class.NumTypeArguments() == 0);
 
-  // We don't use TypeTestABI::kScratchReg as it is not defined on IA32.
-  // Instead, we use the subtype test cache register, as it is clobbered by the
-  // subtype test cache stub call anyway.
   const Register kScratchReg = TypeTestABI::kSubtypeTestCacheReg;
 
   const Class& smi_class = Class::Handle(zone(), Smi::Class());
@@ -2610,9 +2581,6 @@ SubtypeTestCachePtr FlowGraphCompiler::GenerateUninstantiatedTypeTest(
   ASSERT(!type.IsRecordType());
   // Skip check if destination is a dynamic type.
   if (type.IsTypeParameter()) {
-    // We don't use TypeTestABI::kScratchReg as it is not defined on IA32.
-    // Instead, we use the subtype test cache register, as it is clobbered by
-    // the subtype test cache stub call anyway.
     const Register kScratchReg = TypeTestABI::kSubtypeTestCacheReg;
 
     const TypeParameter& type_param = TypeParameter::Cast(type);
@@ -2731,7 +2699,6 @@ void FlowGraphCompiler::GenerateInstanceOf(const InstructionSource& source,
   __ Bind(&done);
 }
 
-#if !defined(TARGET_ARCH_IA32)
 // Expected inputs (from TypeTestABI):
 // - kInstanceReg: instance (preserved).
 // - kInstantiatorTypeArgumentsReg: instantiator type arguments
@@ -2987,7 +2954,6 @@ void FlowGraphCompiler::GenerateCallerChecksForAssertAssignable(
   }
   output_dst_type();
 }
-#endif  // !defined(TARGET_ARCH_IA32)
 
 #undef __
 
@@ -3070,10 +3036,8 @@ void ThrowErrorSlowPathCode::EmitNativeCode(FlowGraphCompiler* compiler) {
   const bool has_frame = compiler->flow_graph().graph_entry()->NeedsFrame();
   if (use_shared_stub) {
     if (!has_frame) {
-#if !defined(TARGET_ARCH_IA32)
       ASSERT(__ constant_pool_allowed());
       __ set_constant_pool_allowed(false);
-#endif
       __ EnterDartFrame(0);
       if (FLAG_target_thread_sanitizer) {
         __ TsanFuncEntry();
@@ -3170,14 +3134,10 @@ CodePtr NullErrorSlowPath::GetStub(FlowGraphCompiler* compiler,
 
 void NullErrorSlowPath::EmitSharedStubCall(FlowGraphCompiler* compiler,
                                            bool save_fpu_registers) {
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#else
   const auto& stub =
       Code::ZoneHandle(compiler->zone(),
                        GetStub(compiler, exception_type(), save_fpu_registers));
   compiler->EmitCallToStub(stub);
-#endif
 }
 
 void RangeErrorSlowPath::PushArgumentsForRuntimeCall(
@@ -3202,14 +3162,10 @@ void RangeErrorSlowPath::PushArgumentsForRuntimeCall(
 
 void RangeErrorSlowPath::EmitSharedStubCall(FlowGraphCompiler* compiler,
                                             bool save_fpu_registers) {
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#else
   const auto& stub = save_fpu_registers
                          ? StubCode::RangeErrorSharedWithFPURegs()
                          : StubCode::RangeErrorSharedWithoutFPURegs();
   compiler->EmitCallToStub(stub);
-#endif
 }
 
 void WriteErrorSlowPath::PushArgumentsForRuntimeCall(
@@ -3222,14 +3178,10 @@ void WriteErrorSlowPath::PushArgumentsForRuntimeCall(
 
 void WriteErrorSlowPath::EmitSharedStubCall(FlowGraphCompiler* compiler,
                                             bool save_fpu_registers) {
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#else
   const auto& stub = save_fpu_registers
                          ? StubCode::WriteErrorSharedWithFPURegs()
                          : StubCode::WriteErrorSharedWithoutFPURegs();
   compiler->EmitCallToStub(stub);
-#endif
 }
 
 void LateInitializationErrorSlowPath::PushArgumentsForRuntimeCall(
@@ -3240,9 +3192,6 @@ void LateInitializationErrorSlowPath::PushArgumentsForRuntimeCall(
 void LateInitializationErrorSlowPath::EmitSharedStubCall(
     FlowGraphCompiler* compiler,
     bool save_fpu_registers) {
-#if defined(TARGET_ARCH_IA32)
-  UNREACHABLE();
-#else
   ASSERT(instruction()->locs()->temp(0).reg() ==
          LateInitializationErrorABI::kFieldReg);
   __ LoadObject(LateInitializationErrorABI::kFieldReg,
@@ -3252,7 +3201,6 @@ void LateInitializationErrorSlowPath::EmitSharedStubCall(
           ? StubCode::LateInitializationErrorSharedWithFPURegs()
           : StubCode::LateInitializationErrorSharedWithoutFPURegs();
   compiler->EmitCallToStub(stub);
-#endif
 }
 
 void FieldAccessErrorSlowPath::PushArgumentsForRuntimeCall(
@@ -3445,7 +3393,6 @@ void FlowGraphCompiler::EmitMoveConst(const ffi::NativeLocation& dst,
                                       TemporaryRegisterAllocator* temp) {
   ASSERT(src.IsConstant() || src.IsPairLocation());
   const auto& dst_type = dst.payload_type();
-  Register scratch = kNoRegister;
   if (dst.IsExpressibleAsLocation() &&
       compiler::ffi::IsExpressibleAsRepresentation(dst_type) &&
       compiler::ffi::AsRepresentationOverApprox(zone_, dst_type) == src_type) {
@@ -3458,12 +3405,7 @@ void FlowGraphCompiler::EmitMoveConst(const ffi::NativeLocation& dst,
     // We need an intermediate location.
     Location intermediate;
     if (dst_type.IsInt()) {
-      if (TMP == kNoRegister) {
-        scratch = temp->AllocateTemporary();
-        Location::RegisterLocation(scratch);
-      } else {
-        intermediate = Location::RegisterLocation(TMP);
-      }
+      intermediate = Location::RegisterLocation(TMP);
     } else {
       ASSERT(dst_type.IsFloat());
       intermediate = Location::FpuRegisterLocation(FpuTMP);
@@ -3488,10 +3430,6 @@ void FlowGraphCompiler::EmitMoveConst(const ffi::NativeLocation& dst,
                                                     src_type);
       EmitMove(intermediate, src, temp);
       EmitNativeMove(dst, intermediate_native, temp);
-    }
-
-    if (scratch != kNoRegister) {
-      temp->ReleaseTemporary();
     }
   }
   return;

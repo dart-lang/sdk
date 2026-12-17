@@ -334,16 +334,20 @@ struct simd128_value_t {
 #define DART_LONGJMP longjmp
 #endif
 
+#if defined(TARGET_ARCH_IA32)
+#error Architecture is no longer supported(dartbug.com/49969).
+#endif
+
 #if !defined(TARGET_ARCH_ARM) && !defined(TARGET_ARCH_X64) &&                  \
-    !defined(TARGET_ARCH_IA32) && !defined(TARGET_ARCH_ARM64) &&               \
-    !defined(TARGET_ARCH_RISCV32) && !defined(TARGET_ARCH_RISCV64)
+    !defined(TARGET_ARCH_ARM64) && !defined(TARGET_ARCH_RISCV32) &&            \
+    !defined(TARGET_ARCH_RISCV64)
 // No target architecture specified pick the one matching the host architecture.
 #if defined(HOST_ARCH_ARM)
 #define TARGET_ARCH_ARM 1
 #elif defined(HOST_ARCH_X64)
 #define TARGET_ARCH_X64 1
 #elif defined(HOST_ARCH_IA32)
-#define TARGET_ARCH_IA32 1
+#error Architecture is no longer supported(dartbug.com/49969).
 #elif defined(HOST_ARCH_ARM64)
 #define TARGET_ARCH_ARM64 1
 #elif defined(HOST_ARCH_RISCV32)
@@ -355,8 +359,7 @@ struct simd128_value_t {
 #endif
 #endif
 
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_ARM) ||                   \
-    defined(TARGET_ARCH_RISCV32)
+#if defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_RISCV32)
 #define TARGET_ARCH_IS_32_BIT 1
 #elif defined(TARGET_ARCH_X64) || defined(TARGET_ARCH_ARM64) ||                \
     defined(TARGET_ARCH_RISCV64)
@@ -376,8 +379,7 @@ struct simd128_value_t {
 #if !defined(ARCH_IS_64_BIT) && !defined(FFI_UNIT_TESTS)
 #error Mismatched Host/Target architectures.
 #endif  // !defined(ARCH_IS_64_BIT) && !defined(FFI_UNIT_TESTS)
-#elif defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_ARM) ||                 \
-    defined(TARGET_ARCH_RISCV32)
+#elif defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_RISCV32)
 #if defined(ARCH_IS_64_BIT) && defined(TARGET_ARCH_ARM)
 // This is simarm_x64 or simarm_arm64, which is the only case where host/target
 // architecture mismatch is allowed. Unless, we're running FFI unit tests.
@@ -385,14 +387,10 @@ struct simd128_value_t {
 #elif !defined(ARCH_IS_32_BIT) && !defined(FFI_UNIT_TESTS)
 #error Mismatched Host/Target architectures.
 #endif  // !defined(ARCH_IS_32_BIT) && !defined(FFI_UNIT_TESTS)
-#endif  // defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_ARM)
+#endif  // defined(TARGET_ARCH_ARM) || defined(TARGET_ARCH_RISCV32)
 
 // Determine whether we will be using the simulator.
-#if defined(TARGET_ARCH_IA32)
-#if !defined(HOST_ARCH_IA32)
-#define DART_INCLUDE_SIMULATOR 1
-#endif
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 #if !defined(HOST_ARCH_X64)
 #define DART_INCLUDE_SIMULATOR 1
 #endif
@@ -756,8 +754,6 @@ DART_FORCE_INLINE D bit_copy(const S& source) {
 #define kTargetArchitectureName "arm64e"
 #elif defined(TARGET_ARCH_ARM64)
 #define kTargetArchitectureName "arm64"
-#elif defined(TARGET_ARCH_IA32)
-#define kTargetArchitectureName "ia32"
 #elif defined(TARGET_ARCH_RISCV32)
 #define kTargetArchitectureName "riscv32"
 #elif defined(TARGET_ARCH_RISCV64)
@@ -766,10 +762,6 @@ DART_FORCE_INLINE D bit_copy(const S& source) {
 #define kTargetArchitectureName "x64"
 #else
 #error Target architecture detection failed.
-#endif
-
-#if defined(TARGET_ARCH_IA32)
-#error Architecture is no longer supported(dartbug.com/49969).
 #endif
 
 // The ordering between DART_TARGET_OS_MACOS_IOS and DART_TARGET_OS_MACOS

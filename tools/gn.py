@@ -69,9 +69,7 @@ def HostCpuForArch(arch):
     # - using the same architecture for the host (supports all architectures)
     # - using a host architecture with the same word size (supports arm and riscv, which have simulators)
     # - using a host architecture with a different word size (supports only AOT and only 32-bit target on 64-bit host)
-    if arch in ['ia32']:
-        candidates = ['x86']
-    elif arch in ['x64', 'x64c', 'simx64', 'simx64c']:
+    if arch in ['x64', 'x64c', 'simx64', 'simx64c']:
         candidates = ['x64', 'arm64']
     elif arch in ['arm', 'simarm']:
         candidates = ['arm', 'x86', 'riscv32', 'arm64', 'x64', 'riscv64']
@@ -99,9 +97,7 @@ def HostCpuForArch(arch):
 # The C compiler's target under the target toolchain (DART_HOST_ARCH_***).
 def TargetCpuForArch(arch):
     # Real target architectures
-    if arch.startswith('ia32'):
-        return 'x86'
-    elif arch.startswith('x64'):
+    if arch.startswith('x64'):
         return 'x64'
     elif arch.startswith('arm64e'):
         return 'arm64e'
@@ -334,7 +330,7 @@ def ProcessOptions(args):
             # See HostArchitectures in utils.py.
             args.arch = 'x64,simarm64,x64c,simarm64c,simriscv64'
         else:
-            args.arch = 'ia32,x64,simarm,simarm64,x64c,simarm64c,simriscv32,simriscv64'
+            args.arch = 'x64,simarm,simarm64,x64c,simarm64c,simriscv32,simriscv64'
     if args.mode == 'all':
         args.mode = 'debug,release,product'
     if args.os == 'all':
@@ -366,7 +362,6 @@ def ProcessOptions(args):
                     (os_name, HOST_OS))
                 return False
             if not arch in [
-                    'ia32',
                     'x64',
                     'arm',
                     'arm_x64',

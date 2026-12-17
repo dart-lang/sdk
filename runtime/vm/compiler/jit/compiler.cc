@@ -88,10 +88,6 @@ DECLARE_FLAG(bool, trace_failed_optimization_attempts);
 
 static void PrecompilationModeHandler(bool value) {
   if (value) {
-#if defined(TARGET_ARCH_IA32)
-    FATAL("Precompilation not supported on IA32");
-#endif
-
     FLAG_background_compilation = false;
     FLAG_enable_mirrors = false;
     FLAG_link_natives_lazily = true;
@@ -748,7 +744,7 @@ static ObjectPtr CompileFunctionHelper(const Function& function,
 }
 
 ObjectPtr Compiler::CompileFunction(Thread* thread, const Function& function) {
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
   RELEASE_ASSERT(!FLAG_precompiled_mode);
 #endif
 

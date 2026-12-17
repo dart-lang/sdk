@@ -943,7 +943,7 @@ class ReturnAddressLocator : public ValueObject {
   const Code& code_;
 };
 
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
 bool ReturnAddressLocator::LocateReturnAddress(uword* return_address) {
   ASSERT(return_address != nullptr);
   const intptr_t offset = RelativePC();
@@ -1053,7 +1053,7 @@ class ProfilerDartStackWalker : public ProfilerStackWalker {
   void WalkFromTopFrame(uword sp, uword lr) {
     const bool is_interpreted_frame = IsInterpretedFrame();
     const bool is_entry_frame =
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
         StubCode::InInvocationStub(thread_, Stack(sp, 0),
                                    is_interpreted_frame) ||
         StubCode::InInvocationStub(thread_, Stack(sp, 1), is_interpreted_frame);
@@ -1153,7 +1153,7 @@ class ProfilerDartStackWalker : public ProfilerStackWalker {
 };
 
 static void CopyStackBuffer(Sample* sample, uword sp_addr) {
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   ASSERT(sample != nullptr);
   uword* sp = reinterpret_cast<uword*>(sp_addr);
   RelaxedAtomic<uword>* buffer = sample->GetStackBuffer();

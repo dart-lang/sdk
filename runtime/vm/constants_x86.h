@@ -69,8 +69,6 @@ static inline Condition InvertCondition(Condition c) {
   F(cld, 0xFC)                                                                 \
   F(std, 0xFD)                                                                 \
   F(int3, 0xCC)                                                                \
-  F(pushad, 0x60)                                                              \
-  F(popad, 0x61)                                                               \
   F(pushfd, 0x9C)                                                              \
   F(popfd, 0x9D)                                                               \
   F(sahf, 0x9E)                                                                \

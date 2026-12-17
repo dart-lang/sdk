@@ -397,20 +397,20 @@ void testFastaPrecompiledCfe() {
     batch.reproductionCommand,
   );
 
-  // Fallbacks to JIT batch.dart (--no-batch and ia32).
-  for (final options in [
-    ['--arch=x64', '--use-sdk', '--precompiled-cfe', '--no-batch'],
-    ['--arch=ia32', '--use-sdk', '--precompiled-cfe'],
-  ]) {
-    final jit = commandFor(options);
-    Expect.isTrue(
-      jit.executable.endsWith('dart-sdk${sep}bin${sep}dart'),
-      jit.executable,
-    );
-    Expect.equals('--enable-experiment=records', jit.batchArguments.first);
-    Expect.isTrue(
-      jit.batchArguments.last.endsWith('batch.dart'),
-      '${jit.batchArguments}',
-    );
-  }
+  // Fallback to JIT batch.dart (--no-batch).
+  final jit = commandFor([
+    '--arch=x64',
+    '--use-sdk',
+    '--precompiled-cfe',
+    '--no-batch',
+  ]);
+  Expect.isTrue(
+    jit.executable.endsWith('dart-sdk${sep}bin${sep}dart'),
+    jit.executable,
+  );
+  Expect.equals('--enable-experiment=records', jit.batchArguments.first);
+  Expect.isTrue(
+    jit.batchArguments.last.endsWith('batch.dart'),
+    '${jit.batchArguments}',
+  );
 }

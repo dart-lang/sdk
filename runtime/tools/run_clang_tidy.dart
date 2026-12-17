@@ -40,8 +40,6 @@ List<String> compilerFlagsForFile(String filepath) {
   if (filepath.contains("_arm.")) arch = "ARM";
   if (filepath.contains("_arm64.")) arch = "ARM64";
   if (filepath.contains("_riscv.")) arch = "RISCV64";
-  // Skipping IA32 because it neither has a simulator nor works with crossword
-  // and the host architecture is fixed.
 
   final flags = <String>[
     '-I.',
@@ -110,23 +108,19 @@ final Set<String> excludedFiles = Set<String>.from([
   'runtime/platform/utils_win.h',
   'runtime/vm/compiler/assembler/assembler_arm.h',
   'runtime/vm/compiler/assembler/assembler_arm64.h',
-  'runtime/vm/compiler/assembler/assembler_ia32.h',
   'runtime/vm/compiler/assembler/assembler_riscv.h',
   'runtime/vm/compiler/assembler/assembler_x64.h',
   'runtime/vm/compiler/runtime_offsets_extracted.h',
   'runtime/vm/constants_arm.h',
   'runtime/vm/constants_arm64.h',
-  'runtime/vm/constants_ia32.h',
   'runtime/vm/constants_riscv.h',
   'runtime/vm/constants_x64.h',
   'runtime/vm/cpu_arm.h',
   'runtime/vm/cpu_arm64.h',
-  'runtime/vm/cpu_ia32.h',
   'runtime/vm/cpu_riscv.h',
   'runtime/vm/cpu_x64.h',
   'runtime/vm/instructions_arm.h',
   'runtime/vm/instructions_arm64.h',
-  'runtime/vm/instructions_ia32.h',
   'runtime/vm/instructions_riscv.h',
   'runtime/vm/instructions_x64.h',
   'runtime/vm/os_thread_absl.h',
@@ -142,7 +136,6 @@ final Set<String> excludedFiles = Set<String>.from([
   'runtime/vm/simulator_x64.h',
   'runtime/vm/stack_frame_arm.h',
   'runtime/vm/stack_frame_arm64.h',
-  'runtime/vm/stack_frame_ia32.h',
   'runtime/vm/stack_frame_riscv.h',
   'runtime/vm/stack_frame_x64.h',
 

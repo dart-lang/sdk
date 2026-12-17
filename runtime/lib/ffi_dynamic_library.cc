@@ -2,8 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-#include "lib/ffi_dynamic_library.h"
-
 #include "platform/globals.h"
 #include "platform/utils.h"
 #if defined(DART_HOST_OS_WINDOWS)
@@ -597,10 +595,10 @@ static void ThrowFfiResolveError(const String& symbol,
   Exceptions::ThrowArgumentError(error_message);
 }
 
-intptr_t FfiResolveInternal(const String& asset,
-                            const String& symbol,
-                            uintptr_t args_n,
-                            char** error) {
+static intptr_t FfiResolveInternal(const String& asset,
+                                   const String& symbol,
+                                   uintptr_t args_n,
+                                   char** error) {
   Thread* thread = Thread::Current();
   // Resolver resolution.
   auto resolver = GetFfiNativeResolver(thread, asset);

@@ -398,7 +398,7 @@ char* Dart::DartInit(const Dart_InitializeParams* params) {
   StoreBuffer::Init();
   MarkingStack::Init();
   TargetCPUFeatures::Init();
-#if defined(TARGET_ARCH_IA32) || defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   // Dart VM requires at least SSE2.
   if (!TargetCPUFeatures::sse2_supported()) {
     return Utils::StrDup("SSE2 is required.");
@@ -1064,9 +1064,7 @@ char* Dart::FeaturesString(IsolateGroup* isolate_group, Snapshot::Kind kind) {
     // Generated code must match the host architecture and ABI. We check the
     // strong condition of matching on operating system so that
     // Platform.isAndroid etc can be compile-time constants.
-#if defined(TARGET_ARCH_IA32)
-    buffer.AddString(" ia32");
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
     buffer.AddString(" x64");
 #elif defined(TARGET_ARCH_ARM)
     buffer.AddString(" arm");

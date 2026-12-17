@@ -301,7 +301,6 @@ class Result {
         expected == other.expected &&
         result == other.result;
   }
-
 }
 
 String currentDate() {
@@ -324,9 +323,6 @@ Set<String> loadVmBuildersFromTestMatrix(List<Glob> globs) {
       }
     }
   }
-
-  // This one is in the test_matrix.json but we don't run it on CI.
-  vmBuilders.remove('vm-kernel-asan-linux-release-ia32');
 
   if (globs.isNotEmpty) {
     vmBuilders.removeWhere((String builder) {
@@ -378,7 +374,6 @@ List<String> extractBuilderPattern(List<String> builders) {
   for (String builder in all.toList()) {
     if (all.contains(builder)) {
       builder = reduce(builder, const [
-        'ia32',
         'x64',
         'simarm',
         'simarm64',

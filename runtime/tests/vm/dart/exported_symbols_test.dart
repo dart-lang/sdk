@@ -55,7 +55,9 @@ main() {
       symbols[i] = symbols[i].substring(1);
     }
   }
-  symbols.remove("_IO_stdin_used"); // Only on IA32 for libc.
+  symbols.remove(
+    "_IO_stdin_used",
+  ); // Only on 32-bit x86 (e.g., simarm) for libc.
   print(symbols);
 
   var expectedSymbols = [

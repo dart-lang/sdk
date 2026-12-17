@@ -171,7 +171,6 @@ TypeTestingStubGenerator::TypeTestingStubGenerator()
 
 CodePtr TypeTestingStubGenerator::OptimizedCodeForType(
     const AbstractType& type) {
-#if !defined(TARGET_ARCH_IA32)
   if (type.IsTypeParameter()) {
     return TypeTestingStubGenerator::DefaultCodeForType(
         type, /*lazy_specialize=*/false);
@@ -208,12 +207,10 @@ CodePtr TypeTestingStubGenerator::OptimizedCodeForType(
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
     }
   }
-#endif  // !defined(TARGET_ARCH_IA32)
   return TypeTestingStubGenerator::DefaultCodeForType(
       type, /*lazy_specialize=*/false);
 }
 
-#if !defined(TARGET_ARCH_IA32)
 #if !defined(DART_PRECOMPILED_RUNTIME)
 
 static CodePtr RetryCompilationWithFarBranches(
@@ -1371,21 +1368,6 @@ void RegisterTypeArgumentsUse(const Function& function,
 }
 
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
-
-#else  // !defined(TARGET_ARCH_IA32)
-
-#if !defined(DART_PRECOMPILED_RUNTIME)
-void RegisterTypeArgumentsUse(const Function& function,
-                              TypeUsageInfo* type_usage_info,
-                              const Class& klass,
-                              Definition* type_arguments,
-                              bool convert_to_instance_type_arguments) {
-  // We only have a [TypeUsageInfo] object available durin AOT compilation.
-  UNREACHABLE();
-}
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
-
-#endif  // !defined(TARGET_ARCH_IA32)
 
 #undef __
 

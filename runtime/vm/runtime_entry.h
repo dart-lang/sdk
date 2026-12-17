@@ -158,7 +158,6 @@ struct CallbackMetadata {
   enum Type {
     kCall,
     kTailCall,
-    kCallRet4,  // Only used for IA32
   };
 
 #define FOR_CALLBACK_METADATA_FIELDS(V)                                        \
@@ -184,11 +183,7 @@ struct CallbackMetadata {
 
 extern "C" Thread* DLRT_GetFfiCallbackMetadata(uword trampoline,
                                                CallbackMetadata* out);
-#if defined(HOST_ARCH_IA32)
-extern "C" void* DLRT_ExitTemporaryIsolate();
-#else
 extern "C" void* DLRT_ExitTemporaryIsolate(Thread*);
-#endif
 extern "C" void* DLRT_ExitIsolateGroupBoundIsolate(Thread*,
                                                    Isolate*,
                                                    IsolateGroup*);

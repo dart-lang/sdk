@@ -5992,12 +5992,7 @@ class Instructions : public Object {
 
 // Note: We keep the checked entrypoint offsets even (emitting NOPs if
 // necessary) to allow them to be seen as Smis by the GC.
-#if defined(TARGET_ARCH_IA32)
-  static constexpr intptr_t kMonomorphicEntryOffsetJIT = 6;
-  static constexpr intptr_t kPolymorphicEntryOffsetJIT = 36;
-  static constexpr intptr_t kMonomorphicEntryOffsetAOT = 0;
-  static constexpr intptr_t kPolymorphicEntryOffsetAOT = 0;
-#elif defined(TARGET_ARCH_X64)
+#if defined(TARGET_ARCH_X64)
   static constexpr intptr_t kMonomorphicEntryOffsetJIT = 8;
   static constexpr intptr_t kPolymorphicEntryOffsetJIT = 42;
   static constexpr intptr_t kMonomorphicEntryOffsetAOT = 8;
@@ -8302,13 +8297,7 @@ class SubtypeTestCache : public Object {
 
   // The maximum number of occupied entries for a linear subtype test cache
   // before swapping to a hash table-based cache. Exposed publicly for tests.
-#if defined(TARGET_ARCH_IA32)
-  // We don't generate hash cache probing in the stub on IA32, so larger caches
-  // force runtime checks.
-  static constexpr intptr_t kMaxLinearCacheEntries = 100;
-#else
   static constexpr intptr_t kMaxLinearCacheEntries = 30;
-#endif
 
   // Whether the entry at the given index in the cache is occupied. Exposed
   // publicly for tests.
@@ -9422,12 +9411,7 @@ class TypeArguments : public Instance {
 
     // The maximum number of occupied entries for a linear cache of
     // instantiations before swapping to a hash table-based cache.
-#if defined(TARGET_ARCH_IA32)
-    // We don't generate hash cache probing in the stub on IA32.
-    static constexpr intptr_t kMaxLinearCacheEntries = 500;
-#else
     static constexpr intptr_t kMaxLinearCacheEntries = 10;
-#endif
 
    private:
     // Retrieves the number of entries (occupied or unoccupied) in a cache

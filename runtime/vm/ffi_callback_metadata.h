@@ -55,10 +55,8 @@ class FfiCallbackMetadata {
 
   enum class TrampolineType : uint8_t {
     kSync = 0,
-    kSyncStackDelta4 = 1,  // Only used by TARGET_ARCH_IA32
-    kAsync = 2,
-    kSyncIsolateGroupBound = 3,
-    kSyncIsolateGroupBoundStackDelta4 = 4,  // Only used by TARGET_ARCH_IA32
+    kAsync = 1,
+    kSyncIsolateGroupBound = 2,
   };
 
   // There are 2 supported invocation flows for kSync callbacks. The normal flow
@@ -181,10 +179,7 @@ class FfiCallbackMetadata {
     PersistentHandle* closure_handle() const {
       ASSERT(IsLive());
       ASSERT(trampoline_type_ == TrampolineType::kSync ||
-             trampoline_type_ == TrampolineType::kSyncStackDelta4 ||
-             trampoline_type_ == TrampolineType::kSyncIsolateGroupBound ||
-             trampoline_type_ ==
-                 TrampolineType::kSyncIsolateGroupBoundStackDelta4);
+             trampoline_type_ == TrampolineType::kSyncIsolateGroupBound);
       return reinterpret_cast<PersistentHandle*>(context_);
     }
 
@@ -195,9 +190,7 @@ class FfiCallbackMetadata {
     }
 
     bool is_isolate_group_bound() const {
-      return trampoline_type_ == TrampolineType::kSyncIsolateGroupBound ||
-             trampoline_type_ ==
-                 TrampolineType::kSyncIsolateGroupBoundStackDelta4;
+      return trampoline_type_ == TrampolineType::kSyncIsolateGroupBound;
     }
     // ApiState associated with an isolate group associated with this metadata.
     ApiState* api_state() const;
@@ -216,9 +209,8 @@ class FfiCallbackMetadata {
       return static_cast<Dart_Port>(context_);
     }
 
-    // Tells FfiCallbackTrampolineStub how to call into the entry point. Mostly
-    // it's just a flag for whether this is a sync or async callback, but on
-    // IA32 it also encodes whether there's a stack delta of 4 to deal with.
+    // Tells FfiCallbackTrampolineStub how to call into the entry point
+    // (whether this is a sync, async, or isolate-group-bound callback).
     TrampolineType trampoline_type() const { return trampoline_type_; }
   };
 
@@ -352,10 +344,6 @@ class FfiCallbackMetadata {
   static constexpr intptr_t kNativeCallbackTrampolineSize = 12;
   static constexpr intptr_t kNativeCallbackSharedStubSize = 320;
   static constexpr intptr_t kNativeCallbackTrampolineStackDelta = 8;
-#elif defined(TARGET_ARCH_IA32)
-  static constexpr intptr_t kNativeCallbackTrampolineSize = 10;
-  static constexpr intptr_t kNativeCallbackSharedStubSize = 181;
-  static constexpr intptr_t kNativeCallbackTrampolineStackDelta = 6;
 #elif defined(TARGET_ARCH_ARM)
   static constexpr intptr_t kNativeCallbackTrampolineSize = 8;
   static constexpr intptr_t kNativeCallbackSharedStubSize = 180;

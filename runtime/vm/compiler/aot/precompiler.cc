@@ -98,7 +98,7 @@ DECLARE_FLAG(bool, print_instruction_stats);
 
 Precompiler* Precompiler::singleton_ = nullptr;
 
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
 
 // Reasons for retaining a given object.
 struct RetainReasons : public AllStatic {
@@ -923,10 +923,6 @@ void Precompiler::AddCalleesOf(const Function& function, intptr_t gop_offset) {
     }
 #endif  // defined(PRODUCT)
   }
-
-#if defined(TARGET_ARCH_IA32)
-  FATAL("Callee scanning unimplemented for IA32");
-#endif
 
   String& selector = String::Handle(Z);
   // When tracing we want to scan the object pool attached to the code object
@@ -3598,7 +3594,7 @@ bool PrecompileParsedFunctionHelper::GenerateCode(FlowGraph* flow_graph) {
   // far branches on ARM. In the else branch of the setjmp call, done is set to
   // false, and use_far_branches is set to true if there is a longjmp from the
   // ARM assembler. In all other paths through this while loop, done is set to
-  // true. use_far_branches is always false on ia32 and x64.
+  // true. use_far_branches is always false on x64.
   bool done = false;
   volatile bool is_compiled = false;
   // volatile because the variable may be clobbered by a longjmp.
@@ -4194,6 +4190,6 @@ const char** Obfuscator::SerializeMap(Thread* thread) {
   return result;
 }
 
-#endif  // defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#endif  // defined(DART_PRECOMPILER)
 
 }  // namespace dart

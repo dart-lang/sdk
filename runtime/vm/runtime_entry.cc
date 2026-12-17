@@ -2422,7 +2422,7 @@ static void PrintTypeCheck(const char* message,
   }
 }
 
-#if defined(TARGET_ARCH_IA32) || defined(DART_DYNAMIC_MODULES)
+#if defined(DART_DYNAMIC_MODULES)
 static BoolPtr CheckHashBasedSubtypeTestCache(
     Zone* zone,
     Thread* thread,
@@ -2474,7 +2474,7 @@ static BoolPtr CheckHashBasedSubtypeTestCache(
 
   return Bool::null();
 }
-#endif  // defined(TARGET_ARCH_IA32) || defined(DART_DYNAMIC_MODULES)
+#endif  // defined(DART_DYNAMIC_MODULES)
 
 // This updates the type test cache, an array containing 8 elements:
 // - instance class (or function if the instance is a closure)
@@ -2641,20 +2641,6 @@ DEFINE_RUNTIME_ENTRY(Instanceof, 5) {
   ASSERT(type.IsFinalized());
   ASSERT(!type.IsDynamicType());  // No need to check assignment.
   ASSERT(!cache.IsNull());
-#if defined(TARGET_ARCH_IA32)
-  // Hash-based caches are still not handled by the stubs on IA32.
-  if (cache.IsHash()) {
-    const auto& result = Bool::Handle(
-        zone, CheckHashBasedSubtypeTestCache(zone, thread, instance, type,
-                                             instantiator_type_arguments,
-                                             function_type_arguments, cache));
-    if (!result.IsNull()) {
-      // Early exit because an entry already exists in the cache.
-      arguments.SetReturn(result);
-      return;
-    }
-  }
-#endif  // defined(TARGET_ARCH_IA32)
   const Bool& result = Bool::Get(instance.IsInstanceOf(
       type, instantiator_type_arguments, function_type_arguments));
   if (FLAG_trace_type_checks) {
@@ -2707,13 +2693,9 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
   TESTING_runtime_entered_on_TTS_invocation = true;
 #endif
 
-#if defined(TARGET_ARCH_IA32)
-  ASSERT(mode == kTypeCheckFromInline);
-#endif
-
-#if defined(TARGET_ARCH_IA32) || defined(DART_DYNAMIC_MODULES)
+#if defined(DART_DYNAMIC_MODULES)
   // Hash-based caches are not handled by the inline AssertAssignable
-  // on IA32 and in the interpreter.
+  // in the interpreter.
   if ((mode == kTypeCheckFromInline) && cache.IsHash()) {
     const auto& result = Bool::Handle(
         zone, CheckHashBasedSubtypeTestCache(
@@ -2725,7 +2707,7 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
       return;
     }
   }
-#endif  // defined(TARGET_ARCH_IA32) || defined(DART_DYNAMIC_MODULES)
+#endif  // defined(DART_DYNAMIC_MODULES)
 
   // This is guaranteed on the calling side.
   ASSERT(!dst_type.IsDynamicType());
@@ -2744,7 +2726,6 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
   // so only walk the stack to find the stored destination name when necessary.
   auto resolve_dst_name = [&]() {
     if (!dst_name.IsNull()) return;
-#if !defined(TARGET_ARCH_IA32)
     // Can only come here from type testing stub.
     ASSERT(mode != kTypeCheckFromInline);
 
@@ -2761,19 +2742,14 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
     const intptr_t stc_pool_idx = tts_pattern.GetSubtypeTestCachePoolIndex();
     const intptr_t dst_name_idx = stc_pool_idx + 1;
     dst_name ^= pool.ObjectAt(dst_name_idx);
-#else
-    UNREACHABLE();
-#endif
   };
 
   if (!is_instance_of) {
     resolve_dst_name();
     if (dst_name.ptr() ==
         Symbols::dynamic_assert_assignable_stc_check().ptr()) {
-#if !defined(TARGET_ARCH_IA32)
       // Can only come here from type testing stub via dynamic AssertAssignable.
       ASSERT(mode != kTypeCheckFromInline);
-#endif
       // This was a dynamic closure call where the destination name was not
       // known at compile-time. Thus, fetch the original arguments and arguments
       // descriptor and re-do the type check  in the runtime, which causes the
@@ -2827,7 +2803,6 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
   }
 
   bool should_update_cache = true;
-#if !defined(TARGET_ARCH_IA32)
   bool would_update_cache_if_not_lazy = false;
 #if !defined(DART_PRECOMPILED_RUNTIME)
   // Checks against type parameters are done by loading the corresponding type
@@ -2900,11 +2875,9 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
     }
   }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
-#endif  // !defined(TARGET_ARCH_IA32)
 
   if (should_update_cache) {
     if (cache.IsNull()) {
-#if !defined(TARGET_ARCH_IA32)
       ASSERT(mode == kTypeCheckFromSlowStub ||
              (mode == kTypeCheckFromLazySpecializeStub &&
               would_update_cache_if_not_lazy));
@@ -2945,9 +2918,6 @@ DEFINE_RUNTIME_ENTRY(TypeCheck, 7) {
           }
         }
       }
-#else
-      UNREACHABLE();
-#endif
     }
 
     UpdateTypeTestCache(zone, thread, src_instance, dst_type,
@@ -6254,12 +6224,6 @@ extern "C" Thread* DLRT_GetFfiCallbackMetadata(
     case FfiCallbackMetadata::TrampolineType::kAsync:
       out->type = CallbackMetadata::kTailCall;
       break;
-#if defined(TARGET_ARCH_IA32)
-    case FfiCallbackMetadata::TrampolineType::kSyncStackDelta4:
-    case FfiCallbackMetadata::TrampolineType::kSyncIsolateGroupBoundStackDelta4:
-      out->type = CallbackMetadata::kCallRet4;
-      break;
-#endif
   }
 
   if (metadata.trampoline_type() ==
@@ -6354,14 +6318,7 @@ extern "C" void* DLRT_ExitSyncCallback(Thread* thread,
 #endif
 }
 
-#if defined(HOST_ARCH_IA32)
-// A function with arguments isn't compatible with the tail-call because on IA32
-// the arguments are on the stack and caller pops.
-extern "C" void* DLRT_ExitTemporaryIsolate() {
-  Thread* thread = Thread::Current();
-#else
 extern "C" void* DLRT_ExitTemporaryIsolate(Thread* thread) {
-#endif
   TRACE_RUNTIME_CALL("ExitTemporaryIsolate%s", "");
   ASSERT(thread != nullptr);
   ASSERT(thread == Thread::Current());

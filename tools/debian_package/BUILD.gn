@@ -6,10 +6,7 @@ if (is_linux) {
   action("debian_package") {
     version = exec_script("get_version.py", [], "trim string")
     timestamp = exec_script("get_timestamp.py", [], "trim string")
-    if (target_cpu == "x86" || target_cpu == "ia32") {
-      debian_arch = "i386"
-      lib_dir = "//buildtools/sysroot/jammy/lib/i386-linux-gnu"
-    } else if (target_cpu == "x64") {
+    if (target_cpu == "x64") {
       debian_arch = "amd64"
       lib_dir = "//buildtools/sysroot/linux/lib/x86_64-linux-gnu"
     } else if (target_cpu == "arm") {

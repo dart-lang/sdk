@@ -12,7 +12,7 @@
 
 namespace dart {
 
-#if defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#if defined(DART_PRECOMPILER)
 
 // Regression test for https://github.com/dart-lang/sdk/issues/65132.
 // Ensures that "new" is never generated as an obfuscated name, which would
@@ -78,6 +78,6 @@ ISOLATE_UNIT_TEST_CASE(Obfuscator_DoesNotGenerateNew) {
   EXPECT_STREQ("new Thing", deobfuscated);
 }
 
-#endif  // defined(DART_PRECOMPILER) && !defined(TARGET_ARCH_IA32)
+#endif  // defined(DART_PRECOMPILER)
 
 }  // namespace dart
