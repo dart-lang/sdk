@@ -427,6 +427,11 @@ Future<void> _buildFlutterDartPadSdk(_BuildContext ctx) async {
         ? rootUri.toFilePath()
         : p.normalize(p.join(ctx.myappDir, '.dart_tool', rootUriStr));
     packageRootPaths[name] = rootPath;
+    // `package:ffi` imports `dart:ffi` and declares `@Native` external
+    // functions, which cannot be compiled with DDC. It is still kept in
+    // `packageRootPaths` so `/pub-cache` and `/sdk/packages/flutter/pubspec.yaml`
+    // retain it for `pub get`.
+    if (name == 'ffi') continue;
 
     final libDir = Directory(p.join(rootPath, pkg['packageUri'] as String));
     if (libDir.existsSync()) {

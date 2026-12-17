@@ -1,3 +1,7 @@
+## v0.2.2
+ - `dart run dartpad setup flutter` no longer attempts to compile
+   `package:ffi` with DDC.
+
 ## v0.2.1
  - `cupertino_icons` is no longer bundled by `dart run dartpad setup flutter`
    on Dart 3.15+.
