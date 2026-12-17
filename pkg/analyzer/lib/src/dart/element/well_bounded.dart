@@ -59,7 +59,7 @@ class TypeBoundedHelper {
     required bool allowSuperBounded,
   }) {
     var result = _isRegularBounded(type);
-    if (!allowSuperBounded) {
+    if (result is RegularBoundedTypeResult || !allowSuperBounded) {
       return result;
     }
 

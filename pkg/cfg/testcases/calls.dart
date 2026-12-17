@@ -18,6 +18,7 @@ class B extends C {
     super.m3 = super.m2 + 42;
     print(super.m1);
     print(super.m4);
+    print(super.m5);
   }
 
   void m1(int a) {
@@ -45,6 +46,7 @@ class C<T> {
   }
 
   void m4<S>(T x) {}
+  void m5(void Function(T) f) {}
 }
 
 void instanceCalls(A obj, A? obj2, int a, String b, double c) {

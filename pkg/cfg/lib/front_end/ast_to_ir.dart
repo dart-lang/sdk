@@ -2195,9 +2195,7 @@ class AstToIr extends ast.RecursiveVisitor {
         hasDelayedTypeArgs = closureFunction.hasFunctionTypeParameters;
 
         final visitor = _FindTypeParameters();
-        closureFunction.functionNode!
-            .computeFunctionType(ast.Nullability.nonNullable)
-            .accept(visitor);
+        closureFunction.functionType.accept(visitor);
         hasClassTypeArgs = visitor.containsClassTypeParams;
 
         hasFunctionTypeArgs = switch (closureFunction) {

@@ -1111,10 +1111,13 @@ class BodyBuilderImpl extends StackListenerImpl
               );
             }
           } else {
-            Map<String, InternalPatternVariable> patternVariablesByName = {
-              for (InternalPatternVariable variable in pattern.patternVariables)
-                variable.name: variable,
-            };
+            // If the pattern declares more than one variable with the same name
+            // (which is a compile-time error), references to the name resolve
+            // to the first one (see [declareVariable]), so keep the first.
+            Map<String, InternalPatternVariable> patternVariablesByName = {};
+            for (InternalPatternVariable variable in pattern.patternVariables) {
+              patternVariablesByName[variable.name] ??= variable;
+            }
             for (JointVariable jointVariable in jointPatternVariables) {
               String jointVariableName = jointVariable.name;
               InternalDeclaredVariable? patternVariable = patternVariablesByName

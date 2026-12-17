@@ -289,6 +289,7 @@ dictionaries
 dictionary
 dicy
 differentiate
+differing
 dijkstra
 dijkstras
 dinteractive
@@ -323,6 +324,7 @@ dsemi
 dskip
 dumping
 dumps
+dup
 dupe
 dur
 durations

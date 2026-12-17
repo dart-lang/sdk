@@ -446,7 +446,10 @@ class ClassTable : public MallocAllocated {
   void SetInterfaces(intptr_t cid, classid_t* interfaces);
   // List of superinterface type arguments for a given class, parallel to
   // GetInterfaces(cid). Returns Array::null() if not yet populated, or
-  // Object::empty_array() if populated with no superinterfaces.
+  // Object::empty_array() if populated with no superinterfaces. Each element
+  // is TypeArguments::null(), Object::sentinel() (for an uninstantiated
+  // identity vector [T@0, ..., T@(N-1)]), or a canonical TypeArguments that
+  // is not an uninstantiated identity.
   ArrayPtr GetInterfacesTA(intptr_t cid) const;
   void SetInterfacesTA(intptr_t cid, const Array& interfaces_ta);
 

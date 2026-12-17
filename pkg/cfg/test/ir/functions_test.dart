@@ -193,6 +193,71 @@ void main() {
     expect(returnType.dartType, equals(member.function.returnType));
     expect(functionRegistry.getFunction(member, isTearOff: true), same(func));
     expect(functionRegistry.getFunction(member), isNot(same(func)));
+    expect(
+      func.functionType,
+      equals(member.function.computeFunctionType(.nonNullable)),
+    );
+  });
+
+  test('instance tear-off', () {
+    final member = coreTypes.index.getProcedure(
+      'dart:core',
+      'Iterable',
+      'join',
+    );
+    final func = functionRegistry.getFunction(
+      member,
+      isTearOff: true,
+    ) as TearOffFunction;
+    expect(func.member, same(member));
+    expect(func.hasReceiverParameter, isFalse);
+    expect(func.hasClosureParameter, isTrue);
+    expect(func.hasClassTypeParameters, isFalse);
+    expect(func.hasFunctionTypeParameters, isFalse);
+    expect(TearOffFunction.hasCovariantParameters(member), isFalse);
+    expect(
+      func.functionType,
+      equals(member.function.computeFunctionType(.nonNullable)),
+    );
+  });
+
+  test('instance tear-off with covariant parameters', () {
+    final objectType = coreTypes.objectNullableRawType;
+
+    final add = coreTypes.index.getProcedure('dart:core', 'List', 'add');
+    expect(TearOffFunction.hasCovariantParameters(add), isTrue);
+    final addTearOff =
+        functionRegistry.getFunction(add, isTearOff: true) as TearOffFunction;
+    expect(
+      addTearOff.functionType,
+      equals(
+        ast.FunctionType(
+          ast.DartTypeList(objectType),
+          const ast.VoidType(),
+          .nonNullable,
+        ),
+      ),
+    );
+
+    final update = coreTypes.index.getProcedure('dart:core', 'Map', 'update');
+    expect(TearOffFunction.hasCovariantParameters(update), isTrue);
+    final updateTearOff = functionRegistry.getFunction(
+      update,
+      isTearOff: true,
+    ) as TearOffFunction;
+    expect(
+      updateTearOff.functionType,
+      equals(
+        ast.FunctionType(
+          ast.DartTypeList(objectType, objectType),
+          update.function.returnType,
+          .nonNullable,
+          namedParameters: ast.NamedDartTypeList(
+            ast.NamedType('ifAbsent', objectType),
+          ),
+        ),
+      ),
+    );
   });
 
   test('local function', () {

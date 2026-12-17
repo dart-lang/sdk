@@ -4810,6 +4810,9 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   /// Infers the [declaredVariable] occurring as the element in for-in header
   /// with the given [iterable].
   ///
+  /// [uninitializedVariables] are other variables declared in the element,
+  /// which aren't assigned by the loop (this only happens in erroneous code).
+  ///
   /// [computeLoopVariable] computes the variable used in the encoding given its
   /// inferred type.
   ///
@@ -4820,6 +4823,7 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
   ForInData inferForInHeader({
     required InternalNode node,
     required InternalVariable? declaredVariable,
+    required List<InternalVariable> uninitializedVariables,
     required DartType elementTypeContext,
     required InternalExpression iterable,
     required DeclaredVariable Function(DartType) computeLoopVariable,

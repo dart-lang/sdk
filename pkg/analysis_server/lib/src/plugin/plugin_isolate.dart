@@ -191,21 +191,23 @@ class PluginIsolate {
 
   /// Requests plugin details from the plugin isolate.
   Future<PluginDetailsResult?> requestDetails() async {
-    if (currentSession case PluginSession currentSession) {
-      Response response;
-      try {
-        response = await currentSession
-            .sendRequest(PluginDetailsParams())
-            .timeout(const Duration(seconds: 5));
-      } on TimeoutException {
-        // TODO(srawlins): Return a `PluginDetailsResult` with a specific error?
-        return null;
-      }
-      if (response.error != null) throw response.error!;
-      return PluginDetailsResult.fromResponse(response);
-    } else {
+    var session = currentSession;
+    if (session == null || session.channel == null) {
       return null;
     }
+    Response? response;
+    try {
+      response = await Future.any<Response?>([
+        session.sendRequest(PluginDetailsParams()),
+        session.onDone.then((_) => null),
+      ]).timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      // TODO(srawlins): Return a `PluginDetailsResult` with a specific error?
+      return null;
+    }
+    if (response == null) return null;
+    if (response.error != null) throw response.error!;
+    return PluginDetailsResult.fromResponse(response);
   }
 
   /// If the plugin is currently running, sends a request based on the given
@@ -232,10 +234,14 @@ class PluginIsolate {
     if (currentSession != null) {
       throw StateError('Cannot start a plugin that is already running.');
     }
-    currentSession = PluginSession(this);
-    var isRunning = await currentSession!.start(byteStorePath, sdkPath);
+    var session = PluginSession(this);
+    currentSession = session;
+    var isRunning = await session.start(byteStorePath, sdkPath);
     if (!isRunning) {
-      currentSession = null;
+      if (currentSession == session) {
+        currentSession = null;
+      }
+      return null;
     }
     return currentSession;
   }
@@ -425,9 +431,12 @@ class PluginSession {
   void handleNotification(Notification notification) {
     if (notification.event == PLUGIN_NOTIFICATION_ERROR) {
       var params = PluginErrorParams.fromNotification(notification);
-      if (params.isFatal) {
-        _isolate.stop();
-        stop();
+      if (params.isFatal && channel != null) {
+        if (_isolate.currentSession == this) {
+          _isolate.stop();
+        } else {
+          stop();
+        }
       }
     }
     _isolate._notificationManager.handlePluginNotification(
@@ -442,7 +451,13 @@ class PluginSession {
       channel!.close();
       channel = null;
     }
-    pluginStoppedCompleter.complete();
+    if (_isolate.currentSession == this) {
+      _isolate.currentSession = null;
+    }
+    _isolate._notificationManager.clearPluginStatus(_isolate.pluginId);
+    if (!pluginStoppedCompleter.isCompleted) {
+      pluginStoppedCompleter.complete();
+    }
   }
 
   /// Handles the fact that an unhandled error has occurred in the plugin.
@@ -606,7 +621,9 @@ class PluginSession {
     _name = result.name;
     _version = result.version;
     if (!isCompatible) {
-      unawaited(sendRequest(PluginShutdownParams()));
+      if (channel != null) {
+        unawaited(sendRequest(PluginShutdownParams()));
+      }
       _isolate.reportException(
         CaughtException(
           PluginException('Plugin is not compatible.'),
