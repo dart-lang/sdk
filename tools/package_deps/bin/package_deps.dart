@@ -7,6 +7,9 @@ import 'package:yaml/yaml.dart' as yaml;
 
 const validateDEPS = false;
 
+/// Directories under `pkg/` that are not yet integrated into the SDK workspace.
+const _excludedPkgDirs = {'devtools'};
+
 late final bool verbose;
 late SdkDeps sdkDeps;
 
@@ -35,6 +38,9 @@ void main(List<String> arguments) {
   final packages = <Package>[];
   for (var entity in Directory('pkg').listSync()) {
     if (entity is Directory) {
+      if (_excludedPkgDirs.contains(path.basename(entity.path))) {
+        continue;
+      }
       if (_hasPubspec(entity)) {
         var package = Package(entity.path);
         packages.add(package);
@@ -470,6 +476,12 @@ class SdkDeps {
   }
 
   void _findPackages(Directory dir) {
+    if (_excludedPkgDirs.any(
+      (name) => path.equals(dir.path, path.join('pkg', name)),
+    )) {
+      return;
+    }
+
     var pubspec = File(path.join(dir.path, 'pubspec.yaml'));
 
     if (pubspec.existsSync()) {

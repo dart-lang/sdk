@@ -54,6 +54,7 @@ dev_compiler/test/sourcemap/sourcemaps_canary_test: Slow, Pass # Runs every test
 dev_compiler/test/sourcemap/sourcemaps_test: Slow, Pass # Runs every test in the suite in Chrome.
 dev_compiler/test/sourcemap/testfiles/*: SkipByDesign # Skip dev_compiler codegen tests
 dev_compiler/test/worker/*: Skip # test needs fixes
+devtools/*: SkipByDesign # Tested on devtools builders.
 dwds/test/integration/*: Pass, Slow
 front_end/test/analyze_git_test: Pass, Slow
 front_end/test/bootstrap_test: Pass, Slow
