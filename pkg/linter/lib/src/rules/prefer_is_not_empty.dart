@@ -62,7 +62,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     }
 
     // Element should also support "isNotEmpty".
-    var propertyTarget = propertyElement.enclosingElement;
+    var propertyTarget = propertyElement.enclosingElement2;
     if (propertyTarget is! InterfaceElement ||
         propertyTarget.lookUpGetter(
               name: 'isNotEmpty',

@@ -2107,6 +2107,75 @@ import 'a.dart' as p;
     expect(edit.replacement, equalsIgnoringWhitespace('p.a'));
   }
 
+  Future<void>
+  test_writeReference_topLevel_hasImport_prefix_importInPart() async {
+    var aPath = convertPath('/home/test/lib/a.dart');
+    addSource(aPath, 'const a = 42;');
+    addSource(convertPath('/home/test/lib/lib.dart'), "part 'test.dart';");
+
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = r'''
+part of 'lib.dart';
+import 'a.dart' as p;
+''';
+    addSource(path, content);
+
+    var aElement = await _getTopLevelGetter(aPath, 'a');
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.addInsertion(content.length - 1, (builder) {
+        builder.writeReference(aElement);
+      });
+    });
+    var edit = getEdit(builder);
+    expect(edit.replacement, equalsIgnoringWhitespace('p.a'));
+  }
+
+  Future<void>
+  test_writeReference_topLevel_hasImport_prefixShadowedInPart() async {
+    var aPath = convertPath('/home/test/lib/a.dart');
+    addSource(aPath, 'const a = 42;');
+    var libPath = convertPath('/home/test/lib/lib.dart');
+    addSource(libPath, r'''
+import 'a.dart' as p;
+part 'test.dart';
+''');
+
+    var path = convertPath('/home/test/lib/test.dart');
+    var content = r'''
+part of 'lib.dart';
+import 'dart:async' deferred as p;
+''';
+    addSource(path, content);
+
+    var aElement = await _getTopLevelGetter(aPath, 'a');
+
+    var builder = await newBuilder();
+    await builder.addDartFileEdit(path, (builder) {
+      builder.addInsertion(content.length - 1, (builder) {
+        builder.writeReference(aElement);
+      });
+    });
+    var sourceChange = builder.sourceChange;
+    var testEdits = sourceChange.getFileEdit(path)!.edits;
+    expect(testEdits, hasLength(1));
+    expect(testEdits[0].replacement, equalsIgnoringWhitespace('a'));
+    var libEdits = sourceChange.getFileEdit(libPath)!.edits;
+    expect(
+      SourceEdit.applySequence(r'''
+import 'a.dart' as p;
+part 'test.dart';
+''', libEdits),
+      r'''
+import 'package:test/a.dart';
+
+import 'a.dart' as p;
+part 'test.dart';
+''',
+    );
+  }
+
   Future<void> test_writeReference_topLevel_noImport() async {
     var aPath = convertPath('/home/test/bin/a.dart');
     addSource(aPath, 'const a = 42;');

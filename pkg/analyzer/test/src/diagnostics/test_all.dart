@@ -192,6 +192,8 @@ import 'deprecated_implement_test.dart' as deprecated_implement;
 import 'deprecated_implements_function_test.dart'
     as deprecated_implements_function;
 import 'deprecated_instantiate_test.dart' as deprecated_instantiate;
+import 'deprecated_language_version_override_test.dart'
+    as deprecated_language_version_override;
 import 'deprecated_member_use_test.dart' as deprecated_member_use;
 import 'deprecated_mixin_function_test.dart' as deprecated_mixin_function;
 import 'deprecated_mixin_test.dart' as deprecated_mixin;
@@ -1090,6 +1092,7 @@ main() {
     deprecated_implement.main();
     deprecated_implements_function.main();
     deprecated_instantiate.main();
+    deprecated_language_version_override.main();
     deprecated_member_use.main();
     deprecated_mixin_function.main();
     deprecated_mixin.main();

@@ -74,7 +74,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       InstanceCreationExpression() => node.constructorName.element,
       _ => null,
     };
-    return constructorElement?.enclosingElement.name == 'RegExp';
+    return constructorElement?.enclosingElement2.name == 'RegExp';
   }
 }
 

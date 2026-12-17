@@ -117,7 +117,7 @@ class _Visitor(final AnalysisRule rule, final TypeSystem typeSystem)
         // Parentheses are required to stop null-aware shorting, which then
         // allows an extension getter, which extends a nullable type, to be
         // called on a `null` value.
-        var target = parent.propertyName.element?.enclosingElement;
+        var target = parent.propertyName.element?.enclosingElement2;
         if (target is ExtensionElement &&
             typeSystem.isNullable(target.extendedType)) {
           return;
@@ -132,7 +132,7 @@ class _Visitor(final AnalysisRule rule, final TypeSystem typeSystem)
         // Parentheses are required to stop null-aware shorting, which then
         // allows an extension method, which extends a nullable type, to be
         // called on a `null` value.
-        var target = parent.methodName.element?.enclosingElement;
+        var target = parent.methodName.element?.enclosingElement2;
         if (target is ExtensionElement &&
             typeSystem.isNullable(target.extendedType)) {
           return;

@@ -10,6 +10,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/file_system/file_system.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/src/utilities/extensions/source.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
@@ -160,23 +161,20 @@ class _CreateMixin extends ResolvedCorrectionProducer {
       }
       offset = enclosingMember.end;
       filePath = file;
-    } else {
-      for (var import in libraryElement2.firstFragment.libraryImports) {
-        if (prefixElement is PrefixElement &&
-            import.prefix?.element == prefixElement) {
-          var library = import.importedLibrary;
-          if (library != null) {
-            targetUnit = library.firstFragment;
-            var targetSource = targetUnit.source;
-            try {
-              offset = targetSource.stringContents.length;
-              filePath = targetSource.fullName;
-            } on FileSystemException {
-              // If we can't read the file to get the offset, then we can't
-              // create a fix.
-            }
-            break;
+    } else if (prefixElement case PrefixElement prefix) {
+      for (var import in prefix.scopeImports) {
+        var library = import.importedLibrary;
+        if (library != null) {
+          targetUnit = library.firstFragment;
+          var targetSource = targetUnit.source;
+          try {
+            offset = targetSource.stringContents.length;
+            filePath = targetSource.fullName;
+          } on FileSystemException {
+            // If we can't read the file to get the offset, then we can't
+            // create a fix.
           }
+          break;
         }
       }
     }

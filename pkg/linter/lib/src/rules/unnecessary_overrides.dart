@@ -188,7 +188,7 @@ class _UnnecessaryGetterOverrideVisitor
   ExecutableElement? getInheritedElement(MethodDeclaration node) {
     var element = node.declaredFragment?.element;
     if (element == null) return null;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return null;
     var getterName = element.name;
     if (getterName == null) return null;
@@ -217,7 +217,7 @@ class _UnnecessaryMethodOverrideVisitor
     var element = node.declaredFragment?.element;
     if (element == null) return null;
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return null;
 
     return enclosingElement.firstFragment.element.thisType.lookUpMethod(
@@ -250,7 +250,7 @@ class _UnnecessaryOperatorOverrideVisitor
   ExecutableElement? getInheritedElement(node) {
     var element = node.declaredFragment?.element;
     if (element == null) return null;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return null;
     var methodName = element.name;
     if (methodName == null) return null;
@@ -299,7 +299,7 @@ class _UnnecessarySetterOverrideVisitor
   ExecutableElement? getInheritedElement(node) {
     var element = node.declaredFragment?.element;
     if (element == null) return null;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement) return null;
     return enclosingElement.thisType.lookUpSetter(
       node.name.lexeme,

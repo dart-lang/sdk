@@ -38,7 +38,7 @@ class ScopeContext {
     required TypeParameterElementImpl element,
     required NullabilitySuffix nullability,
   }) {
-    if (_isInStaticMember && element.enclosingElement is InstanceElement) {
+    if (_isInStaticMember && element.enclosingElement2 is InstanceElement) {
       return InvalidTypeImpl.instance;
     }
     return element.instantiate(nullabilitySuffix: nullability);

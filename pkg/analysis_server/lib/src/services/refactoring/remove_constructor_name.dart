@@ -55,9 +55,14 @@ class RemoveConstructorName extends RefactoringProducer {
     // give the user the choice to proceed.
     await refactoring.createChange(builder: builder);
 
-    for (var constructor in element.enclosingElement.constructors) {
-      if (constructor.name == 'new' || constructor.name == null) {
-        return ComputeStatusWarning("There's already an unnamed constructor.");
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is InterfaceElement) {
+      for (var constructor in enclosingElement.constructors) {
+        if (constructor.name == 'new' || constructor.name == null) {
+          return ComputeStatusWarning(
+            "There's already an unnamed constructor.",
+          );
+        }
       }
     }
 

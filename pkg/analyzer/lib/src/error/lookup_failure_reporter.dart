@@ -373,13 +373,13 @@ sealed class LookupDomain {
     }
 
     // An extension can't declare instance fields.
-    if (variable.enclosingElement is ExtensionElement) {
+    if (variable.enclosingElement2 is ExtensionElement) {
       return true;
     }
 
     // An extension type can't declare instance fields, other than its
     // representation field, which is a declaring formal parameter.
-    if (variable.enclosingElement is ExtensionTypeElement) {
+    if (variable.enclosingElement2 is ExtensionTypeElement) {
       return true;
     }
 

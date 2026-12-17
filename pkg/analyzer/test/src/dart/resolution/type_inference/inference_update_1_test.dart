@@ -99,7 +99,7 @@ example(List<int> list) {
         result.findNode
             .binaryOperatorInvocation('x + y')
             .element!
-            .enclosingElement!
+            .enclosingElement2!
             .name,
         'num',
       );
@@ -201,7 +201,7 @@ test(List<int> list) {
       result.findNode
           .binaryOperatorInvocation('+ y')
           .element
-          ?.enclosingElement!
+          ?.enclosingElement2!
           .name,
       _isEnabled ? 'num' : null,
     );
@@ -416,7 +416,7 @@ test(List<int> list) {
       result.findNode
           .binaryOperatorInvocation('+ y')
           .element!
-          .enclosingElement!
+          .enclosingElement2!
           .name,
       'num',
     );
@@ -440,7 +440,7 @@ test() {
       result.findNode
           .binaryOperatorInvocation('+ y')
           .element!
-          .enclosingElement!
+          .enclosingElement2!
           .name,
       'num',
     );

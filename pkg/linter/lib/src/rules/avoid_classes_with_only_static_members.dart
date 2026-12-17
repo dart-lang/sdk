@@ -45,7 +45,7 @@ class _Visitor(final AnalysisRule rule, var RuleContext context)
     if (element.isSealed) return;
 
     for (var member in element.interfaceMembers.values) {
-      var enclosingElement = member.enclosingElement;
+      var enclosingElement = member.enclosingElement2;
       if (enclosingElement is ClassElement &&
           !enclosingElement.isDartCoreObject) {
         return;

@@ -43,7 +43,7 @@ class AnalyzerDartAccessibility
 
   @override
   Future<bool> isEnumValueAccessible(FieldElement value, String name) {
-    var enumElement = value.enclosingElement;
+    var enumElement = value.enclosingElement2;
     if (enumElement is! EnumElement) {
       return Future.value(true);
     }
@@ -84,7 +84,7 @@ class AnalyzerDartTemplateBuffer
 
   @override
   void writeEnumValue(FieldElement value, String name) {
-    var enumElement = value.enclosingElement;
+    var enumElement = value.enclosingElement2;
     if (enumElement is! EnumElement) {
       isComplete = false;
       return;
@@ -121,7 +121,7 @@ class AnalyzerEnumOperations
 
   @override
   String getEnumElementName(FieldElement enumField) {
-    return '${enumField.enclosingElement.name}.${enumField.name}';
+    return '${enumField.enclosingElement2.name}.${enumField.name}';
   }
 
   @override
@@ -605,12 +605,12 @@ class PatternConverter with SpaceCreator<DartPattern, TypeImpl> {
         var element = field.element;
         TypeImpl? extensionPropertyType;
         if (element is InternalPropertyAccessorElement &&
-            (element.enclosingElement is ExtensionElementImpl ||
-                element.enclosingElement is ExtensionTypeElementImpl)) {
+            (element.enclosingElement2 is ExtensionElementImpl ||
+                element.enclosingElement2 is ExtensionTypeElementImpl)) {
           extensionPropertyType = element.returnType;
         } else if (element is InternalExecutableElement &&
-            (element.enclosingElement is ExtensionElementImpl ||
-                element.enclosingElement is ExtensionTypeElementImpl)) {
+            (element.enclosingElement2 is ExtensionElementImpl ||
+                element.enclosingElement2 is ExtensionTypeElementImpl)) {
           extensionPropertyType = element.type;
         }
         if (extensionPropertyType != null) {

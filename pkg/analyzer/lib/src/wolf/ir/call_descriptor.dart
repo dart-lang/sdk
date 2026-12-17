@@ -25,7 +25,7 @@ class ElementCallDescriptor extends CallDescriptor {
   String get name => element.lookupName!;
 
   @override
-  String toString() => switch (element.enclosingElement) {
+  String toString() => switch (element.enclosingElement2) {
     InstanceElement(name: var typeName) =>
       '${typeName ?? '<unnamed>'}.${element.name!}',
     _ => element.name!,

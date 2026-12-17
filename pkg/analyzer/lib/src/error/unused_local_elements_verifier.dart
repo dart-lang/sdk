@@ -151,7 +151,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
     DotShorthandConstructorInvocation2 node,
   ) {
     _useIdentifierElement(node.element);
-    usedElements.addElement(node.element?.enclosingElement);
+    usedElements.addElement(node.element?.enclosingElement2);
     _addParametersForArguments(node.argumentList);
     super.visitDotShorthandConstructorInvocation2(node);
   }
@@ -203,8 +203,8 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
     var element = node.declaredFragment!.element;
     if (node.typeName case var typeName?) {
-      if (typeName.lexeme == element.enclosingElement.name) {
-        _useIdentifierElement(element.enclosingElement);
+      if (typeName.lexeme == element.enclosingElement2.name) {
+        _useIdentifierElement(element.enclosingElement2);
       }
     }
 
@@ -448,7 +448,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   /// Records that reading an enum's synthetic `values` getter reads every
   /// constant declared by the enum.
   bool _recordEnumValuesUse(Element? element) {
-    var enclosingElement = element?.enclosingElement;
+    var enclosingElement = element?.enclosingElement2;
     if (enclosingElement is! EnumElement || element?.name != 'values') {
       return false;
     }
@@ -476,7 +476,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
     }
 
     _useIdentifierElement(element);
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if ((enclosingElement is InterfaceElement ||
             enclosingElement is ExtensionElement) &&
         !identical(element, _enclosingExec)) {
@@ -546,7 +546,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
               usedElements.addElement(parameter);
             }
           }
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           if ((enclosingElement is InterfaceElement ||
                   enclosingElement is ExtensionElement) &&
               !identical(element, _enclosingExec)) {
@@ -577,7 +577,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
       element = element.baseElement;
       if (element is! LocalVariableElement) {
         _useIdentifierElement(element);
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         if ((enclosingElement is InterfaceElement ||
                 enclosingElement is ExtensionElement) &&
             !identical(element, _enclosingExec)) {
@@ -607,7 +607,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
     }
     // The omitted qualifier also refers to the enclosing declaration.
     if (node is DotShorthandNameExpression) {
-      usedElements.addElement(node.resolution?.element?.enclosingElement);
+      usedElements.addElement(node.resolution?.element?.enclosingElement2);
     }
 
     _useNamedReadResolution(
@@ -1006,7 +1006,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
         // too.
         ConstructorElement? current = constructor;
         while (current != null && result.add(current)) {
-          var enclosingElement = current.enclosingElement;
+          var enclosingElement = current.enclosingElement2;
           if (enclosingElement is ClassElement &&
               enclosingElement.isMixinApplication) {
             current = current.superConstructor?.baseElement;
@@ -1083,7 +1083,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     if (element.isPrivate) {
       return false;
     }
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
 
     if (enclosingElement is EnumElement) {
       if (element is ConstructorElement && element.isGenerative) {
@@ -1114,7 +1114,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     bool elementIsStaticVariable =
         element is VariableElement && element.isStatic;
     if (element.isPublic) {
-      if (_isPrivateClassOrExtension(element.enclosingElement!) &&
+      if (_isPrivateClassOrExtension(element.enclosingElement2!) &&
           elementIsStaticVariable) {
         // Public static fields of private classes, mixins, and extensions are
         // inaccessible from outside the library in which they are declared.
@@ -1145,7 +1145,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
         element is LocalFunctionElement && !element.isStatic) {
       // local variable or function
     } else if (element is FormalParameterElement) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       // Only report unused parameters of constructors, methods, and top-level
       // functions.
       if (enclosingElement is! ConstructorElement &&
@@ -1158,7 +1158,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
         return true;
       }
       if (enclosingElement is ConstructorElement &&
-          enclosingElement.enclosingElement.typeParameters.isNotEmpty) {
+          enclosingElement.enclosingElement2.typeParameters.isNotEmpty) {
         // There is an issue matching arguments of constructor invocations for
         // generic classes with parameters, so for now,
         // consider every parameter of a constructor of a generic class
@@ -1225,7 +1225,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   }
 
   Iterable<ExecutableElement> _overriddenElements(Element element) {
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is InterfaceElement) {
       var elementName = element.name;
       if (element is SetterElement) {
@@ -1311,8 +1311,13 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     // constructor in the class. A single unused, private constructor may serve
     // the purpose of preventing the class from being extended. In serving this
     // purpose, the constructor is "used."
-    if (element.enclosingElement.constructors.length > 1 &&
-        !_isUsedMember(element)) {
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is InterfaceElement &&
+        enclosingElement.constructors.length <= 1) {
+      return;
+    }
+
+    if (!_isUsedMember(element)) {
       _reportDiagnosticForElement(
         diag.unusedElement.withArguments(name: element.displayName),
         element,
@@ -1485,7 +1490,7 @@ class UsedLocalElements {
     } else if (element != null) {
       element = element.baseElement;
       elements.add(element);
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (element is ConstructorElementImpl &&
           enclosingElement is ClassElementImpl &&
           enclosingElement.isMixinApplication) {

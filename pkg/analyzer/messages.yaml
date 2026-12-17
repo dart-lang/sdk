@@ -2794,6 +2794,7 @@ CompileTimeErrorCode:
       defines a generative constructor and is used as a mixin:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {
         A();
@@ -2816,6 +2817,7 @@ CompileTimeErrorCode:
       then do so:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {}
 
@@ -8878,7 +8880,7 @@ CompileTimeErrorCode:
 
       ```dart
       %uri="lib/part.dart"
-      // @dart = 2.14
+      // @dart = 3.0
       part of 'test.dart';
       ```
 
@@ -8886,7 +8888,7 @@ CompileTimeErrorCode:
       must have the same language version as the defining compilation unit:
 
       ```dart
-      // @dart = 2.15
+      // @dart = 3.1
       part [!'part.dart'!];
       ```
 
@@ -9366,6 +9368,7 @@ CompileTimeErrorCode:
       instantiated:
 
       ```dart
+      %ignore=deprecated_language_version_override
       // @dart = 2.16
       enum E { a }
 
@@ -9378,6 +9381,7 @@ CompileTimeErrorCode:
       constants defined in the enum:
 
       ```dart
+      %ignore=deprecated_language_version_override
       // @dart = 2.16
       enum E { a }
 
@@ -12029,6 +12033,7 @@ CompileTimeErrorCode:
       defines a constructor, is being used as a mixin:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {
         A();
@@ -12052,6 +12057,7 @@ CompileTimeErrorCode:
       then do so:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {
       }
@@ -12134,6 +12140,7 @@ CompileTimeErrorCode:
       extends `A`, is being used as a mixin by `C`:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {}
 
@@ -12148,6 +12155,7 @@ CompileTimeErrorCode:
       change it:
 
       ```dart
+      %ignore=deprecated_language_version_override
       //@dart=2.19
       class A {}
 
@@ -24390,6 +24398,41 @@ HintCode:
       ```dart
       void f({int i = 0}) {}
       ```
+  deprecatedLanguageVersionOverride:
+    type: hint
+    parameters:
+      String languageVersion: the deprecated language version
+      String minimumVersion: the earliest language version that isn't deprecated
+    problemMessage: "The language version #languageVersion is deprecated."
+    correctionMessage: "Try removing the language version override, or changing it to #minimumVersion or later, and migrating the code."
+    hasPublishedDocs: false
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when a language version override
+      comment selects a language version before 3.0.
+
+      Support for language versions before 3.0 will be removed in Dart 4.0.
+
+      #### Example
+
+      The following code produces this diagnostic because the language version
+      override selects the language version 2.19:
+
+      ```dart
+      [!// @dart = 2.19!]
+      int x = 0;
+      ```
+
+      #### Common fixes
+
+      Migrate the code of the library to Dart 3, as described in the
+      [Dart 3 migration guide](https://dart.dev/resources/dart-3-migration),
+      and remove the language version override:
+
+      ```dart
+      int x = 0;
+      ```
   deprecatedMemberUse:
     type: hint
     parameters:
@@ -25758,6 +25801,49 @@ PubspecWarningCode:
       ```dart
       %uri="pubspec.yaml"
       name: example
+      ```
+  deprecatedPackageLanguageVersion:
+    type: hint
+    parameters:
+      String languageVersion: the deprecated language version of the package
+      String minimumVersion: the earliest SDK version whose language version isn't deprecated
+    problemMessage: "The SDK constraint sets the package language version to #languageVersion, which is deprecated."
+    correctionMessage: "Try changing the lower bound of the SDK constraint to #minimumVersion or later, and migrating the code."
+    hasPublishedDocs: false
+    documentation: |-
+      #### Description
+
+      The analyzer produces this diagnostic when the lower bound of the SDK
+      constraint in a `pubspec.yaml` file sets the language version of the
+      package to a version before 3.0. The language version of a package is
+      the major and minor version of the lower bound of its SDK constraint.
+
+      Support for language versions before 3.0 will be removed in Dart 4.0.
+
+      #### Example
+
+      The following code produces this diagnostic because the lower bound of
+      the SDK constraint is `2.19.0`, so the language version of the package is
+      2.19:
+
+      ```yaml
+      %uri="pubspec.yaml"
+      name: example
+      environment:
+        sdk: [!^2.19.0!]
+      ```
+
+      #### Common fixes
+
+      Migrate the code of the package to Dart 3, as described in the
+      [Dart 3 migration guide](https://dart.dev/resources/dart-3-migration),
+      and change the lower bound of the SDK constraint to `3.0.0` or later:
+
+      ```yaml
+      %uri="pubspec.yaml"
+      name: example
+      environment:
+        sdk: ^3.0.0
       ```
   flutterFieldNotMap:
     type: staticWarning
@@ -29263,7 +29349,7 @@ WarningCode:
       the word `dart` and the version number:
 
       ```dart
-      [!// @Dart 2.13!]
+      [!// @Dart 3.0!]
       ```
 
       #### Common fixes
@@ -29272,7 +29358,7 @@ WarningCode:
       the comment to follow the correct format:
 
       ```dart
-      // @dart = 2.13
+      // @dart = 3.0
       ```
   invalidLanguageVersionOverrideLocation:
     type: staticWarning

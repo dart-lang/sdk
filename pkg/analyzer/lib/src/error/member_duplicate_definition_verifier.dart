@@ -386,7 +386,7 @@ class MemberDuplicateDefinitionVerifier {
               .withArguments(
                 className: firstFragment.displayName,
                 fieldName: baseName,
-                conflictingClassName: inherited.enclosingElement!.name!,
+                conflictingClassName: inherited.enclosingElement2!.name!,
               )
               .atSourceRange(
                 accessor.element.diagnosticRange(_currentUnit.source),
@@ -410,7 +410,7 @@ class MemberDuplicateDefinitionVerifier {
               .withArguments(
                 className: firstFragment.displayName,
                 methodName: baseName,
-                conflictingClassName: inherited.enclosingElement.name!,
+                conflictingClassName: inherited.enclosingElement2.name!,
               )
               .atSourceRange(
                 method.element.diagnosticRange(_currentUnit.source),

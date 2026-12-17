@@ -20,7 +20,10 @@ class MockLibraryImportElement implements Element {
   Element get baseElement => this;
 
   @override
-  LibraryElement get enclosingElement => library;
+  LibraryElement get enclosingElement => enclosingElement2;
+
+  @override
+  LibraryElement get enclosingElement2 => library;
 
   @override
   ElementKind get kind => ElementKind.IMPORT;
@@ -73,7 +76,7 @@ extension Element2Extension on Element {
   bool get isProtected {
     var self = this;
     if (self is PropertyAccessorElement &&
-        self.enclosingElement is InterfaceElement) {
+        self.enclosingElement2 is InterfaceElement) {
       if (self.metadata.hasProtected) {
         return true;
       }
@@ -83,7 +86,7 @@ extension Element2Extension on Element {
       }
     }
     if (self is MethodElement &&
-        self.enclosingElement is InterfaceElement &&
+        self.enclosingElement2 is InterfaceElement &&
         self.metadata.hasProtected) {
       return true;
     }

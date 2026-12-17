@@ -335,7 +335,7 @@ class _ReplacementEditBuilder extends RecursiveAstVisitor<void> {
     }
     var element = node.element;
     if (element is ExecutableElement &&
-        element.enclosingElement == widgetClassElement &&
+        element.enclosingElement2 == widgetClassElement &&
         !elementsToMove.contains(element)) {
       var parent = node.parent;
       if (parent is PrefixedIdentifier) {
@@ -390,7 +390,7 @@ class _StatelessVerifier extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     var methodElement = node.methodName.element?.baseElement;
-    var classElement = methodElement?.enclosingElement;
+    var classElement = methodElement?.enclosingElement2;
     if (classElement is ClassElement &&
         classElement.isExactState &&
         !FlutterConvertToStatelessWidget._isDefaultOverride(

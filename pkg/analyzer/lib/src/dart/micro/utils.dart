@@ -102,7 +102,7 @@ ConstructorElement? _getActualConstructorElement(
   var seenConstructors = <ConstructorElement?>{};
   while (constructor is ConstructorElementImpl &&
       constructor.isOriginMixinApplication) {
-    var enclosing = constructor.enclosingElement;
+    var enclosing = constructor.enclosingElement2;
     if (enclosing is ClassElementImpl && enclosing.isMixinApplication) {
       var superInvocation = constructor.constantInitializers
           .whereType<SuperConstructorInvocation>()
@@ -247,7 +247,7 @@ MockLibraryImportElement? _getMockImportElement(
   Element element,
   Map<LibraryImport, Set<Element>> importElementsMap,
 ) {
-  if (element.enclosingElement is! LibraryElement) {
+  if (element.enclosingElement2 is! LibraryElement) {
     return null;
   }
   var usedLibrary = element.library;
@@ -406,7 +406,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
           MatchInfo(node.typeReference.end, 0, _constructorReferenceKind(node)),
         );
       }
-    } else if (e != null && e.enclosingElement == element) {
+    } else if (e != null && e.enclosingElement2 == element) {
       var name = node.typeReference.name;
       references.add(MatchInfo(name.offset, name.length, MatchKind.REFERENCE));
     }
@@ -542,7 +542,7 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   ) {
     var constructorElement = node.declaredFragment?.element;
     if (node.typeName case var typeName?) {
-      if (constructorElement?.enclosingElement == element &&
+      if (constructorElement?.enclosingElement2 == element &&
           typeName.lexeme == element.name) {
         references.add(
           MatchInfo(typeName.offset, typeName.length, MatchKind.REFERENCE),

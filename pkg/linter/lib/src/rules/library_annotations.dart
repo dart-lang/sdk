@@ -89,7 +89,7 @@ extension on ElementAnnotation {
   }) {
     var element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement.name == className &&
+        element.enclosingElement2.name == className &&
         element.library.name == libraryName;
   }
 }

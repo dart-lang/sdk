@@ -406,6 +406,31 @@ class Test {
     expect(change.linkedEditGroups, hasLength(1));
   }
 
+  Future<void> test_inLibraryOfPrefix_importInPart() async {
+    newFile('$testPackageLibPath/lib.dart', r'''
+class A {}
+''');
+    newFile('$testPackageLibPath/main.dart', r'''
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'lib.dart' as lib;
+
+void f() {
+  lib.A? a = null;
+  lib.Test? t = null;
+  print('\$a \$t');
+}
+''');
+    await assertHasFix('''
+class A {}
+
+class Test {
+}
+''', target: '$testPackageLibPath/lib.dart');
+  }
+
   Future<void> test_innerLocalFunction() async {
     await resolveTestCode('''
 f() {

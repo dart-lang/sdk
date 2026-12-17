@@ -259,6 +259,34 @@ void f(prefix.HashMap a, prefix.HashMap b) {}
 ''');
   }
 
+  Future<void> test_withClass_importInLibrary() async {
+    newFile('$testPackageLibPath/main.dart', '''
+import 'dart:collection' as prefix;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+void f(prefix.HashMap a, HashMap b) {}
+''');
+    await assertHasFix('''
+part of 'main.dart';
+void f(prefix.HashMap a, prefix.HashMap b) {}
+''');
+  }
+
+  Future<void> test_withClass_prefixShadowedInPart() async {
+    newFile('$testPackageLibPath/main.dart', '''
+import 'dart:collection' as prefix;
+part 'test.dart';
+''');
+    await resolveTestCode('''
+part of 'main.dart';
+import 'dart:async' deferred as prefix;
+void f(HashMap b) {}
+''');
+    await assertNoFix();
+  }
+
   Future<void> test_withExtension() async {
     newFile('$testPackageLibPath/a.dart', '''
 extension E on int {

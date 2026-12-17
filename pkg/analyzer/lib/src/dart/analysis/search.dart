@@ -742,16 +742,18 @@ class Search {
 
     if (element case ConstructorElement constructorElement) {
       // The unnamed constructor can be referenced without its name.
-      // So, add names of the declaring interface and all aliases.
+      // So, add names of the enclosing declaration and all aliases.
       if (constructorElement.name == 'new') {
-        var interfaceElement = constructorElement.enclosingElement;
-        referenceNames.addIfNotNull(interfaceElement.name);
-        librariesToSearch.add(interfaceElement.library);
+        var enclosingElement = constructorElement.enclosingElement2;
+        referenceNames.addIfNotNull(enclosingElement.name);
+        librariesToSearch.add(enclosingElement.library);
 
-        var typeAliases = await _getTypeAliasesOfInterface(interfaceElement);
-        for (var typeAlias in typeAliases) {
-          referenceNames.addIfNotNull(typeAlias.name);
-          librariesToSearch.add(typeAlias.library);
+        if (enclosingElement is InterfaceElement) {
+          var typeAliases = await _getTypeAliasesOfInterface(enclosingElement);
+          for (var typeAlias in typeAliases) {
+            referenceNames.addIfNotNull(typeAlias.name);
+            librariesToSearch.add(typeAlias.library);
+          }
         }
       }
     }
@@ -1218,7 +1220,7 @@ class Search {
     FormalParameterElement element,
   ) async {
     List<SearchResult> results = <SearchResult>[];
-    if (element.enclosingElement is LocalFunctionElement) {
+    if (element.enclosingElement2 is LocalFunctionElement) {
       results.addAll(
         await _searchReferences_Local(element, (node) {
           return node is Block || node.parent2 is CompilationUnit;
@@ -1541,7 +1543,7 @@ class _FindLibraryDeclarations {
       throw const _MaxNumberOfDeclarationsError();
     }
 
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
 
     String? containerName = switch (enclosing) {
       InstanceElement() => enclosing.name,
@@ -1563,7 +1565,7 @@ class _FindLibraryDeclarations {
       case ConstructorElement():
         // Include the class name for constructors, omit the `new` name.
         filteredName = element.name == 'new'
-            ? element.enclosingElement.displayName
+            ? element.enclosingElement2.displayName
             : element.displayName;
       default:
         filteredName = name;

@@ -97,7 +97,7 @@ class CompletionResolveHandler
               : null;
 
           var showName = element?.name;
-          if (element?.enclosingElement case InstanceElement(:var name)) {
+          if (element?.enclosingElement2 case InstanceElement(:var name)) {
             showName = name;
           }
 

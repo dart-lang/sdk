@@ -220,7 +220,7 @@ class _PropertyInducingElementTypeInference
               libraryFragment: firstFragment.libraryFragment,
               nameScope: node.scope!,
               analysisOptions: analysisOptions,
-              enclosingClassElement: _element.enclosingElement.tryCast(),
+              enclosingClassElement: _element.enclosingElement2.tryCast(),
               enclosingExecutableElement: null,
             );
             return astResolver.resolveDefaultValue(

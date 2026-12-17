@@ -35,7 +35,7 @@ LibraryImport? _getImportElement(
   String prefix,
   Element element,
 ) {
-  if (element.enclosingElement is! LibraryElement) {
+  if (element.enclosingElement2 is! LibraryElement) {
     return null;
   }
   var usedLibrary = element.library;

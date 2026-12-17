@@ -271,7 +271,7 @@ class ElementPrinter {
 
   String _elementToReferenceString(Element element) {
     element as ElementImpl;
-    var enclosingElement = element.enclosingElement as ElementImpl?;
+    var enclosingElement = element.enclosingElement2 as ElementImpl?;
 
     // Positional parameters don't have actual references.
     // But we fabricate one to make the output better.

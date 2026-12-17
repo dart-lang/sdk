@@ -401,7 +401,7 @@ class InstanceMemberInferrer {
       }
     }
 
-    var classElement = constructor.enclosingElement;
+    var classElement = constructor.enclosingElement2;
     if (classElement is ClassElementImpl && classElement.isMixinApplication) {
       _inferMixinApplicationConstructor(classElement, constructor);
     }
@@ -452,7 +452,7 @@ class InstanceMemberInferrer {
           if (conflict is CandidatesConflict) {
             candidateSignatures = conflict.candidates
                 .map((candidate) {
-                  var className = candidate.enclosingElement!.name ?? '';
+                  var className = candidate.enclosingElement2!.name ?? '';
                   var typeStr = candidate.type.getDisplayString();
                   return '$className.${name.name} ($typeStr)';
                 })
@@ -621,7 +621,7 @@ class InstanceMemberInferrer {
       overridden = overridden.baseElement;
 
       // Skip Object itself.
-      var enclosingElement = overridden.enclosingElement;
+      var enclosingElement = overridden.enclosingElement2;
       if (enclosingElement is ClassElementImpl &&
           enclosingElement.isDartCoreObject) {
         continue;

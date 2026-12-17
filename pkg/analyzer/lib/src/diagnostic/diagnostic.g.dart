@@ -3825,6 +3825,27 @@ deprecatedInstantiate = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// Parameters:
+/// String languageVersion: the deprecated language version
+/// String minimumVersion: the earliest language version that isn't deprecated
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String languageVersion,
+    required String minimumVersion,
+  })
+>
+deprecatedLanguageVersionOverride = DiagnosticWithArguments(
+  name: 'deprecated_language_version_override',
+  problemMessage: "The language version {0} is deprecated.",
+  correctionMessage:
+      "Try removing the language version override, or changing it to {1} or "
+      "later, and migrating the code.",
+  type: DiagnosticType.HINT,
+  uniqueName: 'deprecated_language_version_override',
+  withArguments: _withArgumentsDeprecatedLanguageVersionOverride,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// A hint code indicating reference to a deprecated lint.
 ///
 /// Parameters:
@@ -4019,6 +4040,30 @@ deprecatedOptional = DiagnosticWithArguments(
   uniqueName: 'deprecated_optional',
   withArguments: _withArgumentsDeprecatedOptional,
   expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String languageVersion: the deprecated language version of the package
+/// String minimumVersion: the earliest SDK version whose language version
+///                        isn't deprecated
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String languageVersion,
+    required String minimumVersion,
+  })
+>
+deprecatedPackageLanguageVersion = DiagnosticWithArguments(
+  name: 'deprecated_package_language_version',
+  problemMessage:
+      "The SDK constraint sets the package language version to {0}, which is "
+      "deprecated.",
+  correctionMessage:
+      "Try changing the lower bound of the SDK constraint to {1} or later, "
+      "and migrating the code.",
+  type: DiagnosticType.HINT,
+  uniqueName: 'deprecated_package_language_version',
+  withArguments: _withArgumentsDeprecatedPackageLanguageVersion,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
 );
 
 /// Parameters:
@@ -20737,6 +20782,16 @@ LocatableDiagnostic _withArgumentsDeprecatedInstantiate({
   return LocatableDiagnosticImpl(diag.deprecatedInstantiate, [typeName]);
 }
 
+LocatableDiagnostic _withArgumentsDeprecatedLanguageVersionOverride({
+  required String languageVersion,
+  required String minimumVersion,
+}) {
+  return LocatableDiagnosticImpl(diag.deprecatedLanguageVersionOverride, [
+    languageVersion,
+    minimumVersion,
+  ]);
+}
+
 LocatableDiagnostic _withArgumentsDeprecatedLint({required String ruleName}) {
   return LocatableDiagnosticImpl(diag.deprecatedLint, [ruleName]);
 }
@@ -20810,6 +20865,16 @@ LocatableDiagnostic _withArgumentsDeprecatedOptional({
   required String parameterName,
 }) {
   return LocatableDiagnosticImpl(diag.deprecatedOptional, [parameterName]);
+}
+
+LocatableDiagnostic _withArgumentsDeprecatedPackageLanguageVersion({
+  required String languageVersion,
+  required String minimumVersion,
+}) {
+  return LocatableDiagnosticImpl(diag.deprecatedPackageLanguageVersion, [
+    languageVersion,
+    minimumVersion,
+  ]);
 }
 
 LocatableDiagnostic _withArgumentsDeprecatedSubclass({

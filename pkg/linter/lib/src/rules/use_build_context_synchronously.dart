@@ -1479,7 +1479,8 @@ extension ElementExtension on Element {
   /// element is `BuildContext` from Flutter.
   Element? get associatedMountedGetter {
     if (this case PropertyAccessorElement(
-      enclosingElement: InterfaceElement(isState: true) && var enclosingElement,
+      enclosingElement2: InterfaceElement(isState: true) &&
+          var enclosingElement,
     )) {
       // The BuildContext object is the field on Flutter's State class. This
       // can only be guarded by async gaps with a mounted check on the State.

@@ -40,7 +40,7 @@ class ShadowField extends ResolvedCorrectionProducer {
       return;
     }
 
-    if (accessor.enclosingElement is! InterfaceElement) {
+    if (accessor.enclosingElement2 is! InterfaceElement) {
       // TODO(brianwilkerson): Should we also require that the getter be synthetic?
       return;
     }

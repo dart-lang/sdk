@@ -63,7 +63,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   void checkArgument(Expression arg, FormalParameterElement? param) {
     if (param == null ||
-        param.baseElement.enclosingElement is! ExecutableElement ||
+        param.baseElement.enclosingElement2 is! ExecutableElement ||
         param.isRequired ||
         param.metadata.hasRequired ||
         !param.isOptional) {

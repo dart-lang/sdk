@@ -22,7 +22,7 @@ Element? declaredNamedArgumentParameter(
   AstNode namedArgument,
   Element? element,
 ) {
-  if (element == null || element.enclosingElement != null) {
+  if (element == null || element.enclosingElement2 != null) {
     return element;
   }
 
@@ -93,22 +93,22 @@ class ElementNameComponents {
     }
 
     String? classMemberName;
-    if (element.enclosingElement is InterfaceElement ||
-        element.enclosingElement is ExtensionElement) {
+    if (element.enclosingElement2 is InterfaceElement ||
+        element.enclosingElement2 is ExtensionElement) {
       if (element.lookupName case var lookupName?) {
         if (element is ConstructorElement) {
           lookupName = '.$lookupName';
         }
         classMemberName = lookupName;
       }
-      element = element.enclosingElement!;
+      element = element.enclosingElement2!;
     }
 
     String? unitMemberName;
     if (element.firstFragment.enclosingFragment is LibraryFragmentImpl) {
       unitMemberName = element.lookupName;
       if (element is ExtensionElement && unitMemberName == null) {
-        var enclosingUnit = element.enclosingElement;
+        var enclosingUnit = element.enclosingElement2;
         var indexOf = enclosingUnit.extensions.indexOf(element);
         unitMemberName = 'extension-$indexOf';
       }
@@ -582,13 +582,13 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     // Ignore named parameters of synthetic functions, e.g. created for LUB.
     // These functions are not bound to a source, we cannot index them.
     if (element is FormalParameterElement) {
-      if (element.enclosingElement == null) {
+      if (element.enclosingElement2 == null) {
         return;
       }
     }
     // Ignore formal parameters of local functions.
     if (element is FormalParameterElement &&
-        element.enclosingElement is LocalFunctionElement) {
+        element.enclosingElement2 is LocalFunctionElement) {
       return;
     }
     // Elements for generic function types are enclosed by the compilation
@@ -596,7 +596,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     // named parameters. Ignore them.
     if (elementKind == ElementKind.PARAMETER &&
         element is FormalParameterElement &&
-        element.enclosingElement is GenericFunctionTypeElement) {
+        element.enclosingElement2 is GenericFunctionTypeElement) {
       return;
     }
     // Add the relation.
@@ -1072,9 +1072,9 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     // TODO(fshcheglov): Consider removing the index entry.
     var element = node.declaredFragment!.element;
     if (node.typeName case var typeName?
-        when typeName.lexeme == element.enclosingElement.name) {
+        when typeName.lexeme == element.enclosingElement2.name) {
       recordRelation(
-        element.enclosingElement,
+        element.enclosingElement2,
         IndexRelationKind.IS_REFERENCED_BY,
         typeName,
         false,
@@ -1780,7 +1780,7 @@ extension _ConstructorElementExtension on ConstructorElement {
     // synthesized, so their forwarding chains are acyclic.
     while (constructor is ConstructorElementImpl &&
         constructor.isOriginMixinApplication) {
-      var enclosing = constructor.enclosingElement;
+      var enclosing = constructor.enclosingElement2;
       assert(enclosing is ClassElementImpl && enclosing.isMixinApplication);
       var superInvocation = constructor.firstFragment.constantInitializers
           .whereType<SuperConstructorInvocation>()

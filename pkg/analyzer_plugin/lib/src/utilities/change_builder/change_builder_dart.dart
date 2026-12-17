@@ -975,7 +975,7 @@ class DartEditBuilderImpl extends EditBuilderImpl implements DartEditBuilder {
 
   @override
   void writeReference(Element element) {
-    if (element.enclosingElement is LibraryElement) {
+    if (element.enclosingElement2 is LibraryElement) {
       _writeLibraryReference(element);
     }
     write(element.displayName);
@@ -1508,10 +1508,10 @@ class DartEditBuilderImpl extends EditBuilderImpl implements DartEditBuilder {
       if (typeParametersInScope?.contains(element) ?? false) {
         return type;
       }
-      var enclosing = element.enclosingElement;
+      var enclosing = element.enclosingElement2;
       while (enclosing is GenericFunctionTypeElement ||
           enclosing is FormalParameterElement) {
-        enclosing = enclosing!.enclosingElement;
+        enclosing = enclosing!.enclosingElement2;
       }
       if (enclosing != null &&
           (enclosing == _enclosingExecutable || enclosing == _enclosingClass)) {
@@ -3151,8 +3151,24 @@ class DartFileEditBuilderImpl extends FileEditBuilderImpl
   ///
   /// The result may be an existing import, or one that is pending.
   _NamespaceDirective? _getImportElement(Element element) {
-    for (var import
-        in resolvedUnit.libraryElement.firstFragment.libraryImports) {
+    var libraryFragment = resolvedUnit.libraryFragment;
+    var imports = libraryFragment.withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    );
+    for (var import in imports) {
+      if (import.prefix?.element case var prefix?) {
+        // A part's own prefix or declaration can shadow the prefix of an
+        // import in an enclosing fragment.
+        var prefixName = prefix.name;
+        if (prefixName == null) {
+          continue;
+        }
+        var visible = libraryFragment.scope.lookup(prefixName).getter;
+        if (visible is! PrefixElement ||
+            !visible.scopeImports.contains(import)) {
+          continue;
+        }
+      }
       var lookupName = element.lookupName;
       var definedNames = import.namespace.definedNames2;
       var importedElement = definedNames[lookupName];

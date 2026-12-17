@@ -18,7 +18,6 @@ import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/lint/config.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:collection/collection.dart';
-import 'package:pub_semver/pub_semver.dart';
 
 /// A builder for [AnalysisOptionsImpl].
 ///
@@ -169,12 +168,6 @@ class AnalysisOptionsImpl implements AnalysisOptions {
 
   /// The cached [signatureForElements].
   Uint32List? _signatureForElements;
-
-  /// The constraint on the language version for every Dart file.
-  /// Violations will be reported as analysis errors.
-  final VersionConstraint? sourceLanguageConstraint = VersionConstraint.parse(
-    '>= 2.12.0',
-  );
 
   @override
   final ExperimentStatus contextFeatures;

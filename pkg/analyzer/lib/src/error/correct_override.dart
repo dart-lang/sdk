@@ -137,9 +137,9 @@ class CovariantParametersVerifier {
             diag.invalidOverride
                 .withArguments(
                   memberName: _thisMember.name!,
-                  declaringInterfaceName: _thisMember.enclosingElement!.name!,
+                  declaringInterfaceName: _thisMember.enclosingElement2!.name!,
                   typeInDeclaringInterface: _thisMember.type,
-                  overriddenInterfaceName: superMember.enclosingElement!.name!,
+                  overriddenInterfaceName: superMember.enclosingElement2!.name!,
                   typeInOverriddenInterface: superMember.type,
                 )
                 .at(errorEntity),
@@ -151,7 +151,7 @@ class CovariantParametersVerifier {
 
   List<_SuperMember> _superMembers() {
     var classHierarchy = _session.classHierarchy;
-    var classElement = _thisMember.enclosingElement as InterfaceElementImpl;
+    var classElement = _thisMember.enclosingElement2 as InterfaceElementImpl;
     var interfaces = classHierarchy.implementedInterfaces(classElement);
 
     var superMembers = <_SuperMember>[];
@@ -246,5 +246,6 @@ class _SuperParameter {
 
   new(this.element, this.type);
 
-  ExecutableElement get member => element.enclosingElement as ExecutableElement;
+  ExecutableElement get member =>
+      element.enclosingElement2 as ExecutableElement;
 }

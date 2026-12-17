@@ -46,7 +46,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   void _check(ConstructorElement? constructor, ArgumentList argumentList) {
-    var element = constructor?.enclosingElement;
+    var element = constructor?.enclosingElement2;
     if (element == null) return;
 
     if (element.name == 'RegExp' && element.library.isDartCore) {

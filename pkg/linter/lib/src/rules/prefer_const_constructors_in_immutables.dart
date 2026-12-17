@@ -45,7 +45,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     if (element == null) return;
     if (element.isConst) return;
     if (node.body is! EmptyFunctionBody) return;
-    var interfaceElement = element.enclosingElement;
+    var interfaceElement = element.enclosingElement2;
+    if (interfaceElement is! InterfaceElement) return;
 
     if (interfaceElement.mixins.isNotEmpty) return;
     if (!interfaceElement.hasImmutableAnnotation) return;
@@ -75,7 +76,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       return;
     }
 
-    var interfaceElement = element.enclosingElement;
+    var interfaceElement = element.enclosingElement2;
+    if (interfaceElement is! InterfaceElement) return;
     if (interfaceElement.mixins.isNotEmpty) return;
     if (!interfaceElement.hasImmutableAnnotation) return;
 
@@ -106,7 +108,9 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }) {
     if (element == null) return false;
 
-    var interfaceElement = element.enclosingElement;
+    var interfaceElement = element.enclosingElement2;
+    if (interfaceElement is! InterfaceElement) return false;
+
     // Constructor with super-initializer.
     var superInvocation = initializers
         ?.whereType<SuperConstructorInvocation>()

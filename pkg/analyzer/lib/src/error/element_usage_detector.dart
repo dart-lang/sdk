@@ -233,7 +233,7 @@ class ElementUsageDetector<TagInfo extends Object> {
   void dotShorthandConstructorInvocation(
     DotShorthandConstructorInvocation node,
   ) {
-    if (node.element?.enclosingElement case var interfaceElement?) {
+    if (node.element?.enclosingElement2 case var interfaceElement?) {
       // A dot-shorthand constructor invocation contains an implicit reference
       // to the interface on which the constructor was declared.
       checkUsage(interfaceElement, node);
@@ -245,7 +245,7 @@ class ElementUsageDetector<TagInfo extends Object> {
     DotShorthandConstructorInvocation2 node,
   ) {
     var element = node.element;
-    if (element?.enclosingElement case var interfaceElement?) {
+    if (element?.enclosingElement2 case var interfaceElement?) {
       checkUsage(interfaceElement, node);
     }
     checkUsage(element, node);
@@ -253,7 +253,7 @@ class ElementUsageDetector<TagInfo extends Object> {
   }
 
   void dotShorthandInvocation(DotShorthandInvocation node) {
-    if (node.memberName.element?.enclosingElement case var interfaceElement?) {
+    if (node.memberName.element?.enclosingElement2 case var interfaceElement?) {
       // A dot-shorthand invocation contains an implicit reference to the
       // interface on which the constructor was declared.
       checkUsage(interfaceElement, node);
@@ -262,7 +262,7 @@ class ElementUsageDetector<TagInfo extends Object> {
   }
 
   void dotShorthandPropertyAccess(DotShorthandPropertyAccess node) {
-    if (node.propertyName.element?.enclosingElement
+    if (node.propertyName.element?.enclosingElement2
         case var interfaceElement?) {
       // A dot-shorthand property access contains an implicit reference to the
       // interface on which the constructor was declared.
@@ -486,7 +486,7 @@ class ElementUsageDetector<TagInfo extends Object> {
   /// [node].
   static bool _isLocalParameter(Element? element, AstNode? node) {
     if (element is FormalParameterElement) {
-      var definingFunction = element.enclosingElement;
+      var definingFunction = element.enclosingElement2;
 
       for (; node != null; node = node.parent) {
         if (node is ConstructorDeclaration) {
@@ -704,7 +704,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     DotShorthandConstructorInvocation2 node,
   ) {
     var element = node.element;
-    if (element?.enclosingElement case var interfaceElement?) {
+    if (element?.enclosingElement2 case var interfaceElement?) {
       checkUsage(
         interfaceElement,
         node,
@@ -725,7 +725,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
         element,
       _ => null,
     };
-    if (element?.enclosingElement case var interfaceElement?) {
+    if (element?.enclosingElement2 case var interfaceElement?) {
       // A dot-shorthand method invocation contains an implicit reference to
       // the interface on which the static method was declared.
       checkUsage(
@@ -825,7 +825,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     // The omitted qualifier also refers to the enclosing declaration.
     if (node is DotShorthandNameExpression) {
       checkUsage(
-        element?.enclosingElement,
+        element?.enclosingElement2,
         node,
         usageRange: _rangeBetween(node.period, node.name),
         usageKind: ElementUsageKind.implicitTypeReference,
@@ -976,7 +976,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
   /// [node].
   static bool _isLocalParameter(Element? element, AstNode? node) {
     if (element is FormalParameterElement) {
-      var definingFunction = element.enclosingElement;
+      var definingFunction = element.enclosingElement2;
       if (definingFunction == null) {
         return false;
       }

@@ -77,7 +77,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       var superParameter = element.superConstructorParameter;
       if (superParameter == null) return false;
 
-      var enclosing = superParameter.enclosingElement;
+      var enclosing = superParameter.enclosingElement2;
       if (enclosing is! FunctionTypedElement) return false;
 
       var index = enclosing.formalParameters.indexOf(superParameter);

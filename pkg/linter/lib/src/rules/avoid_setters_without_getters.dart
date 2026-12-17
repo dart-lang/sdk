@@ -56,7 +56,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       if (!member.isSetter) continue;
 
       var element = member.declaredFragment?.element;
-      var interface = element?.enclosingElement;
+      var interface = element?.enclosingElement2;
       if (interface is! InterfaceElement) continue;
 
       var name = Name.forElement(element!);

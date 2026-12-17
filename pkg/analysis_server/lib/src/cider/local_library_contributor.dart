@@ -102,7 +102,7 @@ class LibraryElementSuggestionBuilder
     var variable = element.variable;
     if (opType.includeReturnValueSuggestions ||
         (opType.includeAnnotationSuggestions && variable.isConst)) {
-      var parent = element.enclosingElement;
+      var parent = element.enclosingElement2;
       if (parent is InterfaceElement || parent is ExtensionElement) {
         if (element.isOriginVariable) {
           if (variable is FieldElement) {
@@ -140,7 +140,7 @@ class LibraryElementSuggestionBuilder
     var variable = element.variable;
     if (opType.includeReturnValueSuggestions ||
         (opType.includeAnnotationSuggestions && variable.isConst)) {
-      var parent = element.enclosingElement;
+      var parent = element.enclosingElement2;
       if (parent is InterfaceElement || parent is ExtensionElement) {
         if (!element.isOriginVariable) {
           builder.suggestSetter(element, inheritanceDistance: 0.0);

@@ -249,7 +249,7 @@ class _Visitor(final MultiAnalysisRule rule, final RuleContext context)
   }
 
   bool _isOverride(MethodDeclaration node, PropertyAccessorElement element) {
-    var container = element.enclosingElement;
+    var container = element.enclosingElement2;
     if (node.isStatic) return false;
     if (container is ExtensionElement) return false;
     if (container is ExtensionTypeElement) return false;

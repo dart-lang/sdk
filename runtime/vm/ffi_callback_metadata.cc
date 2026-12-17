@@ -594,16 +594,11 @@ bool FfiCallbackMetadata::IsInterpretedTrampolineEntryPoint(uword entry_point) {
 uword FfiCallbackMetadata::GetEntryPoint(Zone* zone, const Function& function) {
 #if defined(DART_INTERPRETED_FFI_CALLBACKS)
   // If the FFI callback trampoline has already been compiled, then defer to it.
+  // Otherwise, use the interpreted trampoline for any target instead of
+  // compiling one. Compiling code at run time may not be possible even outside
+  // the AOT runtime, for example with modular AOT on iOS.
   if (!function.HasCode()) {
-    // In the AOT runtime, trampolines created at run time cannot be compiled.
-    if (FLAG_precompiled_mode) {
-      return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
-    }
-    // Callbacks of closures and async callbacks have no static target.
-    const auto& target = Function::Handle(zone, function.FfiCallbackTarget());
-    if (!target.IsNull() && target.IsInterpreted()) {
-      return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
-    }
+    return StubCode::InterpretedFfiCallbackTrampoline().EntryPoint();
   }
 #endif
   const auto& code =

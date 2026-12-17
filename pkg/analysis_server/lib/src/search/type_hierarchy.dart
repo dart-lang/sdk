@@ -171,10 +171,10 @@ class TypeHierarchyComputerHelper {
         case FieldFormalParameterElement(:var field?) || FieldElement field) {
       pivotElement = field;
       pivotFieldFinal = field.isFinal;
-      element = field.enclosingElement;
+      element = field.enclosingElement2;
     }
     if (pivotElement is ExecutableElement) {
-      element = pivotElement.enclosingElement;
+      element = pivotElement.enclosingElement2;
     }
     InterfaceElement? pivotClass;
     if (element is InterfaceElement) {

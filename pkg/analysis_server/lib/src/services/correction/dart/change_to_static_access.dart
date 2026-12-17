@@ -54,7 +54,7 @@ class ChangeToStaticAccess extends ResolvedCorrectionProducer {
       return;
     }
 
-    var declaringElement = invokedElement.enclosingElement;
+    var declaringElement = invokedElement.enclosingElement2;
 
     if (declaringElement is InterfaceElement) {
       var declaringElementName = declaringElement.name;

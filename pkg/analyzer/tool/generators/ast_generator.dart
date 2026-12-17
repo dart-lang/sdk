@@ -1955,8 +1955,9 @@ extension _DartTypeExtension on DartType {
 
 extension _ElementAnnotationExtension on ElementAnnotation {
   bool get isDoNotGenerate {
-    if (element case ConstructorElement constructorElement) {
-      var interfaceElement = constructorElement.enclosingElement;
+    if (element case ConstructorElement(
+      enclosingElement2: InterfaceElement interfaceElement,
+    )) {
       return interfaceElement.isDoNotGenerateExactly;
     }
     return false;
@@ -1965,7 +1966,7 @@ extension _ElementAnnotationExtension on ElementAnnotation {
   bool isNamed(String name) {
     switch (element) {
       case ConstructorElement constructorElement:
-        if (constructorElement.enclosingElement.name == name) {
+        if (constructorElement.enclosingElement2.name == name) {
           return true;
         }
       case GetterElement getterElement:

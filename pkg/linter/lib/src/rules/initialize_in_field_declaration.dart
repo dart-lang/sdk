@@ -48,7 +48,7 @@ class _ParameterReferenceVisitor extends RecursiveAstVisitor<void> {
   void visitSimpleIdentifier(SimpleIdentifier node) {
     var element = node.element;
     if (element is FormalParameterElement &&
-        element.enclosingElement == constructorElement) {
+        element.enclosingElement2 == constructorElement) {
       referencesParameter = true;
     }
     super.visitSimpleIdentifier(node);
@@ -69,8 +69,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         var fieldElement = fieldName.element;
         if (fieldElement is! FieldElement) continue;
         if (fieldElement.isLate) continue;
-        if (fieldElement.enclosingElement !=
-            constructorElement.enclosingElement) {
+        if (fieldElement.enclosingElement2 !=
+            constructorElement.enclosingElement2) {
           continue;
         }
         var visitor = _ParameterReferenceVisitor(constructorElement);

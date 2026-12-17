@@ -369,7 +369,7 @@ class InlineMethodRefactoringImpl extends RefactoringImpl
 
   @override
   String? get className {
-    var interfaceElement = _methodElement?.enclosingElement;
+    var interfaceElement = _methodElement?.enclosingElement2;
     if (interfaceElement is InterfaceElement) {
       return interfaceElement.displayName;
     }
@@ -1301,7 +1301,9 @@ class _VariablesVisitor extends GeneralizingAstVisitor<void> {
   void visitTypeAnnotation(TypeAnnotation node) {
     var nodeRange = range.node(node);
     InstanceElement? instanceElement;
-    if (methodElement case MethodElement(:InstanceElement enclosingElement)) {
+    if (methodElement case MethodElement(
+      enclosingElement2: InstanceElement enclosingElement,
+    )) {
       instanceElement = enclosingElement;
     }
     if (node.typeOrThrow case TypeParameterType(:var element)
@@ -1342,13 +1344,13 @@ class _VariablesVisitor extends GeneralizingAstVisitor<void> {
     } else {
       return;
     }
-    if (element.enclosingElement is! InterfaceElement) {
+    if (element.enclosingElement2 is! InterfaceElement) {
       return;
     }
     // record the implicit static or instance reference
     var offset = node.offset;
     if (element.isStatic) {
-      var className = element.enclosingElement!.name!;
+      var className = element.enclosingElement2!.name!;
       result.addImplicitClassNameOffset(className, offset);
     } else {
       result.addImplicitThisOffset(offset);

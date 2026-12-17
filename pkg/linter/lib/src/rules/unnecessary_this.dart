@@ -91,7 +91,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     //  - prevents us from going up to the library scope;
     //  - the requested element must be inherited, or from an extension.
     if (result.isDifferentName) {
-      var enclosing = resultElement?.enclosingElement;
+      var enclosing = resultElement?.enclosingElement2;
       return enclosing is ClassElement;
     }
 

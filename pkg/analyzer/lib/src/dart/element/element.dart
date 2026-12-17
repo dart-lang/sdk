@@ -828,7 +828,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   String get displayName {
-    var className = enclosingElement.name ?? '<null>';
+    var className = enclosingElement2.name ?? '<null>';
     var name = this.name ?? '<null>';
     return '$className.$name';
   }
@@ -836,7 +836,12 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
-      _firstFragment.enclosingFragment.element as InterfaceElementImpl;
+      enclosingElement2 as InterfaceElementImpl;
+
+  @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement2 =>
+      _firstFragment.enclosingFragment.element;
 
   @override
   @trackedDirectlyOpaque
@@ -982,7 +987,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
     if (isOriginDeclaration) {
       return this;
     } else {
-      return enclosingElement;
+      return enclosingElement2;
     }
   }
 
@@ -1005,7 +1010,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
       return result as InterfaceTypeImpl;
     }
 
-    return _returnType = enclosingElement.thisType;
+    return _returnType = enclosingElement2.thisType as InterfaceTypeImpl;
   }
 
   @override
@@ -1563,7 +1568,7 @@ class DynamicElementImpl extends ElementImpl {
   Null get documentationComment => null;
 
   @override
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   DynamicFragmentImpl get firstFragment => _firstFragment;
@@ -1905,7 +1910,7 @@ class ElementAnnotationImpl
   bool get isDartInternalSince {
     var element = this.element;
     if (element is ConstructorElement) {
-      return element.enclosingElement.name == 'Since' &&
+      return element.enclosingElement2.name == 'Since' &&
           element.library.uri.toString() == 'dart:_internal';
     }
     return false;
@@ -1916,7 +1921,7 @@ class ElementAnnotationImpl
     var element = this.element;
     if (element is ConstructorElement) {
       return element.library.isDartCore &&
-          element.enclosingElement.name == _deprecatedClassName;
+          element.enclosingElement2.name == _deprecatedClassName;
     } else if (element is PropertyAccessorElement) {
       return element.library.isDartCore &&
           element.name == _deprecatedVariableName;
@@ -2091,7 +2096,7 @@ class ElementAnnotationImpl
     );
     var element = this.element;
     return element is ConstructorElement &&
-        element.enclosingElement.name == className &&
+        element.enclosingElement2.name == className &&
         (libraryName == null || element.library.name == libraryName) &&
         (libraryUri == null || element.library.uri.toString() == libraryUri);
   }
@@ -2282,6 +2287,10 @@ abstract class ElementImpl implements Element {
   }
 
   @override
+  @trackedIndirectly
+  Element? get enclosingElement => enclosingElement2;
+
+  @override
   FragmentImpl get firstFragment;
 
   /// The location of [firstFragment], without recording opaque requirement.
@@ -2388,7 +2397,7 @@ abstract class ElementImpl implements Element {
       target: this,
       method: 'session',
     );
-    return enclosingElement?.session;
+    return enclosingElement2?.session;
   }
 
   @override
@@ -2486,7 +2495,7 @@ abstract class ElementImpl implements Element {
   Element? thisOrAncestorMatching(bool Function(Element p1) predicate) {
     Element? element = this;
     while (element != null && !predicate(element)) {
-      element = element.enclosingElement;
+      element = element.enclosingElement2;
     }
     return element;
   }
@@ -2496,7 +2505,7 @@ abstract class ElementImpl implements Element {
   E? thisOrAncestorOfType<E extends Element>() {
     Element element = this;
     while (element is! E) {
-      var ancestor = element.enclosingElement;
+      var ancestor = element.enclosingElement2;
       if (ancestor == null) return null;
       element = ancestor;
     }
@@ -3561,7 +3570,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
   @override
   @trackedIndirectly
   FieldFormalParameterElementImpl? get declaringFormalParameter {
-    if (enclosingElement case InterfaceElementImpl enclosingElement) {
+    if (enclosingElement2 case InterfaceElementImpl enclosingElement) {
       var declaringConstructor = enclosingElement.constructors.firstWhereOrNull(
         (constructor) => constructor.isPrimary,
       );
@@ -3587,8 +3596,12 @@ class FieldElementImpl extends PropertyInducingElementImpl
   }
 
   @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  InstanceElementImpl get enclosingElement {
+  InstanceElementImpl get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -3672,7 +3685,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
 
   @trackedIndirectly
   bool get isEnumValues {
-    return enclosingElement is EnumElementImpl && name == 'values';
+    return enclosingElement2 is EnumElementImpl && name == 'values';
   }
 
   @trackedIndirectly
@@ -4113,7 +4126,7 @@ class FormalParameterElementImpl extends PromotableElementImpl
   }
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment?.element;
   }
 
@@ -4257,7 +4270,7 @@ class FormalParameterElementImpl extends PromotableElementImpl
   }
 
   void _ensureEnclosingExecutableReadResolution() {
-    var enclosingElement = this.enclosingElement;
+    var enclosingElement = enclosingElement2;
     if (enclosingElement is ExecutableElementImpl) {
       enclosingElement._ensureReadResolution();
     }
@@ -4979,7 +4992,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
   String? get documentationComment => _firstFragment.documentationComment;
 
   @override
-  Element? get enclosingElement => _firstFragment.enclosingFragment?.element;
+  Element? get enclosingElement2 => _firstFragment.enclosingFragment?.element;
 
   @override
   GenericFunctionTypeFragmentImpl get firstFragment => _firstFragment;
@@ -5251,7 +5264,7 @@ class GetterElementImpl extends PropertyAccessorElementImpl
     if (substitution.map.isEmpty) {
       return this;
     }
-    if (enclosingElement is! InstanceElement) {
+    if (enclosingElement2 is! InstanceElement) {
       throw StateError('Cannot substitute a non-member: $this');
     }
     if (!hasEnclosingTypeParameterReference) {
@@ -5355,8 +5368,12 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 
   @override
+  @trackedIndirectly
+  LibraryElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyExpensive
@@ -6324,7 +6341,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !getter.isAbstract &&
           !getter.isStatic &&
           getter.isAccessibleIn(library) &&
-          getter.enclosingElement != this,
+          getter.enclosingElement2 != this,
     );
   }
 
@@ -6338,7 +6355,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !method.isAbstract &&
           !method.isStatic &&
           method.isAccessibleIn(library) &&
-          method.enclosingElement != this,
+          method.enclosingElement2 != this,
     );
   }
 
@@ -6352,7 +6369,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
           !setter.isAbstract &&
           !setter.isStatic &&
           setter.isAccessibleIn(library) &&
-          setter.enclosingElement != this,
+          setter.enclosingElement2 != this,
     );
   }
 
@@ -6485,6 +6502,9 @@ mixin InternalConstructorElement on InternalExecutableElement
 
   @override
   InterfaceElementImpl get enclosingElement;
+
+  @override
+  InstanceElementImpl get enclosingElement2;
 
   @override
   ConstructorFragmentImpl get firstFragment;
@@ -6847,7 +6867,10 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   LabelElement get baseElement => this;
 
   @override
-  ExecutableElement? get enclosingElement => null;
+  ExecutableElement? get enclosingElement => enclosingElement2;
+
+  @override
+  ExecutableElement? get enclosingElement2 => null;
 
   @override
   LabelFragmentImpl get firstFragment => _firstFragment;
@@ -7120,7 +7143,7 @@ class LibraryElementImpl extends ElementImpl
 
   @override
   @trackedIncludedInId
-  Null get enclosingElement => null;
+  Null get enclosingElement2 => null;
 
   @override
   @trackedDirectly
@@ -8519,7 +8542,7 @@ class LocalFunctionElementImpl extends ExecutableElementImpl
 
   @override
   // Local functions belong to Fragments, not Elements.
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   LocalFunctionFragmentImpl get firstFragment => _firstFragment;
@@ -8597,7 +8620,7 @@ class LocalVariableElementImpl extends PromotableElementImpl
   String? get documentationComment => null;
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -9118,8 +9141,12 @@ class MethodElementImpl extends ExecutableElementImpl
   }
 
   @override
+  @trackedIndirectly
+  InstanceElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  InstanceElementImpl get enclosingElement {
+  InstanceElementImpl get enclosingElement2 {
     return _firstFragment.enclosingFragment.element;
   }
 
@@ -9573,7 +9600,7 @@ class MultiplyDefinedElementImpl extends ElementImpl
   String get displayName => name;
 
   @override
-  Null get enclosingElement => null;
+  Null get enclosingElement2 => null;
 
   @override
   MultiplyDefinedFragmentImpl get firstFragment => _firstFragment;
@@ -9719,7 +9746,7 @@ class NeverElementImpl extends ElementImpl {
   Null get documentationComment => null;
 
   @override
-  Element? get enclosingElement => null;
+  Element? get enclosingElement2 => null;
 
   @override
   NeverFragmentImpl get firstFragment => _firstFragment;
@@ -9986,7 +10013,10 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
       lastFragment = firstFragment;
 
   @override
-  Null get enclosingElement => null;
+  Null get enclosingElement => enclosingElement2;
+
+  @override
+  Null get enclosingElement2 => null;
 
   @override
   PrefixFragmentImpl get firstFragment => _firstFragment;
@@ -10122,8 +10152,12 @@ abstract class PropertyAccessorElementImpl extends ExecutableElementImpl
   PropertyAccessorElementImpl get baseElement => this;
 
   @override
+  @trackedIndirectly
+  Element get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  Element get enclosingElement => _firstFragment.enclosingFragment.element;
+  Element get enclosingElement2 => _firstFragment.enclosingFragment.element;
 
   @override
   PropertyAccessorFragmentImpl get firstFragment;
@@ -10430,7 +10464,7 @@ abstract class PropertyInducingElementImpl extends VariableElementImpl
     )) {
       return this;
     } else {
-      if (enclosingElement case EnumElementImpl enclosingElement) {
+      if (enclosingElement2 case EnumElementImpl enclosingElement) {
         // TODO(scheglov): remove 'index'?
         if (name == 'index' || name == 'values') {
           return enclosingElement;
@@ -10650,7 +10684,7 @@ class SetterElementImpl extends PropertyAccessorElementImpl
 
   @override
   @trackedIncludedInId
-  Element get enclosingElement => _firstFragment.enclosingFragment.element;
+  Element get enclosingElement2 => _firstFragment.enclosingFragment.element;
 
   @override
   @trackedDirectlyOpaque
@@ -10770,7 +10804,7 @@ class SetterElementImpl extends PropertyAccessorElementImpl
     if (substitution.map.isEmpty) {
       return this;
     }
-    if (enclosingElement is! InstanceElement) {
+    if (enclosingElement2 is! InstanceElement) {
       throw StateError('Cannot substitute a non-member: $this');
     }
     if (!hasEnclosingTypeParameterReference) {
@@ -10885,7 +10919,7 @@ class SuperFormalParameterElementImpl extends FormalParameterElementImpl
 
   @override
   InternalFormalParameterElement? get superConstructorParameter {
-    var enclosingElement = this.enclosingElement;
+    var enclosingElement = enclosingElement2;
     if (enclosingElement is ConstructorElementImpl) {
       var superConstructor = enclosingElement.superConstructor;
       if (superConstructor != null) {
@@ -11003,7 +11037,7 @@ class TopLevelFunctionElementImpl extends ExecutableElementImpl
 
   @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11224,7 +11258,7 @@ class TopLevelVariableElementImpl extends PropertyInducingElementImpl
 
   @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11400,8 +11434,12 @@ class TypeAliasElementImpl extends ElementImpl
   List<ElementImpl> get children => [...typeParameters];
 
   @override
+  @trackedIndirectly
+  LibraryElementImpl get enclosingElement => enclosingElement2;
+
+  @override
   @trackedIncludedInId
-  LibraryElementImpl get enclosingElement => library;
+  LibraryElementImpl get enclosingElement2 => library;
 
   @override
   @trackedDirectlyOpaque
@@ -11703,7 +11741,7 @@ class TypeParameterElementImpl extends ElementImpl
   TypeImpl? get boundShared => bound;
 
   @override
-  Element? get enclosingElement {
+  Element? get enclosingElement2 {
     return _firstFragment.enclosingFragment?.element;
   }
 

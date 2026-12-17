@@ -1543,7 +1543,7 @@ static void PassFfiCallCompoundArgumentPortion(
       UNIMPLEMENTED();
     }
     ASSERT(size <= kWordSize);
-    uword value;
+    uword value = 0;
     {
       NoSafepointScope scope;
       auto* const src = GetDataAddress(compound_contents, offset_in_bytes);
@@ -1860,6 +1860,9 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
   const intptr_t stack_area_size =
       Utils::RoundUp(marshaller.RequiredStackSpaceInBytes(), kWordSize * 2);
   uint8_t* stack_area = zone->Alloc<uint8_t>(stack_area_size);
+  // Zero the stack area so padding between arguments and parts of a returned
+  // compound the callee doesn't write are initialized.
+  memset(stack_area, 0, stack_area_size);
 
   FfiCallArguments args;
   memset(&args, 0, sizeof(args));
@@ -1946,7 +1949,7 @@ static uword RetrieveLocationFromCallbackContext(
   } else if (loc.IsStack()) {
     ASSERT(!is_return);  // The stack is only set, never read on exit.
     ASSERT(loc.payload_type().SizeInBytes() <= kWordSize);
-    uword result;
+    uword result = 0;
     CopyLocationFromCallbackContextStack(&result, ctxt, loc.AsStack());
     return result;
   } else {
@@ -2205,6 +2208,10 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
   }
   RELEASE_ASSERT(marshaller_ptr != nullptr);
   const auto& marshaller = *marshaller_ptr;
+  // Tell MemorySanitizer the stack arguments are initialized, as the caller
+  // may be generated or uninstrumented code.
+  MSAN_UNPOISON(reinterpret_cast<void*>(ctxt->sp),
+                marshaller.StackTopInBytes());
 
   PRINT_IF_TRACING_INTERPRETER(
       "%s", ctxt->ToCString(zone, marshaller.StackTopInBytes()));
@@ -2248,13 +2255,8 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
       target = closure.function();
     }
     ASSERT(!target.IsNull());
-#if !defined(DART_PRECOMPILED_RUNTIME)
-    // Outside the AOT runtime, the target of an interpreted callback is
-    // always interpreted. In the AOT runtime, callbacks created at run time
-    // use the interpreted trampoline for any target, including functions
-    // compiled into the snapshot.
-    ASSERT(target.IsInterpreted());
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
+    // The target may be interpreted or compiled, as callbacks use the
+    // interpreted trampoline for any target unless the trampoline has code.
     PRINT_IF_TRACING_INTERPRETER("calling FFI callback target %s\n",
                                  target.ToFullyQualifiedCString());
 

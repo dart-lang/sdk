@@ -226,7 +226,7 @@ class ConstantEvaluationEngine {
     ReferenceFinderCallback callback,
   ) {
     if (constant is FieldElementImpl && constant.isEnumConstant) {
-      var enclosing = constant.enclosingElement;
+      var enclosing = constant.enclosingElement2;
       if (enclosing is EnumElementImpl) {
         if (enclosing.name == 'values') {
           return;
@@ -287,7 +287,7 @@ class ConstantEvaluationEngine {
             }
           }
         }
-        for (var field in constant.enclosingElement.fields) {
+        for (var field in constant.enclosingElement2.fields) {
           // Note: non-static const isn't allowed but we handle it anyway so
           // that we won't be confused by incorrect code.
           if ((field.isFinal || field.isConst) && !field.isStatic) {
@@ -449,7 +449,7 @@ class ConstantEvaluationEngine {
       return null;
     }
     var typeProvider = constructor.library.typeProvider;
-    if (constructor.enclosingElement == typeProvider.symbolElement) {
+    if (constructor.enclosingElement2 == typeProvider.symbolElement) {
       // The dart:core.Symbol has a const factory constructor that redirects
       // to dart:_internal.Symbol.  That in turn redirects to an external
       // const constructor, which we won't be able to evaluate.
@@ -473,7 +473,7 @@ class ConstantEvaluationEngine {
 
   static _EnumConstant? _enumConstant(VariableElementImpl element) {
     if (element is FieldElementImpl && element.isEnumConstant) {
-      var enum_ = element.enclosingElement;
+      var enum_ = element.enclosingElement2;
       if (enum_ is EnumElementImpl) {
         var index = enum_.constants.indexOf(element);
         assert(index >= 0);
@@ -667,7 +667,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   @override
   Constant visitBinaryOperatorInvocation(BinaryOperatorInvocation node) {
     var operatorElement = node.element;
-    var operatorContainer = operatorElement?.enclosingElement;
+    var operatorContainer = operatorElement?.enclosingElement2;
     switch (operatorContainer) {
       case ExtensionElement():
         return InvalidConstant.forEntity(
@@ -1311,7 +1311,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   @override
   Constant visitUnaryOperatorInvocation(UnaryOperatorInvocation node) {
     var operatorElement = node.element;
-    switch (operatorElement?.enclosingElement) {
+    switch (operatorElement?.enclosingElement2) {
       case ExtensionElement():
         return InvalidConstant.forEntity(
           entity: node,
@@ -1840,7 +1840,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       return null;
     }
 
-    var propertyContainer = propertyElement?.enclosingElement;
+    var propertyContainer = propertyElement?.enclosingElement2;
     switch (propertyContainer) {
       case ExtensionElement():
         return InvalidConstant.forEntity(
@@ -2920,7 +2920,7 @@ class _ConstructorInvocationEvaluator {
 
   /// Evaluates this constructor call as a factory constructor call.
   Constant evaluateFactoryConstructorCall(List<Argument> arguments) {
-    var definingClass = _constructor.enclosingElement;
+    var definingClass = _constructor.enclosingElement2;
     var argumentCount = arguments.length;
     if (_constructor.name == "fromEnvironment") {
       if (!_checkFromEnvironmentArguments(arguments, definingType)) {
@@ -3053,8 +3053,12 @@ class _ConstructorInvocationEvaluator {
   ///
   /// Returns an [InvalidConstant] if one is found, or `null` otherwise.
   InvalidConstant? _checkFields() {
+    var interfaceElement = _constructor.baseElement.enclosingElement2;
+    if (interfaceElement is! InterfaceElementImpl) {
+      return null;
+    }
+
     var substitution = Substitution.fromInterfaceType(_constructor.returnType);
-    var interfaceElement = _constructor.baseElement.enclosingElement;
     var canReuseFieldValue = interfaceElement.primaryConstructor == null;
     for (var field in interfaceElement.fields) {
       if ((field.isFinal || field.isConst) && !field.isStatic) {
@@ -3522,7 +3526,7 @@ class _ConstructorInvocationEvaluator {
 
   void _checkTypeParameters() {
     var typeParameters =
-        _constructor.baseElement.enclosingElement.typeParameters;
+        _constructor.baseElement.enclosingElement2.typeParameters;
     var typeArguments = _typeArguments;
     if (typeParameters.isNotEmpty &&
         typeArguments != null &&

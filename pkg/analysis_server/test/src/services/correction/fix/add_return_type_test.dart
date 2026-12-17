@@ -309,13 +309,13 @@ class AddReturnType_DeprecatedFactoryMethodTest
 
   Future<void> test_notAnOverride() async {
     await resolveTestCode('''
-// @dart=2.12
+// @dart=3.0
 class C {
   factory() => 3;
 }
 ''');
     await assertHasFix('''
-// @dart=2.12
+// @dart=3.0
 class C {
   int factory() => 3;
 }

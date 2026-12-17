@@ -104,6 +104,19 @@ String? get clangBuildToolsDir {
   return null;
 }
 
+// The path of the macOS SDK.
+Future<String> macOSSdkPath() async {
+  final result = await Process.run('xcrun', [
+    '--sdk',
+    'macosx',
+    '--show-sdk-path',
+  ]);
+  if (result.exitCode != 0) {
+    throw 'Cannot find the macOS SDK: ${result.stderr}';
+  }
+  return (result.stdout as String).trim();
+}
+
 // Assembles [assemblyPath] into the shared object [snapshotPath].
 //
 // If [debug], the shared object has debugging information, except on Windows,
@@ -132,6 +145,8 @@ Future<void> assembleSnapshot(
 
   if (Platform.isMacOS) {
     shared = '-dynamiclib';
+    // The clang in buildtools needs the macOS SDK to find libSystem.
+    ccFlags.addAll(['-isysroot', await macOSSdkPath()]);
     if (buildDir.endsWith('ARM64')) {
       ccFlags.add('--target=arm64-apple-darwin');
     } else if (buildDir.endsWith('ARM64E')) {
@@ -172,7 +187,8 @@ Future<void> assembleSnapshot(
   await run(cc, <String>[
     ...ccFlags,
     ...ldFlags,
-    '-nostdlib',
+    // Newer versions of dyld on macOS require dylibs to load libSystem.
+    if (!Platform.isMacOS) '-nostdlib',
     shared,
     '-o',
     snapshotPath,

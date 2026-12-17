@@ -192,7 +192,7 @@ class DartUnitOutlineComputer {
       length = typeName.length;
     } else {
       name =
-          constructor.declaredFragment?.element.enclosingElement.name ??
+          constructor.declaredFragment?.element.enclosingElement2.name ??
           '<unknown>';
       offset = keyword?.offset ?? constructor.offset;
       length = keyword?.length ?? constructor.length;

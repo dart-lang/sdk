@@ -17,8 +17,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:analyzer/src/analysis_options/analysis_options.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
+import 'package:analyzer/src/dart/analysis/language_version_support.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/class_hierarchy.dart';
@@ -676,7 +676,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     _duplicateDefinitionVerifier.checkUnit(node);
     _checkForDeferredPrefixCollisions(node);
-    _checkForIllegalLanguageOverride(node);
+    _checkForLanguageVersionOverride(node);
 
     GetterSetterTypesVerifier(
       library: _currentLibrary,
@@ -1436,7 +1436,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     if (node.factoryKeyword != null &&
         typeName != null &&
-        typeName.lexeme != element.enclosingElement.name) {
+        typeName.lexeme != element.enclosingElement2.name) {
       diagnosticReporter.report(diag.invalidFactoryNameNotAClass.at(typeName));
     }
 
@@ -1495,7 +1495,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
         _checkForRedirectingConstructorErrorCodes(node);
         _checkForConflictingInitializerErrorCodes(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
         _checkForRecursiveConstructorRedirect(node, element);
@@ -1503,12 +1503,12 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           _checkForAllRedirectConstructorErrorCodes(node);
         }
         _checkForUndefinedConstructorInInitializerImplicitConstructor(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
         _checkForReturnInGenerativeConstructor(node);
         _checkForNonRedirectingGenerativeConstructorWithPrimary(
-          element.enclosingElement,
+          element.enclosingElement2,
           node,
         );
 
@@ -1863,6 +1863,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
+    // Extensions can't have primary constructors.
+    var enclosingElement = element.enclosingElement2 as InterfaceElementImpl;
 
     _withEnclosingExecutable(
       element,
@@ -1893,7 +1895,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
 
         _checkForUndefinedConstructorInInitializerImplicit(
-          enclosingElement: element.enclosingElement,
+          enclosingElement: enclosingElement,
           formalParameterList: node.formalParameters,
           initializers: body?.initializers,
           errorRange: body?.thisKeyword.sourceRange ?? node.errorRange,
@@ -1907,7 +1909,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       primaryConstructor: node,
     );
     _checkForWrongTypeParameterVarianceInPrimaryConstructor(
-      element.enclosingElement,
+      enclosingElement,
       node,
     );
   }
@@ -3082,7 +3084,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var enclosing = formalParameter.enclosingElement;
+    var enclosing = formalParameter.enclosingElement2;
     if (enclosing is ConstructorElement && enclosing.isPrimary) {
       switch (_thisContext) {
         case ThisContext.constructorInitializers:
@@ -3883,7 +3885,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                     className: element.displayName,
                     memberName: declared.displayName,
                     conflictingClassName:
-                        conflict.inherited.enclosingElement!.displayName,
+                        conflict.inherited.enclosingElement2!.displayName,
                   )
                   .atSourceRange(declared.diagnosticRange(_currentUnit.source)),
             );
@@ -3905,8 +3907,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                       formatList(
                         "The method is inherited from the {0} '{1}'.",
                         [
-                          method.enclosingElement!.kind.displayName,
-                          method.enclosingElement!.name,
+                          method.enclosingElement2!.kind.displayName,
+                          method.enclosingElement2!.name,
                         ],
                       ),
                     ),
@@ -3914,8 +3916,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                       formatList(
                         "The setter is inherited from the {0} '{1}'.",
                         [
-                          setter.enclosingElement.kind.displayName,
-                          setter.enclosingElement.name,
+                          setter.enclosingElement2.kind.displayName,
+                          setter.enclosingElement2.name,
                         ],
                       ),
                     ),
@@ -3954,7 +3956,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withArguments(
                   className: element.displayName,
                   memberName: name,
-                  conflictingClassName: inherited.enclosingElement!.displayName,
+                  conflictingClassName:
+                      inherited.enclosingElement2!.displayName,
                 )
                 .atSourceRange(
                   method.element.diagnosticRange(_currentUnit.source),
@@ -3979,7 +3982,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 methodName: name,
-                conflictingClassName: inherited.enclosingElement.displayName,
+                conflictingClassName: inherited.enclosingElement2.displayName,
               )
               .atSourceRange(
                 method.element.diagnosticRange(_currentUnit.source),
@@ -4018,7 +4021,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 memberName: name,
-                conflictingClassName: inherited.enclosingElement!.displayName,
+                conflictingClassName: inherited.enclosingElement2!.displayName,
               )
               .atSourceRange(
                 accessor.element.diagnosticRange(_currentUnit.source),
@@ -4031,7 +4034,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               .withArguments(
                 className: element.displayName,
                 fieldName: name,
-                conflictingClassName: inherited.enclosingElement!.displayName,
+                conflictingClassName: inherited.enclosingElement2!.displayName,
               )
               .atSourceRange(
                 accessor.element.diagnosticRange(_currentUnit.source),
@@ -4063,14 +4066,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withContextMessages([
                   ?method.contextMessageAt(
                     formatList("The method is inherited from the {0} '{1}'.", [
-                      method.enclosingElement!.kind.displayName,
-                      method.enclosingElement!.name,
+                      method.enclosingElement2!.kind.displayName,
+                      method.enclosingElement2!.name,
                     ]),
                   ),
                   ?setter.contextMessageAt(
                     formatList("The setter is inherited from the {0} '{1}'.", [
-                      setter.enclosingElement.kind.displayName,
-                      setter.enclosingElement.name,
+                      setter.enclosingElement2.kind.displayName,
+                      setter.enclosingElement2.name,
                     ]),
                   ),
                 ])
@@ -4260,7 +4263,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// of redirecting constructor invocation(s), super constructor invocation(s),
   /// field initializers, and assert initializers.
   void _checkForConflictingInitializerErrorCodes(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclaration declaration,
   ) {
     var element = declaration.declaredFragment!.element;
@@ -4348,7 +4351,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
       }
     }
-    if (enclosingElement is! EnumElement &&
+    if (enclosingElement is InterfaceElementImpl &&
+        enclosingElement is! EnumElement &&
         redirectingInitializerCount == 0 &&
         superInitializerCount == 1 &&
         superInitializer != declaration.initializers.last) {
@@ -4421,13 +4425,17 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     required List<ConstructorInitializer>? initializers,
     required SourceRange implicitErrorRange,
   }) {
-    var enclosingElement = element.enclosingElement;
     if (!element.isConst) {
       return false;
     }
 
     // OK, const factory, checked elsewhere
     if (factoryKeyword != null) {
+      return false;
+    }
+
+    var enclosingElement = element.enclosingElement2;
+    if (enclosingElement is! InterfaceElement) {
       return false;
     }
 
@@ -4455,7 +4463,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
 
     String fieldName(FieldElement field) {
-      return "'${field.enclosingElement.name}.${field.name}'";
+      return "'${field.enclosingElement2.name}.${field.name}'";
     }
 
     if (instanceFields.length == 1) {
@@ -4499,7 +4507,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     diagnosticReporter.report(
       diag.constConstructorWithNonConstSuper
           .withArguments(
-            superclassName: invokedSuper.enclosingElement.displayName,
+            superclassName: invokedSuper.enclosingElement2.displayName,
           )
           .atSourceRange(errorRange),
     );
@@ -4519,7 +4527,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     // check if there is non-final field
-    var classElement = constructorElement.enclosingElement;
+    var classElement = constructorElement.enclosingElement2;
     if (classElement is! ClassElement || !classElement.hasNonFinalField) {
       return;
     }
@@ -5306,7 +5314,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       var contextMessages = [
         for (var executable in candidates)
           ?executable.contextMessageAt(
-            "Inherited from '${executable.enclosingElement!.name}'",
+            "Inherited from '${executable.enclosingElement2!.name}'",
           ),
       ];
       diagnosticReporter.report(
@@ -5718,7 +5726,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
 
     var element = fragment.element;
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
 
     // Instance members are validated for the whole interface.
     if (!element.isStatic) {
@@ -5784,28 +5792,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     DartType type = node.typeOrThrow;
     if (type is FunctionType && type.typeParameters.isNotEmpty) {
       diagnosticReporter.report(diag.genericFunctionTypeCannotBeBound.at(node));
-    }
-  }
-
-  void _checkForIllegalLanguageOverride(CompilationUnit node) {
-    var sourceLanguageConstraint =
-        (options as AnalysisOptionsImpl).sourceLanguageConstraint;
-    if (sourceLanguageConstraint == null) {
-      return;
-    }
-
-    var languageVersion = _currentLibrary.languageVersion.effective;
-    if (sourceLanguageConstraint.allows(languageVersion)) {
-      return;
-    }
-
-    var languageVersionToken = node.languageVersionToken;
-    if (languageVersionToken != null) {
-      diagnosticReporter.report(
-        diag.illegalLanguageVersionOverride
-            .withArguments(requiredVersion: '$sourceLanguageConstraint')
-            .at(languageVersionToken),
-      );
     }
   }
 
@@ -6012,7 +5998,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     if (constructorElement != null &&
         constructorElement.isGenerative &&
-        constructorElement.enclosingElement is EnumElement) {
+        constructorElement.enclosingElement2 is EnumElement) {
       if (_currentLibrary.featureSet.isEnabled(Feature.enhanced_enums)) {
         if (node is ConstructorTearOff) {
           diagnosticReporter.report(
@@ -6051,7 +6037,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     // not a class member
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement is! InterfaceElement &&
         enclosingElement is! ExtensionElement) {
       return;
@@ -6090,6 +6076,50 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         diag.invalidModifierOnConstructor
             .withArguments(modifier: keyword.lexeme)
             .at(keyword),
+      );
+    }
+  }
+
+  /// Reports the language version override of [node], if it selects an
+  /// unsupported or deprecated language version.
+  ///
+  /// An invalid override, for example one with a version greater than the
+  /// latest, does not select a language version, so it is not reported here.
+  ///
+  /// A package language version, from `pubspec.yaml`, is reported there, so
+  /// that it is reported once, not in every library of the package.
+  void _checkForLanguageVersionOverride(CompilationUnit node) {
+    var languageVersionToken = node.languageVersionToken;
+    if (languageVersionToken == null) {
+      return;
+    }
+
+    var languageVersion = node.languageVersion.override;
+    if (languageVersion == null) {
+      return;
+    }
+
+    var minimumSupported = LanguageVersionSupport.minimumSupported;
+    if (languageVersion < minimumSupported) {
+      diagnosticReporter.report(
+        diag.illegalLanguageVersionOverride
+            .withArguments(requiredVersion: '>=$minimumSupported')
+            .at(languageVersionToken),
+      );
+      return;
+    }
+
+    var minimumNotDeprecated = LanguageVersionSupport.minimumNotDeprecated;
+    if (languageVersion < minimumNotDeprecated) {
+      diagnosticReporter.report(
+        diag.deprecatedLanguageVersionOverride
+            .withArguments(
+              languageVersion:
+                  '${languageVersion.major}.${languageVersion.minor}',
+              minimumVersion:
+                  '${minimumNotDeprecated.major}.${minimumNotDeprecated.minor}',
+            )
+            .at(languageVersionToken),
       );
     }
   }
@@ -6634,7 +6664,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
                 .withArguments(
                   collidingName: name,
                   mixin1: namedType.name.lexeme,
-                  mixin2: inheritedMember.enclosingElement!.name!,
+                  mixin2: inheritedMember.enclosingElement2!.name!,
                 )
                 .at(namedType),
           );
@@ -6859,7 +6889,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var element = node.declaredFragment!.element;
 
-    if (element.enclosingElement is EnumElement &&
+    if (element.enclosingElement2 is EnumElement &&
         element.isGenerative &&
         !element.isConst) {
       diagnosticReporter.report(
@@ -6943,9 +6973,11 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _checkForNonRedirectingGenerativeConstructorWithPrimary(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclarationImpl node,
   ) {
+    if (enclosingElement is! InterfaceElementImpl) return;
+
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
 
@@ -7278,7 +7310,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       redirectedElement,
       factoryRedirectionTarget,
     );
-    var redirectedClass = redirectedElement?.enclosingElement;
+    var redirectedClass = redirectedElement?.enclosingElement2;
     if (redirectedClass is ClassElement &&
         redirectedClass.isAbstract &&
         redirectedElement != null &&
@@ -7502,7 +7534,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     if (_enclosingExecutable.inStaticMethod ||
         _thisContext == ThisContext.staticFieldDeclaration) {
       if (element is TypeParameterElement &&
-          element.enclosingElement is InstanceElement) {
+          element.enclosingElement2 is InstanceElement) {
         // The class's type parameters are not in scope for static methods.
         // However all other type parameters are legal (e.g. the static method's
         // type parameters, or a local function's type parameters).
@@ -7618,9 +7650,13 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   /// [diag.nonGenerativeConstructor], and
   /// [diag.noDefaultSuperConstructorExplicit].
   void _checkForUndefinedConstructorInInitializerImplicitConstructor(
-    InterfaceElementImpl enclosingElement,
+    InstanceElementImpl enclosingElement,
     InBodyConstructorDeclaration constructor,
   ) {
+    if (enclosingElement is! InterfaceElementImpl) {
+      return;
+    }
+
     // Ignore if the constructor is not generative.
     if (constructor.factoryKeyword != null) {
       return;
@@ -7734,7 +7770,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (enclosingElement == null) {
       return;
     }
@@ -8773,7 +8809,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         _checkForExtensionDeclaresMemberOfObject(node);
         _checkForTypeAnnotationDeferredClass(returnType);
         _returnTypeVerifier.verifyReturnType(returnType);
-        if (element.enclosingElement
+        if (element.enclosingElement2
             case InterfaceElementImpl enclosingElement) {
           _checkForWrongTypeParameterVarianceInMethod(enclosingElement, node);
         }

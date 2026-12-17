@@ -116,7 +116,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
         case FieldDeclaration():
           if (current.isStatic) return false;
           var field = current.fields.variables.first.declaredFragment?.element;
-          var enclosing = field?.enclosingElement;
+          var enclosing = field?.enclosingElement2;
           if (enclosing is! InterfaceElement) return false;
           return _hasGenerativeConstConstructor(enclosing);
       }

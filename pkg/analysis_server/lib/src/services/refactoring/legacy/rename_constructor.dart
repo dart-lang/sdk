@@ -169,7 +169,7 @@ class RenameConstructorRefactoringImpl extends RenameRefactoringImpl {
   }
 
   void _analyzePossibleConflicts(RefactoringStatus result) {
-    var parentClass = element.enclosingElement;
+    var parentClass = element.enclosingElement2;
     // Check if the "newName" is the name of the enclosing class.
     if (parentClass.name == newName) {
       result.addError(
@@ -207,7 +207,7 @@ class RenameConstructorRefactoringImpl extends RenameRefactoringImpl {
   }
 
   Future<void> _replaceSynthetic({required ChangeBuilder builder}) async {
-    var classElement = element.enclosingElement;
+    var classElement = element.enclosingElement2;
 
     var fragment = classElement.firstFragment;
     var result = await sessionHelper.getFragmentDeclaration(fragment);

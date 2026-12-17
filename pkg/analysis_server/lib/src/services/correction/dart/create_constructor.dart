@@ -123,7 +123,7 @@ class CreateConstructor extends ResolvedCorrectionProducer {
       return;
     }
 
-    var targetElement = constructorElement.enclosingElement;
+    var targetElement = constructorElement.enclosingElement2;
     if (targetElement is! ClassElement) return;
     var targetFragment = targetElement.firstFragment;
 

@@ -306,7 +306,7 @@ class FileResolver {
           var searchName = element.displayName;
           // Find unnamed constructors by their class name in the file index.
           if (element is ConstructorElement && element.name == 'new') {
-            searchName = element.enclosingElement.displayName;
+            searchName = element.enclosingElement2.displayName;
           }
           return fsState!.getFilesContaining(searchName);
         });

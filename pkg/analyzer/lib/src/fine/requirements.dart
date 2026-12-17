@@ -1781,7 +1781,7 @@ class RequirementsManifest {
   }) {
     if (name != null) {
       record_instanceElement_getGetter(
-        element: element.enclosingElement,
+        element: element.enclosingElement2,
         name: name,
       );
     }
@@ -1793,7 +1793,7 @@ class RequirementsManifest {
   }) {
     if (name != null) {
       record_instanceElement_getSetter(
-        element: element.enclosingElement,
+        element: element.enclosingElement2,
         name: name,
       );
     }
@@ -2473,7 +2473,7 @@ class RequirementsManifest {
       return;
     }
 
-    switch (element.enclosingElement) {
+    switch (element.enclosingElement2) {
       case InstanceElementImpl instanceElement:
         record_instanceElement_getField(element: instanceElement, name: name);
       case var libraryElement as LibraryElementImpl:

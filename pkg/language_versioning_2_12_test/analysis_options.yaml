@@ -2,6 +2,8 @@ include: package:lints/recommended.yaml
 
 analyzer:
   errors:
+    deprecated_language_version_override: ignore
+    deprecated_package_language_version: ignore
     illegal_language_version_override: ignore
   exclude:
     # These files have intentional errors.

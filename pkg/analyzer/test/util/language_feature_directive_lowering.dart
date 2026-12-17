@@ -2,7 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/src/dart/analysis/experiments.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:pub_semver/pub_semver.dart';
 
 /// Lowers semantic language-feature directives to language-version overrides
@@ -63,6 +65,18 @@ final class LanguageFeatureDirectiveLowering {
   }
 
   new _(this.loweredCode, this._directiveReplacement);
+
+  /// Whether [diagnostic] is reported only because the directive selects a
+  /// deprecated language version.
+  ///
+  /// The directive is a way to test the code with a feature disabled, so the
+  /// deprecation of the language version that it selects is not a property
+  /// of the code under test. The directive can't be combined with another
+  /// language version override, so the diagnostic is at the directive.
+  bool isDeprecationOfLoweredDirective(Diagnostic diagnostic) {
+    return _directiveReplacement != null &&
+        diagnostic.diagnosticCode == diag.deprecatedLanguageVersionOverride;
+  }
 
   /// Restores the semantic directive in analyzer-generated test code.
   String restoreDirective(String code) {

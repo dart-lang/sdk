@@ -22,6 +22,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/resolver/applicable_extensions.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/utilities/extensions/element.dart';
 import 'package:analyzer/utilities/extensions/uri.dart';
 import 'package:analyzer_plugin/src/utilities/change_builder/change_builder_dart.dart';
@@ -326,11 +327,13 @@ class ImportLibrary extends MultiCorrectionProducer {
     // Maybe there is an existing import, but it is with prefix and we don't use
     // this prefix.
     var alreadyImported = <LibraryElement>{};
-    for (var importDirective
-        in unitResult.unit.directives.whereType<ImportDirective>()) {
-      // Prepare the element.
-      var import = importDirective.libraryImport;
-      if (import == null) {
+    var libraryFragment = unitResult.libraryFragment;
+    var imports = libraryFragment.withEnclosing2.expand(
+      (fragment) => fragment.libraryImports,
+    );
+    for (var import in imports) {
+      var uri = import.uri;
+      if (uri is! DirectiveUriWithRelativeUriString) {
         continue;
       }
       var libraryElement = import.importedLibrary;
@@ -347,6 +350,20 @@ class ImportLibrary extends MultiCorrectionProducer {
       if (!kinds.contains(element.kind)) {
         continue;
       }
+      var importPrefix = import.prefix?.element;
+      if (canBePrefixed && importPrefix != null) {
+        // A part's own prefix or declaration can shadow the prefix of an
+        // import in an enclosing fragment.
+        var prefixName = importPrefix.name;
+        if (prefixName == null) {
+          continue;
+        }
+        var visible = libraryFragment.scope.lookup(prefixName).getter;
+        if (visible is! PrefixElement ||
+            !visible.scopeImports.contains(import)) {
+          continue;
+        }
+      }
       // Maybe update a "show"/"hide" directive.
       var (
         combinatorProducer,
@@ -354,12 +371,11 @@ class ImportLibrary extends MultiCorrectionProducer {
       ) = await _importEditCombinators(
         import,
         libraryElement,
-        importDirective.uri.stringValue!,
+        uri.relativeUriString,
         name,
         prefix: prefix,
       );
       // Maybe apply a prefix.
-      var importPrefix = import.prefix?.element;
       if (canBePrefixed && importPrefix != null) {
         producers.add(
           _ImportLibraryPrefix(

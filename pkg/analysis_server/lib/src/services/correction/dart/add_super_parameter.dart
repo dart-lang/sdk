@@ -38,11 +38,11 @@ class AddSuperParameter extends ResolvedCorrectionProducer {
 
     AstNode? candidate = node;
     if (candidate is ConstructorDeclaration) {
-      var classElement = candidate.declaredFragment!.element.enclosingElement;
+      var classElement = candidate.declaredFragment!.element.enclosingElement2;
       if (classElement is! ClassElement) return;
       await _addToConstructor(builder, classElement, candidate.parameters);
     } else if (candidate is PrimaryConstructorDeclaration) {
-      var classElement = candidate.declaredFragment!.element.enclosingElement;
+      var classElement = candidate.declaredFragment!.element.enclosingElement2;
       if (classElement is! ClassElement) return;
       await _addToConstructor(
         builder,
@@ -52,7 +52,8 @@ class AddSuperParameter extends ResolvedCorrectionProducer {
     } else {
       candidate = candidate.parent;
       if (candidate is ConstructorDeclaration) {
-        var classElement = candidate.declaredFragment!.element.enclosingElement;
+        var classElement =
+            candidate.declaredFragment!.element.enclosingElement2;
         if (classElement is! ClassElement) return;
         await _addToConstructor(builder, classElement, candidate.parameters);
       }

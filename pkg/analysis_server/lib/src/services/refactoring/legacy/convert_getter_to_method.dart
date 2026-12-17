@@ -109,7 +109,7 @@ class ConvertGetterToMethodRefactoringImpl extends RefactoringImpl
   Future<List<GetterElement>> _getElements() async {
     var elements = <GetterElement>[];
     // function
-    if (element.enclosingElement is LibraryElement) {
+    if (element.enclosingElement2 is LibraryElement) {
       elements.add(element);
     }
     // method

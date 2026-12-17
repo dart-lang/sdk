@@ -310,7 +310,7 @@ class _Collector {
     var element = resolution?.elementOrRecovery;
 
     if (element is FormalParameterElement) {
-      var enclosing = element.enclosingElement;
+      var enclosing = element.enclosingElement2;
       if (enclosing is ConstructorElement &&
           isConstConstructorElement(enclosing)) {
         if (node.thisOrAncestorOfType2<ConstructorInitializer>() != null) {

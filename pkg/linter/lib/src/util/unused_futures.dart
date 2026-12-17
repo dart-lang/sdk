@@ -83,7 +83,7 @@ class UnusedFuturesVisitor extends SimpleAstVisitor<void> {
   bool _isMapPutIfAbsentInvocation(Expression expr) =>
       expr is MethodInvocation &&
       expr.methodName.name == 'putIfAbsent' &&
-      _isMapClass(expr.methodName.element?.enclosingElement);
+      _isMapClass(expr.methodName.element?.enclosingElement2);
 
   bool _relevantType(DartType type) =>
       type.asInstanceOf(_typeProvider.futureElement) != null ||

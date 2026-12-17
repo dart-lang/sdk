@@ -1,5 +1,8 @@
 ## 0.4.7-dev
 
+- Ignore `deprecated_language_version_override` by default in
+  `AnalysisRuleTest`, so that tests can use language version overrides
+  before 3.0.
 - Require version `14.9.0-dev` of the `analyzer` package.
 - Require version `0.14.22-dev` of the `analyzer_plugin` package.
 - Require version `0.3.28-dev` of the `analysis_server_plugin` package.

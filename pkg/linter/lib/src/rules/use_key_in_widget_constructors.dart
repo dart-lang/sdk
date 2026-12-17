@@ -89,7 +89,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     if (constructorElement.isPrivate) return;
     if (constructorElement.isFactory) return;
     if (constructorElement.metadata.hasVisibleForTesting) return;
-    var classElement = constructorElement.enclosingElement;
+    var classElement = constructorElement.enclosingElement2;
     if (classElement.isPrivate) return;
     if (classElement is! ClassElement) return;
     if (classElement.metadata.hasVisibleForTesting) return;

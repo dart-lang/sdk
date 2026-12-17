@@ -265,7 +265,7 @@ class _BaseClassMemberValidator {
     var declarations = await searchEngine.searchMemberDeclarations(name);
     for (var declaration in declarations) {
       var nameElement = getSyntheticAccessorVariable(declaration.element);
-      var nameClass = nameElement.enclosingElement;
+      var nameClass = nameElement.enclosingElement2;
       // the renamed Element shadows a member of a superclass
       if (superClasses.contains(nameClass)) {
         result.addError(
@@ -437,7 +437,7 @@ class _RenameClassMemberValidator extends _BaseClassMemberValidator {
     );
     // check shadowing of class names
     for (var element in elements) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement is InterfaceElement &&
           enclosingElement.name == name) {
         result.addError(
@@ -537,7 +537,7 @@ class _RenameClassMemberValidator extends _BaseClassMemberValidator {
     for (var i = 0; i < elements.length; i++) {
       element = elements.elementAt(i);
       if (element is FieldElement) {
-        var interfaceElement = element.enclosingElement;
+        var interfaceElement = element.enclosingElement2;
         if (interfaceElement is InterfaceElement) {
           var formalParameters = interfaceElement.constructors
               .expand((constructor) => constructor.formalParameters)

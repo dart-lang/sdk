@@ -342,7 +342,7 @@ class LibraryReader {
 
       element.deferReadResolution(
         _createDeferredReadResolutionCallback((reader) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
           _readFormalParameterElementResolutions(reader, element);
           element.returnType = reader.readRequiredType();
@@ -368,7 +368,7 @@ class LibraryReader {
           return fragment;
         },
         readResolution: (fragment, reader) {
-          var enclosingElement = fragment.element.enclosingElement;
+          var enclosingElement = fragment.element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
 
           _readFormalParameterFragmentsResolution(
@@ -693,7 +693,7 @@ class LibraryReader {
 
       element.deferReadResolution(
         _createDeferredReadResolutionCallback((reader) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
           element.type = reader.readRequiredType();
         }),
@@ -712,7 +712,7 @@ class LibraryReader {
           return fragment;
         },
         readResolution: (fragment, reader) {
-          var enclosingElement = fragment.element.enclosingElement;
+          var enclosingElement = fragment.element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
 
           fragment.metadata = reader._readMetadata();
@@ -829,7 +829,7 @@ class LibraryReader {
 
       element.deferReadResolution(
         _createDeferredReadResolutionCallback((reader) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           if (enclosingElement is InstanceElementImpl) {
             reader._addTypeParameterElements(enclosingElement.typeParameters);
           }
@@ -854,7 +854,7 @@ class LibraryReader {
           return fragment;
         },
         readResolution: (fragment, reader) {
-          var enclosingElement = fragment.element.enclosingElement;
+          var enclosingElement = fragment.element.enclosingElement2;
           if (enclosingElement is InstanceElementImpl) {
             reader._addTypeParameterElements(enclosingElement.typeParameters);
           }
@@ -1010,7 +1010,7 @@ class LibraryReader {
 
       element.deferReadResolution(
         _createDeferredReadResolutionCallback((reader) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
 
           reader._addTypeParameterElements(element.typeParameters);
@@ -1037,7 +1037,7 @@ class LibraryReader {
           return fragment;
         },
         readResolution: (fragment, reader) {
-          var enclosingElement = fragment.element.enclosingElement;
+          var enclosingElement = fragment.element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
 
           _readTypeParameterFragmentsResolution(
@@ -1173,7 +1173,7 @@ class LibraryReader {
 
       element.deferReadResolution(
         _createDeferredReadResolutionCallback((reader) {
-          var enclosingElement = element.enclosingElement;
+          var enclosingElement = element.enclosingElement2;
           if (enclosingElement is InstanceElementImpl) {
             reader._addTypeParameterElements(enclosingElement.typeParameters);
           }
@@ -1198,7 +1198,7 @@ class LibraryReader {
           return fragment;
         },
         readResolution: (fragment, reader) {
-          var enclosingElement = fragment.element.enclosingElement;
+          var enclosingElement = fragment.element.enclosingElement2;
           if (enclosingElement is InstanceElementImpl) {
             reader._addTypeParameterElements(enclosingElement.typeParameters);
           }
@@ -1518,7 +1518,7 @@ class ResolutionReader {
         return null;
       case ElementTag.memberWithTypeArguments:
         var elementImpl = readElement() as ElementImpl;
-        var enclosing = elementImpl.enclosingElement as InstanceElementImpl;
+        var enclosing = elementImpl.enclosingElement2 as InstanceElementImpl;
 
         var typeArguments = _readTypeList();
         var substitution = Substitution.fromPairs2(

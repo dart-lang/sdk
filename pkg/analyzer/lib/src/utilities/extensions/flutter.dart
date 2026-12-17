@@ -336,7 +336,7 @@ extension ConstructorInvocationExtension on TypeQualifiedConstructorInvocation {
   bool get isExactlyPaddingCreation => staticType.isExactWidgetTypePadding;
 
   bool get isWidgetCreation {
-    var element = constructorReference.element?.enclosingElement;
+    var element = constructorReference.element?.enclosingElement2;
     return element.isWidget;
   }
 
@@ -354,7 +354,7 @@ extension ConstructorInvocationExtension on TypeQualifiedConstructorInvocation {
 
   /// The presentation for this node.
   String? get widgetPresentationText {
-    var element = constructorReference.element?.enclosingElement;
+    var element = constructorReference.element?.enclosingElement2;
     if (!element.isWidget) {
       return null;
     }
@@ -545,7 +545,7 @@ extension ElementAnnotationExtension on ElementAnnotation {
     if (element is! ConstructorElement) {
       return false;
     }
-    return element.enclosingElement.name == 'Preview' &&
+    return element.enclosingElement2.name == 'Preview' &&
         element.library.uri == _flutterWidgetPreviewLibraryUri;
   }
 }
@@ -579,7 +579,7 @@ extension InstanceCreationExpressionExtension on InstanceCreationExpression {
   /// Whether this is a constructor invocation for a class that has the Flutter
   /// class `Widget` as a superclass.
   bool get isWidgetCreation {
-    var element = constructorName.element?.enclosingElement;
+    var element = constructorName.element?.enclosingElement2;
     return element.isWidget;
   }
 
@@ -597,7 +597,7 @@ extension InstanceCreationExpressionExtension on InstanceCreationExpression {
 
   /// The presentation for this node.
   String? get widgetPresentationText {
-    var element = constructorName.element?.enclosingElement;
+    var element = constructorName.element?.enclosingElement2;
     if (!element.isWidget) {
       return null;
     }
@@ -643,7 +643,7 @@ extension InterfaceElement2Extension on InterfaceElement? {
   }
 }
 
-extension InterfaceElementExtension2 on InterfaceElement? {
+extension InterfaceElementExtension2 on InstanceElement? {
   /// Whether this is the Flutter class `Alignment`.
   bool get isExactAlignment {
     return _isExactly('Alignment', _uriAlignment);
@@ -677,7 +677,7 @@ extension InterfaceElementExtension2 on InterfaceElement? {
   /// with the [requiredUri].
   bool _hasSupertype(Uri requiredUri, String requiredName) {
     var self = this;
-    if (self == null) {
+    if (self is! InterfaceElement) {
       return false;
     }
     for (var type in self.allSupertypes) {

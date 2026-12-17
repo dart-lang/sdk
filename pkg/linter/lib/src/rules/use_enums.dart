@@ -48,7 +48,7 @@ class _BaseVisitor extends RecursiveAstVisitor<void> {
   bool invokesGenerativeConstructor(ConstructorElement? constructorElement) =>
       constructorElement != null &&
       !constructorElement.isFactory &&
-      constructorElement.enclosingElement == classElement;
+      constructorElement.enclosingElement2 == classElement;
 }
 
 /// A visitor used to visit the class being linted. This visitor throws an
@@ -226,7 +226,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
           var constructorElement = initializer.constructorName.element;
           if (constructorElement == null) continue;
           if (constructorElement.isFactory) continue;
-          if (constructorElement.enclosingElement != classElement) continue;
+          if (constructorElement.enclosingElement2 != classElement) continue;
           if (fieldElement.computeConstantValue() == null) continue;
 
           candidateConstants.add(field);

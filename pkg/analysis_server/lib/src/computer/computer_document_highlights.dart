@@ -138,7 +138,7 @@ class DartDocumentHighlightsComputer {
       // name to the class element.
       Identifier(:ConstructorDeclaration parent)
           when parent.name != null && node == parent.typeName =>
-        parent.declaredFragment?.element.enclosingElement,
+        parent.declaredFragment?.element.enclosingElement2,
 
       // For variable patterns with joins, use the base variable element.
       DeclaredVariablePattern(
@@ -543,7 +543,7 @@ class _HighlightTargets {
 extension on Element {
   /// All members in superclasses that this element overrides.
   Iterable<Element> get supertypeMembers {
-    var enclosing = enclosingElement;
+    var enclosing = enclosingElement2;
     if (enclosing is! InterfaceElement) return const [];
 
     var name = Name.forElement(this);

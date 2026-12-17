@@ -411,7 +411,8 @@ extension on Annotation {
   bool _isPreviewType(String typeName) {
     Element? element = elementAnnotation!.element;
     if (element is ConstructorElement) {
-      InterfaceType type = element.enclosingElement.thisType;
+      var type = element.enclosingElement2.thisType;
+      if (type is! InterfaceType) return false;
       return type.isType(typeName: typeName, uri: widgetPreviewsLibraryUri);
     }
     return false;
@@ -449,7 +450,7 @@ extension on DartObject {
       FieldElement(
         isEnumConstant: true,
         displayName: var enumValue,
-        enclosingElement: EnumElement(displayName: var enumName),
+        enclosingElement2: EnumElement(displayName: var enumName),
       ) =>
         prefixAllocator.applyNamespaceToSymbol(
           symbol: '$enumName.$enumValue',

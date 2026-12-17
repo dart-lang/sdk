@@ -91,7 +91,7 @@ class _Visitor(
   }
 
   bool _isSimpleIdDeclByCoreObj(SimpleIdentifier simpleIdentifier) {
-    var encloser = simpleIdentifier.element?.enclosingElement;
+    var encloser = simpleIdentifier.element?.enclosingElement2;
     return encloser is ClassElement && encloser.isDartCoreObject;
   }
 

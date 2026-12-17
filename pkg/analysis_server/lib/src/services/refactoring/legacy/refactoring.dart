@@ -490,7 +490,7 @@ abstract class RenameRefactoring implements Refactoring {
         element.import,
       );
     }
-    var enclosingElement = element.enclosingElement;
+    var enclosingElement = element.enclosingElement2;
     if (element is PrefixElement) {
       enclosingElement = element.library;
     }

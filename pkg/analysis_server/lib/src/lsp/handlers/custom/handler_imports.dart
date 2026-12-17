@@ -73,7 +73,7 @@ class ImportsHandler
           }
         }
 
-        var enclosingElement = element.enclosingElement;
+        var enclosingElement = element.enclosingElement2;
         if (enclosingElement is ExtensionElement) {
           element = enclosingElement;
         } else if (enclosingElement is InterfaceElement &&

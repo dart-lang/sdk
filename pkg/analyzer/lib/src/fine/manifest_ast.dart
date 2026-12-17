@@ -642,7 +642,7 @@ extension _ElementExtension on Element? {
   bool get isMethodOfUnnamedExtension {
     var self = this;
     return self is ExecutableElement &&
-        self.enclosingElement.isUnnamedExtension;
+        self.enclosingElement2.isUnnamedExtension;
   }
 
   bool get isUnnamedExtension {

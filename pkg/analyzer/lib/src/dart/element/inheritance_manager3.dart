@@ -528,7 +528,7 @@ class InheritanceManager3 {
         continue;
       }
 
-      var class_ = executable.enclosingElement;
+      var class_ = executable.enclosingElement2;
       if (class_ is ClassElement && class_.isDartCoreObject) {
         continue;
       }
@@ -780,7 +780,7 @@ class InheritanceManager3 {
         }
 
         var current = currentList.single;
-        if (candidate.enclosingElement == mixinElement) {
+        if (candidate.enclosingElement2 == mixinElement) {
           namedCandidates[name] = [candidate];
           if (current.kind != candidate.kind) {
             var currentIsGetter = current is InternalGetterElement;
@@ -1345,7 +1345,7 @@ class InheritanceManager3 {
   }
 
   static bool _isDeclaredInObject(InternalExecutableElement element) {
-    var enclosing = element.enclosingElement;
+    var enclosing = element.enclosingElement2;
     return enclosing is ClassElement && enclosing.isDartCoreObject;
   }
 

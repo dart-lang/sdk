@@ -161,6 +161,7 @@ class SingleUnitTest extends AbstractContextTest {
     if (verifyNoTestUnitErrors) {
       var allIgnored = const <DiagnosticCode>{
         diag.deadCode,
+        diag.deprecatedLanguageVersionOverride,
         diag.unusedCatchClause,
         diag.unusedCatchStack,
         diag.unusedElement,

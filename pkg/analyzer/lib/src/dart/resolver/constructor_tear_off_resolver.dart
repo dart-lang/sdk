@@ -39,7 +39,7 @@ class ConstructorTearOffResolver {
         : null;
     var element = node.element;
     if (element != null && !element.isFactory) {
-      var enclosingElement = element.enclosingElement;
+      var enclosingElement = element.enclosingElement2;
       if (enclosingElement is ClassElementImpl && enclosingElement.isAbstract) {
         _typeAnalyzer.diagnosticReporter.report(
           diag.tearoffOfGenerativeConstructorOfAbstractClass.at(node),

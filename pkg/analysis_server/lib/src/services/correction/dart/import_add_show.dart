@@ -83,32 +83,32 @@ class _ReferenceFinder extends RecursiveAstVisitor<void> {
 
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
-    _addImplicitExtensionName(node.readElement?.enclosingElement);
-    _addImplicitExtensionName(node.writeElement?.enclosingElement);
+    _addImplicitExtensionName(node.readElement?.enclosingElement2);
+    _addImplicitExtensionName(node.writeElement?.enclosingElement2);
     super.visitAssignmentExpression(node);
   }
 
   @override
   void visitBinaryExpression(BinaryExpression node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitBinaryExpression(node);
   }
 
   @override
   void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitFunctionExpressionInvocation(node);
   }
 
   @override
   void visitIndexExpression(IndexExpression node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitIndexExpression(node);
   }
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    _addImplicitExtensionName(node.methodName.element?.enclosingElement);
+    _addImplicitExtensionName(node.methodName.element?.enclosingElement2);
     super.visitMethodInvocation(node);
   }
 
@@ -120,25 +120,25 @@ class _ReferenceFinder extends RecursiveAstVisitor<void> {
 
   @override
   void visitPatternField(PatternField node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitPatternField(node);
   }
 
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitPrefixedIdentifier(node);
   }
 
   @override
   void visitPrefixExpression(PrefixExpression node) {
-    _addImplicitExtensionName(node.element?.enclosingElement);
+    _addImplicitExtensionName(node.element?.enclosingElement2);
     super.visitPrefixExpression(node);
   }
 
   @override
   void visitPropertyAccess(PropertyAccess node) {
-    _addImplicitExtensionName(node.propertyName.element?.enclosingElement);
+    _addImplicitExtensionName(node.propertyName.element?.enclosingElement2);
     super.visitPropertyAccess(node);
   }
 

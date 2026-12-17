@@ -110,7 +110,7 @@ class _V1AstElementUsageSet implements ElementUsageSet<String> {
   String? getTagInfo(Element element, Metadata elementMetadata) {
     for (var annotation in elementMetadata.annotations) {
       if (annotation.element case ConstructorElement(
-        enclosingElement: InterfaceElement(name: 'V1Ast'),
+        enclosingElement2: InterfaceElement(name: 'V1Ast'),
       )) {
         var value = annotation.computeConstantValue();
         return value?.getField('message')?.toStringValue() ?? '';

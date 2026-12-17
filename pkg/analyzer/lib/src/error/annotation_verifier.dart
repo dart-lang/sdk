@@ -350,7 +350,7 @@ class AnnotationVerifier {
       }
     } else if (parent is InBodyConstructorDeclaration) {
       var element = parent.declaredFragment!.element;
-      if (element.isPrivate || element.enclosingElement.isPrivate) {
+      if (element.isPrivate || element.enclosingElement2.isPrivate) {
         _diagnosticReporter.report(
           diag.invalidInternalAnnotation.at(node.nameEntity),
         );
@@ -358,7 +358,7 @@ class AnnotationVerifier {
     } else if (parent is PrimaryConstructorBody2) {
       var element = parent.declaration?.declaredFragment?.element;
       if (element != null) {
-        if (element.isPrivate || element.enclosingElement.isPrivate) {
+        if (element.isPrivate || element.enclosingElement2.isPrivate) {
           _diagnosticReporter.report(
             diag.invalidInternalAnnotation.at(node.nameEntity),
           );
@@ -382,7 +382,7 @@ class AnnotationVerifier {
         var invokedElement = element.element!;
         var name = invokedElement.name;
         if (invokedElement is ConstructorElement) {
-          var className = invokedElement.enclosingElement.name;
+          var className = invokedElement.enclosingElement2.name;
           if (name!.isEmpty) {
             name = className;
           } else {
@@ -602,7 +602,7 @@ class AnnotationVerifier {
       if (declaredElement != null) {
         if (element.isVisibleForOverriding &&
             (!declaredElement.isInstanceMember ||
-                declaredElement.enclosingElement is ExtensionTypeElement)) {
+                declaredElement.enclosingElement2 is ExtensionTypeElement)) {
           // This is reported by `_checkKinds`.
           return;
         }

@@ -224,10 +224,10 @@ bool _checkForSimpleGetter(MethodDeclaration getter, Expression? expression) {
   if (expression is SimpleIdentifier) {
     var staticElement = expression.element;
     if (staticElement is GetterElement) {
-      var enclosingElement = getter.declaredFragment?.element.enclosingElement;
+      var enclosingElement = getter.declaredFragment?.element.enclosingElement2;
       // Skipping library level getters, test that the enclosing element is
       // the same
-      if (staticElement.enclosingElement == enclosingElement) {
+      if (staticElement.enclosingElement2 == enclosingElement) {
         var variable = staticElement.variable;
         return staticElement.isOriginVariable && variable.isPrivate;
       }
