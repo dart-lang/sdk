@@ -705,7 +705,7 @@ class AstBinaryReader {
     _reader.currentLibraryFragment.encloseElement(fragment);
 
     var element = GenericFunctionTypeElementImpl(fragment);
-    element.returnType = type.returnType;
+    element.returnType2 = type.returnType;
     element.type = type;
     _readFormalParameterListResolution(formalParameters);
 

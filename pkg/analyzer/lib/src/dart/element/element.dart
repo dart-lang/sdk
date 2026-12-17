@@ -1004,14 +1004,15 @@ class ConstructorElementImpl extends ExecutableElementImpl
   }
 
   @override
-  @trackedIncludedInId
-  InterfaceTypeImpl get returnType {
-    var result = _returnType;
-    if (result != null) {
-      return result as InterfaceTypeImpl;
-    }
+  @trackedIndirectly
+  InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
 
-    return _returnType = enclosingElement2.thisType as InterfaceTypeImpl;
+  @override
+  @trackedIncludedInId
+  TypeImpl get returnType2 {
+    // TODO(scheglov): return `InvalidType` for a constructor of an extension
+    // without `onDeclaration`, when extensions can have constructors.
+    return _returnType ??= enclosingElement2.thisType;
   }
 
   @override
@@ -2856,7 +2857,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
 
   @override
   @trackedIncludedInId
-  TypeImpl get returnType {
+  TypeImpl get returnType2 {
     _ensureReadResolution();
 
     // If an accessor for a variable, we might need to infer the type.
@@ -2871,7 +2872,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
     return _returnType!;
   }
 
-  set returnType(TypeImpl value) {
+  set returnType2(TypeImpl value) {
     _returnType = value;
     // We do this because of return type inference. At the moment when we
     // create a local function element we don't know yet its return type,
@@ -4929,6 +4930,13 @@ abstract class FunctionTypedElementImpl extends ElementImpl
   @override
   @trackedIncludedInId
   LibraryElementImpl get library => super.library!;
+
+  @override
+  @trackedIndirectly
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2;
 }
 
 /// Common internal interface shared by elements whose type is a function type.
@@ -4975,7 +4983,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
   final GenericFunctionTypeFragmentImpl _firstFragment;
 
   @override
-  late TypeImpl returnType;
+  late TypeImpl returnType2;
 
   /// The type defined by this element.
   FunctionTypeImpl? _type;
@@ -6555,6 +6563,9 @@ mixin InternalExecutableElement implements ExecutableElement {
 
   @override
   TypeImpl get returnType;
+
+  @override
+  TypeImpl get returnType2;
 
   @override
   FunctionTypeImpl get type;
@@ -8535,7 +8546,7 @@ final class LoadLibraryFunctionProvider {
     fragment.enclosingFragment = library.firstFragment;
 
     return TopLevelFunctionElementImpl(elementReference, fragment)
-      ..returnType = library.typeProvider.futureDynamicType;
+      ..returnType2 = library.typeProvider.futureDynamicType;
   }
 }
 
@@ -10509,13 +10520,13 @@ abstract class PropertyInducingElementImpl extends VariableElementImpl
 
     if (getter case var getter?) {
       if (getter.isOriginVariable) {
-        getter.returnType = type;
+        getter.returnType2 = type;
       }
     }
 
     if (setter case var setter?) {
       if (setter.isOriginVariable) {
-        setter.returnType = VoidTypeImpl.instance;
+        setter.returnType2 = VoidTypeImpl.instance;
         setter.valueFormalParameter.type = type;
       }
     }

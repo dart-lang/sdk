@@ -184,7 +184,7 @@ class InstanceMemberInferrer {
       void setGetterReturnType(TypeImpl? inferredType) {
         var field = getter.variable as FieldElementImpl;
         setFieldType(field, inferredType);
-        getter.returnType = field.type;
+        getter.returnType2 = field.type;
       }
 
       // The return type of a getter, parameter type of a setter or type of a
@@ -472,9 +472,9 @@ class InstanceMemberInferrer {
     //
     if (element.hasImplicitReturnType && element.displayName != '[]=') {
       if (combinedSignatureType != null) {
-        element.returnType = combinedSignatureType.returnType;
+        element.returnType2 = combinedSignatureType.returnType;
       } else {
-        element.returnType = DynamicTypeImpl.instance;
+        element.returnType2 = DynamicTypeImpl.instance;
       }
     }
 

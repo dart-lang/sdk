@@ -97,7 +97,10 @@ sealed class CombinedExecutableElementImpl
   }
 
   @override
-  TypeImpl get returnType => type.returnType;
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2 => type.returnType;
 
   @override
   FunctionTypeImpl get type => _type ?? _buildType();
@@ -936,10 +939,7 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
   }
 
   @override
-  InterfaceTypeImpl get returnType {
-    var returnType = baseElement.returnType;
-    return substitution.mapInterfaceType(returnType);
-  }
+  InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
 
   @override
   InternalConstructorElement? get superConstructor {
@@ -1049,8 +1049,11 @@ abstract class SubstitutedExecutableElementImpl
   }
 
   @override
-  TypeImpl get returnType {
-    var result = baseElement.returnType;
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2 {
+    var result = baseElement.returnType2;
     result = substitution.substituteType(result);
     return result;
   }

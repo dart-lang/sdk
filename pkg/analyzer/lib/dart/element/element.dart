@@ -313,6 +313,18 @@ abstract class ConstructorElement implements ExecutableElement {
   @override
   InterfaceType get returnType;
 
+  /// The type of the object that this constructor creates.
+  ///
+  /// For a constructor declared in a class, enum, extension type, or mixin,
+  /// this is the type of the enclosing declaration.
+  ///
+  /// For a constructor declared in an extension, this is the
+  /// [ExtensionElement.extendedType], or [InvalidType] if the extended type
+  /// cannot have constructors, for example if it is a nullable type, a type
+  /// parameter type, or a function type.
+  @override
+  DartType get returnType2;
+
   /// The constructor of the superclass that this constructor invokes, or
   /// `null` if this constructor redirects to another constructor, or if the
   /// library containing this constructor has not yet been resolved.
@@ -1640,6 +1652,9 @@ abstract class FunctionTypedElement implements TypeParameterizedElement {
 
   /// The return type defined by this element.
   DartType get returnType;
+
+  /// The return type defined by this element.
+  DartType get returnType2;
 
   /// The type defined by this element.
   FunctionType get type;

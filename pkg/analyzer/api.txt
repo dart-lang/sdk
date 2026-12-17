@@ -6269,6 +6269,7 @@ package:analyzer/dart/element/element.dart:
     name (getter: String?)
     redirectedConstructor (getter: ConstructorElement?)
     returnType (getter: InterfaceType)
+    returnType2 (getter: DartType)
     superConstructor (getter: ConstructorElement?)
   ConstructorFragment (class extends Object implements ExecutableFragment, abstract):
     new (constructor: ConstructorFragment Function())
@@ -6576,6 +6577,7 @@ package:analyzer/dart/element/element.dart:
     formalParameters (getter: List<FormalParameterElement>)
     fragments (getter: List<FunctionTypedFragment>)
     returnType (getter: DartType)
+    returnType2 (getter: DartType)
     type (getter: FunctionType)
   FunctionTypedFragment (class extends Object implements TypeParameterizedFragment, abstract):
     new (constructor: FunctionTypedFragment Function())

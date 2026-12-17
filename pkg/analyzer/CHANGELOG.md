@@ -4,6 +4,10 @@
   its type is `InstanceElement` instead of `InterfaceElement`, because with the `static-extensions` experiment
   constructors can be declared in extensions.
   See https://github.com/dart-lang/sdk/issues/61487.
+* Added `FunctionTypedElement.returnType2`, which will replace `returnType`. It is the same, except that for
+  `ConstructorElement` its type is `DartType` instead of `InterfaceType`, because with the `static-extensions`
+  experiment constructors can be declared in extensions.
+  See https://github.com/dart-lang/sdk/issues/61487.
 
 ## 14.8.0
 

@@ -345,7 +345,7 @@ class LibraryReader {
           var enclosingElement = element.enclosingElement2;
           reader._addTypeParameterElements(enclosingElement.typeParameters);
           _readFormalParameterElementResolutions(reader, element);
-          element.returnType = reader.readRequiredType();
+          element.returnType2 = reader.readRequiredType();
           element.superConstructor = reader.readConstructorElementMixin();
           element.redirectedConstructor = reader.readConstructorElementMixin();
         }),
@@ -835,7 +835,7 @@ class LibraryReader {
           }
 
           _readFormalParameterElementResolutions(reader, element);
-          element.returnType = reader.readRequiredType();
+          element.returnType2 = reader.readRequiredType();
         }),
       );
 
@@ -1017,7 +1017,7 @@ class LibraryReader {
           _readTypeParameterElementResolutions(reader, element.typeParameters);
 
           _readFormalParameterElementResolutions(reader, element);
-          element.returnType = reader.readRequiredType();
+          element.returnType2 = reader.readRequiredType();
         }),
       );
 
@@ -1179,7 +1179,7 @@ class LibraryReader {
           }
 
           _readFormalParameterElementResolutions(reader, element);
-          element.returnType = reader.readRequiredType();
+          element.returnType2 = reader.readRequiredType();
         }),
       );
 
@@ -1259,7 +1259,7 @@ class LibraryReader {
           _readTypeParameterElementResolutions(reader, element.typeParameters);
 
           _readFormalParameterElementResolutions(reader, element);
-          element.returnType = reader.readRequiredType();
+          element.returnType2 = reader.readRequiredType();
         }),
       );
 

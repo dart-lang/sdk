@@ -644,7 +644,7 @@ class _MethodDeclaration {
     var methodScope = _Scope.child(classScope);
     typeParameters.resolve(methodScope);
     formalParameters.resolve(methodScope);
-    element.returnType = header.returnType.materialize(methodScope);
+    element.returnType2 = header.returnType.materialize(methodScope);
   }
 }
 
@@ -1677,7 +1677,7 @@ class _TopLevelFunctionDeclaration {
     var functionScope = _Scope.child(libraryScope);
     typeParameters.resolve(functionScope);
     formalParameters.resolve(functionScope);
-    element.returnType = header.returnType.materialize(functionScope);
+    element.returnType2 = header.returnType.materialize(functionScope);
   }
 }
 

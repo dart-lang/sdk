@@ -414,7 +414,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     if (node.body case AnonymousBlockBodyImpl body) {
       var parent = body.parent2 as AnonymousMethodInvocationImpl;
       var returnType = parent.staticType ?? _typeProvider.dynamicType;
-      element.returnType = returnType;
+      element.returnType2 = returnType;
       var outerExecutable = _enclosingExecutable;
       try {
         _enclosingExecutable = EnclosingExecutableContext(
