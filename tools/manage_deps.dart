@@ -19,8 +19,7 @@
 /// 3. Create a commit with `git log` of imported commits in the message.
 /// 4. Prompt to create a CL
 
-// @dart = 2.13
-library bump;
+library;
 
 import 'dart:io';
 
