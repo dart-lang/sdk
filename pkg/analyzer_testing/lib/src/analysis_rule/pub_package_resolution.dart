@@ -310,17 +310,7 @@ class PubPackageResolutionTest extends AbstractContextTest {
       if (dumpAstOnFailures) {
         buffer.writeln();
         buffer.writeln();
-
-        try {
-          Spelunker(
-            result.unit.toSource(),
-            sink: buffer,
-            featureSet: result.unit.featureSet,
-          ).spelunk();
-        } on ArgumentError catch (_) {
-          // Perhaps we encountered a parsing error while spelunking.
-        }
-
+        Spelunker.spelunkUnit(result.unit, sink: buffer);
         buffer.writeln();
       }
 
