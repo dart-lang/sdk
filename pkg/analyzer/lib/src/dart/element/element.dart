@@ -3357,6 +3357,7 @@ class ExtensionFragmentImpl extends InstanceFragmentImpl
 
   @override
   List<FragmentImpl> get children => [
+    ...constructors,
     ...fields,
     ...getters,
     ...methods,
@@ -5362,7 +5363,26 @@ sealed class InstanceElementImpl extends ElementImpl
   @override
   @trackedIndirectly
   List<ElementImpl> get children {
-    return [...typeParameters, ...fields, ...getters, ...setters, ...methods];
+    return [
+      ...typeParameters,
+      ...fields,
+      ...getters,
+      ...setters,
+      ...methods,
+      ...constructors,
+    ];
+  }
+
+  /// The constructors declared in this element.
+  @trackedDirectlyExpensive
+  List<ConstructorElementImpl> get constructors {
+    // TODO(scheglov): record requirements for constructors of extensions.
+    ensureReadMembers();
+    return _constructors;
+  }
+
+  set constructors(List<ConstructorElementImpl> value) {
+    _constructors = value;
   }
 
   @override
@@ -6029,12 +6049,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
   }
 
   @override
-  @trackedIndirectly
-  List<ElementImpl> get children {
-    return [...super.children, ...constructors];
-  }
-
-  @override
   @trackedDirectlyExpensive
   List<ConstructorElementImpl> get constructors {
     globalResultRequirements?.record_instanceElement_constructors(
@@ -6047,10 +6061,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
 
     _buildMixinAppConstructors();
     return _constructors;
-  }
-
-  set constructors(List<ConstructorElementImpl> value) {
-    _constructors = value;
   }
 
   @override

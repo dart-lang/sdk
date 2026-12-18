@@ -336,6 +336,7 @@ class BundleWriter {
           _writeGetterElements(element.getters);
           _writeSetterElements(element.setters);
           _writeVariableGetterSetterLinking(element.fields);
+          _writeConstructorElements(element.constructors);
           _writeMethodElements(element.methods);
         });
       });
@@ -359,6 +360,7 @@ class BundleWriter {
           _sink.writeList(fragment.fields, _writeFieldFragment);
           _sink.writeList(fragment.getters, _writeGetterFragment);
           _sink.writeList(fragment.setters, _writeSetterFragment);
+          _sink.writeList(fragment.constructors, _writeConstructorFragment);
           _sink.writeList(fragment.methods, _writeMethodFragment);
         });
       });

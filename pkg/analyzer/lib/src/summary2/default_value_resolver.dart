@@ -32,8 +32,7 @@ class DefaultValueResolver {
           instanceElement.getters,
           instanceElement.setters,
           instanceElement.methods,
-          if (instanceElement is InterfaceElementImpl)
-            instanceElement.constructors,
+          instanceElement.constructors,
         ];
         for (var executableElementList in executableElementListList) {
           for (var executableElement in executableElementList) {

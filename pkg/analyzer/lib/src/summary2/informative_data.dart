@@ -328,6 +328,7 @@ class InformativeDataApplier {
     _scheduleApplyMembersOffsets(fragment, () {
       DeferredResolutionReadingHelper.withoutLoadingResolution(() {
         _applyToFields(fragment.fields, info.fields);
+        _applyToConstructors(fragment.constructors, info.constructors);
         _applyToAccessors(fragment.getters, info.getters);
         _applyToAccessors(fragment.setters, info.setters);
         _applyToMethods(fragment.methods, info.methods);
@@ -670,7 +671,7 @@ class _InfoBuilder {
 
   _InfoClassDeclaration _buildClass(ClassDeclaration2 node) {
     return _InfoClassDeclaration(
-      data: _buildInterfaceData(
+      data: _buildInstanceData(
         node,
         name: node.namePart.typeName,
         typeParameters: node.namePart.typeParameters,
@@ -802,7 +803,7 @@ class _InfoBuilder {
 
   _InfoEnumDeclaration _buildEnum(EnumDeclaration2Impl node) {
     return _InfoEnumDeclaration(
-      data: _buildInterfaceData(
+      data: _buildInstanceData(
         node,
         name: node.namePart.typeName,
         typeParameters: node.namePart.typeParameters,
@@ -856,7 +857,7 @@ class _InfoBuilder {
     ExtensionTypeDeclaration2 node,
   ) {
     return _InfoExtensionTypeDeclaration(
-      data: _buildInterfaceData(
+      data: _buildInstanceData(
         node,
         name: node.namePart.typeName,
         typeParameters: node.namePart.typeParameters,
@@ -955,10 +956,20 @@ class _InfoBuilder {
     AnnotatedNode node, {
     required Token? name,
     required TypeParameterList? typeParameters,
+    PrimaryConstructorDeclaration? primaryConstructor,
     required List<AnnotatedNode> members,
     List<_InfoFieldDeclaration>? fields,
   }) {
     // Build all needed lists based on `members` with a single iteration the list.
+    var constructors = <_InfoConstructorDeclaration>[];
+    if (primaryConstructor != null) {
+      constructors.add(
+        _buildPrimaryConstructor(
+          primaryConstructor,
+          body: members.whereType<PrimaryConstructorBody2>().firstOrNull,
+        ),
+      );
+    }
     var getters = <_InfoExecutableDeclaration>[];
     var setters = <_InfoExecutableDeclaration>[];
     var methods = <_InfoExecutableDeclaration>[];
@@ -974,6 +985,8 @@ class _InfoBuilder {
           case MethodDeclaration2Impl() || OperatorDeclarationImpl():
             methods.add(_buildMethodDeclaration(member));
         }
+      } else if (member is InBodyConstructorDeclaration) {
+        constructors.add(_buildConstructor(member));
       } else if (processFields && member is FieldsDeclaration) {
         for (var field in member.variables) {
           fields.add(_buildField(member, field));
@@ -989,6 +1002,7 @@ class _InfoBuilder {
       nameOffset: name?.offsetIfNotEmpty,
       documentationComment: _getDocumentationComment(annotatedNode),
       typeParameters: _buildTypeParameters(typeParameters),
+      constructors: constructors,
       fields: fields,
       getters: getters,
       setters: setters,
@@ -997,41 +1011,6 @@ class _InfoBuilder {
         metadata: annotatedNode.metadata,
         typeParameters: typeParameters,
       ),
-    );
-  }
-
-  _InterfaceData _buildInterfaceData(
-    AnnotatedNode node, {
-    required Token? name,
-    required TypeParameterList? typeParameters,
-    PrimaryConstructorDeclaration? primaryConstructor,
-    required List<AnnotatedNode> members,
-    List<_InfoFieldDeclaration>? fields,
-  }) {
-    var instanceData = _buildInstanceData(
-      node,
-      name: name,
-      typeParameters: typeParameters,
-      members: members,
-      fields: fields,
-    );
-
-    var primaryConstructorBody = members
-        .whereType<PrimaryConstructorBody2>()
-        .firstOrNull;
-
-    return _InterfaceData(
-      instanceData: instanceData,
-      constructors: [
-        if (primaryConstructor != null)
-          _buildPrimaryConstructor(
-            primaryConstructor,
-            body: primaryConstructorBody,
-          ),
-        ...members.whereType<InBodyConstructorDeclaration>().map(
-          _buildConstructor,
-        ),
-      ],
     );
   }
 
@@ -1067,7 +1046,7 @@ class _InfoBuilder {
 
   _InfoMixinDeclaration _buildMixin(MixinDeclaration2Impl node) {
     return _InfoMixinDeclaration(
-      data: _buildInterfaceData(
+      data: _buildInstanceData(
         node,
         name: node.name,
         typeParameters: node.typeParameters,
@@ -1215,7 +1194,7 @@ class _InfoBuilder {
   }
 }
 
-class _InfoClassDeclaration extends _InfoInterfaceDeclaration {
+class _InfoClassDeclaration extends _InfoInstanceDeclaration {
   new({required super.data});
 
   new read(super.reader) : super.read();
@@ -1321,7 +1300,7 @@ class _InfoConstructorDeclaration extends _InfoExecutableDeclaration {
   }
 }
 
-class _InfoEnumDeclaration extends _InfoInterfaceDeclaration {
+class _InfoEnumDeclaration extends _InfoInstanceDeclaration {
   new({required super.data});
 
   new read(super.reader) : super.read();
@@ -1383,7 +1362,7 @@ class _InfoExtensionDeclaration extends _InfoInstanceDeclaration {
   new read(super.reader) : super.read();
 }
 
-class _InfoExtensionTypeDeclaration extends _InfoInterfaceDeclaration {
+class _InfoExtensionTypeDeclaration extends _InfoInstanceDeclaration {
   new({required super.data});
 
   new read(super.reader) : super.read();
@@ -1467,6 +1446,7 @@ class _InfoImport {
 
 abstract class _InfoInstanceDeclaration extends _InfoNode {
   final List<_InfoTypeParameter> typeParameters;
+  final List<_InfoConstructorDeclaration> constructors;
   final List<_InfoFieldDeclaration> fields;
   final List<_InfoExecutableDeclaration> getters;
   final List<_InfoExecutableDeclaration> setters;
@@ -1475,6 +1455,7 @@ abstract class _InfoInstanceDeclaration extends _InfoNode {
 
   new({required _InstanceData data})
     : typeParameters = data.typeParameters,
+      constructors = data.constructors,
       fields = data.fields,
       getters = data.getters,
       setters = data.setters,
@@ -1490,6 +1471,7 @@ abstract class _InfoInstanceDeclaration extends _InfoNode {
 
   new read(super.reader)
     : typeParameters = reader.readList(_InfoTypeParameter.read),
+      constructors = reader.readList(_InfoConstructorDeclaration.read),
       fields = reader.readList(_InfoFieldDeclaration.read),
       getters = reader.readList(_InfoExecutableDeclaration.read),
       setters = reader.readList(_InfoExecutableDeclaration.read),
@@ -1500,29 +1482,12 @@ abstract class _InfoInstanceDeclaration extends _InfoNode {
   @override
   void write(BinaryWriter writer) {
     writer.writeList(typeParameters, (v) => v.write(writer));
+    writer.writeList(constructors, (v) => v.write(writer));
     writer.writeList(fields, (v) => v.write(writer));
     writer.writeList(getters, (v) => v.write(writer));
     writer.writeList(setters, (v) => v.write(writer));
     writer.writeList(methods, (v) => v.write(writer));
     writer.writeUint30List(constantOffsets);
-    super.write(writer);
-  }
-}
-
-abstract class _InfoInterfaceDeclaration extends _InfoInstanceDeclaration {
-  final List<_InfoConstructorDeclaration> constructors;
-
-  new({required _InterfaceData data})
-    : constructors = data.constructors,
-      super(data: data.instanceData);
-
-  new read(super.reader)
-    : constructors = reader.readList(_InfoConstructorDeclaration.read),
-      super.read();
-
-  @override
-  void write(BinaryWriter writer) {
-    writer.writeList(constructors, (v) => v.write(writer));
     super.write(writer);
   }
 }
@@ -1546,7 +1511,7 @@ class _InfoLibraryName {
   }
 }
 
-class _InfoMixinDeclaration extends _InfoInterfaceDeclaration {
+class _InfoMixinDeclaration extends _InfoInstanceDeclaration {
   new({required super.data});
 
   new read(super.reader) : super.read();
@@ -1771,6 +1736,7 @@ class _InstanceData {
   final int? nameOffset;
   final String? documentationComment;
   final List<_InfoTypeParameter> typeParameters;
+  final List<_InfoConstructorDeclaration> constructors;
   final List<_InfoFieldDeclaration> fields;
   final List<_InfoExecutableDeclaration> getters;
   final List<_InfoExecutableDeclaration> setters;
@@ -1784,19 +1750,13 @@ class _InstanceData {
     required this.nameOffset,
     required this.documentationComment,
     required this.typeParameters,
+    required this.constructors,
     required this.fields,
     required this.getters,
     required this.setters,
     required this.methods,
     required this.constantOffsets,
   });
-}
-
-class _InterfaceData {
-  final _InstanceData instanceData;
-  final List<_InfoConstructorDeclaration> constructors;
-
-  new({required this.instanceData, required this.constructors});
 }
 
 class _OffsetsApplier extends _OffsetsAstVisitor {

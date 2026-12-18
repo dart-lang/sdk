@@ -17,6 +17,955 @@ main() {
 }
 
 abstract class ExtensionElementTest extends ElementsBaseTest {
+  test_constructor_factoryHead_named() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration named (nameOffset:48) (firstTokenOffset:40) (offset:48)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_beforeStaticExtensions() async {
+    var library = await buildLibrary(r'''
+// %before-language-feature: static-extensions
+class A {
+  A();
+}
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:28)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 28
+      extensions
+        #F3 extension E (nameOffset:45) (firstTokenOffset:35) (offset:45)
+          element: <testLibrary>::@extension::E
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+''');
+  }
+
+  test_constructor_factoryHead_named_const_body() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  const factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isConst isFactory isOriginDeclaration named (nameOffset:54) (firstTokenOffset:40) (offset:54)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 46
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_const_external() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  external const factory named();
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isConst isExternal isFactory isOriginDeclaration named (nameOffset:63) (firstTokenOffset:40) (offset:63)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 55
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isConst isExternal isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_const_noBody() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  const factory named();
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isConst isFactory isOriginDeclaration named (nameOffset:54) (firstTokenOffset:40) (offset:54)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 46
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_const_redirecting() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  const factory named() = A;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isConst isFactory isOriginDeclaration isRedirecting named (nameOffset:54) (firstTokenOffset:40) (offset:54)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 46
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_defaultValue() async {
+    var library = await buildLibrary(r'''
+const c = 0;
+
+class A {
+  A();
+}
+
+extension E on A {
+  factory named([int a = c]) => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:20) (firstTokenOffset:14) (offset:20)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:26) (offset:26)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 26
+      extensions
+        #F3 extension E (nameOffset:44) (firstTokenOffset:34) (offset:44)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration named (nameOffset:63) (firstTokenOffset:55) (offset:63)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 55
+              typeName: null
+              formalParameters
+                #F5 optionalPositional isOriginDeclaration a (nameOffset:74) (firstTokenOffset:70) (offset:74)
+                  element: <testLibrary>::@extension::E::@constructor::named::@formalParameter::a
+                  constantInitializer2: expression_0
+                    UnqualifiedNameExpression
+                      name: c @78
+                      resolution: GetterInvocationResolution
+                        element: <testLibrary>::@getter::c
+                        type: int
+                      staticType: int
+                  constantInitializer: expression_1
+                    SimpleIdentifier
+                      token: c @78
+                      element: <testLibrary>::@getter::c
+                      staticType: int
+      topLevelVariables
+        #F6 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic c (nameOffset:6) (firstTokenOffset:6) (offset:6)
+          element: <testLibrary>::@topLevelVariable::c
+          constantInitializer2: expression_2
+            IntegerLiteral
+              literal: 0 @10
+              staticType: int
+          inducedGetter: #F7
+      getters
+        #F7 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+          element: <testLibrary>::@getter::c
+          inducingVariable: #F6
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+          formalParameters
+            #E0 optionalPositional hasDefaultValue a
+              firstFragment: #F5
+              type: int
+              constantInitializer2: expression_0
+              constantInitializer: expression_1
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer c
+      reference: <testLibrary>::@topLevelVariable::c
+      firstFragment: #F6
+      type: int
+      constantInitializer2: expression_2
+      getter: <testLibrary>::@getter::c
+  getters
+    isOriginVariable isStatic c
+      reference: <testLibrary>::@getter::c
+      firstFragment: #F7
+      returnType: int
+      variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
+  test_constructor_factoryHead_named_external() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  external factory named();
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isExternal isFactory isOriginDeclaration named (nameOffset:57) (firstTokenOffset:40) (offset:57)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 49
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isExternal isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_genericExtension() async {
+    var library = await buildLibrary(r'''
+extension E<T> on List<T> {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+          typeParameters
+            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)
+              element: #E0 T
+          constructors
+            #F3 isComplete isFactory isOriginDeclaration named (nameOffset:38) (firstTokenOffset:30) (offset:38)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 30
+              typeName: null
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      extendedType: List<T>
+      onDeclaration: dart:core::@class::List
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F3
+''');
+  }
+
+  test_constructor_factoryHead_named_noBody() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory named();
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isFactory isOriginDeclaration named (nameOffset:48) (firstTokenOffset:40) (offset:48)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_noOnDeclaration() async {
+    var library = await buildLibrary(r'''
+extension E on int? {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F2 isComplete isFactory isOriginDeclaration named (nameOffset:32) (firstTokenOffset:24) (offset:32)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 24
+              typeName: null
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: int?
+      onDeclaration: <null>
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F2
+''');
+  }
+
+  test_constructor_factoryHead_named_redirecting() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory named() = A;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration isRedirecting named (nameOffset:48) (firstTokenOffset:40) (offset:48)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_named_unnamedExtension() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension on A {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension <null-name> (nameOffset:<null>) (firstTokenOffset:19) (offset:19)
+          element: <testLibrary>::@extension::#0
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration named (nameOffset:46) (firstTokenOffset:38) (offset:46)
+              element: <testLibrary>::@extension::#0::@constructor::named
+              factoryKeywordOffset: 38
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension <null-name>
+      reference: <testLibrary>::@extension::#0
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::#0::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory A() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration A (nameOffset:48) (firstTokenOffset:40) (offset:48)
+              element: <testLibrary>::@extension::E::@constructor::A
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration A
+          reference: <testLibrary>::@extension::E::@constructor::A
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory E() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration E (nameOffset:48) (firstTokenOffset:40) (offset:48)
+              element: <testLibrary>::@extension::E::@constructor::E
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration E
+          reference: <testLibrary>::@extension::E::@constructor::E
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_factoryHead_unnamed() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory () => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:40) (offset:40)
+              element: <testLibrary>::@extension::E::@constructor::new
+              factoryKeywordOffset: 40
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration new
+          reference: <testLibrary>::@extension::E::@constructor::new
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory A.named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration named (nameOffset:50) (firstTokenOffset:40) (offset:50)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 40
+              typeName: A
+              typeNameOffset: 48
+              periodOffset: 49
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F4
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new() async {
+    var library = await buildLibrary(r'''
+class A {
+  A();
+}
+extension E on A {
+  factory A.new() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+      extensions
+        #F3 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F4 isComplete isFactory isOriginDeclaration new (nameOffset:50) (firstTokenOffset:40) (offset:50)
+              element: <testLibrary>::@extension::E::@constructor::new
+              factoryKeywordOffset: 40
+              typeName: A
+              typeNameOffset: 48
+              periodOffset: 49
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration new
+          reference: <testLibrary>::@extension::E::@constructor::new
+          firstFragment: #F4
+''');
+  }
+
   test_extension_augmentation_chain_noIntroductoryDeclaration() async {
     var library = await buildLibrary(r'''
 augment extension A {
@@ -282,6 +1231,18 @@ library
 ''');
   }
 
+  test_extension_lazy_all_constructors() async {
+    var library = await buildLibrary(r'''
+class A {}
+extension E on A {
+  factory foo() => throw 0;
+}
+''');
+
+    var constructors = library.getExtension('E')!.constructors;
+    expect(constructors, hasLength(1));
+  }
+
   test_extension_lazy_all_fields() async {
     var library = await buildLibrary(r'''
 extension E on int {
@@ -324,6 +1285,19 @@ extension E on int {
 
     var setters = library.getExtension('E')!.setters;
     expect(setters, hasLength(1));
+  }
+
+  test_extension_lazy_byReference_constructor() async {
+    var library = await buildLibrary(r'''
+class A {}
+extension E on A {
+  factory foo() => throw 0;
+}
+''');
+    // Test ensureReadMembers() in LinkedElementFactory.
+    var E = library.getExtension('E')!;
+    var foo = getConstructorElementOfReference(E, 'foo');
+    expect(foo.name, 'foo');
   }
 
   test_extension_lazy_byReference_field() async {
