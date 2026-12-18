@@ -170,9 +170,15 @@ class EditableArgumentsHandler
       value =
           values.argumentValue?.toDoubleValue() ??
           values.argumentValue?.toIntValue();
+      if (value is double && !value.isFinite) {
+        value = null;
+      }
       defaultValue =
           values.parameterValue?.toDoubleValue() ??
           values.parameterValue?.toIntValue();
+      if (defaultValue is double && !defaultValue.isFinite) {
+        defaultValue = null;
+      }
     } else if (parameter.type.isDartCoreInt) {
       type = 'int';
       value = values.argumentValue?.toIntValue();
