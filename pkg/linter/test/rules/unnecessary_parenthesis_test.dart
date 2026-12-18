@@ -501,6 +501,26 @@ void f() {
 ''');
   }
 
+  /// https://github.com/dart-lang/sdk/issues/59973
+  test_functionReferenceInside_ifElement_else() async {
+    await assertNoDiagnostics(r'''
+bool matcherA<T>() => true;
+bool matcherB() => true;
+Set<bool Function()> makeMatchers(int x) => {
+  if (x == 1) (matcherA<String>) else matcherB,
+};
+''');
+  }
+
+  test_functionReferenceInside_ifElement_noElse() async {
+    await assertDiagnosticsFromMarkup(r'''
+bool matcherA<T>() => true;
+Set<bool Function()> makeMatchers(int x) => {
+  if (x == 1) [!(matcherA<String>)!],
+};
+''');
+  }
+
   /// https://github.com/dart-lang/sdk/issues/59038
   test_intLiteralInside_equalityExpression() async {
     await assertDiagnosticsFromMarkup(r'''
