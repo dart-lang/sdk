@@ -115,7 +115,6 @@ import 'package:analysis_server/src/services/correction/dart/extract_local_varia
 import 'package:analysis_server/src/services/correction/dart/flutter_remove_widget.dart';
 import 'package:analysis_server/src/services/correction/dart/import_library.dart';
 import 'package:analysis_server/src/services/correction/dart/inline_invocation.dart';
-import 'package:analysis_server/src/services/correction/dart/inline_typedef.dart';
 import 'package:analysis_server/src/services/correction/dart/insert_body.dart';
 import 'package:analysis_server/src/services/correction/dart/insert_on_keyword.dart';
 import 'package:analysis_server/src/services/correction/dart/insert_semicolon.dart';
@@ -309,7 +308,6 @@ final _builtInLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
     ReplaceCommentReferenceParenthesesWithNew.new,
   ],
   diag.avoidPrint: [MakeConditionalOnDebugMode.new, RemovePrint.new],
-  diag.avoidPrivateTypedefFunctions: [InlineTypedef.new],
   diag.avoidRedundantArgumentValues: [RemoveArgument.new],
   diag.avoidRelativeLibImports: [ConvertToPackageImport.new],
   diag.avoidRenamingMethodParameters: [RenameMethodParameter.new],

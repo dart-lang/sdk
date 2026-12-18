@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "file": "overlap.js",
+  "sources": [
+    "point.dart"
+  ],
+  "names": [
+    "Point",
+    "x",
+    "x=",
+    "Point.origin"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BBAAA,BFCCC,CAO,BNAOC,CAO,BACE,CIC,BNGCC,CIB,CBB"
+  ]
+}

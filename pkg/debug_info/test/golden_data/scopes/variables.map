@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "file": "vars.js",
+  "sources": [
+    "math.dart"
+  ],
+  "names": [
+    "sum",
+    "a",
+    "b",
+    "total",
+    "i"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFAAA,DCCC,BACC,CDD,BABC,D,CCD,BABC,DCHD,CCD,CBB"
+  ]
+}

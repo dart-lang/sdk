@@ -5,9 +5,10 @@
 /// Golden decoding tests for `SourceMap.toDebugJson`.
 ///
 /// Reads every `.map` file under `golden_data/`. For files under
-/// `golden_data/errors/`, asserts that `parseJsonString` throws a
-/// [FormatException], with no `.map.golden` file. For all other files, compares
-/// the decoded debug JSON against the sibling `.map.golden` file.
+/// `golden_data/errors/`, asserts that both eager parsing and lazy parsing
+/// followed by [SourceMap.toDebugJson] throw a [FormatException], with no
+/// `.map.golden` file. For all other files, compares the decoded debug JSON
+/// against the sibling `.map.golden` file, both lazily and eagerly.
 ///
 /// Flags:
 /// - `-u` or `--update-expectations`: regenerate `.map.golden` files from
@@ -69,7 +70,10 @@ void main(List<String> args) {
         if (mapFile.uri.pathSegments.contains('errors')) {
           if (updateExpectations) continue;
           Expect.throws<FormatException>(
-            () => SourceMap.parseJsonString(mapContent),
+            () => SourceMap.parseJsonString(mapContent, eager: true),
+          );
+          Expect.throws<FormatException>(
+            () => SourceMap.parseJsonString(mapContent).toDebugJson(),
           );
           continue;
         }
@@ -96,6 +100,13 @@ void main(List<String> args) {
           anyExpectationFailed = true;
           rethrow;
         }
+
+        // Eager decoding must match lazy decoding.
+        final eagerSourceMap = SourceMap.parseJsonString(
+          mapContent,
+          eager: true,
+        );
+        Expect.deepEquals(goldenJson, eagerSourceMap.toDebugJson());
       } catch (e, s) {
         failures++;
         print('FAILED: ${mapFile.path}\n$e\n$s');

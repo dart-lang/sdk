@@ -21,9 +21,14 @@ final class Spelunker {
 
   void spelunk() {
     var parseResult = parseString(content: _source, featureSet: _featureSet);
+    spelunkUnit(parseResult.unit, sink: _sink);
+  }
 
-    var visitor = _SourceVisitor(_sink);
-    parseResult.unit.accept(visitor);
+  /// Writes a textual representation of [unit] to [sink] (defaulting to
+  /// [stdout]).
+  static void spelunkUnit(CompilationUnit unit, {StringSink? sink}) {
+    var visitor = _SourceVisitor(sink ?? stdout);
+    unit.accept(visitor);
   }
 }
 

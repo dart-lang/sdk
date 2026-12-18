@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "file": "roots.js",
+  "sources": [
+    "parts.dart"
+  ],
+  "names": [
+    "function",
+    "first",
+    "empty",
+    "second"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BHAACA,CAK,BFAAC,CAA,BHAACA,CCF"
+  ]
+}

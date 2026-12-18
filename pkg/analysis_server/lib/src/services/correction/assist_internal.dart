@@ -63,6 +63,7 @@ import 'package:analysis_server/src/services/correction/dart/flutter_wrap_builde
 import 'package:analysis_server/src/services/correction/dart/flutter_wrap_generic.dart';
 import 'package:analysis_server/src/services/correction/dart/import_add_show.dart';
 import 'package:analysis_server/src/services/correction/dart/inline_invocation.dart';
+import 'package:analysis_server/src/services/correction/dart/inline_typedef.dart';
 import 'package:analysis_server/src/services/correction/dart/invert_conditional_expression.dart';
 import 'package:analysis_server/src/services/correction/dart/invert_if_statement.dart';
 import 'package:analysis_server/src/services/correction/dart/join_else_with_if.dart';
@@ -150,6 +151,7 @@ const Set<ProducerGenerator> _builtInGenerators = {
   FlutterWrapGeneric.new,
   ImportAddShow.new,
   InlineInvocation.new,
+  InlineTypedef.new,
   InvertConditionalExpression.new,
   InvertIfStatement.new,
   JoinElseWithIf.new,

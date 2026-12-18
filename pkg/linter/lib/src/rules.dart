@@ -320,7 +320,7 @@ void registerLintRules() {
     ..registerLintRule(AvoidParenthesesInCommentReferences())
     ..registerLintRule(AvoidPositionalBooleanParameters())
     ..registerLintRule(AvoidPrint())
-    ..registerLintRule(AvoidPrivateTypedefFunctions())
+    ..registerLintRule(avoidPrivateTypedefFunctions)
     ..registerLintRule(AvoidRedundantArgumentValues())
     ..registerLintRule(AvoidRelativeLibImports())
     ..registerLintRule(AvoidRenamingMethodParameters())

@@ -1,12 +1,14 @@
 # Source Map Golden Tests
 
-Hand-authored Source Map v3 test fixtures for `SourceMap.toDebugJson()`.
+Hand-authored Source Map v3 and ECMA-426 Scopes test fixtures for
+`SourceMap.toDebugJson()`.
 
 ## Layout
 
-- `mappings/`: Source Map v3 JSON metadata and `mappings` decoding.
-- `errors/`: Malformed inputs that must throw `FormatException` from
-  `parseJsonString`.
+-   `mappings/`: Source Map v3 JSON metadata and `mappings` decoding.
+-   `scopes/`: ECMA-426 `scopes` decoding and original scope trees.
+-   `errors/`: Malformed inputs that must throw `FormatException` under both
+    eager parsing and lazy `toDebugJson()`.
 
 Each `<name>.map` input outside `errors/` has a sibling `<name>.map.golden`
 expected JSON file; files in `errors/` have no `.map.golden` file.

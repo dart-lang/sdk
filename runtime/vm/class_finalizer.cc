@@ -806,7 +806,7 @@ static TypeArgumentsPtr ExtractOwnTypeArguments(
   return slice.Canonicalize(thread);
 }
 
-static ObjectPtr NormalizeInterfaceTA(const TypeArguments& ta) {
+static ObjectPtr NormalizeSuperTA(const TypeArguments& ta) {
   if (ta.IsNull()) {
     return Object::null();
   }
@@ -858,7 +858,7 @@ static ObjectPtr InstantiateSuperInterfaceTAEntry(Thread* thread,
       zone, ta.InstantiateFrom(cls_ta, Object::null_type_arguments(), kNoneFree,
                                Heap::kOld));
   instantiated = instantiated.Canonicalize(thread);
-  return NormalizeInterfaceTA(instantiated);
+  return NormalizeSuperTA(instantiated);
 }
 
 static ArrayPtr InstantiateSuperInterfacesTA(Thread* thread,
@@ -992,7 +992,7 @@ class InterfaceAggregator : public ValueObject {
 
   void AddInterface(classid_t cid, const TypeArguments& own_ta) {
     ASSERT(own_ta.IsNull() || own_ta.IsCanonical());
-    const Object& entry = Object::Handle(zone_, NormalizeInterfaceTA(own_ta));
+    const Object& entry = Object::Handle(zone_, NormalizeSuperTA(own_ta));
     AddNormalizedInterface(cid, entry);
   }
 
@@ -1113,13 +1113,15 @@ void ClassFinalizer::EnsureClassSuperTablesUpdated(Thread* thread,
   //            cur_super.NumTypeArguments()]
   if (super_bases != nullptr) {
     Class& cur_super = Class::Handle(zone);
+    Object& bases_ta_entry = Object::Handle(zone);
     const intptr_t super_bases_length =
         super_bases[ClassTable::kBasesLengthIndex];
     for (intptr_t i = 0; i < super_bases_length; i++) {
       cur_super =
           class_table->At(super_bases[ClassTable::kBasesFirstElementIndex + i]);
       bases_ta_i = ExtractOwnTypeArguments(thread, zone, cur_super, cls_ta);
-      bases_ta.SetAt(i, bases_ta_i);
+      bases_ta_entry = NormalizeSuperTA(bases_ta_i);
+      bases_ta.SetAt(i, bases_ta_entry);
     }
   }
   bases_ta.SetAt(bases_length - 1, Object::sentinel());

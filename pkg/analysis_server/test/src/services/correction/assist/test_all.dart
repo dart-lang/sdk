@@ -91,6 +91,7 @@ import 'flutter_wrap_value_listenable_builder_test.dart'
     as flutter_wrap_value_listenable_builder;
 import 'import_add_show_test.dart' as import_add_show;
 import 'inline_invocation_test.dart' as inline_invocation;
+import 'inline_typedef_test.dart' as inline_typedef;
 import 'invert_conditional_expression_test.dart'
     as invert_conditional_expression;
 import 'invert_if_statement_test.dart' as invert_if_statement;
@@ -196,6 +197,7 @@ void main() {
     flutter_wrap_value_listenable_builder.main();
     import_add_show.main();
     inline_invocation.main();
+    inline_typedef.main();
     invert_conditional_expression.main();
     invert_if_statement.main();
     join_else_with_if.main();

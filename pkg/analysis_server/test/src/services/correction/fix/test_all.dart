@@ -161,7 +161,6 @@ import 'import_library_project_test.dart' as import_library_project;
 import 'import_library_sdk_test.dart' as import_library_sdk;
 import 'import_library_show_test.dart' as import_library_show;
 import 'inline_invocation_test.dart' as inline_invocation;
-import 'inline_typedef_test.dart' as inline_typedef;
 import 'insert_body_test.dart' as insert_body;
 import 'insert_on_keyword_test.dart' as insert_on_keyword;
 import 'insert_semicolon_test.dart' as insert_semicolon;
@@ -478,7 +477,6 @@ void main() {
     import_library_sdk.main();
     import_library_show.main();
     inline_invocation.main();
-    inline_typedef.main();
     insert_body.main();
     insert_on_keyword.main();
     insert_semicolon.main();

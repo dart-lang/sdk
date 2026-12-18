@@ -428,8 +428,12 @@ class ClassTable : public MallocAllocated {
   // Returns nullptr if not yet populated.
   classid_t* GetBases(intptr_t cid) const;
   void SetBases(intptr_t cid, classid_t* bases);
-  // List of superclass type arguments for a given class.
-  // Returns Array::null() if not yet populated.
+  // List of superclass type arguments for a given class, parallel to
+  // GetBases(cid). Returns Array::null() if not yet populated. The last
+  // element (self) is always Object::sentinel(). Each preceding element is
+  // TypeArguments::null(), Object::sentinel() (for an uninstantiated identity
+  // vector [T@0, ..., T@(N-1)]), or a canonical TypeArguments that is not an
+  // uninstantiated identity.
   ArrayPtr GetBasesTA(intptr_t cid) const;
   void SetBasesTA(intptr_t cid, const Array& bases_ta);
   // Layout of each `interfaces` array:

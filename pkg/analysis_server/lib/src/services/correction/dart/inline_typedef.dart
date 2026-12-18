@@ -3,12 +3,12 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:_fe_analyzer_shared/src/scanner/token.dart';
-import 'package:analysis_server/src/services/correction/fix.dart';
+import 'package:analysis_server/src/services/correction/assist.dart';
 import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
-import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 
 class InlineTypedef extends ResolvedCorrectionProducer {
@@ -18,16 +18,14 @@ class InlineTypedef extends ResolvedCorrectionProducer {
 
   @override
   CorrectionApplicability get applicability =>
-      CorrectionApplicability.automatically;
+      // Not a fix; only offered as a single-location assist.
+      CorrectionApplicability.singleLocation;
 
   @override
-  List<String> get fixArguments => [_name];
+  List<String> get assistArguments => [_name];
 
   @override
-  FixKind get fixKind => DartFixKind.inlineTypedef;
-
-  @override
-  FixKind get multiFixKind => DartFixKind.inlineTypedefMulti;
+  AssistKind get assistKind => DartAssistKind.inlineTypedef;
 
   @override
   Future<void> compute(ChangeBuilder builder) async {

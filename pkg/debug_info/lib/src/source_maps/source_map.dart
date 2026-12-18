@@ -2,7 +2,9 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'indices.dart';
 import 'mappings.dart';
+import 'scopes.dart';
 
 /// A 0-based position in generated output.
 typedef GeneratedPosition = (int line, int column);
@@ -18,37 +20,72 @@ class SourceMap {
   final Map<String, Object?> extensions;
 
   final SourceMapMappings _decodedMappings;
+  final List<String?> _encodedScopes;
+  final List<DecodedScopes?> _decodedScopes;
+  Map<SourceIndex, Object>? _scopeErrors;
 
   late final MappingsReverseIndex _reverseIndex = MappingsReverseIndex(
     _decodedMappings,
     sources.length,
   );
 
-  late final Map<Source, int> _sourceIndices = () {
-    final indices = Map<Source, int>.identity();
+  late final Map<Source, SourceIndex> _sourceIndices = () {
+    final indices = Map<Source, SourceIndex>.identity();
     for (int i = 0; i < sources.length; i++) {
-      indices[sources[i]] = i;
+      indices[sources[i]] = SourceIndex(i);
     }
     return indices;
   }();
 
-  SourceMap(SourceMapV3 map, {String? baseUrl})
+  /// Creates a [SourceMap] from [map].
+  ///
+  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
+  /// to decode them upfront.
+  SourceMap(SourceMapV3 map, {String? baseUrl, bool eager = false})
     : generatedFileName = map.file,
       sourceRoot = map.sourceRoot,
       names = map.names,
       sources = _buildSources(map, baseUrl),
       extensions = map.extensions,
-      _decodedMappings = map.mappings;
+      _decodedMappings = map.mappings,
+      _encodedScopes = List<String?>.generate(
+        map.sources.length,
+        (i) => i < map.scopes.length ? map.scopes[i] : null,
+        growable: false,
+      ),
+      _decodedScopes = List<DecodedScopes?>.filled(map.sources.length, null) {
+    if (eager) {
+      for (int i = 0; i < sources.length; i++) {
+        _decodeScopesFor(SourceIndex(i));
+      }
+    }
+  }
 
   /// Parses a Source Map v3 JSON string, resolving relative source paths
   /// against [baseUrl] when provided.
-  factory SourceMap.parseJsonString(String string, {String? baseUrl}) =>
-      SourceMap(SourceMapV3.parseJsonString(string), baseUrl: baseUrl);
+  ///
+  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
+  /// to decode them upfront.
+  factory SourceMap.parseJsonString(
+    String string, {
+    String? baseUrl,
+    bool eager = false,
+  }) => SourceMap(
+    SourceMapV3.parseJsonString(string),
+    baseUrl: baseUrl,
+    eager: eager,
+  );
 
   /// Parses a decoded Source Map v3 JSON object, resolving relative source
   /// paths against [baseUrl] when provided.
-  factory SourceMap.parseJson(Map<String, Object?> json, {String? baseUrl}) =>
-      SourceMap(SourceMapV3.parseJson(json), baseUrl: baseUrl);
+  ///
+  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
+  /// to decode them upfront.
+  factory SourceMap.parseJson(
+    Map<String, Object?> json, {
+    String? baseUrl,
+    bool eager = false,
+  }) => SourceMap(SourceMapV3.parseJson(json), baseUrl: baseUrl, eager: eager);
 
   /// Returns lookup information for generated 0-based [generatedLine] and
   /// [generatedColumn].
@@ -97,22 +134,27 @@ class SourceMap {
       'file': generatedFileName,
       'mappings': _mappingsToDebugJson(),
       'sources': [
-        for (final source in sources)
+        for (int i = 0; i < sources.length; i++)
           {
-            'url': source.rawUrl,
-            'content': source.content,
-            'ignored': source.ignored,
+            'url': sources[i].rawUrl,
+            'content': sources[i].content,
+            'ignored': sources[i].ignored,
+            'rootScopes': [
+              for (final root in _scopesFor(SourceIndex(i)).roots)
+                _scopeToDebugJson(root),
+            ],
           },
       ],
+      'ranges': const <Object?>[],
     };
   }
 
   OriginalPosition? _positionOf(int mapping) {
     final mappings = _decodedMappings;
     final sourceIndex = mappings.sourceIndex(mapping);
-    if (sourceIndex < 0) return null;
+    if (sourceIndex.isNone) return null;
     return OriginalPosition(
-      sources[sourceIndex],
+      sources[sourceIndex.index],
       mappings.sourceLine(mapping),
       mappings.sourceColumn(mapping),
       _nameOrNull(mappings.nameIndex(mapping)),
@@ -120,10 +162,48 @@ class SourceMap {
   }
 
   List<String> _framesOf(int mapping) {
-    final location = _positionOf(mapping);
-    if (location == null) return const [];
-    final name = location.name ?? '<unknown>';
+    final sourceIndex = _decodedMappings.sourceIndex(mapping);
+    if (sourceIndex.isNone) return const [];
+    final location = _positionOf(mapping)!;
+    final name = _enclosingFunctionName(location, sourceIndex);
     return [_describeFrame(name, location, inlined: false)];
+  }
+
+  // Frame name from the innermost enclosing stack-frame scope, falling back to
+  // the mapping name only when no stack-frame scope contains the location.
+  String _enclosingFunctionName(
+    OriginalPosition location,
+    SourceIndex sourceIndex,
+  ) {
+    final scope = _scopesFor(sourceIndex).innermostAt(
+      location.line,
+      location.column,
+      (scope) => scope.isStackFrame,
+    );
+    return (scope != null ? scope.name : location.name) ?? '<unknown>';
+  }
+
+  DecodedScopes _scopesFor(SourceIndex sourceIndex) {
+    final existing = _decodedScopes[sourceIndex.index];
+    if (existing != null) return existing;
+    return _decodeScopesFor(sourceIndex);
+  }
+
+  DecodedScopes _decodeScopesFor(SourceIndex sourceIndex) {
+    final error = _scopeErrors?[sourceIndex];
+    if (error != null) throw error;
+    final index = sourceIndex.index;
+    final encoded = _encodedScopes[index];
+    _encodedScopes[index] = null;
+    if (encoded == null) {
+      return _decodedScopes[index] = DecodedScopes.empty;
+    }
+    try {
+      return _decodedScopes[index] = ScopesDecoder.decode(encoded, names);
+    } catch (e) {
+      (_scopeErrors ??= {})[sourceIndex] = e;
+      rethrow;
+    }
   }
 
   String? _nameOrNull(int nameIndex) {
@@ -146,16 +226,30 @@ class SourceMap {
               'line': line,
               'column': mappings.generatedColumn(mapping),
             },
-            'original': mappings.sourceIndex(mapping) < 0
+            'original': mappings.sourceIndex(mapping).isNone
                 ? null
                 : {
-                    'source': mappings.sourceIndex(mapping),
+                    'source': mappings.sourceIndex(mapping).index,
                     'line': mappings.sourceLine(mapping),
                     'column': mappings.sourceColumn(mapping),
                   },
             'name': _nameOrNull(mappings.nameIndex(mapping)),
           },
     ];
+  }
+
+  Map<String, Object?> _scopeToDebugJson(OriginalScope scope) {
+    return {
+      'start': {'line': scope.startLine, 'column': scope.startColumn},
+      'end': {'line': scope.endLine, 'column': scope.endColumn},
+      'name': scope.name,
+      'kind': scope.kind,
+      'isStackFrame': scope.isStackFrame,
+      'variables': scope.variables,
+      'children': [
+        for (final child in scope.children) _scopeToDebugJson(child),
+      ],
+    };
   }
 
   static List<Source> _buildSources(SourceMapV3 map, String? baseUrl) {

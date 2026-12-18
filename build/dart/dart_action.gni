@@ -44,6 +44,9 @@ _is_dart = _dart_root == get_path_info("//", "abspath")
 
 if (_is_dart) {
   import("../toolchain/rbe.gni")
+} else {
+  _dart_action_pool =
+      "$_dart_root/build/dart:dart_action_pool($default_toolchain)"
 }
 
 template("_compiled_action") {
@@ -89,6 +92,10 @@ template("_compiled_action") {
       deps += invoker.deps
     }
 
+    if (!defined(invoker.pool) && defined(_dart_action_pool)) {
+      pool = _dart_action_pool
+    }
+
     args = [ rebase_path(host_executable, root_build_dir) ] + invoker.args
   }
 }
@@ -128,6 +135,10 @@ template("_prebuilt_tool_action") {
     }
     if (defined(invoker.dfe)) {
       inputs += [ invoker.dfe ]
+    }
+
+    if (!defined(invoker.pool) && defined(_dart_action_pool)) {
+      pool = _dart_action_pool
     }
 
     args = [ rebase_path(invoker.binary, root_build_dir) ] + vm_args

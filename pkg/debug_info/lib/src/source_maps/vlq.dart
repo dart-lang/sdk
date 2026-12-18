@@ -108,6 +108,29 @@ class VlqScanner {
   /// Consumes and returns the signed integer value of the current VLQ token.
   int expectVlqs() => expectVlq().signedValue;
 
+  /// Consumes and returns the unsigned integer value of the current VLQ token.
+  int expectVlqu() => expectVlq().unsignedValue;
+
+  /// Verifies that the current item ends with either a comma followed by
+  /// another item or end of input, consuming the comma if present.
+  void endItem() {
+    if (current == .comma) {
+      accept();
+      if (!current.isVlq) unexpected();
+    } else if (current == .end) {
+      // No need to accept when at end of input.
+    } else {
+      unexpected();
+    }
+  }
+
+  /// Skips consecutive VLQ tokens in the current item.
+  void skipTrailingVlqList() {
+    while (current.isVlq) {
+      accept();
+    }
+  }
+
   /// Throws a [FormatException] describing an unexpected token.
   Never unexpected([String? what]) {
     final int offset;
@@ -169,6 +192,12 @@ extension type const Token._(int _value) {
 
   /// Whether this token holds a decoded VLQ integer value.
   bool get isVlq => _value >= 0;
+
+  /// The value represented by a VLQ when interpreted as an unsigned integer.
+  int get unsignedValue {
+    assert(isVlq);
+    return _value;
+  }
 
   /// The value represented by a VLQ when interpreted as a signed integer.
   int get signedValue {

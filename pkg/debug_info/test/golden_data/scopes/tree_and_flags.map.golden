@@ -1,0 +1,138 @@
+{
+  "file": "hierarchy.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "widget.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 30,
+            "column": 0
+          },
+          "name": null,
+          "kind": "global",
+          "isStackFrame": false,
+          "variables": [],
+          "children": [
+            {
+              "start": {
+                "line": 2,
+                "column": 0
+              },
+              "end": {
+                "line": 20,
+                "column": 1
+              },
+              "name": "Widget",
+              "kind": "class",
+              "isStackFrame": false,
+              "variables": [],
+              "children": [
+                {
+                  "start": {
+                    "line": 4,
+                    "column": 2
+                  },
+                  "end": {
+                    "line": 15,
+                    "column": 3
+                  },
+                  "name": "build",
+                  "kind": "function",
+                  "isStackFrame": true,
+                  "variables": [],
+                  "children": [
+                    {
+                      "start": {
+                        "line": 6,
+                        "column": 4
+                      },
+                      "end": {
+                        "line": 10,
+                        "column": 5
+                      },
+                      "name": null,
+                      "kind": "block",
+                      "isStackFrame": false,
+                      "variables": [],
+                      "children": []
+                    },
+                    {
+                      "start": {
+                        "line": 11,
+                        "column": 4
+                      },
+                      "end": {
+                        "line": 11,
+                        "column": 20
+                      },
+                      "name": null,
+                      "kind": null,
+                      "isStackFrame": false,
+                      "variables": [],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "start": {
+                    "line": 16,
+                    "column": 2
+                  },
+                  "end": {
+                    "line": 19,
+                    "column": 3
+                  },
+                  "name": null,
+                  "kind": "function",
+                  "isStackFrame": true,
+                  "variables": [],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "start": {
+                "line": 22,
+                "column": 0
+              },
+              "end": {
+                "line": 28,
+                "column": 1
+              },
+              "name": "render",
+              "kind": "function",
+              "isStackFrame": true,
+              "variables": [],
+              "children": [
+                {
+                  "start": {
+                    "line": 24,
+                    "column": 2
+                  },
+                  "end": {
+                    "line": 26,
+                    "column": 3
+                  },
+                  "name": null,
+                  "kind": null,
+                  "isStackFrame": false,
+                  "variables": [],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ranges": []
+}

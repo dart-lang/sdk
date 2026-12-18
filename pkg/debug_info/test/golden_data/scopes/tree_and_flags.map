@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "file": "hierarchy.js",
+  "sources": [
+    "widget.dart"
+  ],
+  "names": [
+    "global",
+    "class",
+    "function",
+    "block",
+    "Widget",
+    "build",
+    "render"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BCAAA,BDCAIC,BHCCCC,BCCEC,CEF,BABE,CAQ,CED,BGBCD,CDD,CBB,BHCACA,BACC,CCD,CCB,CCA"
+  ]
+}
