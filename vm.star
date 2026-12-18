@@ -377,6 +377,13 @@ _nightly_builder(
     dimensions = [mac, arm64],
     location_filters = paths.to_location_filters(paths.dart2bytecode),
 )
+_nightly_builder(
+    "vm-aot-dyn-mac-debug-arm64",
+    category = "vm|misc|dyn|da",
+    channels = ["try"],
+    dimensions = [mac, arm64],
+    location_filters = paths.to_location_filters(paths.dart2bytecode),
+)
 
 # vm|ffi
 _vm_builder(
