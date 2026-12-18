@@ -163,8 +163,8 @@ namespace dart {
   V(InstantiateType_Wide,                  D, WIDE, lit, ___, ___)             \
   V(InstantiateTypeArgumentsTOS,         A_E, ORDN, num, lit, ___)             \
   V(InstantiateTypeArgumentsTOS_Wide,    A_E, WIDE, num, lit, ___)             \
-  V(Unused32,                              0, RESV, ___, ___, ___)             \
-  V(Unused33,                              0, RESV, ___, ___, ___)             \
+  V(IsType,                                D, ORDN, lit, ___, ___)             \
+  V(IsType_Wide,                           D, WIDE, lit, ___, ___)             \
   V(Unused34,                              0, RESV, ___, ___, ___)             \
   V(Unused35,                              0, RESV, ___, ___, ___)             \
   V(Throw,                                 A, ORDN, num, ___, ___)             \
@@ -274,7 +274,7 @@ class KernelBytecode {
   static const intptr_t kMagicValue = 0x44424333;  // 'DBC3'
   // Bytecode format version supported by the VM
   // (should match pkg/dart2bytecode/lib/dbc.dart).
-  static const intptr_t kBytecodeFormatVersion = 7;
+  static const intptr_t kBytecodeFormatVersion = 8;
 
   enum Opcode {
 #define DECLARE_BYTECODE(name, encoding, kind, op1, op2, op3) k##name,

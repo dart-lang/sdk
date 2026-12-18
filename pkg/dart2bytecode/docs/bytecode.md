@@ -47,7 +47,7 @@ which reside in different sections such as libraries, classes, members, code, et
 ```
 type BytecodeFile {
   UInt32 magic = 0x44424333; // 'DBC3'
-  UInt32 formatVersion = 7;
+  UInt32 formatVersion = 8;
 
   // Descriptors of the sections below.
   // Each section has a fixed index in the descriptors array.
@@ -1397,6 +1397,15 @@ arguments SP[-2] using ConstantSubtypeTestCache at ConstantPool[E].
 If A is 1, then the instance may be an int.
 
 Instance remains on stack. Other arguments are consumed.
+
+#### IsType D
+
+Test whether instance SP[-3] is a subtype of type SP[-2] with instantiator
+type arguments SP[-1] and function type arguments SP[0] using
+ConstantSubtypeTestCache at ConstantPool[D].
+
+All 4 arguments are consumed from the stack and the result, true or false,
+is pushed.
 
 #### AssertSubtype
 

@@ -280,6 +280,8 @@ static intptr_t GetConstantPoolIndex(const KBCInstr* instr) {
     case KernelBytecode::kAllocate_Wide:
     case KernelBytecode::kInstantiateType:
     case KernelBytecode::kInstantiateType_Wide:
+    case KernelBytecode::kIsType:
+    case KernelBytecode::kIsType_Wide:
     case KernelBytecode::kDirectCall:
     case KernelBytecode::kDirectCall_Wide:
     case KernelBytecode::kUncheckedDirectCall:

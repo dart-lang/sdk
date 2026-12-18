@@ -7,7 +7,7 @@ library;
 
 /// Version of bytecode format
 /// (should match runtime/vm/constants_kbc.h).
-const int bytecodeFormatVersion = 7;
+const int bytecodeFormatVersion = 8;
 
 enum Opcode {
   kTrap,
@@ -165,8 +165,8 @@ enum Opcode {
   kInstantiateType_Wide,
   kInstantiateTypeArgumentsTOS,
   kInstantiateTypeArgumentsTOS_Wide,
-  kUnused32, // Reserved for IsType
-  kUnused33, // Reserved for IsType_Wide
+  kIsType,
+  kIsType_Wide,
   kUnused34, // Reserved for IsSimpleType
   kUnused35, // Reserved for IsSimpleType_Wide
   // Exception handling.
@@ -569,6 +569,11 @@ const Map<Opcode, Format> BytecodeFormats = const {
   Opcode.kInstantiateTypeArgumentsTOS: const Format(Encoding.kAE, const [
     Operand.imm,
     Operand.lit,
+    Operand.none,
+  ]),
+  Opcode.kIsType: const Format(Encoding.kD, const [
+    Operand.lit,
+    Operand.none,
     Operand.none,
   ]),
   Opcode.kThrow: const Format(Encoding.kA, const [

@@ -1481,145 +1481,147 @@ bool Interpreter::CopyParameters(Thread* thread,
   return true;
 }
 
+BoolPtr Interpreter::LookupSubtypeTestCache(Thread* thread,
+                                            SubtypeTestCachePtr cache,
+                                            ObjectPtr* args) {
+  InstancePtr instance = Instance::RawCast(args[0]);
+  AbstractTypePtr dst_type = AbstractType::RawCast(args[1]);
+  TypeArgumentsPtr instantiator_type_arguments =
+      TypeArguments::RawCast(args[2]);
+  TypeArgumentsPtr function_type_arguments = TypeArguments::RawCast(args[3]);
+
+  const intptr_t cid = instance->GetClassId();
+
+  TypeArgumentsPtr instance_type_arguments = TypeArguments::null();
+  ObjectPtr instance_cid_or_function;
+
+  TypeArgumentsPtr parent_function_type_arguments;
+  TypeArgumentsPtr delayed_function_type_arguments;
+  if (cid == kClosureCid) {
+    ClosurePtr closure = static_cast<ClosurePtr>(instance);
+    instance_type_arguments = Closure::instantiator_type_arguments(closure);
+    parent_function_type_arguments = Closure::function_type_arguments(closure);
+    delayed_function_type_arguments = Closure::delayed_type_arguments(closure);
+    instance_cid_or_function =
+        closure->untag()->function()->untag()->signature();
+  } else {
+    instance_cid_or_function = Smi::New(cid);
+
+    ClassPtr instance_class = thread->isolate_group()->class_table()->At(cid);
+    if (instance_class->untag()->num_type_arguments_ < 0) {
+      return nullptr;
+    } else if (instance_class->untag()->num_type_arguments_ > 0) {
+      instance_type_arguments = GET_FIELD_T(
+          TypeArgumentsPtr, instance,
+          instance_class->untag()->host_type_arguments_field_offset_in_words_);
+    }
+    parent_function_type_arguments = TypeArguments::null();
+    delayed_function_type_arguments = TypeArguments::null();
+  }
+
+  ArrayPtr entries = cache->untag()->cache<std::memory_order_acquire>();
+  const intptr_t num_inputs = cache->untag()->num_inputs_;
+  // The search in a linear-based STC starts at 0.
+  intptr_t probe = 0;
+  if (SubtypeTestCache::IsHash(entries)) {
+    // Perform the same hash as SubtypeTestCache::FindKeyOrUnused.
+    //
+    // Returns nullptr if any of the individual hashes are 0, which denotes
+    // the hash is not yet computed.
+    if (cid == kClosureCid) {
+      auto sig = AbstractType::RawCast(instance_cid_or_function);
+      probe = RawSmiValue(sig->untag()->hash());
+      if (probe == 0) return nullptr;
+    } else {
+      probe = cid;
+    }
+    ObjectPtr null_value = Object::null();
+    switch (num_inputs) {
+      case 7: {
+        intptr_t h = RawSmiValue(dst_type->untag()->hash());
+        if (h == 0) return nullptr;
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 6: {
+        intptr_t h = TypeArguments::kAllDynamicHash;
+        if (delayed_function_type_arguments != null_value) {
+          h = RawSmiValue(delayed_function_type_arguments->untag()->hash());
+          if (h == 0) return nullptr;
+        }
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 5: {
+        intptr_t h = TypeArguments::kAllDynamicHash;
+        if (parent_function_type_arguments != null_value) {
+          h = RawSmiValue(parent_function_type_arguments->untag()->hash());
+          if (h == 0) return nullptr;
+        }
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 4: {
+        intptr_t h = TypeArguments::kAllDynamicHash;
+        if (function_type_arguments != null_value) {
+          h = RawSmiValue(function_type_arguments->untag()->hash());
+          if (h == 0) return nullptr;
+        }
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 3: {
+        intptr_t h = TypeArguments::kAllDynamicHash;
+        if (instantiator_type_arguments != null_value) {
+          h = RawSmiValue(instantiator_type_arguments->untag()->hash());
+          if (h == 0) return nullptr;
+        }
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 2: {
+        intptr_t h = TypeArguments::kAllDynamicHash;
+        if (instance_type_arguments != null_value) {
+          h = RawSmiValue(instance_type_arguments->untag()->hash());
+          if (h == 0) return nullptr;
+        }
+        probe = CombineHashes(probe, h);
+      }
+        FALL_THROUGH;
+      case 1:
+        // Already included in the hash.
+        break;
+      default:
+        UNREACHABLE();
+    }
+    probe = FinalizeHash(probe);
+    // The number of entries for a hash-based cache is a power of 2,
+    // so use it as a mask to get a valid entry index from the hash.
+    probe = probe & (SubtypeTestCache::NumEntries(entries) - 1);
+  }
+  BoolPtr test_result = nullptr;
+  auto loc = SubtypeTestCache::FindKeyOrUnusedFromProbe(
+      entries, num_inputs, probe, instance_cid_or_function, dst_type,
+      instance_type_arguments, instantiator_type_arguments,
+      function_type_arguments, parent_function_type_arguments,
+      delayed_function_type_arguments, &test_result);
+  return loc.present ? test_result : nullptr;
+}
+
 bool Interpreter::AssertAssignable(Thread* thread,
                                    const KBCInstr* pc,
                                    ObjectPtr* FP,
                                    ObjectPtr* call_top,
                                    ObjectPtr* args,
                                    SubtypeTestCachePtr cache) {
-  ObjectPtr null_value = Object::null();
-  if (cache != null_value) {
-    InstancePtr instance = Instance::RawCast(args[0]);
-    AbstractTypePtr dst_type = AbstractType::RawCast(args[1]);
-    TypeArgumentsPtr instantiator_type_arguments =
-        TypeArguments::RawCast(args[2]);
-    TypeArgumentsPtr function_type_arguments = TypeArguments::RawCast(args[3]);
-
-    const intptr_t cid = instance->GetClassId();
-
-    TypeArgumentsPtr instance_type_arguments = TypeArguments::null();
-    ObjectPtr instance_cid_or_function;
-
-    TypeArgumentsPtr parent_function_type_arguments;
-    TypeArgumentsPtr delayed_function_type_arguments;
-    if (cid == kClosureCid) {
-      ClosurePtr closure = static_cast<ClosurePtr>(instance);
-      instance_type_arguments = Closure::instantiator_type_arguments(closure);
-      parent_function_type_arguments =
-          Closure::function_type_arguments(closure);
-      delayed_function_type_arguments =
-          Closure::delayed_type_arguments(closure);
-      instance_cid_or_function =
-          closure->untag()->function()->untag()->signature();
-    } else {
-      instance_cid_or_function = Smi::New(cid);
-
-      ClassPtr instance_class = thread->isolate_group()->class_table()->At(cid);
-      if (instance_class->untag()->num_type_arguments_ < 0) {
-        goto AssertAssignableCallRuntime;
-      } else if (instance_class->untag()->num_type_arguments_ > 0) {
-        instance_type_arguments =
-            GET_FIELD_T(TypeArgumentsPtr, instance,
-                        instance_class->untag()
-                            ->host_type_arguments_field_offset_in_words_);
-      }
-      parent_function_type_arguments = TypeArguments::null();
-      delayed_function_type_arguments = TypeArguments::null();
-    }
-
-    ArrayPtr entries = cache->untag()->cache();
-    const intptr_t num_inputs = cache->untag()->num_inputs_;
-    // The search in a linear-based STC starts at 0.
-    intptr_t probe = 0;
-    if (SubtypeTestCache::IsHash(entries)) {
-      // Perform the same hash as SubtypeTestCache::FindKeyOrUnused.
-      //
-      // Control flows to AssertAssignableCallRuntime if any of the individual
-      // hashes are 0 (which denotes the hash is not yet computed).
-      if (cid == kClosureCid) {
-        auto sig = AbstractType::RawCast(instance_cid_or_function);
-        probe = RawSmiValue(sig->untag()->hash());
-        if (probe == 0) goto AssertAssignableCallRuntime;
-      } else {
-        probe = cid;
-      }
-      switch (num_inputs) {
-        case 7: {
-          intptr_t h = RawSmiValue(dst_type->untag()->hash());
-          if (h == 0) goto AssertAssignableCallRuntime;
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 6: {
-          intptr_t h = TypeArguments::kAllDynamicHash;
-          if (delayed_function_type_arguments != null_value) {
-            h = RawSmiValue(delayed_function_type_arguments->untag()->hash());
-            if (h == 0) goto AssertAssignableCallRuntime;
-          }
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 5: {
-          intptr_t h = TypeArguments::kAllDynamicHash;
-          if (parent_function_type_arguments != null_value) {
-            h = RawSmiValue(parent_function_type_arguments->untag()->hash());
-            if (h == 0) goto AssertAssignableCallRuntime;
-          }
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 4: {
-          intptr_t h = TypeArguments::kAllDynamicHash;
-          if (function_type_arguments != null_value) {
-            h = RawSmiValue(function_type_arguments->untag()->hash());
-            if (h == 0) goto AssertAssignableCallRuntime;
-          }
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 3: {
-          intptr_t h = TypeArguments::kAllDynamicHash;
-          if (instantiator_type_arguments != null_value) {
-            h = RawSmiValue(instantiator_type_arguments->untag()->hash());
-            if (h == 0) goto AssertAssignableCallRuntime;
-          }
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 2: {
-          intptr_t h = TypeArguments::kAllDynamicHash;
-          if (instance_type_arguments != null_value) {
-            h = RawSmiValue(instance_type_arguments->untag()->hash());
-            if (h == 0) goto AssertAssignableCallRuntime;
-          }
-          probe = CombineHashes(probe, h);
-        }
-          FALL_THROUGH;
-        case 1:
-          // Already included in the hash.
-          break;
-        default:
-          UNREACHABLE();
-      }
-      probe = FinalizeHash(probe);
-      // The number of entries for a hash-based cache is a power of 2,
-      // so use it as a mask to get a valid entry index from the hash.
-      probe = probe & (SubtypeTestCache::NumEntries(entries) - 1);
-    }
-    BoolPtr test_result = nullptr;
-    auto loc = SubtypeTestCache::FindKeyOrUnusedFromProbe(
-        entries, num_inputs, probe, instance_cid_or_function, dst_type,
-        instance_type_arguments, instantiator_type_arguments,
-        function_type_arguments, parent_function_type_arguments,
-        delayed_function_type_arguments, &test_result);
-    if (loc.present && test_result == Bool::True().ptr()) {
+  if (cache != Object::null()) {
+    if (LookupSubtypeTestCache(thread, cache, args) == Bool::True().ptr()) {
       return true;
     }
     // Either there is no matching entry or the matching entry had a false test
     // result, so a runtime call is needed to generate an appropriate error.
   }
 
-AssertAssignableCallRuntime:
   // args[0]: Instance.
   // args[1]: Type.
   // args[2]: Instantiator type args.
@@ -3195,6 +3197,28 @@ SwitchDispatchNoSingleStep:
     // Drop result slot and all arguments.
     SP -= 6;
 
+    DISPATCH();
+  }
+
+  {
+    BYTECODE(IsType, D);
+    // Stack: instance, type, instantiator type args, function type args
+    ObjectPtr* args = SP - 3;
+    SubtypeTestCachePtr cache = SubtypeTestCache::RawCast(LOAD_CONSTANT(rD));
+
+    BoolPtr result = LookupSubtypeTestCache(thread, cache, args);
+    if (result == nullptr) [[unlikely]] {
+      // DRT_Instanceof adds the result to the cache.
+      args[4] = cache;
+      args[5] = Object::null();  // Result slot.
+      Exit(thread, FP, args + 6, pc);
+      INVOKE_RUNTIME(DRT_Instanceof,
+                     NativeArguments(thread, 5, args, /* retval */ args + 5));
+      result = Bool::RawCast(args[5]);
+    }
+
+    SP = args;
+    *SP = result;
     DISPATCH();
   }
 

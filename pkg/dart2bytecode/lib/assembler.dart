@@ -765,6 +765,12 @@ class BytecodeAssembler {
   }
 
   @pragma('vm:prefer-inline')
+  void emitIsType(int rd) {
+    emitSourcePosition();
+    _emitInstructionD(Opcode.kIsType, rd);
+  }
+
+  @pragma('vm:prefer-inline')
   void emitAssertSubtype() {
     emitSourcePosition();
     _emitInstruction0(Opcode.kAssertSubtype);

@@ -40,7 +40,6 @@ import 'generics.dart'
         getTypeParameterTypes,
         hasFreeTypeParameters,
         hasInstantiatorTypeArguments,
-        isAllDynamic,
         isInstantiatedInterfaceCall,
         isUncheckedCall;
 import 'local_variable_table.dart' show LocalVariableTable;
@@ -1092,18 +1091,6 @@ class BytecodeGenerator extends RecursiveVisitor {
     '_interpolate',
   );
 
-  late Procedure objectInstanceOf = libraryIndex.getProcedure(
-    'dart:core',
-    'Object',
-    '_instanceOf',
-  );
-
-  late Procedure objectSimpleInstanceOf = libraryIndex.getProcedure(
-    'dart:core',
-    'Object',
-    '_simpleInstanceOf',
-  );
-
   late Procedure prependTypeArguments = libraryIndex.getTopLevelProcedure(
     'dart:_internal',
     '_prependTypeArguments',
@@ -1931,38 +1918,19 @@ class BytecodeGenerator extends RecursiveVisitor {
       return;
     }
 
-    if (type is InterfaceType &&
-        (type.typeArguments.isEmpty || isAllDynamic(type.typeArguments))) {
-      asm.emitPushConstant(cp.addType(type));
-      final argDesc = objectTable.getArgDescHandle(2);
-      final cpIndex = cp.addInterfaceCall(
-        InvocationKind.method,
-        objectSimpleInstanceOf,
-        argDesc,
-      );
-      asm.emitInterfaceCall(cpIndex, 2);
-      return;
-    }
-
     if (hasFreeTypeParameters([type])) {
-      _genPushInstantiatorAndFunctionTypeArguments([type]);
       asm.emitPushConstant(cp.addType(type));
+      _genPushInstantiatorAndFunctionTypeArguments([type]);
     } else {
-      asm.emitPushNull(); // Instantiator type arguments.
-      asm.emitPushNull(); // Function type arguments.
       // Instantiated type should not depend on
       // the type parameters of the enclosing function.
       objectTable.withoutEnclosingFunctionTypeParameters(() {
         asm.emitPushConstant(cp.addType(type));
       });
+      asm.emitPushNull(); // Instantiator type arguments.
+      asm.emitPushNull(); // Function type arguments.
     }
-    final argDesc = objectTable.getArgDescHandle(4);
-    final cpIndex = cp.addInterfaceCall(
-      InvocationKind.method,
-      objectInstanceOf,
-      argDesc,
-    );
-    asm.emitInterfaceCall(cpIndex, 4);
+    asm.emitIsType(cp.addSubtypeTestCache());
   }
 
   void start(Member node, bool hasCode) {
