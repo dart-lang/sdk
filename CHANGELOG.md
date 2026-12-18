@@ -5,8 +5,11 @@ This is a patch release that:
 - Updates `dart pub` to stop extracting symlinks, hardlinks, and special files
   from `.tar.gz` package archives, and tightens archive path validation.
   ([dart-lang/pub#4880])
+- Updates `shelf_static` and `shelf_packages_handler` to fix path traversal
+  and tighten symlink containment checks. ([dart-lang/shelf#561])
 
 [dart-lang/pub#4880]: https://github.com/dart-lang/pub/pull/4880
+[dart-lang/shelf#561]: https://github.com/dart-lang/shelf/pull/561
 
 ## 3.14.4
 

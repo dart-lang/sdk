@@ -142,7 +142,7 @@ vars = {
   "native_rev": "27f767827be80615378e3c0b2d936ac8b4cefaa8",
   "protobuf_rev": "a73edc98c98fb25152aa3f12c1b9db91594c1369",
   "pub_rev": "3e19f7343164958c7279f460bc3dc2c04cce9c5a", # rolled manually
-  "shelf_rev": "e5c8dc663bf1325ad8f997c4a2387923d37a90d9",
+  "shelf_rev": "ec6c15dcad7bedbde00d6c356bded07608834bd6",
   "sync_http_rev": "6666fff944221891182e1f80bf56569338164d72",
   "tar_rev": "13479f7c2a18f499e840ad470cfcca8c579f6909",
   "test_rev": "4f92d530daf7e1c9e8a9acf518304a41408dbdc4",
