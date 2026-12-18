@@ -451,7 +451,7 @@ void main() {
 
         expect(eventsCount, 0);
 
-        // We expect to recieve the this event.
+        // We expect to receive this event.
         testApp1.kill();
         var next = await events.next;
         expect(eventsCount, 1);
@@ -469,7 +469,7 @@ void main() {
           },
         );
 
-        // We expect to recieve the this event.
+        // We expect to receive this event.
         testApp2.kill();
         next = await events.next;
         expect(eventsCount, 2);

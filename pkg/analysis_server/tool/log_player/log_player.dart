@@ -186,7 +186,7 @@ class LogPlayer {
       if (extraServerMessages.isNotEmpty) {
         stderr.writeln(
           'There were ${extraServerMessages.length} extra messages '
-          'recieved from the server, but the scenario succeeded.',
+          'received from the server, but the scenario succeeded.',
         );
       }
     } finally {

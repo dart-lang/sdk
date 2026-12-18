@@ -33,14 +33,14 @@ class AnalysisHighlightsTest extends AbstractAnalysisServerIntegrationTest {
 
     // Use a completer to know when we have highlights, because they might
     // come after analysisFinished.
-    var highlightsRecieved = Completer<void>();
+    var highlightsReceived = Completer<void>();
 
     // Set up the handler before we set the subscription because it appears that
     // the implementation of setSubscriptions may trigger notifications before
     // it returns if there are cached results.
     onAnalysisHighlights.listen((AnalysisHighlightsParams params) {
-      if (!highlightsRecieved.isCompleted) {
-        highlightsRecieved.complete();
+      if (!highlightsReceived.isCompleted) {
+        highlightsReceived.complete();
       }
       // Map from highlight type to highlighted text.
       expect(params.file, equals(pathname));
@@ -57,7 +57,7 @@ class AnalysisHighlightsTest extends AbstractAnalysisServerIntegrationTest {
       AnalysisService.HIGHLIGHTS: [pathname],
     });
     await analysisFinished;
-    await highlightsRecieved.future;
+    await highlightsReceived.future;
   }
 
   @override

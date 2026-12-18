@@ -60,7 +60,7 @@ Future<void> main(List<String> args, SendPort sendPort) async {
     return buffer.toString();
   }
 
-  /// Generates a pubspec file which spells out where to retreive plugin package
+  /// Generates a pubspec file which spells out where to retrieve plugin package
   /// sources.
   String generatePubspec() {
     var buffer = StringBuffer();

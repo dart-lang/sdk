@@ -241,7 +241,7 @@ class DocumentationValidator {
     // - Expected no errors but found 1 (fixes 0):
     //   - uri_does_not_exist (7, 10) Target of URI doesn't exist: 'bar.dart'.
     //
-    // Need a way to specify the existance of files whose content is irrelevant.
+    // Need a way to specify the existence of files whose content is irrelevant.
     // Either that or the example needs to include a minial file to refer to.
     'prefer_relative_imports',
 

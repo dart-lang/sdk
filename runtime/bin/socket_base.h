@@ -12,7 +12,7 @@
 #elif defined(DART_HOST_OS_LINUX) || defined(DART_HOST_OS_ANDROID)
 #include "bin/socket_base_linux.h"
 #ifdef __BIONIC__
-// The Android standard library allows leading zeros in IPv4 adresses.
+// The Android standard library allows leading zeros in IPv4 addresses.
 // The GLIBC, uClibc[-NG] and Musl LibC libraries should not do so.
 #define INET_PTON_FLAWED
 #endif

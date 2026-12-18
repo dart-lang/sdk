@@ -140,7 +140,7 @@ Response objects are usually on the form:
 }
 ```
 
-If an error occured when handling a _request_, then an error will be returned.
+If an error occurred when handling a _request_, then an error will be returned.
 Errors will never be returned for _notifications_, since notifications don't
 carry an `id` property, they never produce a _response_ or an _error_.
 

@@ -1344,7 +1344,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   ) {
     if (_addressOfCompoundExtensionNames.contains(extensionName) ||
         _addressOfTypedDataExtensionNames.contains(extensionName)) {
-      return; // Only primitives need their reciever checked.
+      return; // Only primitives need their receiver checked.
     }
     if (receiver == null) {
       return;

@@ -34,7 +34,7 @@ class VmService {
 
   // Error message if startup failed.
   static const char* GetErrorMessage() {
-    return "VM Service not suppported in Product mode";
+    return "VM Service not supported in Product mode";
   }
 
   // HTTP Server's address.
