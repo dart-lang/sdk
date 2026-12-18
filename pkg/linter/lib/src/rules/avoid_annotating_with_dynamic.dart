@@ -54,6 +54,13 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   void _checkNode(FormalParameter node, TypeAnnotation? type) {
     if (node.inAugmentation) return;
 
+    // Positional parameters in a `GenericFunctionType` (for example,
+    // `void Function(dynamic)` or `void Function(dynamic x)`) cannot omit
+    // `dynamic` without becoming a syntax error or changing meaning.
+    if (node.isPositional && node.parent?.parent is GenericFunctionType) {
+      return;
+    }
+
     if (type is NamedType && type.type is DynamicType) {
       rule.reportAtNode(node);
     }
