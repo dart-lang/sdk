@@ -303,6 +303,68 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_factoryHead_named_augment() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  augment factory named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        augmentKeyword: augment
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        augmentKeyword: augment
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
   test_constructor_factoryHead_named_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
@@ -334,6 +396,588 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_static() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  static factory named() => throw 0;
+//^^^^^^
+// [diag.extraneousModifier] Can't have modifier 'static' here.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_typeParameters() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named<T>() => throw 0;
+//             ^^^
+// [diag.typeParameterOnConstructor] Constructors can't have type parameters.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory new() => throw 0;
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -373,6 +1017,290 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_factoryHead_sameAsExtended_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
   test_constructor_factoryHead_sameAsExtension_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
@@ -408,6 +1336,290 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_factoryHead_sameAsExtension_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory E();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
   test_constructor_factoryHead_unnamed_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
@@ -439,6 +1651,280 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory () {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory () = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory () => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory ();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory () = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -649,6 +2135,315 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_typeName_extended_factory_named_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.named() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A.named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory A.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
   test_constructor_typeName_extended_named() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
@@ -852,6 +2647,315 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_typeName_extension_factory_named_blockBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.named() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E.named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_expressionBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory E.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.named() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
   test_constructor_typeName_extension_named() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
@@ -1044,76 +3148,6 @@ V1: ExtensionDeclaration
       name: int
   body: EmptyClassBody
     semicolon: ;
-''');
-  }
-
-  test_factory_named() {
-    var parseResult = parseTestCodeWithDiagnostics('''
-class A {}
-extension E on A {
-  factory named() => new A();
-}
-''');
-
-    // TODO(cstefantsova): Update the expectation with actual factories when
-    // they are stored in the extension.
-    var node = parseResult.findNode.singleExtensionDeclaration;
-    assertParsedNodeText(node, r'''
-ExtensionDeclaration2
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockInstanceDeclarationBody
-    leftBracket: {
-    rightBracket: }
-V1: ExtensionDeclaration
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockClassBody
-    leftBracket: {
-    rightBracket: }
-''');
-  }
-
-  test_factory_unnamed() {
-    var parseResult = parseTestCodeWithDiagnostics('''
-class A {}
-extension E on A {
-  factory () => new A();
-}
-''');
-
-    // TODO(cstefantsova): Update the expectation with actual factories when
-    // they are stored in the extension.
-    var node = parseResult.findNode.singleExtensionDeclaration;
-    assertParsedNodeText(node, r'''
-ExtensionDeclaration2
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockInstanceDeclarationBody
-    leftBracket: {
-    rightBracket: }
-V1: ExtensionDeclaration
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockClassBody
-    leftBracket: {
-    rightBracket: }
 ''');
   }
 
