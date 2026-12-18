@@ -414,11 +414,14 @@ abstract class FlowAnalysis<
   /// [offset] is the last source offset that should be considered prior to the
   /// variable being considered to be "assigned". The offset of the identifier
   /// that names the variable is probably the best choice.
+  ///
+  /// [mayBeUndeclared] has the same meaning as for [write].
   void assignedVariablePattern(
     Node node,
     Variable variable,
     SharedTypeView writtenType, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   });
 
   /// Call this method when the temporary variable holding the result of a
@@ -2010,9 +2013,17 @@ abstract class FlowAnalysis<
   /// [offset] is the last source offset that should be considered to be prior
   /// to reading the variable. The offset of the identifier that names the
   /// variable is probably the best choice.
+  ///
+  /// Every variable should be declared (see [declare]) before it's read, and
+  /// flow analysis asserts that it was, unless [mayBeUndeclared] is `true`.
+  /// Clients should only set [mayBeUndeclared] to `true` for a read that's a
+  /// compile-time error because it comes before the variable's declaration
+  /// (such as `x; var x = 0;`), and need only compute it when assertions are
+  /// enabled, since it doesn't affect the result.
   ({SharedTypeView? promotedType, ExpressionInfo expressionInfo}) variableRead(
     Variable variable, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   });
 
   /// Call this method after visiting the condition part of a "while" statement.
@@ -2123,12 +2134,20 @@ abstract class FlowAnalysis<
   /// [offset] is the last source offset that should be considered prior to the
   /// write taking place. For an assignment expression, the expression's end
   /// offset is probably the best choice.
+  ///
+  /// Every variable should be declared (see [declare]) before it's written,
+  /// and flow analysis asserts that it was, unless [mayBeUndeclared] is
+  /// `true`. Clients should only set [mayBeUndeclared] to `true` for a write
+  /// that's a compile-time error because it comes before the variable's
+  /// declaration (such as `x = 0; var x;`), and need only compute it when
+  /// assertions are enabled, since it doesn't affect the result.
   ExpressionInfo? write(
     Node node,
     Variable variable,
     SharedTypeView writtenType,
     ExpressionInfo? writtenExpressionInfo, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   });
 
   /// Prints out a summary of the current state of flow analysis, intended for
@@ -2269,15 +2288,17 @@ class FlowAnalysisDebug<
     Variable variable,
     SharedTypeView writtenType, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     _wrap(
       'assignedVariablePattern($node, $variable, $writtenType, '
-      'offset: $offset)',
+      'offset: $offset, mayBeUndeclared: $mayBeUndeclared)',
       () => _wrapped.assignedVariablePattern(
         node,
         variable,
         writtenType,
         offset: offset,
+        mayBeUndeclared: mayBeUndeclared,
       ),
     );
   }
@@ -3612,10 +3633,16 @@ class FlowAnalysisDebug<
   ({SharedTypeView? promotedType, ExpressionInfo expressionInfo}) variableRead(
     Variable variable, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     return _wrap(
-      'variableRead($variable, offset: $offset)',
-      () => _wrapped.variableRead(variable, offset: offset),
+      'variableRead($variable, offset: $offset, '
+      'mayBeUndeclared: $mayBeUndeclared)',
+      () => _wrapped.variableRead(
+        variable,
+        offset: offset,
+        mayBeUndeclared: mayBeUndeclared,
+      ),
       isQuery: true,
       isPure: false,
     );
@@ -3682,16 +3709,18 @@ class FlowAnalysisDebug<
     SharedTypeView writtenType,
     ExpressionInfo? writtenExpressionInfo, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     return _wrap(
       'write($node, $variable, $writtenType, $writtenExpressionInfo, '
-      'offset: $offset)',
+      'offset: $offset, mayBeUndeclared: $mayBeUndeclared)',
       () => _wrapped.write(
         node,
         variable,
         writtenType,
         writtenExpressionInfo,
         offset: offset,
+        mayBeUndeclared: mayBeUndeclared,
       ),
       isQuery: true,
       isPure: false,
@@ -6786,6 +6815,7 @@ class _FlowAnalysisImpl<
     Variable variable,
     SharedTypeView writtenType, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     _PatternContext context = _stack.last as _PatternContext;
     _disablePrePassCheckerInIrrefutablePattern(allowedDepth: 1);
@@ -6795,6 +6825,7 @@ class _FlowAnalysisImpl<
       writtenType,
       context._matchedValueInfo,
       offset: offset,
+      mayBeUndeclared: mayBeUndeclared,
     );
   }
 
@@ -8783,6 +8814,7 @@ class _FlowAnalysisImpl<
   ({SharedTypeView? promotedType, ExpressionInfo expressionInfo}) variableRead(
     Variable variable, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     // Not all control flow paths make use of `offset`, so to make sure testing
     // is thorough, don't rely on the code below to validate it; call
@@ -8796,7 +8828,16 @@ class _FlowAnalysisImpl<
       this,
       variableKey,
     );
+    // Every variable should be declared (see [declare]) before it's read.
+    assert(
+      mayBeUndeclared || promotionModel != null,
+      'Variable read before being declared: $variable',
+    );
     if (promotionModel == null) {
+      // The variable wasn't declared (which can happen in erroneous code; see
+      // [mayBeUndeclared]). This fallback avoids crashing, but otherwise the
+      // results may be wrong (e.g., the state created here doesn't survive a
+      // join with a control flow path that didn't read the variable).
       promotionModel = new PromotionModel.fresh(version: new ValueVersion());
       _setCurrent(
         _current.updatePromotionInfo(this, variableKey, promotionModel),
@@ -8898,6 +8939,7 @@ class _FlowAnalysisImpl<
     SharedTypeView writtenType,
     ExpressionInfo? writtenExpressionInfo, {
     int offset = 0,
+    bool mayBeUndeclared = false,
   }) {
     _disablePrePassCheckerInIrrefutablePattern();
     return _write(
@@ -8906,6 +8948,7 @@ class _FlowAnalysisImpl<
       writtenType,
       writtenExpressionInfo,
       offset: offset,
+      mayBeUndeclared: mayBeUndeclared,
     );
   }
 
@@ -10198,17 +10241,28 @@ class _FlowAnalysisImpl<
   ///
   /// If [isPostfixIncDec] is `true`, the [node] is a postfix expression and we
   /// won't store information about [variable].
+  ///
+  /// [mayBeUndeclared] has the same meaning as for [write].
   ExpressionInfo? _write(
     Node node,
     Variable variable,
     SharedTypeView writtenType,
     ExpressionInfo? expressionInfo, {
     bool isPostfixIncDec = false,
+    bool mayBeUndeclared = false,
     required int offset,
   }) {
     SharedTypeView unpromotedType = operations.variableType(variable);
     PromotionKey variableKey = promotionKeyStore.keyForVariable(variable);
     _prePassChecker?.write(variableKey, offset: offset);
+    // Every variable should be declared (see [declare]) before it's written.
+    // If it isn't (which can happen in erroneous code; see
+    // [mayBeUndeclared]), the write is ignored (see [FlowModel.write]).
+    bool isDeclared = _current.promotionInfo?.get(this, variableKey) != null;
+    assert(
+      mayBeUndeclared || isDeclared,
+      'Variable written before being declared: $variable',
+    );
     ValueVersion newVersion = new ValueVersion(
       conditionVariableState:
           expressionInfo != null && expressionInfo.isNonTrivial
@@ -10228,8 +10282,11 @@ class _FlowAnalysisImpl<
     );
 
     // Update the type of the variable for looking up the write expression.
+    // (If the variable isn't declared, there's no state to look it up in.)
     TrivialVariableReference? reference;
-    if (typeAnalyzerOptions.inferenceUpdate4Enabled && !isPostfixIncDec) {
+    if (typeAnalyzerOptions.inferenceUpdate4Enabled &&
+        !isPostfixIncDec &&
+        isDeclared) {
       reference = _variableReference(variableKey, unpromotedType);
     }
     return reference;

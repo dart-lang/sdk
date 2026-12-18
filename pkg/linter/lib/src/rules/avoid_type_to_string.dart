@@ -19,7 +19,12 @@ const _desc =
     r'Avoid <Type>.toString() in production code since results may be minified.';
 
 class AvoidTypeToString extends AnalysisRule {
-  new() : super(name: LintNames.avoid_type_to_string, description: _desc);
+  new()
+    : super(
+        name: LintNames.avoid_type_to_string,
+        description: _desc,
+        state: .deprecated(since: .new(3, 15, 0)),
+      );
 
   @override
   DiagnosticCode get diagnosticCode => diag.avoidTypeToString;

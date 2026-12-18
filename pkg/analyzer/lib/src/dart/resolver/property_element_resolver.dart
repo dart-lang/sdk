@@ -7,7 +7,6 @@ import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
-import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/scope.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
@@ -19,6 +18,7 @@ import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
+import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/lexical_lookup.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
@@ -2202,6 +2202,10 @@ class PropertyElementResolver with ScopeHelpers {
         (:promotedType, :expressionInfo) = flow.variableRead(
           readElementRequested,
           offset: node.offset,
+          mayBeUndeclared: FlowAnalysisHelper.debugMayBeUndeclared(
+            node,
+            readElementRequested,
+          ),
         );
         readType = promotedType?.unwrapTypeView<TypeImpl>() ?? readType;
       }

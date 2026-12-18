@@ -632,6 +632,49 @@ main() {
       expect(() => flow.finish(), _asserts);
     });
 
+    group('Undeclared variables:', () {
+      // These tests call flow analysis directly (rather than through the
+      // harness), since the harness's pre-traversal would itself complain
+      // about the undeclared variable.
+      late FlowAnalysis<Node, Statement, Expression, Var> flow;
+      late Var x;
+
+      setUp(() {
+        flow = FlowAnalysis<Node, Statement, Expression, Var>(
+          h.typeOperations,
+          FlowAnalysisPrePass<Node, Var>()..finish(),
+          typeAnalyzerOptions: h.computeTypeAnalyzerOptions(),
+          enableLog: false,
+        );
+        x = Var('x')..type = Type('int?');
+      });
+
+      test('variableRead asserts that the variable is declared', () {
+        expect(() => flow.variableRead(x), _asserts);
+      });
+
+      test('variableRead allows mayBeUndeclared', () {
+        flow.variableRead(x, mayBeUndeclared: true);
+      });
+
+      test('write asserts that the variable is declared', () {
+        expect(
+          () => flow.write(expr('int'), x, SharedTypeView(Type('int')), null),
+          _asserts,
+        );
+      });
+
+      test('write allows mayBeUndeclared', () {
+        flow.write(
+          expr('int'),
+          x,
+          SharedTypeView(Type('int')),
+          null,
+          mayBeUndeclared: true,
+        );
+      });
+    });
+
     test('for_conditionBegin() un-promotes', () {
       var x = Var('x');
       late ValueVersion versionBeforeLoop;

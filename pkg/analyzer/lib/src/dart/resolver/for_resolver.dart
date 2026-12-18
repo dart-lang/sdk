@@ -12,6 +12,7 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
+import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/resolver/typed_literal_resolver.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -243,6 +244,10 @@ class ForResolver {
           SharedTypeView(elementType),
           null,
           offset: rightParenthesisOffset,
+          mayBeUndeclared: FlowAnalysisHelper.debugMayBeUndeclared(
+            target,
+            element,
+          ),
         );
       }
     }

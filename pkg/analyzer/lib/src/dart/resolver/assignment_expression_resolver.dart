@@ -13,6 +13,7 @@ import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
+import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/property_element_resolver.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
@@ -394,6 +395,10 @@ class AssignmentExpressionResolver {
           SharedTypeView(node.typeOrThrow),
           _typeAnalyzer.flowAnalysis.getExpressionInfo(node.value),
           offset: node.end,
+          mayBeUndeclared: FlowAnalysisHelper.debugMayBeUndeclared(
+            target,
+            element,
+          ),
         ),
       );
     }

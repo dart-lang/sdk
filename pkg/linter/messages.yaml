@@ -3225,6 +3225,7 @@ LinterLintCode:
     correctionMessage: "Try a normal type check or compare the 'runtimeType' directly."
     state:
       stable: "2.12"
+      deprecated: "3.15"
     categories: [unintentional]
     hasPublishedDocs: true
     documentation: |-
@@ -3264,6 +3265,9 @@ LinterLintCode:
       class C {}
       ```
     deprecatedDetails: |-
+      **NOTE:** This lint rule is deprecated in Dart 3.15.
+      Remove all inclusions of this lint from your analysis options.
+
       **DO** avoid calls to <Type>.toString() in production code, since it does not
       contractually return the user-defined name of the Type (or underlying class).
       Development-mode compilers where code size is not a concern use the full name,

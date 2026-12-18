@@ -1,5 +1,6 @@
 # 3.14.0-wip
 
+- deprecated lint: `avoid_type_to_string`
 - removed lint: `avoid_private_typedef_functions`
 - new lint: `future_sync_value`
 - new _(experimental)_ lint: `unnecessary_this_alias`

@@ -406,12 +406,15 @@ mixin TypeAnalyzer<
   /// For wildcard patterns in an assignment context,
   /// [analyzeDeclaredVariablePattern] should be used instead.
   ///
+  /// [mayBeUndeclared] is passed to [FlowAnalysis.assignedVariablePattern].
+  ///
   /// Stack effect: none.
   AssignedVariablePatternResult<Error> analyzeAssignedVariablePattern(
     MatchContext<Node, Expression, Pattern, Variable> context,
     Pattern node,
-    Variable variable,
-  ) {
+    Variable variable, {
+    bool mayBeUndeclared = false,
+  }) {
     SharedTypeView matchedValueType = flow.getMatchedValueType();
     Error? duplicateAssignmentPatternVariableError;
     Map<Variable, Pattern>? assignedVariables = context.assignedVariables;
@@ -461,6 +464,7 @@ mixin TypeAnalyzer<
       variable,
       matchedValueType,
       offset: startOffset,
+      mayBeUndeclared: mayBeUndeclared,
     );
     return new AssignedVariablePatternResult(
       duplicateAssignmentPatternVariableError:

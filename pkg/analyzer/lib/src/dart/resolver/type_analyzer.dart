@@ -1627,7 +1627,12 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       }
     }
 
-    return analyzeAssignedVariablePattern(context, node, element);
+    return analyzeAssignedVariablePattern(
+      context,
+      node,
+      element,
+      mayBeUndeclared: FlowAnalysisHelper.debugMayBeUndeclared(node, element),
+    );
   }
 
   ({IndexReadResolutionImpl? read, IndexWriteResolutionImpl? write})?
