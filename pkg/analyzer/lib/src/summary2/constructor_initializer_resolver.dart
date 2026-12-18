@@ -16,22 +16,23 @@ class ConstructorInitializerResolver {
 
   void resolve() {
     var libraryElement = _libraryBuilder.element;
-    var interfaceElements = <InterfaceElementImpl>[
+    var instanceElements = <InstanceElementImpl>[
       ...libraryElement.classes,
       ...libraryElement.enums,
+      ...libraryElement.extensions,
       ...libraryElement.extensionTypes,
       ...libraryElement.mixins,
     ];
 
-    for (var interfaceElement in interfaceElements) {
-      for (var constructorElement in interfaceElement.constructors) {
-        _constructorElement(interfaceElement, constructorElement);
+    for (var instanceElement in instanceElements) {
+      for (var constructorElement in instanceElement.constructors) {
+        _constructorElement(instanceElement, constructorElement);
       }
     }
   }
 
   void _constructorElement(
-    InterfaceElementImpl interfaceElement,
+    InstanceElementImpl instanceElement,
     ConstructorElementImpl element,
   ) {
     if (!element.isOriginDeclaration) return;
@@ -47,7 +48,7 @@ class ConstructorInitializerResolver {
             libraryFragment: fragment.libraryFragment,
             nameScope: initializerScope,
             analysisOptions: analysisOptions,
-            enclosingInstanceElement: interfaceElement,
+            enclosingInstanceElement: instanceElement,
             enclosingExecutableElement: element,
           );
           astResolver.resolveConstructorDeclaration(node);
@@ -71,7 +72,7 @@ class ConstructorInitializerResolver {
               libraryFragment: fragment.libraryFragment,
               nameScope: initializerScope,
               analysisOptions: analysisOptions,
-              enclosingInstanceElement: interfaceElement,
+              enclosingInstanceElement: instanceElement,
               enclosingExecutableElement: element,
             );
 

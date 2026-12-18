@@ -63,7 +63,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -159,7 +159,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration named
+        isConst isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -211,7 +211,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isConst isExternal isFactory isOriginDeclaration named
+        isConst isExternal isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -263,7 +263,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration named
+        isConst isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -315,9 +315,10 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration isRedirecting named
+        isConst isFactory isOriginDeclaration isRedirecting named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          redirectedConstructor: <testLibrary>::@class::A::@constructor::new
 ''');
   }
 
@@ -397,7 +398,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
           formalParameters
@@ -468,7 +469,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isExternal isFactory isOriginDeclaration named
+        isExternal isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -510,6 +511,62 @@ library
         hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F3
+''');
+  }
+
+  test_constructor_factoryHead_named_genericExtension_typeParameterNotUsed() async {
+    var library = await buildLibrary(r'''
+class A {}
+
+extension E<T> on A {
+  factory named() => throw 0;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+      extensions
+        #F3 extension E (nameOffset:22) (firstTokenOffset:12) (offset:22)
+          element: <testLibrary>::@extension::E
+          typeParameters
+            #F4 T (nameOffset:24) (firstTokenOffset:24) (offset:24)
+              element: #E0 T
+          constructors
+            #F5 isComplete isFactory isOriginDeclaration named (nameOffset:44) (firstTokenOffset:36) (offset:44)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 36
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginImplicitDefault new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F3
+      typeParameters
+        #E0 T
+          firstFragment: #F4
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        isFactory isOriginDeclaration named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F5
 ''');
   }
 
@@ -559,7 +616,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -592,7 +649,7 @@ library
       extendedType: int?
       onDeclaration: <null>
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F2
 ''');
@@ -644,9 +701,72 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration isRedirecting named
+        isFactory isOriginDeclaration isRedirecting named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          redirectedConstructor: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
+  test_constructor_factoryHead_named_redirecting_generic() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  A();
+}
+
+extension E on A<int> {
+  factory named() = A;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:15)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 15
+      extensions
+        #F4 extension E (nameOffset:33) (firstTokenOffset:23) (offset:33)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F5 isComplete isFactory isOriginDeclaration isRedirecting named (nameOffset:57) (firstTokenOffset:49) (offset:57)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 49
+              typeName: null
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F4
+      extendedType: A<int>
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F5
+          redirectedConstructor: SubstitutedConstructorElementImpl
+            baseElement: <testLibrary>::@class::A::@constructor::new
+            substitution: {T: int}
 ''');
   }
 
@@ -696,7 +816,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::#0::@constructor::named
           firstFragment: #F4
 ''');
@@ -748,7 +868,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration A
+        isFactory isOriginDeclaration A
           reference: <testLibrary>::@extension::E::@constructor::A
           firstFragment: #F4
 ''');
@@ -800,7 +920,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration E
+        isFactory isOriginDeclaration E
           reference: <testLibrary>::@extension::E::@constructor::E
           firstFragment: #F4
 ''');
@@ -852,7 +972,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration new
+        isFactory isOriginDeclaration new
           reference: <testLibrary>::@extension::E::@constructor::new
           firstFragment: #F4
 ''');
@@ -906,7 +1026,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
+        isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
 ''');
@@ -960,7 +1080,7 @@ library
       extendedType: A
       onDeclaration: <testLibrary>::@class::A
       constructors
-        hasEnclosingTypeParameterReference isFactory isOriginDeclaration new
+        isFactory isOriginDeclaration new
           reference: <testLibrary>::@extension::E::@constructor::new
           firstFragment: #F4
 ''');
