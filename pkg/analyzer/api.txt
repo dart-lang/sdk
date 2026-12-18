@@ -6613,6 +6613,7 @@ package:analyzer/dart/element/element.dart:
   InstanceElement (class extends Object implements TypeParameterizedElement, abstract):
     new (constructor: InstanceElement Function())
     baseElement (getter: InstanceElement)
+    constructors (getter: List<ConstructorElement>, experimental)
     enclosingElement (getter: LibraryElement, deprecated)
     enclosingElement2 (getter: LibraryElement)
     fields (getter: List<FieldElement>)
@@ -6631,6 +6632,7 @@ package:analyzer/dart/element/element.dart:
     lookUpSetter (method: SetterElement? Function({required LibraryElement library, required String name}))
   InstanceFragment (class extends Object implements TypeParameterizedFragment, abstract):
     new (constructor: InstanceFragment Function())
+    constructors (getter: List<ConstructorFragment>, experimental)
     element (getter: InstanceElement)
     enclosingFragment (getter: LibraryFragment?)
     fields (getter: List<FieldFragment>)

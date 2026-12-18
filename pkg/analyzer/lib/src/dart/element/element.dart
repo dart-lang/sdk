@@ -5384,10 +5384,11 @@ sealed class InstanceElementImpl extends ElementImpl
     ];
   }
 
-  /// The constructors declared in this element.
+  @override
   @trackedDirectlyExpensive
   List<ConstructorElementImpl> get constructors {
-    // TODO(scheglov): record requirements for constructors of extensions.
+    // TODO(scheglov): record requirements for constructors of extensions,
+    // before the `static-extensions` feature is enabled.
     ensureReadMembers();
     return _constructors;
   }
@@ -5861,6 +5862,7 @@ sealed class InstanceFragmentImpl extends FragmentImpl
     return [...getters, ...setters];
   }
 
+  @override
   List<ConstructorFragmentImpl> get constructors {
     element.ensureReadMembers();
     return _constructors;

@@ -1777,6 +1777,13 @@ abstract class InstanceElement implements TypeParameterizedElement {
   @override
   InstanceElement get baseElement;
 
+  /// The constructors declared in this element.
+  ///
+  /// Classes, enums, extensions, and extension types can declare
+  /// constructors. Mixins can't, so for a mixin the list is empty.
+  @experimental
+  List<ConstructorElement> get constructors;
+
   @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement;
@@ -1855,6 +1862,13 @@ abstract class InstanceElement implements TypeParameterizedElement {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class InstanceFragment implements TypeParameterizedFragment {
+  /// The constructors declared in this fragment.
+  ///
+  /// Classes, enums, extensions, and extension types can declare
+  /// constructors. Mixins can't, so for a mixin the list is empty.
+  @experimental
+  List<ConstructorFragment> get constructors;
+
   @override
   InstanceElement get element;
 
@@ -1898,9 +1912,7 @@ abstract class InterfaceElement implements InstanceElement {
   /// constraints.
   List<InterfaceType> get allSupertypes;
 
-  /// The constructors defined for this element.
-  ///
-  /// The list is empty for [MixinElement].
+  @override
   List<ConstructorElement> get constructors;
 
   @override
@@ -2117,9 +2129,7 @@ abstract class InterfaceElement implements InstanceElement {
 ///
 /// Clients may not extend, implement or mix-in this class.
 abstract class InterfaceFragment implements InstanceFragment {
-  /// The constructors declared in this fragment.
-  ///
-  /// The list is empty for [MixinFragment].
+  @override
   List<ConstructorFragment> get constructors;
 
   @override
