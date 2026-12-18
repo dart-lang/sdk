@@ -158,6 +158,20 @@ final a = A(^);
     setSignatureHelpContentFormat([MarkupKind.Markdown]);
   }
 
+  Future<void> test_activeParameter_generic() async {
+    var content = '''
+void f<T>(T a, int b) {
+  f<int>(1, 2^);
+}
+''';
+
+    await _expectSignature(
+      content,
+      'f(T a, int b)',
+      activeParameter: equals(1),
+    );
+  }
+
   Future<void> test_activeParameter_named_withLabel_inOrder() async {
     var content = '''
 void f({int a, int b}) {
@@ -728,6 +742,24 @@ void f() {
       expectedParams: [
         ParameterInformation(label: 'int p1'),
         ParameterInformation(label: 'int p2'),
+      ],
+    );
+  }
+
+  Future<void> test_functionType_unnamedParameters() async {
+    var content = '''
+void f(String Function(int, [String]) x) {
+  x(1, ^);
+}
+''';
+    var expectedLabel = 'x(int, [String])';
+
+    await _expectSignature(
+      content,
+      expectedLabel,
+      expectedParams: [
+        ParameterInformation(label: 'int'),
+        ParameterInformation(label: 'String'),
       ],
     );
   }

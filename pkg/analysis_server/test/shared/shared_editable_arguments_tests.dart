@@ -1368,6 +1368,54 @@ class MyWidget extends StatelessWidget {
     );
   }
 
+  Future<void> test_type_double_nonFinite() async {
+    var result = await getEditableArgumentsFor('''
+class MyWidget extends StatelessWidget {
+  const MyWidget({
+    double suppliedInfinity = double.infinity,
+    double suppliedNegInfinity = double.negativeInfinity,
+    double notSuppliedNan = double.nan,
+  });
+
+  @override
+  Widget build(BuildContext context) => MyW^idget(
+    suppliedInfinity: double.infinity,
+    suppliedNegInfinity: double.negativeInfinity,
+  );
+}
+''');
+    expect(
+      result,
+      hasArgs(
+        orderedEquals([
+          isArg(
+            'suppliedInfinity',
+            type: 'double',
+            value: isNull,
+            displayValue: 'double.infinity',
+            hasArgument: true,
+            defaultValue: isNull,
+          ),
+          isArg(
+            'suppliedNegInfinity',
+            type: 'double',
+            value: isNull,
+            displayValue: 'double.negativeInfinity',
+            hasArgument: true,
+            defaultValue: isNull,
+          ),
+          isArg(
+            'notSuppliedNan',
+            type: 'double',
+            value: isNull,
+            hasArgument: false,
+            defaultValue: isNull,
+          ),
+        ]),
+      ),
+    );
+  }
+
   Future<void> test_type_double_nonLiterals() async {
     var result = await getEditableArgumentsFor('''
 var myVar = 1.0;

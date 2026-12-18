@@ -344,12 +344,10 @@ suggestions
 
   Future<void> test_beforeRightBrace_typesOnly_withParameterName() async {
     newFile('$testPackageLibPath/b.dart', '''
-// @dart = 3.14
 library B;
 var V0;
 class X0 {}
 class Y0 {}
-typedef void T0();
 typedef T1 = void Function();
 typedef T2 = List<int>;
 ''');
@@ -361,8 +359,6 @@ foo(b0.^ f) {}
 ''');
     assertResponse(r'''
 suggestions
-  T0
-    kind: typeAlias
   T1
     kind: typeAlias
   T2

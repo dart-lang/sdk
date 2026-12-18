@@ -1676,8 +1676,12 @@ lsp.SignatureHelp toSignatureHelp(
         : '';
 
     var prefix = p.isRequiredNamed ? 'required ' : '';
+    var rawName = p.name;
+    // Unnamed positional parameters (`Function(int, String)`) have a null
+    //`name` and `displayName == '<unnamed>'`, so don't include them.
+    var name = rawName != null && rawName.isNotEmpty ? ' $rawName' : '';
 
-    return '$prefix${p.type} ${p.displayName}$defaultCodeSuffix';
+    return '$prefix${p.type}$name$defaultCodeSuffix';
   }
 
   /// Gets the full signature label in the form

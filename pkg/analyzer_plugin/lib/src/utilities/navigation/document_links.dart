@@ -120,7 +120,7 @@ class AnalysisOptionLinkComputer {
       var name = pluginName.value;
       if (name is String && name.isNotEmpty) {
         var separator = pubHostedUrl.endsWith('/') ? '' : '/';
-        return Uri.parse('$pubHostedUrl${separator}packages/$name');
+        return Uri.tryParse('$pubHostedUrl${separator}packages/$name');
       }
     }
     return null;
@@ -378,9 +378,9 @@ class PubspecDocumentLinkComputer {
 
   /// Computes a link in the form [hostedBase]/packages/[packageName]
   /// handling an optional trailing slash from [hostedBase].
-  Uri _computeHosted(String hostedBase, String packageName) {
+  Uri? _computeHosted(String hostedBase, String packageName) {
     var separator = hostedBase.endsWith('/') ? '' : '/';
-    return Uri.parse('$hostedBase${separator}packages/$packageName');
+    return Uri.tryParse('$hostedBase${separator}packages/$packageName');
   }
 
   /// Computes a link for the package at [packageNameNode] based on the source

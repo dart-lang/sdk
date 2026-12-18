@@ -374,8 +374,10 @@
         "package:testing/"
       ]
     },
+    "": "TODO(srawlins): Clean up ^pkg/devtools/ exclusion after the DevTools repo move (https://github.com/flutter/devtools/issues/9784).",
     "exclude": [
       "^pkg/analysis_server/lib/src/analysis_server\\.dart",
+      "^pkg/devtools/",
       "test/analyser_ignored/",
       "test/class_hierarchy/data/",
       "test/enable_non_nullable/data/",

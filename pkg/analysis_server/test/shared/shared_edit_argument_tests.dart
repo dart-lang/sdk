@@ -605,6 +605,23 @@ class MyWidget(int x, {int? y}) extends StatelessWidget {
     );
   }
 
+  /// Ensure we check the right library for whether dot shorthands are enabled.
+  Future<void> test_type_enum_dotshorthand_disabled_importedEnum() async {
+    createFile(
+      pathContext.join(projectFolderPath, 'lib', 'other.dart'),
+      'enum E { one, two }\n',
+    );
+
+    await _expectSimpleArgumentEdit(
+      additionalCode: "import 'other.dart';",
+      params: '({ E? x })',
+      originalArgs: '()',
+      edit: ArgumentEdit(name: 'x', newValue: 'E.two'),
+      expectedArgs: '(x: E.two)',
+      fileComment: '// @dart = 3.8',
+    );
+  }
+
   Future<void> test_type_enum_dotshorthand_disabled_replaceLiteral() async {
     await _expectSimpleArgumentEdit(
       additionalCode: 'enum E { one, two }',

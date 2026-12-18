@@ -405,7 +405,6 @@ suggestions
 
   Future<void> test_afterShow_beforeSemicolon() async {
     newFile('$testPackageLibPath/ab.dart', '''
-// @dart = 3.14
 part "ab_part.dart";
 class A0 {}
 class B0 {}
@@ -413,11 +412,10 @@ class _A1 {}
 void f(_A1 a) {}
 ''');
     newFile('$testPackageLibPath/ab_part.dart', '''
-// @dart = 3.14
 part of 'ab.dart';
 var T1;
 P1 F1() => new P1();
-typedef P1 F2(int blat);
+typedef F2 = P1 Function(int blat);
 class C1 = Object with M;
 class P1 {}
 mixin M {}

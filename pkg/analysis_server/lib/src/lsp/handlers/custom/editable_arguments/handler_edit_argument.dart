@@ -125,6 +125,7 @@ class EditArgumentHandler extends SharedMessageHandler<EditArgumentParams, Null>
 
         // Compute the new expression for this argument.
         var newValueCode = _computeValueCode(
+          result.libraryElement,
           parameter,
           valueExpression,
           params.edit,
@@ -157,6 +158,7 @@ class EditArgumentHandler extends SharedMessageHandler<EditArgumentParams, Null>
   /// [currentArgument] is a [DotShorthandPropertyAccess], a [SimpleIdentifier],
   /// or `null`.
   String _computeEnumValue({
+    required LibraryElement library,
     required String? requestValue,
     required FieldElement enumConstant,
     required Expression? currentArgument,
@@ -167,7 +169,8 @@ class EditArgumentHandler extends SharedMessageHandler<EditArgumentParams, Null>
         currentArgument == null;
 
     var enumValue = preferDotShorthand
-        ? getDotShorthandEnumConstantName(enumConstant) ?? requestValue
+        ? getDotShorthandEnumConstantName(enumConstant, library: library) ??
+              requestValue
         : requestValue;
 
     return enumValue.toString();
@@ -179,6 +182,7 @@ class EditArgumentHandler extends SharedMessageHandler<EditArgumentParams, Null>
   /// This is purely the expression for the value and does not take into account
   /// the parameter name or any commas that may be required.
   ErrorOr<String> _computeValueCode(
+    LibraryElement library,
     FormalParameterElement parameter,
     Expression? argument,
     ArgumentEdit edit,
@@ -224,6 +228,7 @@ class EditArgumentHandler extends SharedMessageHandler<EditArgumentParams, Null>
       if (enumConstant != null) {
         return success(
           _computeEnumValue(
+            library: library,
             requestValue: value,
             enumConstant: enumConstant,
             currentArgument: argument,

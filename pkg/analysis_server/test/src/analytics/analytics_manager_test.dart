@@ -72,19 +72,15 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     var collection = _createContexts();
     _defaultStartup();
     manager.createdAnalysisContexts(collection.contexts);
+    // All of the lints are reported in a single event, with the count after
+    // the name when it's greater than 1.
     var expectedEvents = [
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 2, 'name': 'avoid_dynamic_calls'},
-      ),
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 1, 'name': 'void_checks'},
-      ),
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 1, 'name': 'await_only_futures'},
-      ),
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 1, 'name': 'unawaited_futures'},
-      ),
+      _ExpectedEvent.lintUsage([
+        'avoid_dynamic_calls:2',
+        'void_checks',
+        'await_only_futures',
+        'unawaited_futures',
+      ]),
     ];
     // The events are sent immediately, not at shutdown.
     analytics.assertEvents(expectedEvents);
@@ -104,9 +100,7 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
       _defaultStartup();
       manager.createdAnalysisContexts(collection.contexts);
       analytics.assertEvents([
-        _ExpectedEvent.lintUsageCount(
-          eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
-        ),
+        _ExpectedEvent.lintUsage(['avoid_dynamic_calls']),
       ]);
     } finally {
       Registry.ruleRegistry.unregisterLintRule(nonSdkRule);
@@ -122,12 +116,8 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     manager.createdAnalysisContexts(collection.contexts);
     manager.createdAnalysisContexts(collection.contexts);
     analytics.assertEvents([
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
-      ),
-      _ExpectedEvent.lintUsageCount(
-        eventData: {'count': 1, 'name': 'avoid_dynamic_calls'},
-      ),
+      _ExpectedEvent.lintUsage(['avoid_dynamic_calls']),
+      _ExpectedEvent.lintUsage(['avoid_dynamic_calls']),
     ]);
   }
 
@@ -793,8 +783,21 @@ class _ExpectedEvent {
   new contextStructure({Map<String, Object?>? eventData})
     : this(DashEvent.contextStructure, eventData);
 
-  new lintUsageCount({Map<String, Object?>? eventData})
-    : this(DashEvent.lintUsageCount, eventData);
+  /// An expected `lint_usage` event that reports exactly the [lints] (each a
+  /// name, or `name:count` when the count is greater than 1) in a single
+  /// event, in any order.
+  new lintUsage(List<String> lints)
+    : this(DashEvent.lintUsage, {
+        'part': 1,
+        'parts': 1,
+        'total': lints.length,
+        'lints_0': predicate(
+          (Object? value) =>
+              value is String &&
+              unorderedEquals(lints).matches(value.split(','), {}),
+          'a comma-separated list of $lints in any order',
+        ),
+      });
 
   new notification({Map<String, Object?>? eventData})
     : this(DashEvent.clientNotification, eventData);

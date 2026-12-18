@@ -72,8 +72,14 @@ class DartUnitSignatureComputer {
     // Try to compute the active parameter so the IDE can highlight it.
     int? activeParameterIndex;
     if (argument case Argument(:var correspondingParameter?)) {
-      // If we know the active parameter, use its index.
-      activeParameterIndex = parameters.indexOf(correspondingParameter);
+      // Compare base elements because `correspondingParameter` may be a
+      // different instance due to type substitutions.
+      activeParameterIndex = parameters.indexWhere(
+        (p) => p.baseElement == correspondingParameter.baseElement,
+      );
+      if (activeParameterIndex == -1) {
+        activeParameterIndex = null;
+      }
     } else if (argument is! NamedArgument) {
       // If we're not a named expression, then we can count how many positional
       // parameters there are before us, and then find the index of the same
@@ -179,7 +185,10 @@ class SignatureInformation {
           : param.isRequiredNamed
           ? ParameterKind.REQUIRED_NAMED
           : ParameterKind.REQUIRED_POSITIONAL,
-      param.displayName,
+      // Use the raw name instead of displayName because displayName can be
+      // `<unnamed>` which we might not want to show in the UI for a parameter
+      // label.
+      param.name ?? '',
       param.type.getDisplayString(),
       defaultValue: param.defaultValueCode,
     );

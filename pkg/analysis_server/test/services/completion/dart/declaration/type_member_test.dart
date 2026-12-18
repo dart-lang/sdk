@@ -152,10 +152,9 @@ suggestions
   Future<void>
   test_argumentList_InstanceCreationExpression_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 library A0;
 class A0 {
-  A0(f0()) {}
+  A0(dynamic Function() f0) {}
 }
 bool h0(int expected)  => true;
 void b1() {}
@@ -188,9 +187,8 @@ suggestions
 
   Future<void> test_argumentList_InstanceCreationExpression_typedefArg() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 library A0;
-typedef Funct();
+typedef Funct = dynamic Function();
 class A0 {
   A0(Funct f0) {}
 }
@@ -282,20 +280,18 @@ suggestions
 
   Future<void> test_argumentList_MethodInvocation_functionalArg() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 library A0;
 class A0 {
-  A0(f0()) {}
+  A0(dynamic Function() f0) {}
 }
 bool h0(int expected) => true;
 void b1() {}
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {}
-String b0(f0()) => '';
+String b0(dynamic Function() f0) => '';
 void f0() {
   b0(^);
 }
@@ -319,20 +315,18 @@ suggestions
 
   Future<void> test_argumentList_MethodInvocation_methodArg() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 library A0;
 class A0 {
-  A0(f0()) {}
+  A0(dynamic Function() f0) {}
 }
 bool h0(int expected) => true;
 void b0() {}
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import 'dart:async';
 import 'a.dart';
 class B0 {
-  String bar(f0()) => '';
+  String bar(dynamic Function() f0) => '';
 }
 void f0() {
   new B0().bar(^);
@@ -1537,7 +1531,7 @@ class B {}
 part of libAB;
 var T1;
 PB F1() => PB();
-typedef PB2 F2(int blat);
+typedef F2 = PB2 Function(int blat);
 class Clz = Object with Object;
 class PB {}
 ''');
@@ -2004,7 +1998,7 @@ class _B0 {}
 ''');
     await computeSuggestions('''
 import "a.dart";
-typedef int F1(int blat);
+typedef F1 = int Function(int blat);
 class C1 = Object with Object;
 class C2 {
   f0() {^}
@@ -2283,21 +2277,19 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {}
 /* */ ^ zoo(z) {}
 String n0;
@@ -2317,21 +2309,19 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment2() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {}
 /** */ ^ zoo(z) {}
 String n0;
@@ -2351,21 +2341,19 @@ suggestions
 
   Future<void> test_functionDeclaration_returnType_afterComment3() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 /// some dartdoc
 class C1 {}
 ^ zoo(z) {}
@@ -2806,21 +2794,19 @@ suggestions
 
   Future<void> test_interpolationExpression() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T1 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T0 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {}
 void f() {
   String n0;
@@ -2856,21 +2842,19 @@ suggestions
 
   Future<void> test_interpolationExpression_block() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T1 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T0 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {}
 void f() {
   String n0;
@@ -3287,21 +3271,19 @@ suggestions
 
   Future<void> test_mapLiteralEntry() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T1 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T0 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {}
 foo = {^
 ''');
@@ -3332,21 +3314,19 @@ suggestions
 
   Future<void> test_mapLiteralEntry1() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   C1(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T0 = 0;
 F2() {}
-typedef D2();
+typedef D2 = dynamic Function();
 class C2 {}
 foo = {T^
 ''');
@@ -3363,21 +3343,19 @@ suggestions
 
   Future<void> test_mapLiteralEntry2() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   C1(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T0 = 0;
 F2() {}
-typedef D2();
+typedef D2 = dynamic Function();
 class C2 {}
 foo = {7:T^};
 ''');
@@ -3714,21 +3692,19 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   ^
   zoo(z) {}
@@ -3776,21 +3752,19 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterBlockComment() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   /* */
   ^
@@ -3839,21 +3813,19 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   /** */
   ^
@@ -3876,21 +3848,19 @@ suggestions
 
   Future<void> test_methodDeclaration_returnType_afterEolDocComment() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 int T0 = 0;
 F0() {}
-typedef D0();
+typedef D0 = dynamic Function();
 class C0 {
   C0(this.x) {}
   int x = 0;
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";
 int T1 = 0;
 F1() {}
-typedef D1();
+typedef D1 = dynamic Function();
 class C1 {
   /// some dartdoc
   ^
@@ -5626,21 +5596,19 @@ suggestions
 
   Future<void> test_typeArgumentList() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 class C0 {
   int x = 0;
 }
 F0() => 0;
-typedef String T0(int blat);
+typedef T0 = String Function(int blat);
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x = 0;
 }
 F1() => 0;
-typedef int T1(int blat);
+typedef T1 = int Function(int blat);
 class C<E> {}
 void f() {
   C<^> c;
@@ -5661,21 +5629,19 @@ suggestions
 
   Future<void> test_typeArgumentList2() async {
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 class C0 {
   int x = 0;
 }
 F1() => 0;
-typedef String T1(int blat);
+typedef T1 = String Function(int blat);
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 import "a.dart";'
 class C1 {
   int x = 0;
 }
 F2() => 0;
-typedef int T2(int blat);
+typedef T2 = int Function(int blat);
 class C<E> {}
 void f() {
   C<C^> c;
@@ -5701,7 +5667,7 @@ suggestions
       'toString',
     };
     await computeSuggestions('''
-typedef O0 Func();
+typedef Func = O0 Function();
 class A0 {
   Func f;
   void a() => f.^;

@@ -5143,8 +5143,15 @@ class ProgramCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
     var previous = _inLabeledContinueSwitch;
     _inLabeledContinueSwitch = hasLabeledContinue(node);
 
-    var cases = <js_ast.SwitchClause>[];
+    List<LabeledStatement>? savedBreakTargets;
+    if (_currentBreakTargets.isNotEmpty &&
+        _effectiveTargets[_currentBreakTargets.first] != node) {
+      savedBreakTargets = _currentBreakTargets;
+      _currentBreakTargets = <LabeledStatement>[];
+    }
 
+    var cases = <js_ast.SwitchClause>[];
+    final js_ast.Statement result;
     if (_inLabeledContinueSwitch) {
       var labelState = _emitScopedId('labelState');
       // TODO(markzipan): Retrieve the real label name with source offsets
@@ -5173,22 +5180,22 @@ class ProgramCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       // Note: Cannot use _labelNames, as the label must be on the loop.
       // not the block surrounding the switch statement.
       var labeledStmt = js_ast.LabeledStatement(labelName, loopStmt);
-      var block = js_ast.Block([
+      result = js_ast.Block([
         js.statement('let # = #', [labelState, switchExpr]),
         labeledStmt,
       ]);
-      _inLabeledContinueSwitch = previous;
-      return block;
+    } else {
+      for (var c in node.cases) {
+        var subcases = _visitSwitchCase(c);
+        if (subcases.isNotEmpty) cases.addAll(subcases);
+      }
+
+      result = js_ast.Switch(_visitExpression(node.expression), cases);
     }
 
-    for (var c in node.cases) {
-      var subcases = _visitSwitchCase(c);
-      if (subcases.isNotEmpty) cases.addAll(subcases);
-    }
-
-    var stmt = js_ast.Switch(_visitExpression(node.expression), cases);
+    if (savedBreakTargets != null) _currentBreakTargets = savedBreakTargets;
     _inLabeledContinueSwitch = previous;
-    return stmt;
+    return result;
   }
 
   /// Helper for visiting a SwitchCase statement.
