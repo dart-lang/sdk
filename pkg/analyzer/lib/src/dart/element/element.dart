@@ -5341,6 +5341,8 @@ class HideElementCombinatorImpl implements HideElementCombinator {
 sealed class InstanceElementImpl extends ElementImpl
     with DeferredMembersReadingMixin, DeferredResolutionReadingMixin
     implements InstanceElement, TypeParameterizedElement {
+  List<ConstructorElementImpl> _constructors = _Sentinel.constructorElement;
+
   List<FieldElementImpl> _fields = [];
 
   List<GetterElementImpl> _getters = [];
@@ -5539,6 +5541,14 @@ sealed class InstanceElementImpl extends ElementImpl
 
   @override
   InstanceFragmentImpl get _firstFragment;
+
+  @trackedInternal
+  void addConstructor(ConstructorElementImpl element) {
+    if (identical(_constructors, _Sentinel.constructorElement)) {
+      _constructors = [];
+    }
+    _constructors.add(element);
+  }
 
   @trackedInternal
   void addField(FieldElementImpl element) {
@@ -6003,8 +6013,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
   /// The cached result of [allSupertypes].
   List<InterfaceTypeImpl>? _allSupertypes;
 
-  List<ConstructorElementImpl> _constructors = _Sentinel.constructorElement;
-
   /// This callback is set during mixins inference to handle reentrant calls.
   @trackedInternal
   List<InterfaceTypeImpl>? Function(InterfaceElementImpl)?
@@ -6218,14 +6226,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
 
   @override
   InterfaceFragmentImpl get _firstFragment;
-
-  @trackedInternal
-  void addConstructor(ConstructorElementImpl element) {
-    if (identical(_constructors, _Sentinel.constructorElement)) {
-      _constructors = [];
-    }
-    _constructors.add(element);
-  }
 
   @override
   @trackedIndirectly

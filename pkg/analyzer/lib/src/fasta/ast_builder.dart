@@ -1728,6 +1728,9 @@ class AstBuilder extends StackListener {
       case DeclarationKind.Enum:
       case DeclarationKind.ExtensionType:
         _endFactoryMethod(beginToken, factoryKeyword, endToken);
+      case DeclarationKind.Extension
+          when _featureSet.isEnabled(Feature.static_extensions):
+        _endFactoryMethod(beginToken, factoryKeyword, endToken);
       case DeclarationKind.Mixin:
       case DeclarationKind.Extension:
         invalidNodes.add(
@@ -6243,8 +6246,11 @@ class AstBuilder extends StackListener {
           // the name of the enclosing class, mixin class, enum, or extension
           // type. In this situation, the declaration declares a constructor
           // whose name is `C`.
-          var enclosingClassName = _classLikeBuilder?.name;
-          if (enclosingClassName?.lexeme == preliminaryName.lexeme) {
+          //
+          // In an extension, the name is always the name of the constructor.
+          var classLikeBuilder = _classLikeBuilder;
+          if (classLikeBuilder is! _ExtensionDeclarationBuilder &&
+              classLikeBuilder?.name?.lexeme == preliminaryName.lexeme) {
             typeName = preliminaryName;
           } else {
             constructorNameToken = preliminaryName;

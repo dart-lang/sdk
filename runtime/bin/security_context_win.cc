@@ -17,7 +17,6 @@
 
 #include "bin/security_context.h"
 
-#include <openssl/err.h>
 #include <openssl/mem.h>
 #include <openssl/pool.h>
 #include <openssl/ssl.h>
@@ -73,55 +72,6 @@ struct CertStoreDeleter {
 };
 using ScopedCertStore =
     std::unique_ptr<std::remove_pointer<HCERTSTORE>::type, CertStoreDeleter>;
-
-// Verifies the peer chain against the certificates in SSL_CTX_get_cert_store
-// (from setTrustedCertificates[Bytes], --root-certs-file or
-// --root-certs-cache), including the host name or IP check that
-// SSLFilter::Connect configured on SSL_get0_param(ssl).
-//
-// This uses BoringSSL's X509_verify_cert rather than a CryptoAPI chain engine
-// with hExclusiveRoot because the store can change at any time and, with
-// --root-certs-cache, is a hash directory read on demand; neither maps onto
-// an HCERTSTORE snapshot. It also keeps the semantics custom contexts have on
-// Linux and Android (e.g. X509_V_FLAG_PARTIAL_CHAIN, which SSLFilter::Connect
-// sets for clients) without Windows policy layered on top.
-//
-// The X509_STORE_CTX setup mirrors BoringSSL's
-// ssl_crypto_x509_session_verify_cert_chain
-// (third_party/boringssl/src/ssl/ssl_x509.cc), except that it deliberately
-// does not install the SSL's verify callback,
-// SSLCertContext::CertificateCallback: badCertificateCallback must run only
-// once, from Dart, after every verifier has rejected the chain.
-static bool VerifyCustomStore(SSL* ssl,
-                              X509* leaf_cert,
-                              STACK_OF(X509) * chain,
-                              bool is_client) {
-  SSL_CTX* ssl_ctx = SSL_get_SSL_CTX(ssl);
-  X509_STORE* store = SSL_CTX_get_cert_store(ssl_ctx);
-  ASSERT(store != nullptr);
-
-  bssl::UniquePtr<X509_STORE_CTX> store_ctx(X509_STORE_CTX_new());
-  if (store_ctx == nullptr) {
-    ERR_clear_error();
-    return false;
-  }
-  if (!X509_STORE_CTX_init(store_ctx.get(), store, leaf_cert, chain) ||
-      !X509_STORE_CTX_set_ex_data(store_ctx.get(),
-                                  SSL_get_ex_data_X509_STORE_CTX_idx(), ssl) ||
-      !X509_STORE_CTX_set_default(store_ctx.get(),
-                                  is_client ? "ssl_server" : "ssl_client") ||
-      !X509_VERIFY_PARAM_set1(X509_STORE_CTX_get0_param(store_ctx.get()),
-                              SSL_get0_param(ssl))) {
-    ERR_clear_error();
-    return false;
-  }
-
-  const int result = X509_verify_cert(store_ctx.get());
-  // Clear any errors pushed onto the thread-local error queue (see
-  // CertificateVerificationCallback in security_context.cc).
-  ERR_clear_error();
-  return result == 1;
-}
 
 // Matches the leaf against the host name or IP literal with X509_check_host or
 // X509_check_ip_asc, chosen by IsValidAddress and with the same (zero)
@@ -356,64 +306,46 @@ static bool VerifyCertificateChain(PCCERT_CONTEXT cert_context,
 class WindowsTrustEvaluateTask : public TrustEvaluateTask {
  public:
   WindowsTrustEvaluateTask(ScopedCertContext cert_context,
-                           bool trusted,
                            bool is_client,
                            bool cn_fallback)
       : cert_context_(std::move(cert_context)),
-        trusted_(trusted),
         is_client_(is_client),
-        cn_fallback_(cn_fallback) {}
+        cn_fallback_(cn_fallback) {
+    ASSERT(cert_context_ != nullptr);
+  }
 
   intptr_t ApproximateSize() const override {
-    intptr_t size = sizeof(*this);
-    if (cert_context_ != nullptr) {
-      size += cert_context_->cbCertEncoded;
-    }
-    return size;
+    return sizeof(*this) + cert_context_->cbCertEncoded;
   }
 
   bool Evaluate() override {
-    if (cert_context_ == nullptr) {
-      return trusted_;
-    }
     return VerifyCertificateChain(cert_context_.get(), is_client_,
                                   cn_fallback_);
   }
 
  private:
   ScopedCertContext cert_context_;
-  const bool trusted_;
   const bool is_client_;
   const bool cn_fallback_;
 
   DISALLOW_COPY_AND_ASSIGN(WindowsTrustEvaluateTask);
 };
 
-std::pair<ssl_verify_result_t, std::unique_ptr<TrustEvaluateTask>>
-SSLCertContext::PrepareTrustEvaluate(SSL* ssl,
-                                     SSLFilter* filter,
-                                     STACK_OF(X509) * chain,
-                                     X509* leaf_cert) {
-  const bool is_client = filter->is_client();
-  const bool trusted = VerifyCustomStore(ssl, leaf_cert, chain, is_client);
-  if (trusted && !SSLCertContext::long_ssl_cert_evaluation()) {
-    return {ssl_verify_ok, nullptr};
-  }
-
-  // If CryptoAPI has nothing to check (trust_builtin() is false, the name does
-  // not match, or the leaf does not parse), cert_context stays null and
-  // WindowsTrustEvaluateTask::Evaluate just echoes `trusted`. Post anyway:
-  // badCertificateCallback is only invoked from the Dart reply handler.
+std::unique_ptr<TrustEvaluateTask>
+SSLCertContext::CreatePlatformTrustEvaluateTask(SSL* ssl,
+                                                SSLFilter* filter,
+                                                STACK_OF(X509) * chain,
+                                                X509* leaf_cert) {
   bool cn_fallback = false;
-  ScopedCertContext cert_context;
-  if (!trusted && trust_builtin() &&
-      VerifyHostName(filter, leaf_cert, &cn_fallback)) {
-    cert_context = CreateCertContextWithChain(ssl);
+  if (!VerifyHostName(filter, leaf_cert, &cn_fallback)) {
+    return nullptr;
   }
-
-  return {ssl_verify_retry,
-          std::make_unique<WindowsTrustEvaluateTask>(
-              std::move(cert_context), trusted, is_client, cn_fallback)};
+  ScopedCertContext cert_context = CreateCertContextWithChain(ssl);
+  if (cert_context == nullptr) {
+    return nullptr;
+  }
+  return std::make_unique<WindowsTrustEvaluateTask>(
+      std::move(cert_context), filter->is_client(), cn_fallback);
 }
 
 #endif  // !defined(DART_TARGET_OS_WINDOWS_UWP)

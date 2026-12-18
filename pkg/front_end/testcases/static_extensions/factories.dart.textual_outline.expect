@@ -4,7 +4,7 @@ class A {
 
 extension E on A {
   factory named() => new A.generative();
-  factory () => new A.generative();
+  factory() => new A.generative();
   factory redirecting1() = A.generative;
   factory redirecting2() = E.named;
   factory redirecting3() = E;

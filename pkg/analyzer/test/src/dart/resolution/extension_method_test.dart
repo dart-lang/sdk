@@ -68,9 +68,9 @@ extension E {
 ''');
   }
 
-  test_factory_preStaticExtensions() async {
+  test_factory_beforeStaticExtensions() async {
     await resolveTestCodeWithDiagnostics('''
-// @dart=3.14
+// %before-language-feature: static-extensions
 extension E {
 //        ^
 // [diag.expectedToken] Expected to find 'on'.
