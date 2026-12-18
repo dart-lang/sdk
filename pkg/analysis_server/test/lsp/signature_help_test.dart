@@ -746,6 +746,24 @@ void f() {
     );
   }
 
+  Future<void> test_functionType_unnamedParameters() async {
+    var content = '''
+void f(String Function(int, [String]) x) {
+  x(1, ^);
+}
+''';
+    var expectedLabel = 'x(int, [String])';
+
+    await _expectSignature(
+      content,
+      expectedLabel,
+      expectedParams: [
+        ParameterInformation(label: 'int'),
+        ParameterInformation(label: 'String'),
+      ],
+    );
+  }
+
   Future<void> test_manualTrigger_invalidLocation() async {
     // If the user invokes signature help, we should show it even if it's a
     // location where we wouldn't automatically trigger (for example in a string).

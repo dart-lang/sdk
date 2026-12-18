@@ -185,7 +185,10 @@ class SignatureInformation {
           : param.isRequiredNamed
           ? ParameterKind.REQUIRED_NAMED
           : ParameterKind.REQUIRED_POSITIONAL,
-      param.displayName,
+      // Use the raw name instead of displayName because displayName can be
+      // `<unnamed>` which we might not want to show in the UI for a parameter
+      // label.
+      param.name ?? '',
       param.type.getDisplayString(),
       defaultValue: param.defaultValueCode,
     );
