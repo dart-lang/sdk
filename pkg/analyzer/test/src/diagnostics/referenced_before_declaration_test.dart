@@ -512,6 +512,64 @@ V1: SimpleIdentifier
 ''');
   }
 
+  // The `patternVariableDeclaration_*` tests check that accesses to a pattern
+  // variable inside its own declaration (where it isn't in scope yet) don't
+  // make flow analysis's assertions that variables are declared before
+  // they're read or written fail, including inside a closure, and when the
+  // access is an invocation.
+
+  test_patternVariableDeclaration_call() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  var (x,) = (x(),);
+//     ^
+// [context 1] The declaration of 'x' is here.
+//            ^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+}
+''');
+  }
+
+  test_patternVariableDeclaration_read_inClosure() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  var (x,) = (() => x,);
+//     ^
+// [context 1] The declaration of 'x' is here.
+//                  ^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+}
+''');
+  }
+
+  test_patternVariableDeclaration_write() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  var (x,) = (x = 1,);
+//     ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+//            ^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+}
+''');
+  }
+
+  test_patternVariableDeclaration_write_inClosure() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  var (x,) = (() {
+//     ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+    x = 1;
+//  ^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  },);
+}
+''');
+  }
+
   test_type_localFunction() async {
     await resolveTestCodeWithDiagnostics(r'''
 void testTypeRef() {
@@ -536,6 +594,105 @@ void testTypeRef() {
 //    ^^^^^^
 // [context 1] The declaration of 'String' is here.
   print(s + String);
+}
+''');
+  }
+
+  // The `write_*` tests check that writes to a variable before its declaration
+  // don't make flow analysis's assertion that variables are declared before
+  // they're written fail.
+
+  test_write_assignment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  x = 1;
+//^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  var x = 0;
+//    ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+}
+''');
+  }
+
+  test_write_compound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  x += 1;
+//^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  var x = 0;
+//    ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+}
+''');
+  }
+
+  test_write_forIn() async {
+    // TODO(paulberry): `referencedBeforeDeclaration` should be reported for
+    // `x` in the loop.
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  for (x in [1]) {}
+  var x = 0;
+//    ^
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+}
+''');
+  }
+
+  test_write_ifNull() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  x ??= 1;
+//^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  int? x;
+//     ^
+// [context 1] The declaration of 'x' is here.
+}
+''');
+  }
+
+  test_write_patternAssignment() async {
+    // TODO(paulberry): `referencedBeforeDeclaration` should be reported for
+    // `x` in the pattern assignment.
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  (x) = 1;
+  var x = 0;
+//    ^
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+}
+''');
+  }
+
+  test_write_postfixIncrement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  x++;
+//^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  var x = 0;
+//    ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
+}
+''');
+  }
+
+  test_write_prefixIncrement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  ++x;
+//  ^
+// [diag.referencedBeforeDeclaration][context 1] Local variable 'x' can't be referenced before it is declared.
+  var x = 0;
+//    ^
+// [context 1] The declaration of 'x' is here.
+// [diag.unusedLocalVariable] The value of the local variable 'x' isn't used.
 }
 ''');
   }

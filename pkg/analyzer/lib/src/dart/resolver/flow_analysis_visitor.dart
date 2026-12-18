@@ -485,6 +485,73 @@ class FlowAnalysisHelper {
     return result;
   }
 
+  /// Whether [reference], a read or write of [variable], comes before the
+  /// declaration of [variable] is complete, which is a compile-time error
+  /// (e.g. `x` in `x; var x = 0;`, `x = 1; var x = 0;`, `var (x,) = (x,);`,
+  /// or `if (o case int x || x)`).
+  ///
+  /// Flow analysis has no state for [variable] at such a read or write, so
+  /// this is passed to `FlowAnalysis.variableRead`, `FlowAnalysis.write`, or
+  /// `FlowAnalysis.assignedVariablePattern` as `mayBeUndeclared`. Since that
+  /// only affects an assertion, clients should call this through
+  /// [debugMayBeUndeclared], which only calls it when assertions are enabled.
+  ///
+  /// [reference] must be attached to the AST. This only looks at the
+  /// position of [reference] relative to the declaration of [variable], not
+  /// at flow analysis's state, so it doesn't hide bugs where a variable
+  /// that's in scope wasn't declared to flow analysis. (A local variable
+  /// declared with `var x = ...` is declared to flow analysis before its
+  /// initializer is analyzed, so accesses to it in its initializer don't need
+  /// this.)
+  static bool debugIsAccessBeforeDeclaration(
+    AstNode reference,
+    PromotableElementImpl variable,
+  ) {
+    if (variable is! LocalVariableElementImpl) return false;
+    var nameOffset = variable.firstFragment.nameOffset;
+    if (nameOffset != null && reference.offset < nameOffset) return true;
+    // Look for an enclosing construct that declares [variable], and whose
+    // variables aren't in scope yet at [reference].
+    for (AstNode? node = reference.parent2; node != null; node = node.parent2) {
+      switch (node) {
+        case GuardedPatternImpl(:var pattern, :var variables):
+          if (variables.values.contains(variable)) {
+            // The variables are in scope in the guard, but not in the pattern.
+            return pattern.offset <= reference.offset &&
+                reference.end <= pattern.end;
+          }
+        case PatternVariableDeclarationImpl(:var elements):
+          // The variables aren't in scope anywhere in the declaration (in the
+          // pattern or the initializer).
+          if (elements.contains(variable)) return true;
+        default:
+          break;
+      }
+    }
+    return false;
+  }
+
+  /// Computes the `mayBeUndeclared` argument to pass to
+  /// `FlowAnalysis.variableRead`, `FlowAnalysis.write`, or
+  /// `FlowAnalysis.assignedVariablePattern` for [reference], a read or write
+  /// of [variable].
+  ///
+  /// That argument only affects an assertion, so this returns `false` without
+  /// doing any work when assertions are disabled. When they're enabled, it
+  /// returns the result of [debugIsAccessBeforeDeclaration].
+  @pragma('vm:prefer-inline')
+  static bool debugMayBeUndeclared(
+    AstNode reference,
+    PromotableElementImpl variable,
+  ) {
+    var result = false;
+    assert(() {
+      result = debugIsAccessBeforeDeclaration(reference, variable);
+      return true;
+    }());
+    return result;
+  }
+
   /// Return the target of the `break` or `continue` statement with the
   /// [element] label. The [element] might be `null` (when the statement does
   /// not specify a label), so the default enclosing target is returned.
