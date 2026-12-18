@@ -39,9 +39,13 @@ mixin EditableArgumentsMixin {
 
   /// Returns the name of an enum constant prefixed with only a dot.
   ///
-  /// If the dot-shorthands feature is not enabled, this method returns null.
-  String? getDotShorthandEnumConstantName(FieldElement enumConstant) {
-    if (!_supportsDotShorthandSyntax(enumConstant)) {
+  /// If the dot-shorthands feature is not enabled in [library], this method
+  /// returns null.
+  String? getDotShorthandEnumConstantName(
+    FieldElement enumConstant, {
+    required LibraryElement library,
+  }) {
+    if (!_supportsDotShorthandSyntax(library)) {
       return null;
     }
 
@@ -190,10 +194,10 @@ mixin EditableArgumentsMixin {
   List<String> getQualifiedEnumConstantNames(EnumElement element) =>
       element.constants.map(getQualifiedEnumConstantName).nonNulls.toList();
 
-  /// Determines whether or not the dot-shortands feature is enabled for the
-  /// given [element].
-  bool _supportsDotShorthandSyntax(Element element) =>
-      element.library?.featureSet.isEnabled(Feature.dot_shorthands) ?? false;
+  /// Determines whether or not the dot-shorthands feature is enabled for the
+  /// given [library].
+  bool _supportsDotShorthandSyntax(LibraryElement library) =>
+      library.featureSet.isEnabled(Feature.dot_shorthands);
 
   /// Returns the name of an enum constant prefixed with the enum name.
   static String? getQualifiedEnumConstantName(FieldElement enumConstant) {
