@@ -799,6 +799,27 @@ void buildFfiAsExternalTypedData(
   builder.addStoreInstanceField(objectLayout.PointerBase_data);
 }
 
+/// Build IR for dart:ffi::_memCopy.
+void buildFfiMemCopy(FlowGraphBuilder builder) {
+  final lengthInBytes = builder.pop();
+  final sourceOffsetInBytes = builder.pop();
+  final source = builder.pop();
+  final targetOffsetInBytes = builder.pop();
+  final target = builder.pop();
+
+  builder.push(source);
+  builder.push(sourceOffsetInBytes);
+  builder.push(target);
+  builder.push(targetOffsetInBytes);
+  builder.push(lengthInBytes);
+  // Both Pointer and TypedData objects provide access to their bytes
+  // indirectly through the 'data' field, similarly to
+  // _loadUint8 / _storeUint8.
+  builder.addCopyArrayElements(.uint8ByteData, canOverlap: true);
+
+  builder.addNullConstant();
+}
+
 /// Build IR for dart:ffi::Native._addressOf.
 ///
 /// FFI kernel transformation (pkg/vm/lib/modular/transformations/ffi/use_sites.dart)
@@ -2883,6 +2904,7 @@ final class VmRecognizedMethods(
           index.getClass('dart:typed_data', className),
         );
       },
+    index.getTopLevelProcedure('dart:ffi', '_memCopy'): buildFfiMemCopy,
 
     // dart:_vm
     index.getProcedure(
