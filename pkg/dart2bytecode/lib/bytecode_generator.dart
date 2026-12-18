@@ -1706,6 +1706,14 @@ class BytecodeGenerator extends RecursiveVisitor {
 
   void _genPushInstantiatorTypeArguments() {
     if (instantiatorTypeArguments != null) {
+      if (isClosure && closureHasInstantiatorTypeArguments) {
+        // The closure holds the instantiator type arguments. Loading them
+        // from the closure doesn't need the receiver to be captured, and
+        // works in the prologue before the closure's context is set up.
+        asm.emitPush(locals.closureVarIndexInFrame);
+        asm.emitLoadClosureElement(instantiatorTypeArgumentsClosureElement);
+        return;
+      }
       _genPushReceiver();
       final int cpIndex = cp.addTypeArgumentsField(enclosingClass!);
       asm.emitLoadTypeArgumentsField(cpIndex);
