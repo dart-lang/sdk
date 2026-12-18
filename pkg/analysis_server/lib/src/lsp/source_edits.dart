@@ -17,8 +17,9 @@ import 'package:analyzer_plugin/protocol/protocol_common.dart' as plugin;
 import 'package:analyzer_plugin/src/utilities/formatter.dart';
 
 /// Checks whether a string contains only characters that are allowed to differ
-/// between unformattedformatted code (such as whitespace, commas, semicolons).
-final _isValidFormatterChange = RegExp(r'^[\s,;<>]*$').hasMatch;
+/// between unformattedformatted code (such as whitespace, commas, semicolons
+/// and things that produce different tokens depending on whitespace).
+final _isValidFormatterChange = RegExp(r'^[\s,;<>\[\]]*$').hasMatch;
 
 /// Transforms a sequence of LSP document change events to a sequence of source
 /// edits used by analysis plugins.

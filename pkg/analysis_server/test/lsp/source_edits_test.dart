@@ -393,6 +393,21 @@ Delete 1:18-2:1
     await _assertMinimalEdits(startContent, endContent, expectedEdits);
   }
 
+  Future<void> test_minimalEdits_emptyCollection_withLeadingWhitespace() async {
+    const startContent = '''
+var a =  [
+];
+''';
+    const endContent = '''
+var a = [];
+''';
+    const expectedEdits = r'''
+Replace 1:9-2:1 with "["
+''';
+
+    await _assertMinimalEdits(startContent, endContent, expectedEdits);
+  }
+
   Future<void> test_minimalEdits_formatting_shortStyle() async {
     const startContent = '''
 // @dart = 3.5
