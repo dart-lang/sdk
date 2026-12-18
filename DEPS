@@ -86,7 +86,7 @@ vars = {
   "clang_version": "git_revision:8817a66ccf36c5585c36b424ee3eaf3f2bad6848",
 
   # https://chrome-infra-packages.appspot.com/p/gn/gn
-  "gn_version": "git_revision:f6065658b2e06b07853a90b9503013357eb2288e",
+  "gn_version": "git_revision:29828383fc3a513c12161d717ed78e5c176db978",
 
   # Update from https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/core
   "fuchsia_sdk_version": "version:34.20261209.4.1",
