@@ -818,6 +818,70 @@ suggestions
 ''');
   }
 
+  // https://github.com/dart-lang/sdk/issues/49256
+  Future<void> test_staticMember_named_imported_constField_withPrefix() async {
+    allowedIdentifiers = {'Colors', 'white', 'white70'};
+    newFile('$testPackageLibPath/a.dart', '''
+class Color {
+  const Color(int v);
+}
+
+class Colors {
+  static const Color white = Color(0);
+  static const Color white70 = Color(1);
+  static const Color black = Color(2);
+}
+
+class TextStyle {
+  const TextStyle({Color? color});
+}
+''');
+    await computeSuggestions('''
+import 'a.dart';
+
+void f() {
+  TextStyle(color: white^);
+}
+''');
+    assertResponse(r'''
+replacement
+  left: 5
+suggestions
+  Colors.white
+    kind: field
+  Colors.white70
+    kind: field
+''');
+  }
+
+  // https://github.com/dart-lang/sdk/issues/49256
+  Future<void> test_staticMember_named_imported_field_withPrefix() async {
+    allowedIdentifiers = {'Constant', 'myTextSize'};
+    newFile('$testPackageLibPath/a.dart', '''
+class Constant {
+  static double myTextSize = 14;
+}
+
+class TextStyle {
+  const TextStyle({double? fontSize});
+}
+''');
+    await computeSuggestions('''
+import 'a.dart';
+
+void f() {
+  TextStyle(fontSize: my^);
+}
+''');
+    assertResponse(r'''
+replacement
+  left: 2
+suggestions
+  Constant.myTextSize
+    kind: field
+''');
+  }
+
   Future<void> test_staticMember_unnamed() async {
     await computeSuggestions('''
 void f(C0 c) {}
