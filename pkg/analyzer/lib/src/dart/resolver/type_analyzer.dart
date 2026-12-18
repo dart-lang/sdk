@@ -2666,6 +2666,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
 
   @override
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
+    // Types are resolved in an earlier phase, but type arguments can contain
+    // annotations (and invalid default-value expressions) that still need
+    // expression resolution.
+    node.typeReference.typeArguments?.accept2(this);
     elementResolver.visitConstructorReference2(node);
   }
 
