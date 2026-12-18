@@ -98,6 +98,22 @@ class State { }
 ''');
   }
 
+  test_block_switchExpression_allNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x) {
+    return switch (x) {
+      0 => C(),
+      _ => C(),
+    };
+  }
+}
+class C {}
+''');
+  }
+
   test_expr() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -109,6 +125,28 @@ class State { }
 ''');
   }
 
+  test_expr_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC() => .new();
+}
+class C {}
+''');
+  }
+
+  test_expr_parenthesized() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC() => (C());
+}
+class C {}
+''');
+  }
+
   test_expr_returnNull() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';
@@ -117,6 +155,132 @@ class Stateful {
   State createState() => State();
 }
 class State { }
+''');
+  }
+
+  test_expr_switchExpression_allNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x) => switch (x) {
+    0 => C(),
+    _ => C(),
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_badCase() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  final C c = C();
+
+  @factory
+  C createC(int x) => switch (x) {
+//  ^^^^^^^
+// [diag.invalidFactoryMethodImpl] Factory method 'createC' doesn't return a newly allocated object.
+    0 => C(),
+    _ => c,
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x) => switch (x) {
+    0 => .new(),
+    _ => C(),
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_nested_allNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x, int y) => switch (x) {
+    0 => switch (y) {
+      0 => C(),
+      _ => C(),
+    },
+    _ => C(),
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_nested_badCase() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  final C c = C();
+
+  @factory
+  C createC(int x, int y) => switch (x) {
+//  ^^^^^^^
+// [diag.invalidFactoryMethodImpl] Factory method 'createC' doesn't return a newly allocated object.
+    0 => switch (y) {
+      0 => C(),
+      _ => c,
+    },
+    _ => C(),
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_nullCase() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C? createC(int x) => switch (x) {
+    0 => C(),
+    _ => null,
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_parenthesizedCase() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x) => switch (x) {
+    0 => (C()),
+    _ => C(),
+  };
+}
+class C {}
+''');
+  }
+
+  test_expr_switchExpression_throwCase() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+class Factory {
+  @factory
+  C createC(int x) => switch (x) {
+    0 => C(),
+    _ => throw ArgumentError(),
+  };
+}
+class C {}
 ''');
   }
 
