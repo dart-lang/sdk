@@ -48,4 +48,12 @@ enum E1<X extends Inv<Object?>> { v }
 enum E2<X extends Inv<dynamic>> { v }
 ''');
   }
+
+  test_superBounded_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Contra<in T> {}
+
+enum E<X extends Contra<X>> { v }
+''');
+  }
 }

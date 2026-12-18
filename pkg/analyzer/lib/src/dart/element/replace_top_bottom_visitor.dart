@@ -96,7 +96,10 @@ class ReplaceTopBottomVisitor {
 
     var newTypeArguments = <TypeImpl>[];
     for (var i = 0; i < typeArguments.length; i++) {
-      var newTypeArgument = process(typeArguments[i], variance);
+      var newTypeArgument = process(
+        typeArguments[i],
+        typeParameters[i].variance.combine(variance),
+      );
       newTypeArguments.add(newTypeArgument);
     }
 
