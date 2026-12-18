@@ -337,6 +337,7 @@ of 3.15 or greater. For more details, see
 
 #### Linter
 
+- Deprecated the `avoid_type_to_string` lint rule.
 - Removed the `avoid_private_typedef_functions` lint rule.
 
 #### Dart CLI
