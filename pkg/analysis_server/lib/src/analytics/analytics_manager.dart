@@ -687,8 +687,8 @@ class AnalyticsManager {
   /// Send information about the number of options files in which each lint
   /// is enabled, as recorded in [lintUsageCounts].
   void _sendLintUsageCounts(Map<String, int> lintUsageCounts) {
-    for (var entry in lintUsageCounts.entries) {
-      analytics.send(Event.lintUsageCount(count: entry.value, name: entry.key));
+    for (var event in Event.lintUsageEvents(lintUsageCounts)) {
+      analytics.send(event);
     }
   }
 
