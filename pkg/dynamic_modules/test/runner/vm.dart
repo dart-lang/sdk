@@ -121,8 +121,13 @@ class VmExecutor implements TargetExecutor {
 
     if (mode == VmMode.aot) {
       var args = [
-        '--snapshot-kind=app-aot-elf',
-        '--elf=${test.main}.snapshot',
+        if (Platform.isMacOS) ...[
+          '--snapshot-kind=app-aot-macho-dylib',
+          '--macho=${test.main}.snapshot',
+        ] else ...[
+          '--snapshot-kind=app-aot-elf',
+          '--elf=${test.main}.snapshot',
+        ],
         '${test.main}_aot.dill',
       ];
       await runProcess(
