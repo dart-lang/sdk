@@ -163,7 +163,7 @@ DartType? getExpectedType(
 /// Whether [constructor] is `Future.value`.
 bool _isFutureValue(ConstructorElement? constructor) =>
     constructor != null &&
-    constructor.returnType.isDartAsyncFuture &&
+    constructor.returnType2.isDartAsyncFuture &&
     constructor.name == 'value';
 
 class UnnecessaryNullChecks extends AnalysisRule {

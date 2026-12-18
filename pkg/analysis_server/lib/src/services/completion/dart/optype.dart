@@ -518,7 +518,7 @@ class _OpTypeAstVisitor extends GeneralizingAstVisitor<void> {
           }
         }
       } else if (parent is MethodDeclaration) {
-        type = parent.declaredFragment?.element.returnType;
+        type = parent.declaredFragment?.element.returnType2;
         if (type is VoidType) {
           optype.includeVoidReturnSuggestions = true;
         }

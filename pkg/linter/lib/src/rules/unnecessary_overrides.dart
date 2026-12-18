@@ -135,7 +135,7 @@ abstract class _AbstractUnnecessaryOverrideVisitor
     if (declaredElement == null) {
       return false;
     }
-    if (declaredElement.returnType != _inheritedMethod.returnType) {
+    if (declaredElement.returnType2 != _inheritedMethod.returnType2) {
       return false;
     }
     if (declaredElement.formalParameters.length !=

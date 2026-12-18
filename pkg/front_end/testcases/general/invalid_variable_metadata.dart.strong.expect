@@ -34,14 +34,31 @@ library;
 //   ^^
 //
 import self as self;
+import "dart:core" as core;
 
 static const field dynamic annotation = #C1;
 static method use(dynamic x) → dynamic
   return x;
 static method test0() → dynamic {
-  invalid-expression "pkg/front_end/testcases/general/invalid_variable_metadata.dart: Error: This couldn't be parsed.";
+  #L1:
+  for (core::int i1 = 0; invalid-expression "pkg/front_end/testcases/general/invalid_variable_metadata.dart:14:3: Error: This couldn't be parsed.
+  @annotation // Error
+  ^"; invalid-expression "pkg/front_end/testcases/general/invalid_variable_metadata.dart:14:3: Error: This couldn't be parsed.
+  @annotation // Error
+  ^") {
+    self::use(i1);
+    self::use(invalid-expression "pkg/front_end/testcases/general/invalid_variable_metadata.dart:17:9: Error: Undefined name 'i2'.
+    use(i2);
+        ^^");
+    break #L1;
+  }
 }
-static method test2() → dynamic {}
+static method test2() → dynamic {
+  core::int i1 = 0;
+  @#C1 core::int i2 = 0;
+  self::use(i1);
+  self::use(i2);
+}
 
 constants  {
   #C1 = null

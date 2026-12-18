@@ -71,9 +71,9 @@ class _Visitor(final AnalysisRule rule, final TypeSystem typeSystem)
 
     DartType? returnType;
     if (parent is FunctionExpression) {
-      returnType = parent.declaredFragment?.element.returnType;
+      returnType = parent.declaredFragment?.element.returnType2;
     } else if (parent is MethodDeclaration) {
-      returnType = parent.declaredFragment?.element.returnType;
+      returnType = parent.declaredFragment?.element.returnType2;
     } else if (parent is Block) {
       // removing await in try block changes the behaviour
       return;

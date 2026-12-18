@@ -59,12 +59,12 @@ class _Visitor(final MultiAnalysisRule rule) extends SimpleAstVisitor<void> {
 
     var (type, isAsync, code) = switch (parent) {
       FunctionExpression() => (
-        parent.declaredFragment?.element.returnType,
+        parent.declaredFragment?.element.returnType2,
         parent.body.isAsynchronous,
         diag.avoidReturningNullForVoidFromFunction,
       ),
       MethodDeclaration() => (
-        parent.declaredFragment?.element.returnType,
+        parent.declaredFragment?.element.returnType2,
         parent.body.isAsynchronous,
         diag.avoidReturningNullForVoidFromMethod,
       ),

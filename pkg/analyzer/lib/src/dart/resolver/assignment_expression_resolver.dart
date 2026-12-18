@@ -693,7 +693,7 @@ class AssignmentExpressionResolver {
       readType,
       node.operator.type,
       node.value.typeOrThrow,
-      element.returnType,
+      element.returnType2,
       element,
     );
   }

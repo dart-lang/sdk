@@ -216,7 +216,7 @@ class _InlineValueCollector {
   bool _isExcludedElement(analyzer.Element element) {
     return switch (element) {
       analyzer.VariableElement() => _isExcludedType(element.type),
-      analyzer.GetterElement() => _isExcludedType(element.returnType),
+      analyzer.GetterElement() => _isExcludedType(element.returnType2),
       _ => false,
     };
   }

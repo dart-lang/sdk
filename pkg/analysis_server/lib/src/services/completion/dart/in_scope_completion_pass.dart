@@ -5159,7 +5159,7 @@ extension on Element? {
   /// function type.
   List<FormalParameterElement>? getParameters() => switch (this) {
     GetterElement() =>
-      returnType.ifTypeOrNull<FunctionType>()?.formalParameters,
+      returnType2.ifTypeOrNull<FunctionType>()?.formalParameters,
     ExecutableElement() => formalParameters,
     VariableElement(:FunctionType type) => type.formalParameters,
     _ => null,

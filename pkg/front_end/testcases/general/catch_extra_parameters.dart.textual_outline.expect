@@ -1,0 +1,15 @@
+void typedException() {}
+
+void threeParameters() {}
+
+void threeParametersWithOn() {}
+
+int z = 0;
+
+void extraParameterDoesNotShadow() {}
+
+void duplicateExtraParameter() {}
+
+void assignExtraParameter() {}
+
+main() {}

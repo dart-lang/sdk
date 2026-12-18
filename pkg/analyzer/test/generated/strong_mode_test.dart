@@ -3004,7 +3004,7 @@ V1: MethodInvocation
       mapB.declaredFragment!.element.type as InterfaceType,
     );
     assertMapOfIntToListOfInt(
-      mapC.declaredFragment!.element.returnType as InterfaceType,
+      mapC.declaredFragment!.element.returnType2 as InterfaceType,
     );
 
     var mapLiteralB = mapB.initializer as SetOrMapLiteral;
@@ -4147,7 +4147,7 @@ class B<T2, U2> {
     var redirected = bConstructor.factoryRedirectionTarget!;
 
     var constructorMember = redirected.element!;
-    var redirectedType = constructorMember.returnType;
+    var redirectedType = constructorMember.returnType2;
     assertType(redirectedType, 'A<T2, U2>');
     assertType(redirectedType, 'A<T2, U2>');
     expect(constructorMember.displayString(), 'A<T2, U2>.named()');
@@ -4180,7 +4180,7 @@ class B<T2, U2> {
     var redirected = bConstructor.factoryRedirectionTarget!;
 
     var constructorMember = redirected.element!;
-    var redirectedType = constructorMember.returnType;
+    var redirectedType = constructorMember.returnType2;
     assertType(redirectedType, 'A<T2, U2>');
     assertType(redirectedType, 'A<T2, U2>');
     expect(redirected.selector, isNull);

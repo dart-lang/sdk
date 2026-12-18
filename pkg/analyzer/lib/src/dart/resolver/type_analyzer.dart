@@ -1758,7 +1758,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     if (getter != null) {
       fieldNode.element = getter;
       if (getter is InternalPropertyAccessorElement) {
-        return (getter, SharedTypeView(getter.returnType));
+        return (getter, SharedTypeView(getter.returnType2));
       } else {
         return (getter, SharedTypeView(getter.type));
       }
@@ -1827,7 +1827,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     return shared.RelationalOperatorResolution(
       kind: kind,
       parameterType: SharedTypeView(parameterType),
-      returnType: SharedTypeView(element.returnType),
+      returnType: SharedTypeView(element.returnType2),
     );
   }
 
@@ -4571,7 +4571,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var fragment = node.declaredFragment!;
     var element = fragment.element;
     var formalParameters = fragment.declaredFormalParameterElements;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
 
     _withEnclosingExecutableElement(element, () {
       checkUnreachableNode(node);
@@ -4615,7 +4615,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var fragment = node.declaredFragment!;
     var element = fragment.element;
     var formalParameters = fragment.declaredFormalParameterElements;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
 
     _withEnclosingExecutableElement(element, () {
       checkUnreachableNode(node);
@@ -4652,7 +4652,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var fragment = node.declaredFragment!;
     var element = fragment.element;
     var formalParameters = fragment.declaredFormalParameterElements;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
 
     _withEnclosingExecutableElement(element, () {
       checkUnreachableNode(node);
@@ -5390,7 +5390,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var fragment = node.declaredFragment!;
     var element = fragment.element;
     var formalParameters = fragment.declaredFormalParameterElements;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
 
     _withEnclosingExecutableElement(element, () {
       _withUnpromotedThisType(enclosingInstanceElement?.thisType, () {
@@ -5527,11 +5527,11 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
             ..shorthandContext = shorthandContext
             ..resolution = GetterInvocationResolutionImpl(
               element: element,
-              type: element.returnType,
+              type: element.returnType2,
             );
       inferenceLogWriter?.enterFunctionExpressionInvocationTarget(read);
-      read.recordStaticType(element.returnType, typeAnalyzer: this);
-      if (element.returnType.isBottom) {
+      read.recordStaticType(element.returnType2, typeAnalyzer: this);
+      if (element.returnType2.isBottom) {
         flowAnalysis.flow?.handleExit(offset: head.name.end);
       }
       inferenceLogWriter?.exitExpression(read);
@@ -6024,7 +6024,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       if (name == null) {
         var element = nameNode.element;
         if (element != null) {
-          name = '${element.returnType.getDisplayString()}.new';
+          name = '${element.returnType2.getDisplayString()}.new';
         }
       }
     } else if (nameNode is SuperConstructorInvocation) {
@@ -6032,7 +6032,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       if (name == null) {
         var element = nameNode.element;
         if (element != null) {
-          name = '${element.returnType.getDisplayString()}.new';
+          name = '${element.returnType2.getDisplayString()}.new';
         }
       }
     } else if (nameNode is NamedFunctionInvocation) {

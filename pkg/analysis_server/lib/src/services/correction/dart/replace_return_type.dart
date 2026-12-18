@@ -112,7 +112,7 @@ class ReplaceReturnType extends ResolvedCorrectionProducer {
     }
 
     return overriddenList.every(
-      (e) => libraryElement2.typeSystem.isSubtypeOf(newType, e.returnType),
+      (e) => libraryElement2.typeSystem.isSubtypeOf(newType, e.returnType2),
     );
   }
 }

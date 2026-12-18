@@ -183,7 +183,7 @@ class EnclosingExecutableContext {
   TypeImpl get returnType {
     return catchErrorOnErrorReturnType ??
         thenOnErrorReturnType ??
-        element!.returnType;
+        element!.returnType2;
   }
 
   static bool _inFactoryConstructor(Element? element) {
@@ -414,7 +414,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     if (node.body case AnonymousBlockBodyImpl body) {
       var parent = body.parent2 as AnonymousMethodInvocationImpl;
       var returnType = parent.staticType ?? _typeProvider.dynamicType;
-      element.returnType = returnType;
+      element.returnType2 = returnType;
       var outerExecutable = _enclosingExecutable;
       try {
         _enclosingExecutable = EnclosingExecutableContext(
@@ -3537,7 +3537,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var expectedType = fragment.element.returnType;
+    var expectedType = fragment.element.returnType2;
     var actualType = returnTypeNode.typeOrThrow;
     if (actualType is InvalidType || expectedType is InvalidType) {
       return;
@@ -3635,7 +3635,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    var getterType = getter.element.returnType;
+    var getterType = getter.element.returnType2;
     var setterType = setter.element.valueFormalParameter.type;
     if (getterType is InvalidType || setterType is InvalidType) {
       return;
@@ -7949,7 +7949,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       if (field.getter case var getter? when getter.isOriginVariable) {
         _checkForWrongVariancePosition(
           typeParameter,
-          typeParameter.computeVarianceInType(getter.returnType),
+          typeParameter.computeVarianceInType(getter.returnType2),
           nameToken,
         );
       }

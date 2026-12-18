@@ -1003,7 +1003,7 @@ class _Element2Writer extends _AbstractElementWriter {
         e.formalParameters,
         _writeFormalParameterElement,
       );
-      _writeReturnType(e.returnType);
+      _writeReturnType(e.returnType2);
       _writeElementReference('variable', e.variable);
       // _writeNonSyntheticElement(e);
     });
@@ -1398,7 +1398,7 @@ class _Element2Writer extends _AbstractElementWriter {
         e.formalParameters,
         _writeFormalParameterElement,
       );
-      _writeReturnType(e.returnType);
+      _writeReturnType(e.returnType2);
       // _writeNonSyntheticElement(e);
     });
 
@@ -1566,7 +1566,7 @@ class _Element2Writer extends _AbstractElementWriter {
         e.formalParameters,
         _writeFormalParameterElement,
       );
-      _writeReturnType(e.returnType);
+      _writeReturnType(e.returnType2);
       _writeElementReference('variable', e.variable);
       // _writeNonSyntheticElement(e);
     });
@@ -1654,7 +1654,7 @@ class _Element2Writer extends _AbstractElementWriter {
         e.formalParameters,
         _writeFormalParameterElement,
       );
-      _writeType('returnType', e.returnType);
+      _writeType('returnType', e.returnType2);
       // _writeAugmentationTarget(e);
       // _writeAugmentation(e);
     });

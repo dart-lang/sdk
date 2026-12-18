@@ -833,6 +833,7 @@ class ConstructorElementImpl extends ExecutableElementImpl
     return '$className.$name';
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InterfaceElementImpl get enclosingElement =>
@@ -1002,15 +1003,17 @@ class ConstructorElementImpl extends ExecutableElementImpl
     _redirectedConstructor = value;
   }
 
+  @Deprecated('Use returnType2 instead')
+  @override
+  @trackedIndirectly
+  InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
+
   @override
   @trackedIncludedInId
-  InterfaceTypeImpl get returnType {
-    var result = _returnType;
-    if (result != null) {
-      return result as InterfaceTypeImpl;
-    }
-
-    return _returnType = enclosingElement2.thisType as InterfaceTypeImpl;
+  TypeImpl get returnType2 {
+    // TODO(scheglov): return `InvalidType` for a constructor of an extension
+    // without `onDeclaration`, when extensions can have constructors.
+    return _returnType ??= enclosingElement2.thisType;
   }
 
   @override
@@ -2286,6 +2289,7 @@ abstract class ElementImpl implements Element {
     return buffer.toString();
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   Element? get enclosingElement => enclosingElement2;
@@ -2854,7 +2858,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
 
   @override
   @trackedIncludedInId
-  TypeImpl get returnType {
+  TypeImpl get returnType2 {
     _ensureReadResolution();
 
     // If an accessor for a variable, we might need to infer the type.
@@ -2869,7 +2873,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
     return _returnType!;
   }
 
-  set returnType(TypeImpl value) {
+  set returnType2(TypeImpl value) {
     _returnType = value;
     // We do this because of return type inference. At the moment when we
     // create a local function element we don't know yet its return type,
@@ -2887,7 +2891,7 @@ abstract class ExecutableElementImpl extends FunctionTypedElementImpl
     return _type ??= FunctionTypeImpl(
       typeParameters: typeParameters,
       formalParameters: formalParameters,
-      returnType: returnType,
+      returnType: returnType2,
       nullabilitySuffix: NullabilitySuffix.none,
     );
   }
@@ -3595,6 +3599,7 @@ class FieldElementImpl extends PropertyInducingElementImpl
     return super.documentationComment;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InstanceElementImpl get enclosingElement => enclosingElement2;
@@ -4926,6 +4931,14 @@ abstract class FunctionTypedElementImpl extends ElementImpl
   @override
   @trackedIncludedInId
   LibraryElementImpl get library => super.library!;
+
+  @Deprecated('Use returnType2 instead')
+  @override
+  @trackedIndirectly
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2;
 }
 
 /// Common internal interface shared by elements whose type is a function type.
@@ -4972,7 +4985,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
   final GenericFunctionTypeFragmentImpl _firstFragment;
 
   @override
-  late TypeImpl returnType;
+  late TypeImpl returnType2;
 
   /// The type defined by this element.
   FunctionTypeImpl? _type;
@@ -5032,7 +5045,7 @@ class GenericFunctionTypeElementImpl extends FunctionTypedElementImpl
     return _type ??= FunctionTypeImpl(
       typeParameters: typeParameters,
       formalParameters: formalParameters,
-      returnType: returnType,
+      returnType: returnType2,
       nullabilitySuffix: _firstFragment.isNullable
           ? NullabilitySuffix.question
           : NullabilitySuffix.none,
@@ -5367,6 +5380,7 @@ sealed class InstanceElementImpl extends ElementImpl
     return _firstFragment.documentationComment;
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   LibraryElementImpl get enclosingElement => enclosingElement2;
@@ -6500,6 +6514,7 @@ mixin InternalConstructorElement on InternalExecutableElement
   @override
   ConstructorElementImpl get baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InterfaceElementImpl get enclosingElement;
 
@@ -6522,6 +6537,7 @@ mixin InternalConstructorElement on InternalExecutableElement
   @override
   InternalConstructorElement? get redirectedConstructor;
 
+  @Deprecated('Use returnType2 instead')
   @override
   InterfaceTypeImpl get returnType;
 
@@ -6548,8 +6564,12 @@ mixin InternalExecutableElement implements ExecutableElement {
   @override
   MetadataImpl get metadata;
 
+  @Deprecated('Use returnType2 instead')
   @override
   TypeImpl get returnType;
+
+  @override
+  TypeImpl get returnType2;
 
   @override
   FunctionTypeImpl get type;
@@ -6866,6 +6886,7 @@ class LabelElementImpl extends ElementImpl implements LabelElement {
   @override
   LabelElement get baseElement => this;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   ExecutableElement? get enclosingElement => enclosingElement2;
 
@@ -8529,7 +8550,7 @@ final class LoadLibraryFunctionProvider {
     fragment.enclosingFragment = library.firstFragment;
 
     return TopLevelFunctionElementImpl(elementReference, fragment)
-      ..returnType = library.typeProvider.futureDynamicType;
+      ..returnType2 = library.typeProvider.futureDynamicType;
   }
 }
 
@@ -9140,6 +9161,7 @@ class MethodElementImpl extends ExecutableElementImpl
     return lookupName ?? '<unnamed>';
   }
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   InstanceElementImpl get enclosingElement => enclosingElement2;
@@ -10012,6 +10034,7 @@ class PrefixElementImpl extends ElementImpl implements PrefixElement {
     : _firstFragment = firstFragment,
       lastFragment = firstFragment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Null get enclosingElement => enclosingElement2;
 
@@ -10151,6 +10174,7 @@ abstract class PropertyAccessorElementImpl extends ExecutableElementImpl
   @trackedIncludedInId
   PropertyAccessorElementImpl get baseElement => this;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   Element get enclosingElement => enclosingElement2;
@@ -10500,13 +10524,13 @@ abstract class PropertyInducingElementImpl extends VariableElementImpl
 
     if (getter case var getter?) {
       if (getter.isOriginVariable) {
-        getter.returnType = type;
+        getter.returnType2 = type;
       }
     }
 
     if (setter case var setter?) {
       if (setter.isOriginVariable) {
-        setter.returnType = VoidTypeImpl.instance;
+        setter.returnType2 = VoidTypeImpl.instance;
         setter.valueFormalParameter.type = type;
       }
     }
@@ -11433,6 +11457,7 @@ class TypeAliasElementImpl extends ElementImpl
   @trackedIndirectly
   List<ElementImpl> get children => [...typeParameters];
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   @trackedIndirectly
   LibraryElementImpl get enclosingElement => enclosingElement2;

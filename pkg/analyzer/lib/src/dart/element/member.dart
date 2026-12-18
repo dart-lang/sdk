@@ -96,8 +96,12 @@ sealed class CombinedExecutableElementImpl
     return _formalParameters!;
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
-  TypeImpl get returnType => type.returnType;
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2 => type.returnType;
 
   @override
   FunctionTypeImpl get type => _type ?? _buildType();
@@ -191,7 +195,7 @@ class CombinedFieldElementImpl extends DelegatingFieldElementImpl {
   @override
   TypeImpl get type {
     return switch (accessor) {
-      CombinedGetterElementImpl accessor => accessor.returnType,
+      CombinedGetterElementImpl accessor => accessor.returnType2,
       CombinedSetterElementImpl accessor =>
         accessor.formalParameters.firstOrNull?.type ?? InvalidTypeImpl.instance,
     };
@@ -360,6 +364,7 @@ sealed class CombinedPropertyAccessorElementImpl
   @override
   PropertyAccessorElementImpl get baseElement => _candidate.baseElement;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement => enclosingElement2;
 
@@ -543,6 +548,7 @@ sealed class DelegatingExecutableElementImpl extends DelegatingElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element? get enclosingElement => enclosingElement2;
 
@@ -632,6 +638,7 @@ sealed class DelegatingFieldElementImpl extends DelegatingVariableElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InstanceElement get enclosingElement => enclosingElement2;
 
@@ -719,6 +726,7 @@ sealed class DelegatingFormalParameterElementImpl
   @override
   String? get documentationComment => baseElement.documentationComment;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element? get enclosingElement => enclosingElement2;
 
@@ -874,6 +882,7 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
   ConstructorElementImpl get baseElement =>
       super.baseElement as ConstructorElementImpl;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   InterfaceElementImpl get enclosingElement => baseElement.enclosingElement;
 
@@ -930,11 +939,9 @@ class SubstitutedConstructorElementImpl extends SubstitutedExecutableElementImpl
     return _redirect(element);
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
-  InterfaceTypeImpl get returnType {
-    var returnType = baseElement.returnType;
-    return substitution.mapInterfaceType(returnType);
-  }
+  InterfaceTypeImpl get returnType => returnType2 as InterfaceTypeImpl;
 
   @override
   InternalConstructorElement? get superConstructor {
@@ -1043,9 +1050,13 @@ abstract class SubstitutedExecutableElementImpl
     });
   }
 
+  @Deprecated('Use returnType2 instead')
   @override
-  TypeImpl get returnType {
-    var result = baseElement.returnType;
+  TypeImpl get returnType => returnType2;
+
+  @override
+  TypeImpl get returnType2 {
+    var result = baseElement.returnType2;
     result = substitution.substituteType(result);
     return result;
   }
@@ -1291,6 +1302,7 @@ abstract class SubstitutedPropertyAccessorElementImpl
     required super.typeParameters,
   });
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   Element get enclosingElement => enclosingElement2;
 

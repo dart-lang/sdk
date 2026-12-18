@@ -105,7 +105,7 @@ String? getReturnTypeString(
   DartType? returnType;
   if (element is engine.ExecutableElement &&
       element.kind != engine.ElementKind.SETTER) {
-    returnType = element.returnType;
+    returnType = element.returnType2;
   } else if (element is engine.VariableElement) {
     returnType = element.type;
   } else if (element is engine.TypeAliasElement) {

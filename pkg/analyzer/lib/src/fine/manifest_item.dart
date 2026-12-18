@@ -1278,7 +1278,7 @@ class ManifestRedirectedConstructor {
   factory encode(EncodeContext context, InternalConstructorElement element) {
     return ManifestRedirectedConstructor(
       element: ManifestElement.encode(context, element),
-      returnType: element.returnType.encode(context),
+      returnType: element.returnType2.encode(context),
     );
   }
 
@@ -1291,7 +1291,7 @@ class ManifestRedirectedConstructor {
 
   bool match(MatchContext context, InternalConstructorElement element) {
     return this.element.match(context, element) &&
-        returnType.match(context, element.returnType);
+        returnType.match(context, element.returnType2);
   }
 
   void write(BinaryWriter writer) {

@@ -32,7 +32,9 @@ class NullSafeApiVerifier {
     var constructor = expression.constructorReference.element;
     if (constructor == null) return;
 
-    var type = constructor.returnType;
+    var type = constructor.returnType2;
+    if (type is! InterfaceTypeImpl) return;
+
     var isFutureValue = type.isDartAsyncFuture && constructor.name == 'value';
 
     if (isFutureValue) {

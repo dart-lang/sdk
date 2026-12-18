@@ -1,0 +1,43 @@
+const annotation = null;
+
+void localVariable() {}
+
+void annotatedLocalVariable() {}
+
+void labeledLocalVariable() {}
+
+void severalLocalVariables() {}
+
+void annotatedSeveralLocalVariables() {}
+
+void labeledSeveralLocalVariables() {}
+
+void noLocalVariables() {}
+
+void labeledNoLocalVariables() {}
+
+void noLocalVariablesAsIfBody() {}
+
+Future<void> lateLocalVariable(Future<int> f) async {}
+
+Future<void> lateNoLocalVariables(Future<int> f) async {}
+
+Future<void> lateNoLocalVariable(Future<int> f) async {}
+
+void forLoopStatement() {}
+
+List<Object?> forLoopElement() => [ for (var , y = 0; y < 10; y++) y, ];
+
+void forLoopSeveralVariables() {}
+
+void forInStatement(List<int> xs) {}
+
+List<Object?> forInElement(List<int> xs) => [ for (var , y in xs) y, ];
+
+void forInStatementSeveralVariables(List<int> xs) {}
+
+List<Object?> forInElementSeveralVariables(List<int> xs) => [ for (var x, , z in xs) [x, z], ];
+
+void forInStatementFinal(List<int> xs) {}
+
+main() {}

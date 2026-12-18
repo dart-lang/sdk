@@ -19,6 +19,7 @@ class MockLibraryImportElement implements Element {
   @override
   Element get baseElement => this;
 
+  @Deprecated('Use enclosingElement2 instead')
   @override
   LibraryElement get enclosingElement => enclosingElement2;
 

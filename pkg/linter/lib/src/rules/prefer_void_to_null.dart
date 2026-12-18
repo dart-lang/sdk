@@ -48,7 +48,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     var member = parent.declaredFragment?.element.overriddenMember;
     if (member == null) return false;
 
-    var returnType = member.returnType;
+    var returnType = member.returnType2;
     if (returnType is VoidType) return false;
     if (isFutureOrVoid(returnType)) return false;
 

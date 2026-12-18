@@ -72,7 +72,7 @@ class GetterSetterTypesVerifier {
       if (getter.kind == ElementKind.GETTER) {
         var setter = interfaceMap[getterName.forSetter];
         if (setter != null && setter.formalParameters.length == 1) {
-          var getterType = getter.returnType;
+          var getterType = getter.returnType2;
           var setterType = setter.formalParameters[0].type;
           if (!_typeSystem.isSubtypeOf(getterType, setterType)) {
             Element errorElement;
@@ -164,7 +164,7 @@ class GetterSetterTypesVerifier {
 
   /// Return the return type of the [getter].
   static TypeImpl _getGetterType(InternalGetterElement getter) {
-    return getter.returnType;
+    return getter.returnType2;
   }
 
   /// Return the type of the first parameter of the [setter].

@@ -141,7 +141,7 @@ class SuggestionBuilderImpl implements SuggestionBuilder {
       if (element.kind == ElementKind.SETTER) {
         return null;
       } else {
-        return element.returnType.getDisplayString();
+        return element.returnType2.getDisplayString();
       }
     } else if (element is VariableElement) {
       var type = element.type;

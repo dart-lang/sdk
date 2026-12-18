@@ -1461,9 +1461,9 @@ parent3: ${node.parent?.parent?.parent}
     var uri = declaredElement?.uri;
     var member = type.element.getInterfaceMember(Name(uri, name));
     if (member is GetterElement) {
-      return member.returnType;
+      return member.returnType2;
     } else if (member is MethodElement) {
-      return member.returnType;
+      return member.returnType2;
     }
     return null;
   }

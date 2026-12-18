@@ -1245,6 +1245,6 @@ V1: FunctionExpressionInvocation
   ) {
     var node = result.findNode.functionExpression(search);
     var element = node.declaredFragment!.element;
-    assertType(element.returnType, expected);
+    assertType(element.returnType2, expected);
   }
 }

@@ -155,12 +155,12 @@ class AstNodeImplGenerator {
           var tokenGroupId = entity.getField('tokenGroupId')!.toIntValue();
           var type = entity.getField('type')!.toTypeValue();
 
-          type ??= lookupInterfaceGetter(propertyName).returnType;
+          type ??= lookupInterfaceGetter(propertyName).returnType2;
           type as InterfaceType;
 
           var v1Type = v1Name == null
               ? type
-              : lookupInterfaceGetter(v1Name).returnType as InterfaceType;
+              : lookupInterfaceGetter(v1Name).returnType2 as InterfaceType;
 
           // A generated override is experimental if the interface getter
           // that it overrides is, so that uses through the Impl type are

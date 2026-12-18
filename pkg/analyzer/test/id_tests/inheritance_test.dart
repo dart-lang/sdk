@@ -122,7 +122,7 @@ class _InheritanceDataExtractor extends AstDataExtractor<String> {
       if (executable is MethodElement) {
         type = executable.type;
       } else if (executable is GetterElement) {
-        type = executable.returnType;
+        type = executable.returnType2;
       } else if (executable is SetterElement) {
         type = executable.formalParameters.first.type;
       } else {

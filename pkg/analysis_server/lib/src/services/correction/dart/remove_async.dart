@@ -75,10 +75,10 @@ class RemoveAsync extends ResolvedCorrectionProducer {
           :var declaredFragment,
         ):
           body = functionExpression.body;
-          returnType = declaredFragment?.element.returnType;
+          returnType = declaredFragment?.element.returnType2;
         case MethodDeclaration():
           body = node.body;
-          returnType = node.declaredFragment!.element.returnType;
+          returnType = node.declaredFragment!.element.returnType2;
         default:
           return;
       }

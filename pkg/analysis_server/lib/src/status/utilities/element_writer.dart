@@ -67,7 +67,7 @@ class ElementWriter with TreeWriter {
         'isExternal': element.isExternal,
         if (element is MethodElement) 'isOperator': element.isOperator,
         'isStatic': element.isStatic,
-        'returnType': element.returnType,
+        'returnType': element.returnType2,
         'type': element.type,
       },
       if (element is FieldElement) 'isEnumConstant': element.isEnumConstant,
@@ -75,7 +75,7 @@ class ElementWriter with TreeWriter {
       if (element is TopLevelFunctionElement)
         'isEntryPoint': element.isEntryPoint,
       if (element is FunctionTypedElement) ...{
-        'returnType': element.returnType,
+        'returnType': element.returnType2,
         'type': element.type,
       },
       if (element is LibraryElement) ...{

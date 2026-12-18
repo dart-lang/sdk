@@ -539,12 +539,12 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     _scopeContext.visitGenericFunctionType(node, visitor: this);
 
     var element = node.declaredFragment!.element;
-    element.returnType = node.returnType?.type ?? _typeProvider.dynamicType;
+    element.returnType2 = node.returnType?.type ?? _typeProvider.dynamicType;
 
     var type = FunctionTypeImpl(
       typeParameters: element.typeParameters,
       formalParameters: element.formalParameters,
-      returnType: element.returnType,
+      returnType: element.returnType2,
       nullabilitySuffix: _getNullability(node.question != null),
     );
     element.type = type;
@@ -666,7 +666,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
       _scopeContext.visitLocalFunctionDeclaration(node, visitor: this);
     });
 
-    element.returnType = node.returnType?.type ?? _typeProvider.dynamicType;
+    element.returnType2 = node.returnType?.type ?? _typeProvider.dynamicType;
   }
 
   @override

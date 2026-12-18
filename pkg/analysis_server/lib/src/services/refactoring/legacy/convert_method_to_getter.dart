@@ -95,7 +95,7 @@ class ConvertMethodToGetterRefactoringImpl extends RefactoringImpl
       );
     }
     // returns a value
-    if (element.returnType is VoidType) {
+    if (element.returnType2 is VoidType) {
       return RefactoringStatus.fatal(
         'Cannot convert ${element.kind.displayName} returning void.',
       );

@@ -1349,6 +1349,86 @@ A get foo => throw 0;
 ''');
   }
 
+  test_superBounded_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Contra<in T> {}
+class G<X extends Contra<X>> {}
+G<Contra<Never>>? g;
+''');
+  }
+
+  test_superBounded_contravariant_classTypeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+mixin M {}
+class Contra<in T> = Object with M;
+class G<X extends Contra<X>> {}
+G<Contra<Never>>? g;
+''');
+  }
+
+  test_superBounded_contravariant_contravariantOuter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Contra<in T> {}
+class G<X extends int Function(Contra<int>)> {}
+G<int Function(Contra<Object?>)>? g;
+''');
+  }
+
+  test_superBounded_contravariant_enum() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum Contra<in T> { v }
+class G<X extends Contra<X>> {}
+G<Contra<Never>>? g;
+''');
+  }
+
+  test_superBounded_contravariant_extensionType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type Contra<in T>(Object? it) {}
+class G<X extends Contra<X>> {}
+G<Contra<Never>>? g;
+''');
+  }
+
+  test_superBounded_contravariant_mixin() async {
+    await resolveTestCodeWithDiagnostics(r'''
+mixin Contra<in T> {}
+class G<X extends Contra<X>> {}
+G<Contra<Never>>? g;
+''');
+  }
+
+  test_superBounded_contravariant_top() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Contra<in T extends num> {}
+Contra<Object?>? c;
+// [context 1][column 1][length 16] The inverted type 'Contra<Object?>' is also not regular-bounded, so the type is not well-bounded.
+//     ^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'Object?' doesn't conform to the bound 'num' of the type parameter 'T'.
+''');
+  }
+
+  test_superBounded_invariant_contravariantOuter_bottom() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class G<X extends int Function(Inv<Object?>)> {}
+G<int Function(Inv<Never>)>? g;
+// [context 1][column 1][length 28] The inverted type 'G<int Function(Inv<Never>)>' is also not regular-bounded, so the type is not well-bounded.
+//^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'int Function(Inv<Never>)' doesn't conform to the bound 'int Function(Inv<Object?>)' of the type parameter 'X'.
+''');
+  }
+
+  // Uses `int` instead of `void` as the return type so only the parameter
+  // flips.
+  test_superBounded_invariant_contravariantOuter_top() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class G<X extends int Function(Inv<Never>)> {}
+G<int Function(Inv<Object?>)>? g;
+''');
+  }
+
   test_typeArgumentList() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

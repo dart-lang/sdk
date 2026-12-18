@@ -97,7 +97,7 @@ class ChangeTo extends ResolvedCorrectionProducer {
   /// Whether [element] is a getter or a field whose value can be invoked.
   bool _hasInvocableValue(Element element) {
     var type = switch (element) {
-      GetterElement() => element.returnType,
+      GetterElement() => element.returnType2,
       FieldElement() => element.type,
       _ => null,
     };

@@ -43,13 +43,13 @@ class AddAsync extends ResolvedCorrectionProducer {
           case FunctionDeclaration():
             body = node.functionExpression.body;
             if (node.declaredFragment case var declaredFragment?) {
-              returnType = declaredFragment.element.returnType;
+              returnType = declaredFragment.element.returnType2;
             } else {
               return;
             }
           case MethodDeclaration():
             body = node.body;
-            returnType = node.declaredFragment!.element.returnType;
+            returnType = node.declaredFragment!.element.returnType2;
           default:
             return;
         }
@@ -144,7 +144,7 @@ class AddAsync extends ResolvedCorrectionProducer {
   DartType? _getStaticFunctionType(FunctionBody body) {
     // Gets return type for expression functions.
     if (body case ExpressionFunctionBody(:FunctionExpression parent)) {
-      return parent.declaredFragment?.element.returnType;
+      return parent.declaredFragment?.element.returnType2;
     }
 
     if (body is! BlockFunctionBody) {
@@ -154,13 +154,13 @@ class AddAsync extends ResolvedCorrectionProducer {
     // Gets return type for methods.
     if (node.thisOrAncestorOfType<MethodDeclaration>() case var method?
         when method.body == body) {
-      return method.declaredFragment?.element.returnType;
+      return method.declaredFragment?.element.returnType2;
     }
 
     // Gets return type for functions.
     if (node.thisOrAncestorOfType<FunctionDeclaration>() case var function?
         when function.functionExpression.body == body) {
-      return function.declaredFragment?.element.returnType;
+      return function.declaredFragment?.element.returnType2;
     }
 
     return null;

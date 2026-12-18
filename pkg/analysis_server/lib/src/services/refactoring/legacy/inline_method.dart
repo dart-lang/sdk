@@ -1004,7 +1004,7 @@ class _ReferenceProcessor {
           }
           if (refElement is ExecutableElement) {
             var executable = refElement as ExecutableElement;
-            var returnType = executable.returnType;
+            var returnType = executable.returnType2;
             if (!returnType.isDartAsyncFuture &&
                 !returnType.isDartAsyncFutureOr) {
               status.addFatalError(

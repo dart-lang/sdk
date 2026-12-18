@@ -946,7 +946,6 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
     var result = _evaluationEngine.evaluateAndFormatErrorsInConstructorCall(
       _currentLibrary,
       node,
-      constructor.returnType.typeArguments,
       argumentList.arguments2,
       constructor,
       constantVisitor,

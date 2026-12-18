@@ -153,7 +153,7 @@ class LibraryElementSuggestionBuilder
 
   @override
   void visitTopLevelFunctionElement(TopLevelFunctionElement element) {
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
     if (returnType is VoidType) {
       if (opType.includeVoidReturnSuggestions) {
         builder.suggestTopLevelFunction(element, kind: kind, prefix: prefix);

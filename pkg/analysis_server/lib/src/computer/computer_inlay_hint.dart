@@ -442,7 +442,7 @@ class _DartInlayHintComputerVisitor extends GeneralizingAstVisitor<void> {
       // For getters/setters, the type must come before the property keyword,
       // not the name.
       var token = node.propertyKeyword ?? node.name;
-      _computer.addReturnTypePrefix(token, declaration.returnType);
+      _computer.addReturnTypePrefix(token, declaration.returnType2);
     }
   }
 
@@ -486,7 +486,7 @@ class _DartInlayHintComputerVisitor extends GeneralizingAstVisitor<void> {
 
     var declaration = node.declaredFragment?.element;
     if (declaration != null) {
-      _computer.addReturnTypePrefix(node.name, declaration.returnType);
+      _computer.addReturnTypePrefix(node.name, declaration.returnType2);
     }
   }
 

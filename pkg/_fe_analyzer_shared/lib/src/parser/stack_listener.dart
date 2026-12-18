@@ -507,6 +507,9 @@ abstract class Stack {
 
   /// Pops [count] elements from the stack and puts it into [list].
   /// Returns `null` if a [ParserRecovery] value is found, or [list] otherwise.
+  ///
+  /// The entries of [list] corresponding to [ParserRecovery] values are left
+  /// unchanged.
   List<T>? popNonNullableList<T>(int count, List<T> list);
 
   /// Pops [count] elements from the stack and puts it into the returned list.

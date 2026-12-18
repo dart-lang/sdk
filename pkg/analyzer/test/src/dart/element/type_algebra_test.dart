@@ -106,7 +106,7 @@ class SubstituteFromInterfaceTypeTest extends _Base {
       parseInterfaceType('A<int>'),
     );
 
-    var type = classElement('A').getMethod('foo')!.returnType;
+    var type = classElement('A').getMethod('foo')!.returnType2;
     assertType(type, 'List<T>');
 
     var result = substitution.substituteType(type);
@@ -126,7 +126,7 @@ class SubstituteFromPairsTest extends _Base {
     var T = A.typeParameters[0];
     var U = A.typeParameters[1];
 
-    var type = A.getMethod('foo')!.returnType;
+    var type = A.getMethod('foo')!.returnType2;
     assertType(type, 'Map<T, U>');
 
     var result = Substitution.fromPairs2(

@@ -83,7 +83,7 @@ class FunctionExpressionResolver {
     var element = node.declaredFragment!.element;
 
     TypeImpl? imposedType;
-    var returnType = element.returnType;
+    var returnType = element.returnType2;
     if (!(returnType is DynamicType || returnType is UnknownInferredType)) {
       imposedType = returnType;
     }
@@ -93,7 +93,7 @@ class FunctionExpressionResolver {
     var bodyReturnType = node.body.resolve(_typeAnalyzer, imposedType);
 
     if (node.returnType == null) {
-      element.returnType = bodyReturnType;
+      element.returnType2 = bodyReturnType;
     }
 
     _buildTypeParameterDefaults(node, node.typeParameters);
@@ -222,7 +222,7 @@ class FunctionExpressionResolver {
 
   void _resolve2(FunctionExpressionImpl node, TypeImpl? imposedType) {
     var functionElement = node.declaredFragment!.element;
-    functionElement.returnType = imposedType ?? DynamicTypeImpl.instance;
+    functionElement.returnType2 = imposedType ?? DynamicTypeImpl.instance;
     node.recordStaticType(functionElement.type, typeAnalyzer: _typeAnalyzer);
   }
 }

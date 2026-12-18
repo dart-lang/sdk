@@ -585,7 +585,7 @@ extension ExpressionNullableExtension on Expression? {
         var functionType = function.approximateContextType;
         return functionType is FunctionType ? functionType.returnType : null;
       case ExpressionFunctionBody(parent: ConstructorDeclaration constructor):
-        return constructor.declaredFragment!.element.returnType;
+        return constructor.declaredFragment!.element.returnType2;
       case ExpressionFunctionBody(parent: FunctionDeclaration function):
         return function.returnType?.type;
       case ExpressionFunctionBody(parent: MethodDeclaration function):
@@ -625,7 +625,7 @@ extension FunctionBodyExtension on FunctionBody? {
     if (parent is FunctionExpression) {
       var grandparent = parent.parent;
       if (grandparent is FunctionDeclaration) {
-        var returnType = grandparent.declaredFragment?.element.returnType;
+        var returnType = grandparent.declaredFragment?.element.returnType2;
         return _expectedReturnableOrYieldableType(returnType);
       }
       var functionType = parent.approximateContextType;
@@ -634,7 +634,7 @@ extension FunctionBodyExtension on FunctionBody? {
       return _expectedReturnableOrYieldableType(returnType);
     }
     if (parent is MethodDeclaration) {
-      var returnType = parent.declaredFragment?.element.returnType;
+      var returnType = parent.declaredFragment?.element.returnType2;
       return _expectedReturnableOrYieldableType(returnType);
     }
     return null;

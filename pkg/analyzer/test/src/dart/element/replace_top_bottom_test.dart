@@ -28,6 +28,41 @@ class ReplaceTopBottomTest extends AbstractTypeSystemTest {
     });
   }
 
+  test_interfaceType_contravariant() {
+    buildTestLibrary(classes: [ClassSpec('class Contra<in T>')]);
+
+    _check(parseType('Contra<Never>'), 'Contra<Object?>');
+    _check(parseType('Contra<Never?>'), 'Contra<Never?>');
+    _check(parseType('Contra<Object?>'), 'Contra<Object?>');
+    _check(parseType('Contra<dynamic>'), 'Contra<dynamic>');
+    _check(parseType('Contra<Contra<Object?>>'), 'Contra<Contra<Never>>');
+    _check(parseType('Contra<Contra<Never>>'), 'Contra<Contra<Never>>');
+    _check(
+      parseType('int Function(Contra<Object?>)'),
+      'int Function(Contra<Never>)',
+    );
+    _check(
+      parseType('int Function(Contra<Never>)'),
+      'int Function(Contra<Never>)',
+    );
+  }
+
+  test_interfaceType_invariant() {
+    buildTestLibrary(classes: [ClassSpec('class Inv<inout T>')]);
+
+    _check(parseType('Inv<Object?>'), 'Inv<Never>');
+    _check(parseType('Inv<Never>'), 'Inv<Never>');
+    _check(parseType('int Function(Inv<Never>)'), 'int Function(Inv<Never>)');
+    _check(parseType('int Function(Inv<Object?>)'), 'int Function(Inv<Never>)');
+  }
+
+  test_interfaceType_multiParameter() {
+    buildTestLibrary(classes: [ClassSpec('class P<in A, B>')]);
+
+    _check(parseType('P<Object?, Object?>'), 'P<Object?, Never>');
+    _check(parseType('P<Never, Object?>'), 'P<Object?, Never>');
+  }
+
   test_notContravariant_covariant_top() {
     _check(parseType('Object?'), 'Never');
     _check(parseType('dynamic'), 'Never');

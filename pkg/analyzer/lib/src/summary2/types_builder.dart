@@ -284,7 +284,7 @@ class TypesBuilder {
 
   void _genericFunctionType(GenericFunctionTypeImpl node) {
     var element = node.declaredFragment!.element;
-    element.returnType = node.returnType?.type ?? _dynamicType;
+    element.returnType2 = node.returnType?.type ?? _dynamicType;
   }
 
   void _genericTypeAlias(GenericTypeAlias2Impl node) {
@@ -336,7 +336,7 @@ class TypesBuilder {
         }
       }
 
-      element.returnType = returnType;
+      element.returnType2 = returnType;
       _setSyntheticVariableType(element);
     }
   }
@@ -420,7 +420,7 @@ class TypesBuilder {
       case GetterElementImpl():
         var variable = element.variable;
         if (variable.isOriginGetterSetter) {
-          variable.type = element.returnType;
+          variable.type = element.returnType2;
         }
       case SetterElementImpl():
         var variable = element.variable;
@@ -456,7 +456,7 @@ class TypesBuilder {
   void _topLevelFunctionDeclaration(TopLevelFunctionDeclarationImpl node) {
     var fragment = node.declaredFragment!;
     if (fragment.previousFragment == null) {
-      fragment.element.returnType = node.returnType?.type ?? _dynamicType;
+      fragment.element.returnType2 = node.returnType?.type ?? _dynamicType;
     }
   }
 
@@ -465,7 +465,7 @@ class TypesBuilder {
     var element = fragment.element;
 
     if (fragment.previousFragment == null) {
-      element.returnType = node.returnType?.type ?? _dynamicType;
+      element.returnType2 = node.returnType?.type ?? _dynamicType;
       _setSyntheticVariableType(element);
     }
   }
@@ -475,7 +475,7 @@ class TypesBuilder {
     var element = fragment.element;
 
     if (fragment.previousFragment == null) {
-      element.returnType = node.returnType?.type ?? _voidType;
+      element.returnType2 = node.returnType?.type ?? _voidType;
       _setSyntheticVariableType(element);
     }
   }

@@ -360,13 +360,13 @@ class _Visitor(final AnalysisRule _rule, final RuleContext _context)
     bool isAsync = false;
 
     if (parent is FunctionDeclaration) {
-      returnType = parent.declaredFragment?.element.returnType;
+      returnType = parent.declaredFragment?.element.returnType2;
       isAsync = parent.functionExpression.body.isAsynchronous;
     } else if (parent is MethodDeclaration) {
-      returnType = parent.declaredFragment?.element.returnType;
+      returnType = parent.declaredFragment?.element.returnType2;
       isAsync = parent.body.isAsynchronous;
     } else if (parent is ConstructorDeclaration) {
-      returnType = parent.declaredFragment?.element.returnType;
+      returnType = parent.declaredFragment?.element.returnType2;
     } else if (parent is FunctionExpression) {
       if (parent.staticType case FunctionType staticType) {
         returnType = staticType.returnType;

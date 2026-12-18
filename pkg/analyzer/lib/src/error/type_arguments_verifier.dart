@@ -169,8 +169,13 @@ class TypeArgumentsVerifier {
       return;
     }
 
+    var enumType = constructorElement.returnType2;
+    if (enumType is! InterfaceTypeImpl) {
+      return;
+    }
+
     // Check that type arguments are regular-bounded.
-    var typeArguments = constructorElement.returnType.typeArguments;
+    var typeArguments = enumType.typeArguments;
     var substitution = Substitution.fromPairs2(typeParameters, typeArguments);
     for (var i = 0; i < typeArguments.length; i++) {
       var typeParameter = typeParameters[i];

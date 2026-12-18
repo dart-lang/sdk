@@ -963,7 +963,8 @@ class PropertyElementResolver with ScopeHelpers {
 
         var recordField = result.recordField;
         var readType = switch (readElement) {
-          InternalPropertyAccessorElement(:var returnType) => returnType,
+          InternalPropertyAccessorElement(returnType2: var returnType) =>
+            returnType,
           InternalMethodElement(:var type) => type,
           _ => recordField?.type,
         };
@@ -1163,7 +1164,8 @@ class PropertyElementResolver with ScopeHelpers {
 
         var recordField = result.recordField;
         var readType = switch (readElement) {
-          InternalPropertyAccessorElement(:var returnType) => returnType,
+          InternalPropertyAccessorElement(returnType2: var returnType) =>
+            returnType,
           InternalMethodElement(:var type) => type,
           _ => recordField?.type,
         };
@@ -1348,7 +1350,7 @@ class PropertyElementResolver with ScopeHelpers {
       if (!isInvalid && element.formalParameters.length == 1) {
         return MethodIndexReadResolutionImpl(
           element: element,
-          type: element.returnType,
+          type: element.returnType2,
         );
       }
       return InvalidIndexReadResolutionImpl(recoveryElement: element);
@@ -1433,7 +1435,7 @@ class PropertyElementResolver with ScopeHelpers {
     TypeImpl? readType(Element? element) {
       return switch (element) {
         InternalGetterElement() =>
-          result.getType as TypeImpl? ?? element.returnType,
+          result.getType as TypeImpl? ?? element.returnType2,
         InternalExecutableElement() => element.type,
         _ => _namedReadType(element),
       };
@@ -1488,7 +1490,7 @@ class PropertyElementResolver with ScopeHelpers {
   TypeImpl? _namedReadType(Element? element) {
     return switch (element) {
       InternalVariableElement() => element.type,
-      InternalGetterElement() => element.returnType,
+      InternalGetterElement() => element.returnType2,
       InternalExecutableElement() => element.type,
       _ => null,
     };
@@ -1589,7 +1591,8 @@ class PropertyElementResolver with ScopeHelpers {
     if (hasRead && functionCallTearOff == null) {
       var unpromotedType = switch (result.getter2) {
         InternalMethodElement(:var type) => type,
-        InternalPropertyAccessorElement(:var returnType) => returnType,
+        InternalPropertyAccessorElement(returnType2: var returnType) =>
+          returnType,
         _ => result.recordField?.type ?? _typeSystem.typeProvider.dynamicType,
       };
       if (_typeAnalyzer.flowAnalysis.flow case var flow?) {
@@ -1728,7 +1731,7 @@ class PropertyElementResolver with ScopeHelpers {
       );
       if (element != null && element.isStatic) {
         readElement = element;
-        getType = element.returnType;
+        getType = element.returnType2;
       } else {
         // An instance member is reported as found instead.
         isReadFailure = true;
@@ -1814,7 +1817,7 @@ class PropertyElementResolver with ScopeHelpers {
           ),
         );
       } else {
-        getType = readElement.returnType;
+        getType = readElement.returnType2;
       }
       _checkForStaticMember(target, propertyName, readElement);
     }
@@ -1882,7 +1885,7 @@ class PropertyElementResolver with ScopeHelpers {
 
       if (element != null && element.isStatic) {
         readElement = element;
-        getType = element.returnType;
+        getType = element.returnType2;
       } else {
         // An instance member is reported as found instead, also for a dot
         // shorthand, so that the diagnostic says why it can't be used.
@@ -1974,7 +1977,7 @@ class PropertyElementResolver with ScopeHelpers {
     var writeElement = lookupResult.setter;
     DartType? getType;
     if (hasRead && readElement is PropertyAccessorElement) {
-      getType = readElement.returnType;
+      getType = readElement.returnType2;
     }
 
     var isReadFailure = hasRead && readElement == null;
@@ -2079,7 +2082,7 @@ class PropertyElementResolver with ScopeHelpers {
           }
         }
         var unpromotedType =
-            readElement?.returnType ?? _typeSystem.typeProvider.dynamicType;
+            readElement?.returnType2 ?? _typeSystem.typeProvider.dynamicType;
         if (_typeAnalyzer.flowAnalysis.flow case var flow?) {
           var (promotedType: wrappedPromotedType, :expressionInfo) = flow
               .propertyGet(
@@ -2203,7 +2206,7 @@ class PropertyElementResolver with ScopeHelpers {
         readType = promotedType?.unwrapTypeView<TypeImpl>() ?? readType;
       }
     } else if (readElementRequested is InternalGetterElement) {
-      readType = readElementRequested.returnType;
+      readType = readElementRequested.returnType2;
       var flow = _typeAnalyzer.flowAnalysis.flow;
       if (!readElementRequested.isStatic && flow != null) {
         SharedTypeView? promotedType;

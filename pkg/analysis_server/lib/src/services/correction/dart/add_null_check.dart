@@ -139,7 +139,7 @@ class AddNullCheck extends ResolvedCorrectionProducer {
       if (enclosingExecutable is MethodDeclaration) {
         toType = enclosingExecutable.returnType?.type;
       } else if (enclosingExecutable is FunctionExpressionImpl) {
-        toType = enclosingExecutable.declaredFragment!.element.returnType;
+        toType = enclosingExecutable.declaredFragment!.element.returnType2;
       }
     } else if (parent is BinaryExpression) {
       if (typeSystem.isNonNullable(fromType)) {

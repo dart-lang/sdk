@@ -1,0 +1,266 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:86:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y = 0; y < 10; y++) y,
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:103:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y in xs) y,
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:15: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var x, , z in xs) [x, z],
+//               ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:13: Error: Unexpected token ','.
+//   for (var x, , z in xs) [x, z],
+//             ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:11:7: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var , y = 0;
+//       ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:17:7: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var , y = 0;
+//       ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:23:7: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var , y = 0;
+//       ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:28:14: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var x = 0, , z = 1;
+//              ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:35:14: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var x = 0, , z = 1;
+//              ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:42:14: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var x = 0, , z = 1;
+//              ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:48:7: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var , ;
+//       ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:48:9: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   var , ;
+//         ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:53:7: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   var , ;
+//       ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:53:9: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   var , ;
+//         ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:57:17: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   if (true) var , ;
+//                 ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:57:19: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   if (true) var , ;
+//                   ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:64:19: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   late var x = 0, ;
+//                   ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:70:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   late var , ;
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:70:14: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   late var , ;
+//              ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:75:12: Error: Expected an identifier, but got ';'.
+// Try inserting an identifier before ';'.
+//   late var ;
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:80:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y = 0; y < 10; y++) {
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:90:19: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var x = 0, , z = 10; x < z; x++) {
+//                   ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:97:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y in xs) {
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:103:12: Error: Unexpected token ','.
+//   for (var , y in xs) y,
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:107:15: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var x, , z in xs) {
+//               ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:107:13: Error: Unexpected token ','.
+//   for (var x, , z in xs) {
+//             ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:107:8: Error: A for-in loop can't have more than one loop variable.
+//   for (var x, , z in xs) {
+//        ^^^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:8: Error: A for-in loop can't have more than one loop variable.
+//   for (var x, , z in xs) [x, z],
+//        ^^^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:118:14: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (final , y in xs) {
+//              ^
+//
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+static const field dynamic annotation = #C1;
+static method localVariable() → void {
+  core::int y = 0;
+  y;
+}
+static method annotatedLocalVariable() → void {
+  @#C1 core::int y = 0;
+  y;
+}
+static method labeledLocalVariable() → void {
+  core::int y = 0;
+  y;
+}
+static method severalLocalVariables() → void {
+  core::int x = 0;
+  core::int z = 1;
+  x;
+  z;
+}
+static method annotatedSeveralLocalVariables() → void {
+  @#C1 core::int x = 0;
+  @#C1 core::int z = 1;
+  x;
+  z;
+}
+static method labeledSeveralLocalVariables() → void {
+  core::int x = 0;
+  core::int z = 1;
+  x;
+  z;
+}
+static method noLocalVariables() → void {}
+static method labeledNoLocalVariables() → void {
+  {
+    invalid-expression "pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:53:9: Error: This couldn't be parsed.
+  var , ;
+        ^";
+  }
+}
+static method noLocalVariablesAsIfBody() → void {
+  if(true) {
+    invalid-expression "pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:57:19: Error: This couldn't be parsed.
+  if (true) var , ;
+                  ^";
+  }
+}
+static method lateLocalVariable(asy::Future<core::int> f) → asy::Future<void> async /* emittedValueType= void */ {
+  late core::int x = 0;
+  x;
+  await f;
+}
+static method lateNoLocalVariables(asy::Future<core::int> f) → asy::Future<void> async /* emittedValueType= void */ {}
+static method lateNoLocalVariable(asy::Future<core::int> f) → asy::Future<void> async /* emittedValueType= void */ {}
+static method forLoopStatement() → void {
+  for (core::int y = 0; y.{core::num::<}(10){(core::num) → core::bool}; y = y.{core::num::+}(1){(core::num) → core::int}) {
+    y;
+  }
+}
+static method forLoopElement() → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t1 = <core::Object?>[];
+    for (core::int y = 0; y.{core::num::<}(10){(core::num) → core::bool}; y = y.{core::num::+}(1){(core::num) → core::int})
+      #t1.{core::List::add}{Invariant}(y){(core::Object?) → void};
+  } =>#t1;
+static method forLoopSeveralVariables() → void {
+  for (core::int x = 0, core::int z = 10; x.{core::num::<}(z){(core::num) → core::bool}; x = x.{core::num::+}(1){(core::num) → core::int}) {
+    x;
+    z;
+  }
+}
+static method forInStatement(core::List<core::int> xs) → void {
+  for (core::int y in xs) {
+    y;
+  }
+}
+static method forInElement(core::List<core::int> xs) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t2 = <core::Object?>[];
+    for (core::int y in xs)
+      #t2.{core::List::add}{Invariant}(y){(core::Object?) → void};
+  } =>#t2;
+static method forInStatementSeveralVariables(core::List<core::int> xs) → void {
+  {
+    invalid-expression "pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:107:8: Error: A for-in loop can't have more than one loop variable.
+  for (var x, , z in xs) {
+       ^^^";
+    for (final core::int #t3 in xs) {
+      dynamic x;
+      dynamic z;
+      x;
+      z;
+    }
+  }
+}
+static method forInElementSeveralVariables(core::List<core::int> xs) → core::List<core::Object?>
+  return block {
+    final core::List<core::Object?> #t4 = <core::Object?>[];
+    {
+      invalid-expression "pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:8: Error: A for-in loop can't have more than one loop variable.
+  for (var x, , z in xs) [x, z],
+       ^^^";
+      for (final core::int #t5 in xs) {
+        dynamic x;
+        dynamic z;
+        #t4.{core::List::add}{Invariant}(<dynamic>[x, z]){(core::Object?) → void};
+      }
+    }
+  } =>#t4;
+static method forInStatementFinal(core::List<core::int> xs) → void {
+  for (final core::int y in xs) {
+    y;
+  }
+}
+static method main() → dynamic {}
+
+constants  {
+  #C1 = null
+}

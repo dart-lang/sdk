@@ -38,7 +38,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   void visitAnnotation(Annotation node) {
     var element = node.element;
     if (element is! ConstructorElement) return;
-    if (!element.returnType.isWidgetType) return;
+    if (!element.returnType2.isWidgetType) return;
 
     var arguments = node.arguments;
     if (arguments == null) return;

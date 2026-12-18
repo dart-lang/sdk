@@ -256,7 +256,7 @@ String? nameForType(SimpleIdentifier identifier, TypeAnnotation? declaredType) {
     if (element is PropertyAccessorElement && element is SetterElement) {
       return null;
     }
-    type = element.returnType;
+    type = element.returnType2;
   } else if (element is TypeAliasElement) {
     var aliasedType = element.aliasedType;
     if (aliasedType is FunctionType) {

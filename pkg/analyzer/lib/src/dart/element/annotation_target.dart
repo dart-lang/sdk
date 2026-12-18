@@ -115,7 +115,7 @@ extension ElementAnnotationTargetKinds on ElementAnnotation {
     var element = this.element;
     InterfaceElement? interfaceElement;
     if (element is GetterElement) {
-      var type = element.returnType;
+      var type = element.returnType2;
       if (type is InterfaceType) {
         interfaceElement = type.element;
       }
