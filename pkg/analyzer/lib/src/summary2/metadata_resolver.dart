@@ -54,7 +54,7 @@ class MetadataResolver {
       libraryFragment: _linkingUnit.fragment,
       nameScope: scope,
       analysisOptions: _libraryBuilder.kind.file.analysisOptions,
-      enclosingClassElement: null,
+      enclosingInstanceElement: null,
       enclosingExecutableElement: null,
     );
     _astResolverCache = (scope: scope, resolver: resolver);

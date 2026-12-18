@@ -8,7 +8,6 @@ import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/ast_resolver.dart';
 import 'package:analyzer/src/summary2/library_builder.dart';
 import 'package:analyzer/src/summary2/link.dart';
-import 'package:analyzer/src/utilities/extensions/object.dart';
 
 class DefaultValueResolver {
   final Linker _linker;
@@ -29,19 +28,18 @@ class DefaultValueResolver {
     ];
     for (var instanceElementList in instanceElementListList) {
       for (var instanceElement in instanceElementList) {
-        var enclosingInterfaceElement = instanceElement
-            .tryCast<InterfaceElementImpl>();
         var executableElementListList = <List<ExecutableElementImpl>>[
           instanceElement.getters,
           instanceElement.setters,
           instanceElement.methods,
-          ?enclosingInterfaceElement?.constructors,
+          if (instanceElement is InterfaceElementImpl)
+            instanceElement.constructors,
         ];
         for (var executableElementList in executableElementListList) {
           for (var executableElement in executableElementList) {
             _executableElement(
               executableElement,
-              enclosingInterfaceElement: enclosingInterfaceElement,
+              enclosingInstanceElement: instanceElement,
             );
           }
         }
@@ -55,7 +53,7 @@ class DefaultValueResolver {
     ];
     for (var executableElementList in executableElementListList) {
       for (var executableElement in executableElementList) {
-        _executableElement(executableElement, enclosingInterfaceElement: null);
+        _executableElement(executableElement, enclosingInstanceElement: null);
       }
     }
   }
@@ -78,13 +76,13 @@ class DefaultValueResolver {
   /// parameters of getters and setters, so each of them must be resolved.
   void _executableElement(
     ExecutableElementImpl element, {
-    required InterfaceElementImpl? enclosingInterfaceElement,
+    required InstanceElementImpl? enclosingInstanceElement,
   }) {
     for (var fragment in element.fragments) {
       for (var formalParameter in fragment.formalParameters) {
         _formalParameterFragment(
           formalParameter,
-          enclosingInterfaceElement: enclosingInterfaceElement,
+          enclosingInstanceElement: enclosingInstanceElement,
           enclosingExecutableElement: element,
         );
       }
@@ -93,7 +91,7 @@ class DefaultValueResolver {
 
   void _formalParameterFragment(
     FormalParameterFragmentImpl fragment, {
-    required InterfaceElementImpl? enclosingInterfaceElement,
+    required InstanceElementImpl? enclosingInstanceElement,
     required ExecutableElementImpl enclosingExecutableElement,
   }) {
     var node = _defaultParameterNode(fragment);
@@ -110,7 +108,7 @@ class DefaultValueResolver {
       libraryFragment: fragment.libraryFragment!,
       nameScope: node.scope!,
       analysisOptions: analysisOptions,
-      enclosingClassElement: enclosingInterfaceElement,
+      enclosingInstanceElement: enclosingInstanceElement,
       enclosingExecutableElement: enclosingExecutableElement,
     );
     fragment.constantInitializer2 = astResolver.resolveDefaultValue(

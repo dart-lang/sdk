@@ -1487,7 +1487,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
 
   /// Set information about enclosing declarations.
   void prepareEnclosingDeclarations({
-    InterfaceElementImpl? enclosingInstanceElement,
+    InstanceElementImpl? enclosingInstanceElement,
     ExecutableElementImpl? enclosingExecutableElement,
   }) {
     this.enclosingInstanceElement = enclosingInstanceElement;

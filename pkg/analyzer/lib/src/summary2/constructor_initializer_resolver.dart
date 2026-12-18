@@ -47,7 +47,7 @@ class ConstructorInitializerResolver {
             libraryFragment: fragment.libraryFragment,
             nameScope: initializerScope,
             analysisOptions: analysisOptions,
-            enclosingClassElement: interfaceElement,
+            enclosingInstanceElement: interfaceElement,
             enclosingExecutableElement: element,
           );
           astResolver.resolveConstructorDeclaration(node);
@@ -71,7 +71,7 @@ class ConstructorInitializerResolver {
               libraryFragment: fragment.libraryFragment,
               nameScope: initializerScope,
               analysisOptions: analysisOptions,
-              enclosingClassElement: interfaceElement,
+              enclosingInstanceElement: interfaceElement,
               enclosingExecutableElement: element,
             );
 
