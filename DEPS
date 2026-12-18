@@ -567,7 +567,7 @@ deps = {
     "packages": [
       {
       "package": "chromium/fuchsia/test-scripts",
-      "version": "6RQO3UyNzGtk3krA9Xyq_of2Lg-KCN165jiZFxKCGbYC",
+      "version": "gUXPClcE2WdKVwqETi8P-VWSBFFEpX1vBTe6xRbohJMC",
       }
     ],
     "condition": 'download_fuchsia_deps',
