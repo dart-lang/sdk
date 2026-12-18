@@ -520,6 +520,20 @@ dependencies:
     await _test_pubspec_links(content, expectedLinks);
   }
 
+  Future<void> test_pubspec_packages_hosted_invalidUri() async {
+    var content = '''
+dependencies:
+  invalid_hosted:
+    hosted: http://[bad
+  /*[0*/valid_hosted/*0]*/:
+    hosted: https://custom.dart.dev/
+''';
+
+    await _test_pubspec_links(content, [
+      'https://custom.dart.dev/packages/valid_hosted',
+    ]);
+  }
+
   Future<void> test_pubspec_packages_pub() async {
     var content = '''
 dependencies:
