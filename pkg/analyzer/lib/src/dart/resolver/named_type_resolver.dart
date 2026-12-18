@@ -62,9 +62,9 @@ class NamedTypeResolver with ScopeHelpers {
   }) : typeSystem = libraryElement.typeSystem;
 
   bool get _genericMetadataIsEnabled =>
-      enclosingClass!.library.featureSet.isEnabled(Feature.generic_metadata);
+      _libraryFragment.element.featureSet.isEnabled(Feature.generic_metadata);
 
-  bool get _inferenceUsingBoundsIsEnabled => enclosingClass!.library.featureSet
+  bool get _inferenceUsingBoundsIsEnabled => _libraryFragment.element.featureSet
       .isEnabled(Feature.inference_using_bounds);
 
   /// Resolve the given [NamedType] - set its element and static type. Only the
@@ -216,9 +216,10 @@ class NamedTypeResolver with ScopeHelpers {
           nullabilitySuffix: NullabilitySuffix.none,
         );
       }
-      if (_isFactoryRedirectionTarget(node)) {
+      if (_factoryRedirectionDeclaration(node) case var declaration?) {
         return node.type = _inferRedirectedConstructor(
           element,
+          declaration: declaration,
           dataForTesting: dataForTesting,
           nodeForTesting: node,
         );
@@ -406,14 +407,19 @@ class NamedTypeResolver with ScopeHelpers {
     }
   }
 
-  /// We are resolving the [NamedType] in a redirecting constructor of the
-  /// [enclosingClass].
+  /// We are resolving the [NamedType] of the redirection target of the factory
+  /// constructor [declaration], infer the type arguments of [element].
+  ///
+  /// The context is the return type of the redirecting constructor. In a class
+  /// it is the type of the class, in an extension it is the on-type.
   InterfaceTypeImpl _inferRedirectedConstructor(
     InterfaceElementImpl element, {
+    required InBodyConstructorDeclarationImpl declaration,
     required TypeConstraintGenerationDataForTesting? dataForTesting,
     required AstNodeImpl? nodeForTesting,
   }) {
-    if (element == enclosingClass) {
+    var redirecting = declaration.declaredFragment!.element;
+    if (element == redirecting.enclosingElement2) {
       return element.thisType;
     } else {
       var typeParameters = element.typeParameters;
@@ -423,7 +429,7 @@ class NamedTypeResolver with ScopeHelpers {
         var inferrer = typeSystem.setupGenericTypeInference(
           typeParameters: typeParameters,
           declaredReturnType: element.thisType,
-          contextReturnType: enclosingClass!.thisType,
+          contextReturnType: redirecting.returnType2,
           genericMetadataIsEnabled: _genericMetadataIsEnabled,
           inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
           strictCasts: strictCasts,
@@ -694,14 +700,26 @@ class NamedTypeResolver with ScopeHelpers {
     return SourceRange(firstToken.offset, node.name.end - firstToken.offset);
   }
 
-  static bool _isFactoryRedirectionTarget(ConstructorTypeReferenceImpl node) {
+  /// Returns the factory constructor that redirects to [node], if any.
+  static InBodyConstructorDeclarationImpl? _factoryRedirectionDeclaration(
+    ConstructorTypeReferenceImpl node,
+  ) {
     var reference = node.parent2;
-    if (reference is ConstructorReference2Impl) {
-      var declaration = reference.parent2;
-      return declaration is InBodyConstructorDeclarationImpl &&
-          identical(declaration.factoryRedirectionTarget, reference);
+    if (reference is! ConstructorReference2Impl) {
+      return null;
     }
-    return false;
+    var declaration = reference.parent2;
+    if (declaration is! InBodyConstructorDeclarationImpl) {
+      return null;
+    }
+    if (!identical(declaration.factoryRedirectionTarget, reference)) {
+      return null;
+    }
+    return declaration;
+  }
+
+  static bool _isFactoryRedirectionTarget(ConstructorTypeReferenceImpl node) {
+    return _factoryRedirectionDeclaration(node) != null;
   }
 }
 
