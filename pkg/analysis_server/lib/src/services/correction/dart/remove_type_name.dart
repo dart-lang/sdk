@@ -52,10 +52,11 @@ class RemoveTypeName extends ResolvedCorrectionProducer {
       SourceRange replacementRange;
       String replacement;
       if (newOrFactoryKeyword != null) {
-        if (name == null &&
+        if ((name == null || name.lexeme == 'new') &&
             newOrFactoryKeyword.end + 1 == replacementBeginToken.offset) {
-          // Changing e.g., `factory ClassName(...)` to `factory(...)`, so
-          // delete the space after `factory`.
+          // Changing e.g., `factory ClassName(...)` or
+          // `factory ClassName.new(...)` to `factory(...)`, so delete the
+          // space after `factory`.
           replacementRange = range.endEnd(
             newOrFactoryKeyword,
             replacementEndToken,
