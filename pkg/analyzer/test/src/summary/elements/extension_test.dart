@@ -2004,6 +2004,50 @@ library
 ''');
   }
 
+  test_extension_onDeclaration_Function() async {
+    var library = await buildLibrary(r'''
+extension E on Function {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: Function
+      onDeclaration: dart:core::@class::Function
+''');
+  }
+
+  test_extension_onDeclaration_functionType() async {
+    var library = await buildLibrary(r'''
+extension E on void Function() {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: void Function()
+      onDeclaration: <null>
+''');
+  }
+
   test_extension_onDeclaration_futureOr() async {
     var library = await buildLibrary(r'''
 import 'dart:async';
@@ -2085,6 +2129,28 @@ library
 ''');
   }
 
+  test_extension_onDeclaration_Null() async {
+    var library = await buildLibrary(r'''
+extension E on Null {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: Null
+      onDeclaration: dart:core::@class::Null
+''');
+  }
+
   test_extension_onDeclaration_nullable() async {
     var library = await buildLibrary(r'''
 extension E on int? {}
@@ -2103,6 +2169,50 @@ library
       reference: <testLibrary>::@extension::E
       firstFragment: #F1
       extendedType: int?
+      onDeclaration: <null>
+''');
+  }
+
+  test_extension_onDeclaration_Record() async {
+    var library = await buildLibrary(r'''
+extension E on Record {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: Record
+      onDeclaration: dart:core::@class::Record
+''');
+  }
+
+  test_extension_onDeclaration_recordType() async {
+    var library = await buildLibrary(r'''
+extension E on (int, int) {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: (int, int)
       onDeclaration: <null>
 ''');
   }
@@ -2140,6 +2250,120 @@ library
 ''');
   }
 
+  test_extension_onDeclaration_typedef_nullable() async {
+    var library = await buildLibrary(r'''
+typedef A = int?;
+
+extension E on A {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+      typeAliases
+        #F2 A (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::A
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: int?
+        alias: <testLibrary>::@typeAlias::A
+      onDeclaration: <null>
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F2
+      aliasedType: int?
+''');
+  }
+
+  test_extension_onDeclaration_typedef_recordType() async {
+    var library = await buildLibrary(r'''
+typedef A = (int, int);
+
+extension E on A {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:35) (firstTokenOffset:25) (offset:35)
+          element: <testLibrary>::@extension::E
+      typeAliases
+        #F2 A (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::A
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: (int, int)
+        alias: <testLibrary>::@typeAlias::A
+      onDeclaration: <null>
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F2
+      aliasedType: (int, int)
+''');
+  }
+
+  test_extension_onDeclaration_typedef_typeParameter() async {
+    var library = await buildLibrary(r'''
+typedef A<T> = T;
+
+extension E<U> on A<U> {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:29) (firstTokenOffset:19) (offset:29)
+          element: <testLibrary>::@extension::E
+          typeParameters
+            #F2 U (nameOffset:31) (firstTokenOffset:31) (offset:31)
+              element: #E0 U
+      typeAliases
+        #F3 A (nameOffset:8) (firstTokenOffset:0) (offset:8)
+          element: <testLibrary>::@typeAlias::A
+          typeParameters
+            #F4 T (nameOffset:10) (firstTokenOffset:10) (offset:10)
+              element: #E1 T
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      typeParameters
+        #E0 U
+          firstFragment: #F2
+      extendedType: U
+        alias: <testLibrary>::@typeAlias::A
+          typeArguments
+            U
+      onDeclaration: <null>
+  typeAliases
+    isSimplyBounded A
+      reference: <testLibrary>::@typeAlias::A
+      firstFragment: #F3
+      typeParameters
+        #E1 T
+          firstFragment: #F4
+          variance: covariant
+      aliasedType: T
+''');
+  }
+
   test_extension_onDeclaration_typeParameter() async {
     var library = await buildLibrary(r'''
 extension E<X> on X {}
@@ -2164,6 +2388,28 @@ library
         #E0 X
           firstFragment: #F2
       extendedType: X
+      onDeclaration: <null>
+''');
+  }
+
+  test_extension_onDeclaration_unresolved() async {
+    var library = await buildLibrary(r'''
+extension E on Unknown {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)
+          element: <testLibrary>::@extension::E
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F1
+      extendedType: InvalidType
       onDeclaration: <null>
 ''');
   }
