@@ -148,7 +148,7 @@ class ElementBuilder {
             );
           case ConstructorFragmentImpl():
             _handleInstanceConstructorFragment(
-              instanceElement as InterfaceElementImpl,
+              instanceElement,
               lastFragment,
               fragment,
             );
@@ -371,7 +371,7 @@ class ElementBuilder {
   }
 
   void _handleInstanceConstructorFragment(
-    InterfaceElementImpl interfaceElement,
+    InstanceElementImpl instanceElement,
     FragmentImpl? lastFragment,
     ConstructorFragmentImpl fragment,
   ) {
@@ -396,7 +396,7 @@ class ElementBuilder {
     var element = ConstructorElementImpl(
       name: fragment.name,
       reference: libraryBuilder.references.declareMemberConstructor(
-        container: interfaceElement.reference,
+        container: instanceElement.reference,
         name: fragment.name,
       ),
       firstFragment: fragment,
@@ -407,7 +407,7 @@ class ElementBuilder {
       element.previousFragmentOfDifferentKind = lastFragment;
     }
 
-    interfaceElement.addConstructor(element);
+    instanceElement.addConstructor(element);
   }
 
   /// Adds [fieldFragment] into the element model for [instanceElement].

@@ -643,6 +643,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
     _setOrCreateMetadataElements(fragment, node.metadata);
 
     var memberFragments = _ContainerMemberFragments(
+      constructors: fragment.constructors,
       fields: fragment.fields.where((f) => f.isOriginDeclaration).toList(),
       getters: fragment.getters.where((f) => f.isOriginDeclaration).toList(),
       setters: fragment.setters.where((f) => f.isOriginDeclaration).toList(),
