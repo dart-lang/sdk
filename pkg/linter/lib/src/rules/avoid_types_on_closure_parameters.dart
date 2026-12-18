@@ -7,6 +7,8 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
@@ -45,12 +47,62 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
     var contextType = node.approximateContextType;
     if (contextType is! FunctionType) return;
     var parameterList = node.parameters?.parameters;
-    if (parameterList != null) {
-      parameterList.forEach(_checkParameter);
+    if (parameterList == null) return;
+
+    var contextTypeParameters = contextType.typeParameters;
+    if (contextTypeParameters.isNotEmpty) {
+      var nodeTypeParameters = node.typeParameters?.typeParameters;
+      if (nodeTypeParameters == null ||
+          nodeTypeParameters.length != contextTypeParameters.length) {
+        return;
+      }
+      var typeArguments = [
+        for (var typeParameter in nodeTypeParameters)
+          if (typeParameter.declaredFragment?.element case var element?)
+            element.instantiate(nullabilitySuffix: NullabilitySuffix.none),
+      ];
+      if (typeArguments.length != contextTypeParameters.length) return;
+      contextType = contextType.instantiate(typeArguments);
+    }
+
+    var contextPositionalParameters = [
+      for (var parameter in contextType.formalParameters)
+        if (parameter.isPositional) parameter,
+    ];
+    var contextNamedParameters = {
+      for (var parameter in contextType.formalParameters)
+        if (parameter.isNamed && parameter.name != null)
+          parameter.name!: parameter,
+    };
+
+    var positionalIndex = 0;
+    for (var parameter in parameterList) {
+      FormalParameterElement? contextParameter;
+      if (parameter.isNamed) {
+        var name = parameter.name?.lexeme;
+        if (name != null) {
+          contextParameter = contextNamedParameters[name];
+        }
+      } else {
+        if (positionalIndex < contextPositionalParameters.length) {
+          contextParameter = contextPositionalParameters[positionalIndex];
+        }
+        positionalIndex++;
+      }
+      _checkParameter(parameter, contextParameter);
     }
   }
 
-  void _checkParameter(FormalParameter node) {
+  void _checkParameter(
+    FormalParameter node,
+    FormalParameterElement? contextParameter,
+  ) {
+    if (contextParameter == null) return;
+    var declaredType = node.declaredFragment?.element.type;
+    if (declaredType == null || declaredType != contextParameter.type) {
+      return;
+    }
+
     if (node.functionTypedSuffix != null) {
       rule.reportAtNode(node);
       return;

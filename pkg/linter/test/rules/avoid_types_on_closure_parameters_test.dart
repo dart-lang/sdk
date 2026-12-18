@@ -151,6 +151,56 @@ class C {
 ''');
   }
 
+  test_contravariant_named_supertypeWithDefault() async {
+    await assertNoDiagnostics(r'''
+class Unused {
+  const Unused();
+}
+const unused = Unused();
+class User {
+  final String name;
+  const User({required this.name});
+  User Function({String name}) get copyWith =>
+      ({Object name = unused}) =>
+          User(name: name == unused ? this.name : name as String);
+}
+''');
+  }
+
+  test_contravariant_positional_nullable() async {
+    await assertNoDiagnostics(r'''
+void f(List<int> list) {
+  list.map((int? e) => e);
+}
+''');
+  }
+
+  test_contravariant_positional_supertype() async {
+    await assertNoDiagnostics(r'''
+void f(List<int> list) {
+  list.map((num e) => e);
+}
+''');
+  }
+
+  test_extraOptionalParameter() async {
+    await assertNoDiagnostics(r'''
+void Function() f = ([int? p]) {};
+''');
+  }
+
+  test_genericFunctionType_matching() async {
+    await assertDiagnosticsFromMarkup(r'''
+T Function<T>(T) f = <T>([!T!] x) => x;
+''');
+  }
+
+  test_genericFunctionType_supertype() async {
+    await assertNoDiagnostics(r'''
+void Function<T>(T) f = <T>(Object? x) {};
+''');
+  }
+
   test_parameterIsNotInClosure_inFunction() async {
     await assertNoDiagnostics(r'''
 void f(int p) {}
