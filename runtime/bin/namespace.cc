@@ -7,6 +7,7 @@
 #include "bin/namespace.h"
 
 #include "bin/builtin.h"
+#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 #include "include/dart_api.h"
 #include "platform/globals.h"
@@ -35,17 +36,10 @@ static bool IsNamespace(Dart_Handle namespc_obj) {
 }
 #endif
 
-void FUNCTION_NAME(Namespace_Create)(Dart_NativeArguments args) {
-  Dart_Handle namespc_obj = Dart_GetNativeArgument(args, 0);
-  if (Dart_IsError(namespc_obj)) {
-    Dart_PropagateError(namespc_obj);
-  }
-  DEBUG_ASSERT(IsNamespace(namespc_obj));
-
-  // Allocate a native wrapper for the platform namespc bits.
+extern "C" Dart_Handle DartIo_Namespace_Create(Dart_Handle namespc_obj,
+                                               Dart_Handle native_namespc) {
   Namespace* namespc = nullptr;
   Dart_Handle result;
-  Dart_Handle native_namespc = Dart_GetNativeArgument(args, 1);
   if (Dart_IsInteger(native_namespc)) {
     int64_t namespc_val;
     result = Dart_IntegerToInt64(native_namespc, &namespc_val);
@@ -69,6 +63,7 @@ void FUNCTION_NAME(Namespace_Create)(Dart_NativeArguments args) {
   // OS-level error.
   if (namespc == nullptr) {
     Dart_ThrowException(DartUtils::NewDartOSError());
+    return Dart_Null();
   }
 
   // Set the Dart objects native field to the native wrapper.
@@ -83,18 +78,18 @@ void FUNCTION_NAME(Namespace_Create)(Dart_NativeArguments args) {
   // platform-specific cleanup for the namespc.
   Dart_NewFinalizableHandle(namespc_obj, reinterpret_cast<void*>(namespc),
                             sizeof(*namespc), ReleaseNamespace);
-  Dart_SetReturnValue(args, namespc_obj);
+  return namespc_obj;
 }
 
-void FUNCTION_NAME(Namespace_GetDefault)(Dart_NativeArguments args) {
-  Dart_SetIntegerReturnValue(args, Namespace::Default());
+extern "C" intptr_t DartIo_Namespace_GetDefault() {
+  return Namespace::Default();
 }
 
-void FUNCTION_NAME(Namespace_GetPointer)(Dart_NativeArguments args) {
-  Namespace* namespc = Namespace::GetNamespace(args, 0);
+extern "C" intptr_t DartIo_Namespace_GetPointer(Dart_Handle namespc_obj) {
+  Namespace* namespc = Namespace::GetNamespace(namespc_obj);
   ASSERT(namespc != nullptr);
   namespc->Retain();
-  Dart_SetIntegerReturnValue(args, reinterpret_cast<intptr_t>(namespc));
+  return reinterpret_cast<intptr_t>(namespc);
 }
 
 Namespace* Namespace::GetNamespace(Dart_NativeArguments args, intptr_t index) {
@@ -103,6 +98,25 @@ Namespace* Namespace::GetNamespace(Dart_NativeArguments args, intptr_t index) {
       Namespace::GetNativeNamespaceArgument(args, index, &namespc);
   if (Dart_IsError(status)) {
     Dart_PropagateError(status);
+  }
+  return namespc;
+}
+
+Namespace* Namespace::GetNamespace(Dart_Handle namespc_obj) {
+  if (Dart_IsError(namespc_obj)) {
+    Dart_PropagateError(namespc_obj);
+  }
+  DEBUG_ASSERT(IsNamespace(namespc_obj));
+  Namespace* namespc = nullptr;
+  Dart_Handle result =
+      Dart_GetNativeInstanceField(namespc_obj, kNamespaceNativeFieldIndex,
+                                  reinterpret_cast<intptr_t*>(&namespc));
+  if (Dart_IsError(result)) {
+    Dart_PropagateError(result);
+  }
+  if (namespc == nullptr) {
+    Dart_PropagateError(Dart_NewUnhandledExceptionError(
+        DartUtils::NewInternalError("No native peer")));
   }
   return namespc;
 }

@@ -234,6 +234,17 @@ class Interpreter {
                       const intptr_t num_opt_named_params,
                       const intptr_t num_reserved_locals);
 
+  // Looks up the result of a type test in [cache].
+  // Returns nullptr if [cache] has no entry for the test.
+  //
+  // args[0]: Instance.
+  // args[1]: Type.
+  // args[2]: Instantiator type args.
+  // args[3]: Function type args.
+  static BoolPtr LookupSubtypeTestCache(Thread* thread,
+                                        SubtypeTestCachePtr cache,
+                                        ObjectPtr* args);
+
   bool AssertAssignable(Thread* thread,
                         const KBCInstr* pc,
                         ObjectPtr* FP,

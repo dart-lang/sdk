@@ -78,16 +78,20 @@ Try #0 handler:
   MoveSpecial          stackTrace, r1
   Push                 r0
   PushConstant         CP#3
-  InterfaceCall        CP#4, 2
+  PushNull
+  PushNull
+  IsType               CP#4
   JumpIfFalse          L2
-  PushConstant         CP#6
+  PushConstant         CP#5
   DirectCall           CP#1, 1
   Drop1
   Jump                 L1
 L2:
   Push                 r0
-  PushConstant         CP#7
-  InterfaceCall        CP#4, 2
+  PushConstant         CP#6
+  PushNull
+  PushNull
+  IsType               CP#7
   JumpIfFalse          L3
   Push                 r0
   PopLocal             r2
@@ -109,7 +113,9 @@ L2:
 L3:
   Push                 r0
   PushConstant         CP#11
-  InterfaceCall        CP#4, 2
+  PushNull
+  PushNull
+  IsType               CP#12
   JumpIfFalse          L4
   Push                 r0
   PopLocal             r2
@@ -120,7 +126,7 @@ L3:
   CreateArrayTOS
   Dup
   PushInt              0
-  PushConstant         CP#12
+  PushConstant         CP#13
   StoreIndexedTOS
   Dup
   PushInt              1
@@ -128,7 +134,7 @@ L3:
   StoreIndexedTOS
   Dup
   PushInt              2
-  PushConstant         CP#13
+  PushConstant         CP#14
   StoreIndexedTOS
   Dup
   PushInt              3
@@ -148,7 +154,7 @@ L4:
   CreateArrayTOS
   Dup
   PushInt              0
-  PushConstant         CP#15
+  PushConstant         CP#16
   StoreIndexedTOS
   Dup
   PushInt              1
@@ -156,7 +162,7 @@ L4:
   StoreIndexedTOS
   Dup
   PushInt              2
-  PushConstant         CP#13
+  PushConstant         CP#14
   StoreIndexedTOS
   Dup
   PushInt              3
@@ -171,25 +177,26 @@ L1:
   ReturnTOS
 }
 ExceptionsTable {
-  try-index 0, outer -1, start 4, end 14, handler 14, needs-stack-trace, types [CP#3, CP#7, CP#11, CP#14]
+  try-index 0, outer -1, start 4, end 14, handler 14, needs-stack-trace, types [CP#3, CP#6, CP#11, CP#15]
 }
 ConstantPool {
   [0] = ObjectRef 'danger!'
   [1] = DirectCall 'dart:core::print', ArgDesc num-args 1, num-type-args 0, names []
   [2] = Reserved
   [3] = Type dart:core::TypeError
-  [4] = InterfaceCall 'dart:core::Object::_simpleInstanceOf', ArgDesc num-args 2, num-type-args 0, names []
-  [5] = Reserved
-  [6] = ObjectRef 'caught type error'
-  [7] = Type dart:core::AssertionError
+  [4] = SubtypeTestCache
+  [5] = ObjectRef 'caught type error'
+  [6] = Type dart:core::AssertionError
+  [7] = SubtypeTestCache
   [8] = ObjectRef 'caught assertion error '
   [9] = DirectCall 'dart:core::_StringBase::_interpolate', ArgDesc num-args 1, num-type-args 0, names []
   [10] = Reserved
   [11] = Type dart:core::Error
-  [12] = ObjectRef 'caught error '
-  [13] = ObjectRef ' '
-  [14] = Type dart:core::Object
-  [15] = ObjectRef 'caught something '
+  [12] = SubtypeTestCache
+  [13] = ObjectRef 'caught error '
+  [14] = ObjectRef ' '
+  [15] = Type dart:core::Object
+  [16] = ObjectRef 'caught something '
 }
 
 
@@ -260,7 +267,7 @@ Try #0 handler:
   DirectCall           CP#11, 1
   DirectCall           CP#2, 1
   Drop1
-  AllocateClosure      CP#21
+  AllocateClosure      CP#20
   Dup
   Push                 r0
   StoreClosureElement  0
@@ -294,13 +301,12 @@ ConstantPool {
   [13] = ClosureFunction 1
   [14] = ObjectRef 'danger bar'
   [15] = Type dart:core::Error
-  [16] = InterfaceCall 'dart:core::Object::_simpleInstanceOf', ArgDesc num-args 2, num-type-args 0, names []
-  [17] = Reserved
-  [18] = ObjectRef 'error '
-  [19] = ObjectRef ', captured stack trace: '
-  [20] = EndClosureFunctionScope
-  [21] = AllocateClosure 1, num-elements: 1, flags: 0
-  [22] = Reserved
+  [16] = SubtypeTestCache
+  [17] = ObjectRef 'error '
+  [18] = ObjectRef ', captured stack trace: '
+  [19] = EndClosureFunctionScope
+  [20] = AllocateClosure 1, num-elements: 1, flags: 0
+  [21] = Reserved
 }
 Closure DART_SDK/pkg/dart2bytecode/testcases/try_blocks.dart::testTryCatch3::'foo' () -> void
 ClosureCode {
@@ -361,7 +367,9 @@ Try #0 handler:
   MoveSpecial          stackTrace, r3
   Push                 r2
   PushConstant         CP#15
-  InterfaceCall        CP#16, 2
+  PushNull
+  PushNull
+  IsType               CP#16
   JumpIfFalse          L2
   Push                 r2
   PopLocal             r4
@@ -370,7 +378,7 @@ Try #0 handler:
   CreateArrayTOS
   Dup
   PushInt              0
-  PushConstant         CP#18
+  PushConstant         CP#17
   StoreIndexedTOS
   Dup
   PushInt              1
@@ -378,7 +386,7 @@ Try #0 handler:
   StoreIndexedTOS
   Dup
   PushInt              2
-  PushConstant         CP#19
+  PushConstant         CP#18
   StoreIndexedTOS
   Dup
   PushInt              3

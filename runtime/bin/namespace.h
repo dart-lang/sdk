@@ -32,6 +32,7 @@ class Namespace : public ReferenceCounted<Namespace> {
   // Returns the native namespace wrapper if the argument at the supplied index
   // is a _NamespaceImpl object. If it is not, calls Dart_PropagateError().
   static Namespace* GetNamespace(Dart_NativeArguments args, intptr_t index);
+  static Namespace* GetNamespace(Dart_Handle namespc_obj);
 
   // Get and set the current working directory through the namespace if there
   // is one.

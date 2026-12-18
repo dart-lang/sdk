@@ -1487,7 +1487,9 @@
     },
     {
       "builders": [
-        "vm-aot-dyn-linux-debug-x64"
+        "vm-aot-dyn-linux-debug-x64",
+        "vm-aot-dyn-linux-product-x64",
+        "vm-aot-dyn-mac-debug-arm64"
       ],
       "meta": {
         "description": "This configuration is used by the dynamic modules VM AOT builders."
@@ -1517,50 +1519,7 @@
         },
         {
           "name": "dynamic module tests",
-          "script": "out/DebugX64/dart",
-          "testRunner": true,
-          "arguments": [
-            "pkg/dynamic_modules/test/runner/main.dart",
-            "-nvm-aot-dyn-${system}-${mode}-${arch}",
-            "-raot",
-            "--verbose"
-          ]
-        }
-      ]
-    },
-    {
-      "builders": [
-        "vm-aot-dyn-linux-product-x64"
-      ],
-      "meta": {
-        "description": "This configuration is used by the dynamic modules VM AOT builders."
-      },
-      "steps": [
-        {
-          "name": "build dart",
-          "script": "tools/build.py",
-          "arguments": [
-            "--dart-dynamic-modules",
-            "runtime",
-            "runtime_precompiled",
-            "utils/gen_kernel"
-          ]
-        },
-        {
-          "name": "vm tests",
-          "arguments": [
-            "-nvm-aot-dyn-${system}-${mode}-${arch}",
-            "corelib",
-            "language",
-            "co19",
-            "ffi"
-          ],
-          "fileset": "vm",
-          "shards": 5
-        },
-        {
-          "name": "dynamic module tests",
-          "script": "out/ProductX64/dart",
+          "script": "${build_root}/dart",
           "testRunner": true,
           "arguments": [
             "pkg/dynamic_modules/test/runner/main.dart",
