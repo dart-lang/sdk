@@ -5725,6 +5725,20 @@ const DiagnosticWithoutArguments extensionDeclaresMemberOfObject =
 
 /// No parameters.
 const DiagnosticWithoutArguments
+extensionFactoryWithTypeName = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_with_type_name',
+  problemMessage:
+      "Factory constructors in extensions can't be declared with a type name.",
+  correctionMessage:
+      "Try removing the type name and the period. If the constructor name is "
+      "'new', remove it too.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_with_type_name',
+  expectedTypes: [],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
 extensionOverrideAccessToStaticMember = DiagnosticWithoutArgumentsImpl(
   name: 'extension_override_access_to_static_member',
   problemMessage:

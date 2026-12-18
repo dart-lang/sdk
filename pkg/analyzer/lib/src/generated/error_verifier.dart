@@ -1434,10 +1434,16 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var element = declaredFragment.element;
     var typeName = node.typeName;
 
-    if (node.factoryKeyword != null &&
-        typeName != null &&
-        typeName.lexeme != element.enclosingElement2.name) {
-      diagnosticReporter.report(diag.invalidFactoryNameNotAClass.at(typeName));
+    if (node.factoryKeyword != null && typeName != null) {
+      if (element.enclosingElement2 is ExtensionElement) {
+        diagnosticReporter.report(
+          diag.extensionFactoryWithTypeName.at(typeName),
+        );
+      } else if (typeName.lexeme != element.enclosingElement2.name) {
+        diagnosticReporter.report(
+          diag.invalidFactoryNameNotAClass.at(typeName),
+        );
+      }
     }
 
     _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
