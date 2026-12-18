@@ -509,6 +509,7 @@ suggestions
   Future<void> test_009_1() async {
     allowedIdentifiers = {'void', 'TestFn2'};
     await computeSuggestions('''
+// @dart = 3.14
 typedef ^dynamic TestFn1();
 typedef void TestFn2();
 typedef n
@@ -530,6 +531,7 @@ suggestions
   Future<void> test_009_2() async {
     allowedIdentifiers = {'dynamic', 'void'};
     await computeSuggestions('''
+// @dart = 3.14
 typedef dy^namic TestFn1();
 typedef void TestFn2();
 typedef n
@@ -550,6 +552,7 @@ suggestions
   Future<void> test_009_3() async {
     allowedIdentifiers = {'dynamic'};
     await computeSuggestions('''
+// @dart = 3.14
 typedef dynamic TestFn1();
 typedef ^void TestFn2();
 typedef n
@@ -569,6 +572,7 @@ suggestions
   Future<void> test_009_4() async {
     allowedIdentifiers = {'void', 'dynamic'};
     await computeSuggestions('''
+// @dart = 3.14
 typedef dynamic TestFn1();
 typedef vo^id TestFn2();
 typedef n
@@ -588,8 +592,8 @@ suggestions
   Future<void> test_009_5() async {
     allowedIdentifiers = {'TestFn2'};
     await computeSuggestions('''
-typedef dynamic TestFn1();
-typedef void TestFn2();
+typedef TestFn1 = dynamic Function();
+typedef TestFn2 = void Function();
 typedef ^n
 ''');
     assertResponse(r'''
@@ -602,8 +606,8 @@ suggestions
   Future<void> test_009_6() async {
     allowedIdentifiers = {'num'};
     await computeSuggestions('''
-typedef dynamic TestFn1();
-typedef void TestFn2();
+typedef TestFn1 = dynamic Function();
+typedef TestFn2 = void Function();
 typedef n^
 ''');
     assertResponse(r'''
@@ -615,8 +619,8 @@ suggestions
 
   Future<void> test_009_7() async {
     await computeSuggestions('''
-typedef dynamic TestFn1();
-typedef void TestFn2();
+typedef TestFn1 = dynamic Function();
+typedef TestFn2 = void Function();
 typ^edef n
 ''');
     assertResponse(r'''
@@ -5113,7 +5117,7 @@ suggestions
   Future<void> test_commentSnippets028_1() async {
     allowedIdentifiers = {'DateTime', 'String'};
     await computeSuggestions('''
-class String{}class List{}class DateTime{}typedef T Y<T extends ^>(List input);
+class String{}class List{}class DateTime{}typedef Y<T extends ^> = T Function(List input);
 ''');
     assertResponse(r'''
 suggestions
@@ -5878,7 +5882,7 @@ suggestions
   Future<void> test_commentSnippets058_1() async {
     allowedIdentifiers = {'v'};
     await computeSuggestions('''
-typedef void callback(int k);
+typedef callback = void Function(int k);
 void x(callback q){}
 void r() {
   callback v;
@@ -5905,7 +5909,7 @@ suggestions
   Future<void> test_commentSnippets058_1_nullable() async {
     allowedIdentifiers = {'v'};
     await computeSuggestions('''
-typedef void callback(int k);
+typedef callback = void Function(int k);
 void x(callback? q){}
 void r() {
   callback v;
@@ -5926,6 +5930,7 @@ suggestions
   @failingTest
   Future<void> test_commentSnippets058_2() async {
     await computeSuggestions('''
+// @dart = 3.14
 typedef vo^id callback(int k);
 void x(callback q){}
 void r() {
@@ -7622,7 +7627,7 @@ suggestions
   Future<void> test_completion_alias_field_1() async {
     allowedIdentifiers = {'fnint'};
     await computeSuggestions('''
-typedef int fnint(int k); fn^int x;
+typedef fnint = int Function(int k); fn^int x;
 ''');
     assertResponse(r'''
 replacement
@@ -8187,6 +8192,7 @@ suggestions
   test_completion_dartDoc_reference_forFunctionTypeAlias_1() async {
     allowedIdentifiers = {'aaa', 'bbb'};
     await computeSuggestions('''
+// @dart = 3.14
 /**
  * [aa^]
  * [int]
@@ -8215,8 +8221,8 @@ suggestions
  * [int^]
  * [Function]
  */
-typedef FunctionA(aaa, bbb);
-typedef FunctionB();
+typedef FunctionA = dynamic Function(dynamic aaa, dynamic bbb);
+typedef FunctionB = dynamic Function();
 ''');
     assertResponse(r'''
 replacement
@@ -8238,8 +8244,8 @@ suggestions
  * [int]
  * [Function^]
  */
-typedef FunctionA(aaa, bbb);
-typedef FunctionB();
+typedef FunctionA = dynamic Function(dynamic aaa, dynamic bbb);
+typedef FunctionB = dynamic Function();
 ''');
     assertResponse(r'''
 replacement
@@ -8645,7 +8651,7 @@ suggestions
 
   Future<void> test_completion_functionTypeParameter_namedArgument_1() async {
     await computeSuggestions('''
-typedef FFF(a, b, {x1, x2, y});
+typedef FFF = dynamic Function(dynamic a, dynamic b, {dynamic x1, dynamic x2, dynamic y});
 void f(FFF fff) {
   fff(1, 2, ^);
 }
@@ -8663,7 +8669,7 @@ suggestions
 
   Future<void> test_completion_functionTypeParameter_namedArgument_2() async {
     await computeSuggestions('''
-typedef FFF(a, b, {x1, x2, y});
+typedef FFF = dynamic Function(dynamic a, dynamic b, {dynamic x1, dynamic x2, dynamic y});
 void f(FFF fff) {
   fff(1, 2, )^;
 }
@@ -9108,7 +9114,7 @@ suggestions
   Future<void> test_completion_incompleteClosure_parameterType_1() async {
     allowedIdentifiers = {'String', 'bool'};
     await computeSuggestions('''
-f1(cb(String s)) {}
+f1(dynamic Function(String s) cb) {}
 f2(String s) {}
 void f() {
   f1((Str^));
@@ -9133,7 +9139,7 @@ suggestions
   Future<void> test_completion_incompleteClosure_parameterType_2() async {
     allowedIdentifiers = {'String', 'bool'};
     await computeSuggestions('''
-f1(cb(String s)) {}
+f1(dynamic Function(String s) cb) {}
 f2(String s) {}
 void f() {
   f1((Str));
@@ -9523,7 +9529,7 @@ suggestions
   test_completion_methodRef_asArg_incompatibleFunctionType_1() async {
     allowedIdentifiers = {'myFuncInt', 'myFuncDouble'};
     await computeSuggestions('''
-foo( f(int p) ) {}
+foo(dynamic Function(int p) f) {}
 class Functions {
   static myFuncInt(int p) {}
   static myFuncDouble(double p) {}
@@ -9545,7 +9551,7 @@ suggestions
   Future<void> test_completion_methodRef_asArg_notFunctionType_1() async {
     allowedIdentifiers = {'myFunc'};
     await computeSuggestions('''
-foo( f(int p) ) {}
+foo(dynamic Function(int p) f) {}
 class Functions {
   static myFunc(int p) {}
 }
@@ -9564,7 +9570,7 @@ suggestions
   Future<void> test_completion_methodRef_asArg_ofFunctionType_1() async {
     allowedIdentifiers = {'myFunc'};
     await computeSuggestions('''
-foo( f(int p) ) {}
+foo(dynamic Function(int p) f) {}
 class Functions {
   static int myFunc(int p) {}
 }

@@ -232,7 +232,6 @@ void f() {
 }
 ''');
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 import "b.dart";
 part "test.dart";
 class A0 {
@@ -240,7 +239,6 @@ class A0 {
   a2(){}
 }
 var m0 = T0;
-typedef t0(int blue);
 typedef t1 = void Function(int blue);
 typedef t2 = List<int>;
 int a0() {
@@ -248,7 +246,6 @@ int a0() {
 }
 ''');
     await computeSuggestions('''
-// @dart = 3.14
 part of 'a.dart';
 class B {
   B.bar(int x);
@@ -283,8 +280,6 @@ suggestions
     kind: constructorInvocation
   t2.unmodifiable
     kind: constructorInvocation
-  t0
-    kind: typeAlias
   t1
     kind: typeAlias
   t2
@@ -306,14 +301,13 @@ void f() {
 }
 ''');
     newFile('$testPackageLibPath/a.dart', '''
-// @dart = 3.14
 part of 'test.dart';
 class B0 {
   var b1;
   b2(){}
 }
 int b0() => 0;
-typedef t0(int blue);
+typedef t0 = dynamic Function(int blue);
 var n0;
 ''');
     await computeSuggestions('''
