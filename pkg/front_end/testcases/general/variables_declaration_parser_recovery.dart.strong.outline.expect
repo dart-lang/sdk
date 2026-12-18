@@ -1,0 +1,70 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:86:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y = 0; y < 10; y++) y,
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:103:12: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var , y in xs) y,
+//            ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:15: Error: Expected an identifier, but got ','.
+// Try inserting an identifier before ','.
+//   for (var x, , z in xs) [x, z],
+//               ^
+//
+// pkg/front_end/testcases/general/variables_declaration_parser_recovery.dart:114:13: Error: Unexpected token ','.
+//   for (var x, , z in xs) [x, z],
+//             ^
+//
+import self as self;
+import "dart:async" as asy;
+import "dart:core" as core;
+
+static const field dynamic annotation = null;
+static method localVariable() → void
+  ;
+static method annotatedLocalVariable() → void
+  ;
+static method labeledLocalVariable() → void
+  ;
+static method severalLocalVariables() → void
+  ;
+static method annotatedSeveralLocalVariables() → void
+  ;
+static method labeledSeveralLocalVariables() → void
+  ;
+static method noLocalVariables() → void
+  ;
+static method labeledNoLocalVariables() → void
+  ;
+static method noLocalVariablesAsIfBody() → void
+  ;
+static method lateLocalVariable(asy::Future<core::int> f) → asy::Future<void> async 
+  ;
+static method lateNoLocalVariables(asy::Future<core::int> f) → asy::Future<void> async 
+  ;
+static method lateNoLocalVariable(asy::Future<core::int> f) → asy::Future<void> async 
+  ;
+static method forLoopStatement() → void
+  ;
+static method forLoopElement() → core::List<core::Object?>
+  ;
+static method forLoopSeveralVariables() → void
+  ;
+static method forInStatement(core::List<core::int> xs) → void
+  ;
+static method forInElement(core::List<core::int> xs) → core::List<core::Object?>
+  ;
+static method forInStatementSeveralVariables(core::List<core::int> xs) → void
+  ;
+static method forInElementSeveralVariables(core::List<core::int> xs) → core::List<core::Object?>
+  ;
+static method forInStatementFinal(core::List<core::int> xs) → void
+  ;
+static method main() → dynamic
+  ;

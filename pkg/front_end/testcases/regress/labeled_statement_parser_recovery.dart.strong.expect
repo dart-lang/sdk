@@ -8,11 +8,8 @@ library;
 //            ^
 //
 import self as self;
+import "dart:core" as core;
 
 static method foo() → void {
-  {
-    invalid-expression "pkg/front_end/testcases/regress/labeled_statement_parser_recovery.dart:7:12: Error: This couldn't be parsed.
-  int bar, ;
-           ^";
-  }
+  core::int bar;
 }

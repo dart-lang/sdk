@@ -6181,46 +6181,69 @@ class BodyBuilderImpl extends StackListenerImpl
           pop() as List<InternalExpression>?;
       if (node is ParserRecovery) {
         push(node);
-        return;
+      } else {
+        _pushVariableStatement(
+          node as InternalVariableDeclaration,
+          annotations,
+        );
       }
-      InternalVariableDeclaration declaration =
-          node as InternalVariableDeclaration;
-      if (annotations != null) {
-        _registerSingleTargetAnnotations(declaration.variable, annotations);
-      }
-      // TODO(johnniwinther): Should [VariableStatement] use offset from
-      //  [endToken]?
-      push(intern.createVariableStatement(declaration));
     } else {
-      List<InternalVariableDeclaration>? variables =
-          const FixedNullableList<InternalVariableDeclaration>().popNonNullable(
-            stack,
-            count,
-            dummyInternalVariableDeclaration,
-          );
+      List<InternalVariableDeclaration> variables = new List.filled(
+        count,
+        dummyInternalVariableDeclaration,
+      );
+      if (stack.popNonNullableList(count, variables) == null) {
+        // Some of the variables couldn't be parsed (e.g. `var , y = 0;`), so
+        // an error has already been reported, and the parse errors are
+        // represented by [ParserRecovery]s, whose entries in [variables] still
+        // hold the dummy value. Drop those, but keep the variables that could
+        // be parsed, since they're already in scope (see
+        // [endInitializedIdentifier]).
+        variables = [
+          for (InternalVariableDeclaration variable in variables)
+            if (!identical(variable, dummyInternalVariableDeclaration))
+              variable,
+        ];
+      }
       constantContext = pop() as ConstantContext;
       currentLocalVariableType = pop(NullValues.Type) as DartType?;
       currentLocalVariableModifiers = pop() as Modifiers;
       List<InternalExpression>? annotations =
           pop() as List<InternalExpression>?;
-      if (variables == null) {
+      if (variables.isEmpty) {
         push(new ParserRecovery(offsetForToken(endToken)));
-        return;
-      }
-      if (annotations != null) {
-        _registerMultiTargetAnnotations(
-          variables.map((v) => v.variable).toList(),
-          annotations,
+      } else if (variables.length == 1) {
+        _pushVariableStatement(variables.single, annotations);
+      } else {
+        if (annotations != null) {
+          _registerMultiTargetAnnotations(
+            variables.map((v) => v.variable).toList(),
+            annotations,
+          );
+        }
+        push(
+          intern.createMultiVariableDeclaration(
+            variables,
+            fileOffset: TreeNode.noOffset,
+          ),
         );
       }
-      push(
-        intern.createMultiVariableDeclaration(
-          variables,
-          fileOffset: TreeNode.noOffset,
-        ),
-      );
     }
     _exitLocalState();
+  }
+
+  /// Pushes a [VariableStatement] for a declaration of the single variable
+  /// [declaration], with [annotations].
+  void _pushVariableStatement(
+    InternalVariableDeclaration declaration,
+    List<InternalExpression>? annotations,
+  ) {
+    if (annotations != null) {
+      _registerSingleTargetAnnotations(declaration.variable, annotations);
+    }
+    // TODO(johnniwinther): Should [VariableStatement] use offset from
+    //  the `endToken` passed to [endVariablesDeclaration]?
+    push(intern.createVariableStatement(declaration));
   }
 
   @override
