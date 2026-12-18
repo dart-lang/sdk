@@ -1042,6 +1042,14 @@ const MessageCode extensionDeclaresConstructor = const MessageCode(
 );
 
 // DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
+const MessageCode extensionDeclaresGenerativeConstructor = const MessageCode(
+  "ExtensionDeclaresGenerativeConstructor",
+  sharedCode: SharedCode.extensionDeclaresGenerativeConstructor,
+  problemMessage: """Extensions can't declare generative constructors.""",
+  correctionMessage: """Try removing the constructor declaration, or making it a factory constructor.""",
+);
+
+// DO NOT EDIT. THIS FILE IS GENERATED. SEE TOP OF FILE.
 const MessageCode extensionDeclaresInstanceField = const MessageCode(
   "ExtensionDeclaresInstanceField",
   pseudoSharedCode: PseudoSharedCode.extensionDeclaresInstanceField,
@@ -3200,6 +3208,7 @@ enum SharedCode {
   extensionAugmentationWithoutName,
   extensionDeclaresAbstractMember,
   extensionDeclaresConstructor,
+  extensionDeclaresGenerativeConstructor,
   extensionPrimaryConstructor,
   extensionTypeAugmentationSpecifiesRepresentationField,
   extensionTypeExtends,

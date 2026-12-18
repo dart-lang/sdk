@@ -4259,7 +4259,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new named() {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4328,7 +4328,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new named() {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4397,7 +4397,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const new named();
 //               ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4466,7 +4466,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new named() : assert(true);
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4535,7 +4535,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new named() : assert(true) {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4604,7 +4604,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new named();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4673,7 +4673,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new named() : this.other();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4742,7 +4742,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external new named();
 //         ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4811,7 +4811,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new named() : assert(true);
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4880,7 +4880,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new named() : assert(true) {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -4949,7 +4949,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new named();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -5018,7 +5018,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new named() : this.other();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -5087,7 +5087,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new new() {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //    ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5160,7 +5160,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new new() {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //          ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5233,7 +5233,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const new new();
 //               ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //                   ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5306,7 +5306,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new new() : assert(true);
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //          ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5379,7 +5379,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new new() : assert(true) {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //          ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5452,7 +5452,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new new();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //          ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5525,7 +5525,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new new() : this.other();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //          ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5598,7 +5598,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external new new();
 //         ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //             ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5671,7 +5671,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new new() : assert(true);
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //    ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5744,7 +5744,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new new() : assert(true) {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //    ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5817,7 +5817,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new new();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //    ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5890,7 +5890,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new new() : this.other();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 //    ^^^
 // [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
 }
@@ -5963,7 +5963,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new() {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6032,7 +6032,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new() {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6101,7 +6101,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const new();
 //               ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6170,7 +6170,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new() : assert(true);
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6239,7 +6239,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new() : assert(true) {}
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6308,7 +6308,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6377,7 +6377,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const new() : this.other();
 //      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6446,7 +6446,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external new();
 //         ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6515,7 +6515,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new() : assert(true);
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6584,7 +6584,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new() : assert(true) {}
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6653,7 +6653,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -6722,7 +6722,7 @@ V1: ExtensionDeclaration
 extension E on A {
   new() : this.other();
 //^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8328,7 +8328,7 @@ extension E on A {
   A.named() {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8399,7 +8399,7 @@ extension E on A {
   const A.named() {}
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8470,7 +8470,7 @@ extension E on A {
   external const A.named();
 //               ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8541,7 +8541,7 @@ extension E on A {
   const A.named() : assert(true);
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8612,7 +8612,7 @@ extension E on A {
   const A.named() : assert(true) {}
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8683,7 +8683,7 @@ extension E on A {
   const A.named();
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8754,7 +8754,7 @@ extension E on A {
   const A.named() : this.other();
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8825,7 +8825,7 @@ extension E on A {
   external A.named();
 //         ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8896,7 +8896,7 @@ extension E on A {
   A.named() : assert(true);
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -8967,7 +8967,7 @@ extension E on A {
   A.named() : assert(true) {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9038,7 +9038,7 @@ extension E on A {
   A.named();
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9109,7 +9109,7 @@ extension E on A {
   A.named() : this.other();
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9180,7 +9180,7 @@ extension E on A {
   A.new() {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9251,7 +9251,7 @@ extension E on A {
   const A.new() {}
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9322,7 +9322,7 @@ extension E on A {
   external const A.new();
 //               ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9393,7 +9393,7 @@ extension E on A {
   const A.new() : assert(true);
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9464,7 +9464,7 @@ extension E on A {
   const A.new() : assert(true) {}
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9535,7 +9535,7 @@ extension E on A {
   const A.new();
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9606,7 +9606,7 @@ extension E on A {
   const A.new() : this.other();
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9677,7 +9677,7 @@ extension E on A {
   external A.new();
 //         ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9748,7 +9748,7 @@ extension E on A {
   A.new() : assert(true);
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9819,7 +9819,7 @@ extension E on A {
   A.new() : assert(true) {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9890,7 +9890,7 @@ extension E on A {
   A.new();
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -9961,7 +9961,7 @@ extension E on A {
   A.new() : this.other();
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -10351,7 +10351,7 @@ extension E on A {
   const A() : assert(true);
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -10422,7 +10422,7 @@ extension E on A {
   const A() : assert(true) {}
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -10594,7 +10594,7 @@ extension E on A {
   const A() : this.other();
 //      ^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -10766,7 +10766,7 @@ extension E on A {
   A() : assert(true);
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -10837,7 +10837,7 @@ extension E on A {
   A() : assert(true) {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -11005,7 +11005,7 @@ extension E on A {
   A() : this.other();
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12611,7 +12611,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.named() {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12680,7 +12680,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.named() {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12749,7 +12749,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const E.named();
 //               ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12818,7 +12818,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.named() : assert(true);
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12887,7 +12887,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.named() : assert(true) {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -12956,7 +12956,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.named();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13025,7 +13025,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.named() : this.other();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13094,7 +13094,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external E.named();
 //         ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13163,7 +13163,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.named() : assert(true);
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13232,7 +13232,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.named() : assert(true) {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13301,7 +13301,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.named();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13370,7 +13370,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.named() : this.other();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13439,7 +13439,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.new() {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13508,7 +13508,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.new() {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13577,7 +13577,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const E.new();
 //               ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13646,7 +13646,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.new() : assert(true);
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13715,7 +13715,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.new() : assert(true) {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13784,7 +13784,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.new();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13853,7 +13853,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E.new() : this.other();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13922,7 +13922,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external E.new();
 //         ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -13991,7 +13991,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.new() : assert(true);
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14060,7 +14060,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.new() : assert(true) {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14129,7 +14129,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.new();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14198,7 +14198,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E.new() : this.other();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14267,7 +14267,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E() {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14336,7 +14336,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E() {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14405,7 +14405,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external const E();
 //               ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14474,7 +14474,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E() : assert(true);
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14543,7 +14543,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E() : assert(true) {}
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14612,7 +14612,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14681,7 +14681,7 @@ V1: ExtensionDeclaration
 extension E on A {
   const E() : this.other();
 //      ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14750,7 +14750,7 @@ V1: ExtensionDeclaration
 extension E on A {
   external E();
 //         ^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14819,7 +14819,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E() : assert(true);
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14888,7 +14888,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E() : assert(true) {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -14957,7 +14957,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -15026,7 +15026,7 @@ V1: ExtensionDeclaration
 extension E on A {
   E() : this.other();
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 

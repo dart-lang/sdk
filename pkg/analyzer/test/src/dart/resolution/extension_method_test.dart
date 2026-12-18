@@ -51,7 +51,7 @@ extension E {
 // [diag.expectedTypeName] Expected a type name.
   E() {}
 //^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
   }

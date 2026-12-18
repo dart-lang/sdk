@@ -5685,6 +5685,19 @@ const DiagnosticWithoutArguments extensionDeclaresConstructor =
     );
 
 /// No parameters.
+const DiagnosticWithoutArguments extensionDeclaresGenerativeConstructor =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'extension_declares_generative_constructor',
+      problemMessage: "Extensions can't declare generative constructors.",
+      correctionMessage:
+          "Try removing the constructor declaration, or making it a factory "
+          "constructor.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'extension_declares_generative_constructor',
+      expectedTypes: [],
+    );
+
+/// No parameters.
 const DiagnosticWithoutArguments extensionDeclaresInstanceField =
     DiagnosticWithoutArgumentsImpl(
       name: 'extension_declares_instance_field',

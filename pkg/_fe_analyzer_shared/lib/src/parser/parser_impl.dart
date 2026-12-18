@@ -6366,7 +6366,12 @@ class Parser {
           reportRecoverableError(name, diag.mixinDeclaresConstructor);
           break;
         case DeclarationKind.Extension:
-          reportRecoverableError(name, diag.extensionDeclaresConstructor);
+          reportRecoverableError(
+            name,
+            _isStaticExtensionsFeatureEnabled
+                ? diag.extensionDeclaresGenerativeConstructor
+                : diag.extensionDeclaresConstructor,
+          );
           break;
         case DeclarationKind.Class:
         case DeclarationKind.ExtensionType:
