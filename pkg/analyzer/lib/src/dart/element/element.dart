@@ -5802,7 +5802,7 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 }
 
-abstract class InstanceFragmentImpl extends FragmentImpl
+sealed class InstanceFragmentImpl extends FragmentImpl
     with DeferredMembersReadingMixin, DeferredResolutionReadingMixin
     implements InstanceFragment {
   @override
@@ -6461,7 +6461,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
   void _buildMixinAppConstructors() {}
 }
 
-abstract class InterfaceFragmentImpl extends InstanceFragmentImpl
+sealed class InterfaceFragmentImpl extends InstanceFragmentImpl
     implements InterfaceFragment {
   /// Start index in the element's `mixins` for this fragment's `with` clause.
   int withClauseMixinStartIndex = 0;
