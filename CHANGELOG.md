@@ -7,9 +7,12 @@ This is a patch release that:
   ([dart-lang/pub#4880])
 - Updates `shelf_static` and `shelf_packages_handler` to fix path traversal
   and tighten symlink containment checks. ([dart-lang/shelf#561])
+- Hardens the DevTools server `api/*` endpoints to check `Sec-Fetch-Site`
+  when the `Origin` header is omitted. ([CL 574040])
 
 [dart-lang/pub#4880]: https://github.com/dart-lang/pub/pull/4880
 [dart-lang/shelf#561]: https://github.com/dart-lang/shelf/pull/561
+[CL 574040]: https://dart-review.googlesource.com/c/sdk/+/574040
 
 ## 3.14.4
 
