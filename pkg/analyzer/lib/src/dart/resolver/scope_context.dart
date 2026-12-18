@@ -341,6 +341,7 @@ class ScopeContext {
       node.documentationComment?.accept2(visitor);
     });
 
+    node.factoryRedirectionTargetScope = nameScope;
     node.factoryRedirectionTarget?.visitWithOverride(
       visitor,
       visitFactoryRedirectionTarget,

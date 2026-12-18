@@ -41,12 +41,13 @@ class ConstructorInitializerResolver {
       var node = _linker.getLinkingNode(fragment);
       switch (node) {
         case InBodyConstructorDeclarationImpl():
-          var initializerScope = node.formalParameterInitializerScope!;
           var analysisOptions = _libraryBuilder.kind.file.analysisOptions;
           var astResolver = AstResolver.forLinking(
             inheritance: _linker.inheritance,
             libraryFragment: fragment.libraryFragment,
-            nameScope: initializerScope,
+            nameScope: node.factoryKeyword != null
+                ? node.factoryRedirectionTargetScope!
+                : node.formalParameterInitializerScope!,
             analysisOptions: analysisOptions,
             enclosingInstanceElement: instanceElement,
             enclosingExecutableElement: element,

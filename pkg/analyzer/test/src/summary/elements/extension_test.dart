@@ -720,6 +720,75 @@ library
 ''');
   }
 
+  test_constructor_factoryHead_named_redirecting_formalParameterSameAsClass() async {
+    var library = await buildLibrary(r'''
+class A {
+  A(int x);
+}
+
+extension E on A {
+  factory named(int A) = A;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 12
+              formalParameters
+                #F3 requiredPositional isOriginDeclaration x (nameOffset:18) (firstTokenOffset:14) (offset:18)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x
+      extensions
+        #F4 extension E (nameOffset:35) (firstTokenOffset:25) (offset:35)
+          element: <testLibrary>::@extension::E
+          constructors
+            #F5 isComplete isFactory isOriginDeclaration isRedirecting named (nameOffset:54) (firstTokenOffset:46) (offset:54)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 46
+              typeName: null
+              formalParameters
+                #F6 requiredPositional isOriginDeclaration A (nameOffset:64) (firstTokenOffset:60) (offset:64)
+                  element: <testLibrary>::@extension::E::@constructor::named::@formalParameter::A
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+          formalParameters
+            #E0 requiredPositional x
+              firstFragment: #F3
+              type: int
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F4
+      extendedType: A
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F5
+          formalParameters
+            #E1 requiredPositional A
+              firstFragment: #F6
+              type: int
+          returnType: A
+          redirectedConstructor: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
   test_constructor_factoryHead_named_redirecting_generic() async {
     var library = await buildLibrary(r'''
 class A<T> {
