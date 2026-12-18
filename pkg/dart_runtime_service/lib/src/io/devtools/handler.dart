@@ -18,6 +18,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_static/shelf_static.dart';
 import 'package:sse/server/sse_handler.dart';
 
+import '../handlers.dart' show isAllowedHostHeader, isAllowedOriginHeader;
 import 'client.dart';
 
 const sseKeepAlive = Duration(seconds: 30);
@@ -152,7 +153,7 @@ FutureOr<Handler> defaultHandler({
     keepAlive: sseKeepAlive,
     originCheck: disableServiceOriginCheck
         ? (_) => true
-        : (origin) => _isAllowedOrigin(origin, allowedUris: allowedUris()),
+        : (origin) => isAllowedOriginHeader(origin, allowedUris: allowedUris()),
   );
 
   clientManager ??= DevToolsClientManager(
@@ -172,7 +173,7 @@ FutureOr<Handler> defaultHandler({
         // Host header check for all api/* requests to prevent DNS rebinding.
         final hostHeader = request.headers[HttpHeaders.hostHeader];
         if (hostHeader == null ||
-            !_isAllowedHost(hostHeader, allowedUris: uris)) {
+            !isAllowedHostHeader(hostHeader, allowedUris: uris)) {
           return Response.forbidden('forbidden host');
         }
 
@@ -182,7 +183,11 @@ FutureOr<Handler> defaultHandler({
         // is absent.
         final origin = request.headers['Origin'];
         if (origin != null) {
-          if (!_isAllowedOrigin(origin, allowedUris: uris)) {
+          if (!isAllowedOriginHeader(
+            origin,
+            allowedUris: uris,
+            hostHeader: hostHeader,
+          )) {
             return Response.forbidden('forbidden origin');
           }
         } else if (!_isAllowedSecFetchSite(
@@ -311,34 +316,6 @@ String computeRelativeBaseHref(String absoluteBaseHref, Uri requestUri) {
       ? requestUri.path
       : path.posix.dirname(requestUri.path);
   return path.posix.relative(absoluteBaseHref, from: requestFolderPath);
-}
-
-bool _isAllowedOrigin(String origin, {required List<Uri> allowedUris}) {
-  Uri uri;
-  try {
-    uri = Uri.parse(origin);
-  } catch (_) {
-    return false;
-  }
-
-  final host = uri.host;
-  if (host == 'localhost' ||
-      host == InternetAddress.loopbackIPv4.address ||
-      host == InternetAddress.loopbackIPv6.address) {
-    return true;
-  }
-
-  for (final allowedUri in allowedUris) {
-    if (host == allowedUri.host && uri.port == allowedUri.port) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-bool _isAllowedHost(String hostHeader, {required List<Uri> allowedUris}) {
-  return _isAllowedOrigin('http://$hostHeader', allowedUris: allowedUris);
 }
 
 /// Returns `true` if [secFetchSite] is allowed when the `Origin` header is

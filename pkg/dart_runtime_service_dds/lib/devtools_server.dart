@@ -365,7 +365,12 @@ final class DevToolsServer implements drs.DevToolsServer {
     // Type promote server.
     server!;
 
-    final serverUri = Uri(scheme: 'http', host: hostname, port: server.port);
+    final serverHost =
+        server.address == InternetAddress.anyIPv4 ||
+            server.address == InternetAddress.anyIPv6
+        ? server.address.address
+        : hostname;
+    final serverUri = Uri(scheme: 'http', host: serverHost, port: server.port);
     final buildDir = customDevToolsPath ?? _getDevToolsAssetPath().toFilePath();
 
     handler ??= await drs.defaultHandler(

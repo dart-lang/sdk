@@ -512,14 +512,7 @@ class Server {
     }
   }
 
-  bool _isAllowedOrigin(String origin) {
-    Uri uri;
-    try {
-      uri = Uri.parse(origin);
-    } catch (_) {
-      return false;
-    }
-
+  bool _isAllowedBoundTarget(Uri uri) {
     // Explicitly add localhost and 127.0.0.1 on any port (necessary for
     // adb port forwarding).
     if ((uri.host == 'localhost') ||
@@ -529,13 +522,30 @@ class Server {
     }
 
     final server = _httpServer!;
-    if ((uri.port == server.port) &&
+    return (uri.port == server.port) &&
         ((uri.host == server.address.address) ||
-            (uri.host == server.address.host))) {
+            (uri.host == server.address.host));
+  }
+
+  bool _isAllowedHost(Uri hostUri) {
+    if (_isAllowedBoundTarget(hostUri)) {
       return true;
     }
+    final server = _httpServer!;
+    return hostUri.port == server.port &&
+        (server.address == InternetAddress.anyIPv4 ||
+            server.address == InternetAddress.anyIPv6) &&
+        InternetAddress.tryParse(hostUri.host) != null;
+  }
 
-    return false;
+  bool _isAllowedOrigin(String origin, Uri validatedHostUri) {
+    final uri = Uri.tryParse(origin);
+    if (uri == null) {
+      return false;
+    }
+    return _isAllowedBoundTarget(uri) ||
+        (uri.host == validatedHostUri.host &&
+            uri.port == validatedHostUri.port);
   }
 
   bool _originCheck(HttpRequest request) {
@@ -549,7 +559,8 @@ class Server {
     if (hostHeader == null) {
       return false;
     }
-    if (!_isAllowedOrigin('http://$hostHeader')) {
+    final hostUri = Uri.tryParse('http://$hostHeader');
+    if (hostUri == null || !_isAllowedHost(hostUri)) {
       return false;
     }
 
@@ -566,7 +577,7 @@ class Server {
       return true;
     }
     for (final origin in origins) {
-      if (_isAllowedOrigin(origin)) {
+      if (_isAllowedOrigin(origin, hostUri)) {
         return true;
       }
     }

@@ -9,9 +9,12 @@ import 'package:test/test.dart';
 
 import 'common/test_helper.dart';
 
+const _crossOriginPublicIp = '203.0.113.5';
 const _eventStreamMimeType = 'text/event-stream';
+const _evilHost = 'evil.example.com';
 const _evilOrigin = 'http://evil.example.com';
 const _httpScheme = 'http';
+const _lanIpv4 = '192.168.1.123';
 const _originHeader = 'Origin';
 const _sseClientId = 'test-client';
 const _sseClientIdParam = 'sseClientId';
@@ -194,5 +197,51 @@ void main() {
         await apiResponse.drain<void>();
       },
     );
+
+    test('enforces wildcard bind rules on DDS (0.0.0.0)', () async {
+      final dds = await DartDevelopmentServiceLauncher.start(
+        remoteVmServiceUri: remoteVmServiceUri,
+        serviceUri: Uri(
+          scheme: _httpScheme,
+          host: InternetAddress.anyIPv4.address,
+          port: 0,
+        ),
+      );
+      final client = HttpClient();
+      addTearDown(() async {
+        client.close();
+        await dds.shutdown();
+      });
+      final port = dds.uri.port;
+      // Hit the DDS-handled `/devtools` route (404 when allowed, 403 when
+      // rejected) so requests are evaluated by DDS without proxying to the
+      // loopback VM service.
+      final devtoolsUri = dds.uri
+          .replace(host: InternetAddress.loopbackIPv4.address)
+          .resolve('devtools');
+
+      Future<int> statusFor(String hostHeader, {String? origin}) async {
+        final request = await client.getUrl(devtoolsUri);
+        request.headers.set(HttpHeaders.hostHeader, hostHeader);
+        if (origin != null) request.headers.set(_originHeader, origin);
+        final response = await request.close();
+        await response.drain<void>();
+        return response.statusCode;
+      }
+
+      expect(await statusFor('$_lanIpv4:$port'), HttpStatus.notFound);
+      expect(await statusFor('$_evilHost:$port'), HttpStatus.forbidden);
+      expect(
+        await statusFor('$_lanIpv4:$port', origin: 'http://$_lanIpv4:$port'),
+        HttpStatus.notFound,
+      );
+      expect(
+        await statusFor(
+          '$_lanIpv4:$port',
+          origin: 'http://$_crossOriginPublicIp:$port',
+        ),
+        HttpStatus.forbidden,
+      );
+    });
   });
 }

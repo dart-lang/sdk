@@ -7,19 +7,26 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:dart_runtime_service_dds/devtools_server.dart';
+import 'package:devtools_shared/devtools_shared.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 
+const _anyHost = 'any';
 const _appSizeBase = 'base.json';
 const _appSizeRoutePrefix = '/#/app-size?appSizeBase=';
 const _chromeExecutableEnv = 'CHROME_EXECUTABLE';
 const _chromeLaunchErrorPrefix = 'Unable to launch Chrome:';
 const _clientListMethod = 'client.list';
 const _clientsKey = 'clients';
+const _crossOriginPublicIp = '203.0.113.5';
 const _eventKey = 'event';
+const _evilHost = 'evil.example.com';
 const _idKey = 'id';
+const _lanIpv4 = '192.168.1.123';
 const _methodKey = 'method';
 const _missingChromeName = 'missing-chrome';
+const _originHeader = 'Origin';
 const _readyKey = 'ready';
 const _requestId = '1';
 const _resultKey = 'result';
@@ -143,5 +150,52 @@ void main() {
 
     final response = await responseCompleter.future;
     expect(response[_resultKey], <String, Object?>{_clientsKey: <Object?>[]});
+  });
+
+  test('serveDevTools enforces wildcard bind rules for --host any', () async {
+    final server = (await DevToolsServer().serveDevTools(
+      enableStdinCommands: false,
+      dtdInfo: DtdInfo(Uri.parse('ws://127.0.0.1:0')),
+      hostname: _anyHost,
+    ))!;
+    final client = HttpClient();
+    addTearDown(() async {
+      client.close();
+      await server.close(force: true);
+    });
+    final port = server.port;
+    final connectHost = server.address == InternetAddress.anyIPv6
+        ? InternetAddress.loopbackIPv6.address
+        : InternetAddress.loopbackIPv4.address;
+    final pingUri = Uri(
+      scheme: 'http',
+      host: connectHost,
+      port: port,
+      path: 'api/ping',
+    );
+
+    Future<int> statusFor(String hostHeader, {String? origin}) async {
+      final request = await client.getUrl(pingUri);
+      request.headers.set(HttpHeaders.hostHeader, hostHeader);
+      if (origin != null) request.headers.set(_originHeader, origin);
+      final response = await request.close();
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    expect(await statusFor('$_lanIpv4:$port'), HttpStatus.ok);
+    expect(await statusFor('$_anyHost:$port'), HttpStatus.forbidden);
+    expect(await statusFor('$_evilHost:$port'), HttpStatus.forbidden);
+    expect(
+      await statusFor('$_lanIpv4:$port', origin: 'http://$_lanIpv4:$port'),
+      HttpStatus.ok,
+    );
+    expect(
+      await statusFor(
+        '$_lanIpv4:$port',
+        origin: 'http://$_crossOriginPublicIp:$port',
+      ),
+      HttpStatus.forbidden,
+    );
   });
 }

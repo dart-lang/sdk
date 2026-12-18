@@ -173,6 +173,7 @@ vm_service/test/get_source_report_with_mixin_test: SkipByDesign # Debugger is di
 vm_service/test/get_stack_limit_rpc_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/get_stack_rpc_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/get_stack_test: SkipByDesign # Debugger is disabled in AOT mode.
+vm_service/test/http_invocations/http_security_wildcard_bind_test: SkipByDesign # Spawns a child process from source.
 vm_service/test/id_zone_deletion_on_client_disconnect_with_dds_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/id_zone_deletion_on_client_disconnect_without_dds_test: SkipByDesign # Debugger is disabled in AOT mode.
 vm_service/test/id_zones_test: SkipByDesign # Debugger is disabled in AOT mode.

@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:json_rpc_2/json_rpc_2.dart' as json_rpc;
 import 'package:logging/logging.dart';
@@ -75,7 +76,7 @@ Middleware authCodeVerificationMiddleware({required String authCode}) =>
 ///
 /// [boundAddress] is the IP address the server is bound to.
 /// [allowedOrigins] are extra origins to accept in addition to the ones
-/// [_isLoopbackOrServerAddress] accepts. Pass the origin of a web page that is
+/// [isAllowedOriginHeader] accepts. Pass the origin of a web page that is
 /// served from another address and connects to the service, for example a
 /// DevTools page served through a reverse proxy.
 ///
@@ -97,12 +98,16 @@ Middleware originCheckMiddleware({
       return innerHandler(request);
     }
 
+    // hostCheckMiddleware validates the Host header before this middleware
+    // runs.
+    final hostHeader = request.headers[_kHostHeader];
     for (final origin in origins.split(',')) {
       if (isAllowedOrigin(
         origin,
         frontend,
         boundAddress,
         allowedOrigins: allowedOrigins,
+        hostHeader: hostHeader,
       )) {
         return innerHandler(request);
       }
@@ -116,10 +121,10 @@ Middleware originCheckMiddleware({
 ///
 /// [boundAddress] is the IP address the server is bound to.
 /// [allowedExternalUris] are extra addresses to accept in addition to the ones
-/// [_isLoopbackOrServerAddress] accepts. Pass each URI that clients use to
-/// reach the service instead of its own address, for example the address of a
-/// reverse proxy in front of the service. A request sent to one of them has
-/// that URI's host and port as its `Host` header.
+/// [isAllowedHostHeader] accepts. Pass each URI that clients use to reach the
+/// service instead of its own address, for example the address of a reverse
+/// proxy in front of the service. A request sent to one of them has that URI's
+/// host and port as its `Host` header.
 ///
 /// Each entry must be `scheme://host` or `scheme://host:port` with an `http`
 /// or `https` scheme. It does not have to use the server's port.
@@ -153,10 +158,71 @@ Middleware hostCheckMiddleware({
   };
 }
 
+bool _isWildcardHost(String host) {
+  final address = InternetAddress.tryParse(host);
+  return address == InternetAddress.anyIPv4 ||
+      address == InternetAddress.anyIPv6;
+}
+
+bool _matchesAllowedUris(Uri uri, List<Uri> allowedUris) {
+  final host = uri.host;
+  // Explicitly add localhost and 127.0.0.1 on any port (necessary for
+  // adb port forwarding).
+  if (host == 'localhost' ||
+      host == _kLoopbackIPv6Address ||
+      host == _kLoopbackIPv4Address) {
+    return true;
+  }
+  return allowedUris.any(
+    (allowedUri) => uri.port == allowedUri.port && host == allowedUri.host,
+  );
+}
+
+bool _matchesWildcardPort(int port, List<Uri> allowedUris) => allowedUris.any(
+  (allowedUri) => port == allowedUri.port && _isWildcardHost(allowedUri.host),
+);
+
+/// Validates if [origin] is allowed for the given [allowedUris].
+///
+/// When bound to a wildcard address (`0.0.0.0` or `::`), an IP-literal origin
+/// on the server's port is allowed only when it matches [hostHeader].
+bool isAllowedOriginHeader(
+  String origin, {
+  required List<Uri> allowedUris,
+  String? hostHeader,
+}) {
+  final uri = Uri.tryParse(origin);
+  if (uri == null) return false;
+  if (_matchesAllowedUris(uri, allowedUris)) return true;
+  if (hostHeader == null) return false;
+  final hostUri = Uri.tryParse('http://$hostHeader');
+  return hostUri != null &&
+      uri.host == hostUri.host &&
+      uri.port == hostUri.port &&
+      isAllowedHostHeader(hostHeader, allowedUris: allowedUris);
+}
+
+/// Validates if [hostHeader] is allowed for the given [allowedUris].
+///
+/// When bound to a wildcard address (`0.0.0.0` or `::`), numeric IP literals on
+/// the server's port are allowed.
+bool isAllowedHostHeader(String hostHeader, {required List<Uri> allowedUris}) {
+  final uri = Uri.tryParse('http://$hostHeader');
+  if (uri == null) return false;
+  return _matchesAllowedUris(uri, allowedUris) ||
+      (InternetAddress.tryParse(uri.host) != null &&
+          _matchesWildcardPort(uri.port, allowedUris));
+}
+
+List<Uri> _allowedUris(DartRuntimeService frontend, String boundAddress) {
+  final serverUri = frontend.uri;
+  return <Uri>[serverUri, Uri(host: boundAddress, port: serverUri.port)];
+}
+
 /// Validates if [origin] is allowed to connect to the service.
 ///
-/// Returns `true` if [origin] passes [_isLoopbackOrServerAddress] or matches
-/// the origin of an entry in [allowedOrigins].
+/// Returns `true` if [origin] passes [isAllowedOriginHeader] or matches the
+/// origin of an entry in [allowedOrigins].
 ///
 /// Each entry of [allowedOrigins] must be `scheme://host` or
 /// `scheme://host:port` with an `http` or `https` scheme.
@@ -165,8 +231,13 @@ bool isAllowedOrigin(
   DartRuntimeService frontend,
   String boundAddress, {
   Set<Uri> allowedOrigins = const <Uri>{},
+  String? hostHeader,
 }) {
-  if (_isLoopbackOrServerAddress(origin, frontend, boundAddress)) {
+  if (isAllowedOriginHeader(
+    origin,
+    allowedUris: _allowedUris(frontend, boundAddress),
+    hostHeader: hostHeader,
+  )) {
     return true;
   }
   if (allowedOrigins.isEmpty) return false;
@@ -179,60 +250,22 @@ bool isAllowedOrigin(
 /// The [hostHeader] should be the raw value of the HTTP `Host` header,
 /// which may optionally include a port (e.g., `localhost` or `localhost:8080`).
 ///
-/// Returns `true` if [hostHeader] passes [_isLoopbackOrServerAddress] or is
-/// one of [allowedHostHeaders], the `Host` header values of the additional
-/// addresses the service accepts.
+/// Returns `true` if [hostHeader] passes [isAllowedHostHeader] or is one of
+/// [allowedHostHeaders], the `Host` header values of the additional addresses
+/// the service accepts.
 bool _isAllowedHost(
   String hostHeader,
   DartRuntimeService frontend,
   String boundAddress,
   Set<String> allowedHostHeaders,
 ) {
-  // The header has no scheme. Prepend one to parse it as a [Uri].
-  //
   // This does not call [isAllowedOrigin]: an origin the service accepts is
   // not a `Host` value it accepts.
-  final address = 'http://$hostHeader';
-  return _isLoopbackOrServerAddress(address, frontend, boundAddress) ||
+  return isAllowedHostHeader(
+        hostHeader,
+        allowedUris: _allowedUris(frontend, boundAddress),
+      ) ||
       allowedHostHeaders.contains(hostHeader.trim().toLowerCase());
-}
-
-/// Validates if [address] is a loopback address or the address of the service.
-///
-/// [address] is an `Origin` header value, or a `Host` header value with
-/// `http://` prepended.
-///
-/// Returns `true` if the host is localhost or loopback on any port, or if it
-/// is on the server's port and its host is either the host in the service URI
-/// (which may be a hostname) or [boundAddress], the IP address the server is
-/// bound to.
-bool _isLoopbackOrServerAddress(
-  String address,
-  DartRuntimeService frontend,
-  String boundAddress,
-) {
-  Uri uri;
-  try {
-    uri = Uri.parse(address);
-  } catch (_) {
-    return false;
-  }
-
-  // Explicitly add localhost and 127.0.0.1 on any port (necessary for
-  // adb port forwarding).
-  if ((uri.host == 'localhost') ||
-      (uri.host == _kLoopbackIPv6Address) ||
-      (uri.host == _kLoopbackIPv4Address)) {
-    return true;
-  }
-
-  final serverUri = frontend.uri;
-  if (uri.port == serverUri.port &&
-      (uri.host == serverUri.host || uri.host == boundAddress)) {
-    return true;
-  }
-
-  return false;
 }
 
 /// Creates a [Handler] responsible for processing HTTP requests.

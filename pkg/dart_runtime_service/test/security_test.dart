@@ -5,18 +5,23 @@
 import 'dart:io';
 
 import 'package:dart_runtime_service/dart_runtime_service_io.dart';
+import 'package:dart_runtime_service/src/io/handlers.dart';
 import 'package:devtools_shared/devtools_extensions_io.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:test/test.dart';
 
 import 'utils/utilities.dart';
 
+const _crossOriginPublicIp = '203.0.113.5';
 const _debugSseHandlerPath = r'$debugHandler';
 const _devToolsSsePath = 'api/sse';
 const _eventStreamMimeType = 'text/event-stream';
 const _evilHost = 'evil.example.com';
 const _evilOrigin = 'http://evil.example.com';
+const _lanIpv4 = '192.168.1.123';
+const _lanIpv6 = '2001:db8::1';
 const _originHeader = 'Origin';
+const _proxyAuthority = 'proxy.example.com:8443';
 const _sseClientId = 'test-client';
 const _sseClientIdParam = 'sseClientId';
 
@@ -797,6 +802,120 @@ void main() {
           final socket = await response.detachSocket();
           socket.destroy();
         },
+      );
+    });
+  });
+
+  group('Wildcard bind validation:', () {
+    const port = 8181;
+    const otherPort = 8182;
+
+    test('validates Host and Origin across wildcard and loopback binds', () {
+      for (final (bound, host, expected) in <(String, String, bool)>[
+        ('0.0.0.0', '$_lanIpv4:$port', true),
+        ('::', '[$_lanIpv6]:$port', true),
+        ('::', '$_lanIpv4:$port', true),
+        ('0.0.0.0', '$_evilHost:$port', false),
+        ('::', '$_evilHost:$port', false),
+        ('0.0.0.0', '$_lanIpv4:$otherPort', false),
+        ('127.0.0.1', '$_lanIpv4:$port', false),
+      ]) {
+        expect(
+          isAllowedHostHeader(
+            host,
+            allowedUris: <Uri>[Uri(host: bound, port: port)],
+          ),
+          expected,
+          reason: 'Host $host on bound $bound',
+        );
+      }
+
+      for (final (bound, host, origin, expected)
+          in <(String, String, String, bool)>[
+            ('0.0.0.0', '$_lanIpv4:$port', 'http://$_lanIpv4:$port', true),
+            ('0.0.0.0', '$_lanIpv4:$port', 'http://localhost:12345', true),
+            (
+              '0.0.0.0',
+              '$_lanIpv4:$port',
+              'http://$_crossOriginPublicIp:$port',
+              false,
+            ),
+            (
+              '0.0.0.0',
+              '127.0.0.1:$port',
+              'http://$_crossOriginPublicIp:$port',
+              false,
+            ),
+            (
+              '0.0.0.0',
+              '$_lanIpv4:$port',
+              'http://$_lanIpv4:$otherPort',
+              false,
+            ),
+            ('::', '[$_lanIpv6]:$port', 'http://[$_lanIpv6]:$port', true),
+            ('::', '[$_lanIpv6]:$port', 'http://[2001:db8::2]:$port', false),
+            ('0.0.0.0', '$_evilHost:$port', 'http://$_evilHost:$port', false),
+          ]) {
+        expect(
+          isAllowedOriginHeader(
+            origin,
+            allowedUris: <Uri>[Uri(host: bound, port: port)],
+            hostHeader: host,
+          ),
+          expected,
+          reason: 'Origin $origin (Host $host) on bound $bound',
+        );
+      }
+    });
+
+    test('enforces wildcard bind rules over HTTP (0.0.0.0)', () async {
+      final service = await createDartRuntimeServiceForTest(
+        config: DartRuntimeServiceOptions(
+          disableAuthCodes: true,
+          host: InternetAddress.anyIPv4.address,
+          allowedExternalUris: <Uri>{Uri.parse('https://$_proxyAuthority')},
+        ),
+      );
+      final client = HttpClient();
+      addTearDown(client.close);
+      final port = service.uri.port;
+      final uri = Uri(
+        scheme: 'http',
+        host: InternetAddress.loopbackIPv4.address,
+        port: port,
+        path: '/',
+      );
+
+      Future<int> statusFor(String hostHeader, {String? origin}) async {
+        final request = await client.getUrl(uri);
+        request.headers.set(HttpHeaders.hostHeader, hostHeader);
+        if (origin != null) request.headers.set(_originHeader, origin);
+        final response = await request.close();
+        await response.drain<void>();
+        return response.statusCode;
+      }
+
+      expect(await statusFor('$_lanIpv4:$port'), HttpStatus.ok);
+      expect(await statusFor('$_evilHost:$port'), HttpStatus.forbidden);
+      expect(
+        await statusFor('$_lanIpv4:$port', origin: 'http://$_lanIpv4:$port'),
+        HttpStatus.ok,
+      );
+      expect(
+        await statusFor(
+          '$_lanIpv4:$port',
+          origin: 'http://$_crossOriginPublicIp:$port',
+        ),
+        HttpStatus.forbidden,
+      );
+      // A Host allowed only via allowedExternalUris is accepted on its own,
+      // but must not be accepted as an Origin by the same-authority Host
+      // check unless it is also in allowedOrigins (use an explicit port so
+      // Origin and the `http://`-parsed Host header share the same port).
+      expect(await statusFor(_proxyAuthority), HttpStatus.ok);
+      expect(
+        await statusFor(_proxyAuthority, origin: 'https://$_proxyAuthority'),
+        HttpStatus.forbidden,
       );
     });
   });
