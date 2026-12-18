@@ -2755,8 +2755,6 @@ unintended_html_in_doc_comment:
     The fix is to encode the angle brackets.
 unnecessary_async:
   status: hasFix
-unnecessary_await_in_return:
-  status: hasFix
 unnecessary_brace_in_string_interps:
   status: hasFix
 unnecessary_breaks:

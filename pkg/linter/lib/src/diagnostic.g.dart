@@ -3291,17 +3291,6 @@ const LinterLintWithoutArguments unnecessaryAsync = LinterLintWithoutArguments(
 );
 
 /// No parameters.
-const LinterLintWithoutArguments unnecessaryAwaitInReturn =
-    LinterLintWithoutArguments(
-      name: 'unnecessary_await_in_return',
-      problemMessage: "Unnecessary 'await'.",
-      correctionMessage: "Try removing the 'await'.",
-      hasPublishedDocs: true,
-      uniqueName: 'unnecessary_await_in_return',
-      expectedTypes: [],
-    );
-
-/// No parameters.
 const LinterLintWithoutArguments unnecessaryBraceInStringInterps =
     LinterLintWithoutArguments(
       name: 'unnecessary_brace_in_string_interps',

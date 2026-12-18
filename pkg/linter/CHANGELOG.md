@@ -2,6 +2,7 @@
 
 - deprecated lint: `avoid_type_to_string`
 - removed lint: `avoid_private_typedef_functions`
+- removed lint: `unnecessary_await_in_return`
 - new lint: `future_sync_value`
 - new _(experimental)_ lint: `unnecessary_this_alias`
 - update `avoid_positional_boolean_parameters` to no longer report function

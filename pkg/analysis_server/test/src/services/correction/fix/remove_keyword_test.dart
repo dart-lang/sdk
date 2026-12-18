@@ -16,7 +16,6 @@ void main() {
     defineReflectiveTests(InvalidCovariantModifierInPrimaryConstructorBulkTest);
     defineReflectiveTests(InvalidCovariantModifierInPrimaryConstructorTest);
     defineReflectiveTests(RepresentationFieldModifierTest);
-    defineReflectiveTests(UnnecessaryAwaitInReturnLintTest);
   });
 }
 
@@ -137,12 +136,6 @@ class C<T>(final T v);
   }
 }
 
-abstract class RemoveKeywordLintTest
-    extends FixProcessorForBuiltInLintRuleTest {
-  @override
-  FixKind get kind => DartFixKind.removeKeyword;
-}
-
 abstract class RemoveKeywordTest extends FixProcessorForBuiltInDiagnosticTest {
   @override
   FixKind get kind => DartFixKind.removeKeyword;
@@ -156,46 +149,6 @@ extension type E<T>(var T v);
 ''');
     await assertHasFix('''
 extension type E<T>(T v);
-''');
-  }
-}
-
-@reflectiveTest
-class UnnecessaryAwaitInReturnLintTest extends RemoveKeywordLintTest {
-  @override
-  String get lintCode => LintNames.unnecessary_await_in_return;
-
-  Future<void> test_arrow() async {
-    await resolveTestCode(r'''
-class A {
-  Future<int> f() async => await future;
-}
-final future = Future.value(1);
-''');
-    await assertHasFix(r'''
-class A {
-  Future<int> f() async => future;
-}
-final future = Future.value(1);
-''');
-  }
-
-  Future<void> test_expressionBody() async {
-    await resolveTestCode(r'''
-class A {
-  Future<int> f() async {
-    return await future;
-  }
-}
-final future = Future.value(1);
-''');
-    await assertHasFix(r'''
-class A {
-  Future<int> f() async {
-    return future;
-  }
-}
-final future = Future.value(1);
 ''');
   }
 }

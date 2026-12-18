@@ -14904,11 +14904,13 @@ LinterLintCode:
   unnecessaryAwaitInReturn:
     type: lint
     parameters: none
+    removedIn: "3.15"
     problemMessage: "Unnecessary 'await'."
     correctionMessage: "Try removing the 'await'."
     state:
       stable: "2.1"
       deprecated: "3.13"
+      removed: "3.15"
     categories: [style]
     hasPublishedDocs: true
     documentation: |-
@@ -14951,7 +14953,8 @@ LinterLintCode:
       ```
     deprecatedDetails: |-
       **NOTE:** As following this lint rule everywhere, especially when not reported,
-      can lead to unexpected errors, this lint has been deprecated.
+      can lead to unexpected errors, this lint was deprecated in Dart 3.13 and
+      removed in Dart 3.15.
       Remove all inclusions of this lint from your analysis options.
 
       Avoid returning an awaited expression when the expression type is assignable to
