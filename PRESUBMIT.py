@@ -28,6 +28,13 @@ def is_cpp_file(path):
     return path.endswith('.cc') or path.endswith('.h')
 
 
+def _is_vm_cpp_file(path):
+    # TODO(srawlins): Clean up pkg/devtools/ exclusion after the DevTools repo
+    # move (https://github.com/flutter/devtools/issues/9784).
+    return (is_cpp_file(path) and
+            not path.replace('\\', '/').startswith('pkg/devtools/'))
+
+
 def is_dart_file(path):
     return path.endswith('.dart')
 
@@ -281,7 +288,8 @@ def _CheckLayering(input_api, output_api):
   """
 
     # Run only if .cc or .h file was modified.
-    if all(not is_cpp_file(f.LocalPath()) for f in input_api.AffectedFiles()):
+    if all(not _is_vm_cpp_file(f.LocalPath())
+           for f in input_api.AffectedFiles()):
         return []
 
     local_root = input_api.change.RepositoryRoot()
@@ -328,7 +336,8 @@ def _CheckClangTidy(input_api, output_api):
     files = []
     for f in input_api.AffectedFiles():
         path = f.LocalPath()
-        if is_cpp_file(path) and os.path.isfile(path): files.append(path)
+        if _is_vm_cpp_file(path) and os.path.isfile(path):
+            files.append(path)
 
     if not files:
         return []
@@ -369,7 +378,7 @@ def _CheckClangFormat(input_api, output_api):
                     f.ChangedContents())):
             is_deps = True
             break
-        if is_cpp_file(path) and os.path.isfile(
+        if _is_vm_cpp_file(path) and os.path.isfile(
                 path) and not path.startswith('third_party/'):
             files.append(path)
 
