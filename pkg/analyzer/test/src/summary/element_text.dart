@@ -510,6 +510,12 @@ class _Element2Writer extends _AbstractElementWriter {
         _writeFormalParameterElement,
       );
 
+      // In a class the return type is the type of the class, but in an
+      // extension it depends on the on-type, so show it.
+      if (e.enclosingElement2 is ExtensionElementImpl) {
+        _elementPrinter.writeNamedType('returnType', e.returnType2);
+      }
+
       _writeList('constantInitializers', e.constantInitializers, _writeNode);
 
       var superConstructor = e.superConstructor;

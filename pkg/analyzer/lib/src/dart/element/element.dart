@@ -1011,9 +1011,20 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIncludedInId
   TypeImpl get returnType2 {
-    // TODO(scheglov): return `InvalidType` for a constructor of an extension
-    // without `onDeclaration`, when extensions can have constructors.
-    return _returnType ??= enclosingElement2.thisType;
+    if (_returnType case var returnType?) {
+      return returnType;
+    }
+
+    // A constructor of an extension creates an instance of its on-type. If
+    // the extension has no on-declaration, the constructor is an error, and
+    // it has no valid return type.
+    var enclosingElement = enclosingElement2;
+    if (enclosingElement is ExtensionElementImpl &&
+        enclosingElement.onDeclaration == null) {
+      return _returnType = InvalidTypeImpl.instance;
+    }
+
+    return _returnType = enclosingElement.thisType;
   }
 
   @override

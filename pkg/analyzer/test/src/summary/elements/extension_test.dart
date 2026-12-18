@@ -66,6 +66,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -162,6 +163,7 @@ library
         isConst isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -214,6 +216,7 @@ library
         isConst isExternal isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -266,6 +269,7 @@ library
         isConst isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -318,6 +322,7 @@ library
         isConst isFactory isOriginDeclaration isRedirecting named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
           redirectedConstructor: <testLibrary>::@class::A::@constructor::new
 ''');
   }
@@ -407,6 +412,7 @@ library
               type: int
               constantInitializer2: expression_0
               constantInitializer: expression_1
+          returnType: A
   topLevelVariables
     hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer c
       reference: <testLibrary>::@topLevelVariable::c
@@ -472,6 +478,7 @@ library
         isExternal isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -511,6 +518,7 @@ library
         hasEnclosingTypeParameterReference isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F3
+          returnType: List<T>
 ''');
   }
 
@@ -567,6 +575,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F5
+          returnType: A
 ''');
   }
 
@@ -619,6 +628,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -652,6 +662,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F2
+          returnType: InvalidType
 ''');
   }
 
@@ -704,6 +715,7 @@ library
         isFactory isOriginDeclaration isRedirecting named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
           redirectedConstructor: <testLibrary>::@class::A::@constructor::new
 ''');
   }
@@ -764,6 +776,7 @@ library
         isFactory isOriginDeclaration isRedirecting named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F5
+          returnType: A<int>
           redirectedConstructor: SubstitutedConstructorElementImpl
             baseElement: <testLibrary>::@class::A::@constructor::new
             substitution: {T: int}
@@ -819,6 +832,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::#0::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -871,6 +885,7 @@ library
         isFactory isOriginDeclaration A
           reference: <testLibrary>::@extension::E::@constructor::A
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -923,6 +938,7 @@ library
         isFactory isOriginDeclaration E
           reference: <testLibrary>::@extension::E::@constructor::E
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -975,6 +991,7 @@ library
         isFactory isOriginDeclaration new
           reference: <testLibrary>::@extension::E::@constructor::new
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -1029,6 +1046,7 @@ library
         isFactory isOriginDeclaration named
           reference: <testLibrary>::@extension::E::@constructor::named
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
@@ -1083,6 +1101,7 @@ library
         isFactory isOriginDeclaration new
           reference: <testLibrary>::@extension::E::@constructor::new
           firstFragment: #F4
+          returnType: A
 ''');
   }
 
