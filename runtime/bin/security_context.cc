@@ -178,6 +178,68 @@ Dart_Handle X509Helper::WrappedX509Certificate(X509* certificate) {
 
 #if defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
 
+// Verifies |leaf_cert| and |chain| against the certificates in
+// SSL_CTX_get_cert_store (from setTrustedCertificates[Bytes],
+// --root-certs-file or --root-certs-cache), including the host name or IP
+// check that SSLFilter::Connect configured on SSL_get0_param(ssl).
+//
+// We verify custom stores with BoringSSL's X509_verify_cert rather than the OS
+// verifier because --root-certs-cache reads hash directories on demand, custom
+// contexts should keep the same semantics as Linux and Android (e.g.
+// X509_V_FLAG_PARTIAL_CHAIN), and OS verifiers on older releases only support
+// the algorithms of that OS release (e.g. ML-DSA).
+//
+// The X509_STORE_CTX setup mirrors BoringSSL's
+// ssl_crypto_x509_session_verify_cert_chain
+// (third_party/boringssl/src/ssl/ssl_x509.cc), except that it deliberately
+// does not install the SSL's verify callback,
+// SSLCertContext::CertificateCallback: badCertificateCallback must run only
+// once, from Dart, after every verifier has rejected the chain.
+static bool VerifyCustomStore(SSL* ssl,
+                              X509* leaf_cert,
+                              STACK_OF(X509) * chain,
+                              bool is_client) {
+  SSL_CTX* ssl_ctx = SSL_get_SSL_CTX(ssl);
+  X509_STORE* store = SSL_CTX_get_cert_store(ssl_ctx);
+  ASSERT(store != nullptr);
+
+  bssl::UniquePtr<X509_STORE_CTX> store_ctx(X509_STORE_CTX_new());
+  if (store_ctx == nullptr) {
+    ERR_clear_error();
+    return false;
+  }
+  if (!X509_STORE_CTX_init(store_ctx.get(), store, leaf_cert, chain) ||
+      !X509_STORE_CTX_set_ex_data(store_ctx.get(),
+                                  SSL_get_ex_data_X509_STORE_CTX_idx(), ssl) ||
+      !X509_STORE_CTX_set_default(store_ctx.get(),
+                                  is_client ? "ssl_server" : "ssl_client") ||
+      !X509_VERIFY_PARAM_set1(X509_STORE_CTX_get0_param(store_ctx.get()),
+                              SSL_get0_param(ssl))) {
+    ERR_clear_error();
+    return false;
+  }
+
+  const int result = X509_verify_cert(store_ctx.get());
+  // Clear any errors pushed onto the thread-local error queue (see
+  // CertificateVerificationCallback below).
+  ERR_clear_error();
+  return result == 1;
+}
+
+class ConstantTrustEvaluateTask : public TrustEvaluateTask {
+ public:
+  explicit ConstantTrustEvaluateTask(bool trusted) : trusted_(trusted) {}
+
+  intptr_t ApproximateSize() const override { return sizeof(*this); }
+
+  bool Evaluate() override { return trusted_; }
+
+ private:
+  const bool trusted_;
+
+  DISALLOW_COPY_AND_ASSIGN(ConstantTrustEvaluateTask);
+};
+
 // Request layout shared by CertificateVerificationCallback and
 // TrustEvaluateHandler: [task, leaf_cert, reply_port].
 static constexpr int kNumTrustEvaluateRequestParams = 3;
@@ -223,9 +285,11 @@ static void PostReply(Dart_Port reply_port_id,
 // Platform certificate chain verification on macOS/iOS and Windows can block on
 // disk or network I/O (e.g., AIA fetches or AuthRoot root downloads), so it
 // runs on the concurrent native port SSLFilter::TrustEvaluateReplyPort():
-// - Pass 1: unless PrepareTrustEvaluate resolves verification synchronously,
-//   post a request and return ssl_verify_retry, which pauses the handshake with
-//   SSL_ERROR_WANT_CERTIFICATE_VERIFY. The Dart side
+// - Pass 1: verify against custom certificates with BoringSSL first; unless
+//   that succeeds (and --long-ssl-cert-evaluation is not set), post a task to
+//   run platform verification (or echo the verdict so badCertificateCallback
+//   runs on the Dart side) and return ssl_verify_retry, which pauses the
+//   handshake with SSL_ERROR_WANT_CERTIFICATE_VERIFY. The Dart side
 //   (_SecureFilterImpl.handshake in
 //   sdk/lib/_internal/vm/bin/secure_socket_patch.dart) waits for the reply on
 //   `rpEvaluateResponse`, calls `badCertificateCallback` if the chain was
@@ -257,18 +321,28 @@ static ssl_verify_result_t CertificateVerificationCallback(SSL* ssl,
     }
   }
 
-  auto [prep_result, task] =
-      context->PrepareTrustEvaluate(ssl, filter, chain, leaf_cert);
-  // Clear any errors pushed onto BoringSSL's thread-local error queue during
-  // custom-store verification, hostname matching, or DER serialization:
-  // SSL_get_error checks ERR_peek_error before rwstate, so a stale entry would
-  // turn ssl_verify_retry into SSL_ERROR_SSL instead of
-  // SSL_ERROR_WANT_CERTIFICATE_VERIFY.
-  ERR_clear_error();
-  if (prep_result != ssl_verify_retry) {
-    return prep_result;
+  const bool trusted =
+      VerifyCustomStore(ssl, leaf_cert, chain, filter->is_client());
+  if (trusted && !SSLCertContext::long_ssl_cert_evaluation()) {
+    return ssl_verify_ok;
   }
-  ASSERT(task != nullptr);
+
+  std::unique_ptr<TrustEvaluateTask> task;
+  if (!trusted && context->trust_builtin()) {
+    task =
+        context->CreatePlatformTrustEvaluateTask(ssl, filter, chain, leaf_cert);
+  }
+  // Clear any errors pushed onto BoringSSL's thread-local error queue during
+  // platform trust task setup (e.g. DER serialization): SSL_get_error checks
+  // ERR_peek_error before rwstate, so a stale entry would turn ssl_verify_retry
+  // into SSL_ERROR_SSL instead of SSL_ERROR_WANT_CERTIFICATE_VERIFY.
+  ERR_clear_error();
+  if (task == nullptr) {
+    // Post a constant-result task even when the platform verifier has nothing
+    // to check: badCertificateCallback is only invoked from the Dart reply
+    // handler, and --long-ssl-cert-evaluation exercises the async path.
+    task = std::make_unique<ConstantTrustEvaluateTask>(trusted);
+  }
 
   const intptr_t task_size = task->ApproximateSize();
   Dart_CObject dart_cobject_task;
@@ -1006,7 +1080,19 @@ void FUNCTION_NAME(SecurityContext_Allocate)(Dart_NativeArguments args) {
   // If we change the minimum protocol version here, then the documentation
   // for `SecurityContext.minimumTlsProtocolVersion` must also be changed.
   SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION);
-  SSL_CTX_set_cipher_list(ctx, "HIGH:MEDIUM");
+  // Match Chromium/Cronet TLS defaults:
+  // https://source.chromium.org/chromium/chromium/src/+/main:net/socket/ssl_client_socket_impl.cc
+  //
+  // Drop the remaining CBC-SHA1 suites for ECDSA (ECDHE-ECDSA-AES128-SHA and
+  // ECDHE-ECDSA-AES256-SHA), and use strict mode so unknown aliases fail
+  // instead of being silently ignored.
+  const int status =
+      SSL_CTX_set_strict_cipher_list(ctx, "ALL:!aPSK:!ECDSA+SHA1:!3DES");
+  RELEASE_ASSERT(status == 1);
+  // Enable RFC 8701 GREASE and ClientHello extension permutation to prevent
+  // protocol ossification.
+  SSL_CTX_set_grease_enabled(ctx, /*enabled=*/1);
+  SSL_CTX_set_permute_extensions(ctx, /*enabled=*/1);
   SSLCertContext* context = new SSLCertContext(ctx);
   Dart_Handle err = SetSecurityContext(args, context);
   if (Dart_IsError(err)) {

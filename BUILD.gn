@@ -428,6 +428,8 @@ if (is_fuchsia) {
         "tests/standalone/io/certificates/client_authority.p12",
         "tests/standalone/io/certificates/client_authority.pem",
         "tests/standalone/io/certificates/client_authority_malformed.pem",
+        "tests/standalone/io/certificates/mldsa65_server_cert.pem",
+        "tests/standalone/io/certificates/mldsa65_server_key.pem",
         "tests/standalone/io/certificates/server_chain.p12",
         "tests/standalone/io/certificates/server_chain.pem",
         "tests/standalone/io/certificates/server_chain_malformed1.pem",

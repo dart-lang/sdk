@@ -37,6 +37,22 @@ in untrusted_server_chain.pem
 *_malformed.pem:
   Truncated PEM formatted certificates used to test error handling.
 
+mldsa65_server_key.pem / mldsa65_server_cert.pem:
+  Self-signed ML-DSA-65 server certificate and seed-only PKCS#8 private key
+  (BoringSSL only accepts RFC 9881 seed-only ML-DSA private keys). Created with
+  OpenSSL >= 3.5:
+  $ openssl genpkey -algorithm mldsa65 \
+      -provparam ml-dsa.output_formats=seed-only \
+      -out mldsa65_server_key.pem
+  $ openssl req -x509 -key mldsa65_server_key.pem \
+      -out mldsa65_server_cert.pem \
+      -not_before 20250101000000Z -not_after 21250101000000Z \
+      -subj "/CN=localhost" \
+      -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1" \
+      -addext "basicConstraints=critical,CA:TRUE" \
+      -addext "keyUsage=critical,digitalSignature,keyCertSign" \
+      -addext "extendedKeyUsage=serverAuth,clientAuth"
+
 PKCS12 files:
 
 server_key.12:

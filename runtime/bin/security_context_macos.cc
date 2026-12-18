@@ -101,10 +101,10 @@ static SecCertificateRef CreateSecCertificateFromX509(X509* cert) {
 
 class MacOSTrustEvaluateTask : public TrustEvaluateTask {
  public:
-  MacOSTrustEvaluateTask(SecTrustRef trust,
-                         CFMutableArrayRef cert_chain,
-                         CFMutableArrayRef trusted_certs)
-      : trust_(trust), cert_chain_(cert_chain), trusted_certs_(trusted_certs) {}
+  MacOSTrustEvaluateTask(SecTrustRef trust, CFMutableArrayRef cert_chain)
+      : trust_(trust), cert_chain_(cert_chain) {
+    ASSERT(trust_ != nullptr);
+  }
 
   intptr_t ApproximateSize() const override { return sizeof(*this); }
 
@@ -118,36 +118,41 @@ class MacOSTrustEvaluateTask : public TrustEvaluateTask {
  private:
   ScopedSecTrustRef trust_;
   ScopedCFMutableArrayRef cert_chain_;
-  ScopedCFMutableArrayRef trusted_certs_;
 
   DISALLOW_COPY_AND_ASSIGN(MacOSTrustEvaluateTask);
 };
 
-std::pair<ssl_verify_result_t, std::unique_ptr<TrustEvaluateTask>>
-SSLCertContext::PrepareTrustEvaluate(SSL* ssl,
-                                     SSLFilter* filter,
-                                     STACK_OF(X509) * chain,
-                                     X509* leaf_cert) {
+std::unique_ptr<TrustEvaluateTask>
+SSLCertContext::CreatePlatformTrustEvaluateTask(SSL* ssl,
+                                                SSLFilter* filter,
+                                                STACK_OF(X509) * chain,
+                                                X509* leaf_cert) {
   const intptr_t chain_length = sk_X509_num(chain);
 
   // Convert BoringSSL formatted certificates to SecCertificate certificates.
+  // Element 0 is the leaf certificate; remaining elements are intermediates
+  // supplied as path-building hints toward the system trust anchors.
   ScopedCFMutableArrayRef cert_chain(
-      CFArrayCreateMutable(nullptr, chain_length, nullptr));
+      CFArrayCreateMutable(nullptr, /*capacity=*/0, nullptr));
   for (intptr_t i = 0; i < chain_length; i++) {
     auto cert = sk_X509_value(chain, i);
     ScopedSecCertificateRef sec_cert(CreateSecCertificateFromX509(cert));
     if (sec_cert == nullptr) {
-      return {ssl_verify_invalid, nullptr};
+      if (i == 0) {
+        return nullptr;
+      }
+      // Ignore unparseable extra intermediates sent by the peer, matching
+      // Chromium's InvalidIntermediateBehavior::kIgnore.
+      continue;
     }
     CFArrayAppendValue(cert_chain.get(), sec_cert.release());
   }
 
+  // Also append custom certificates from SSL_CTX_get_cert_store as
+  // path-building candidates (not trust anchors) so SecTrust can use custom
+  // intermediates to chain to a built-in system root.
   SSL_CTX* ssl_ctx = SSL_get_SSL_CTX(ssl);
   X509_STORE* store = SSL_CTX_get_cert_store(ssl_ctx);
-  // Convert all trusted certificates provided by the user via
-  // setTrustedCertificatesBytes or the command line into SecCertificates.
-  ScopedCFMutableArrayRef trusted_certs(
-      CFArrayCreateMutable(nullptr, 0, nullptr));
   ASSERT(store != nullptr);
 
   bssl::UniquePtr<STACK_OF(X509_OBJECT)> objs(X509_STORE_get1_objects(store));
@@ -159,9 +164,9 @@ SSLCertContext::PrepareTrustEvaluate(SSL* ssl,
       }
       ScopedSecCertificateRef cert(CreateSecCertificateFromX509(ca));
       if (cert == nullptr) {
-        return {ssl_verify_invalid, nullptr};
+        continue;
       }
-      CFArrayAppendValue(trusted_certs.get(), cert.release());
+      CFArrayAppendValue(cert_chain.get(), cert.release());
     }
   }
 
@@ -175,30 +180,16 @@ SSLCertContext::PrepareTrustEvaluate(SSL* ssl,
   ScopedSecPolicyRef policy(
       SecPolicyCreateSSL(filter->is_client(), hostname.get()));
 
-  // Create the trust object with the certificates provided by the user.
+  // Create the trust object using the system trust anchors by default.
   ScopedSecTrustRef trust(nullptr);
   OSStatus status = SecTrustCreateWithCertificates(cert_chain.get(),
                                                    policy.get(), trust.ptr());
   if (status != noErr) {
-    return {ssl_verify_invalid, nullptr};
+    return nullptr;
   }
 
-  // Add CA certificates provided by the user (or empty array if none provided).
-  status = SecTrustSetAnchorCertificates(trust.get(), trusted_certs.get());
-  if (status != noErr) {
-    return {ssl_verify_invalid, nullptr};
-  }
-
-  // Specify whether or not to use the built-in CA certificates for
-  // verification.
-  status = SecTrustSetAnchorCertificatesOnly(trust.get(), !trust_builtin());
-  if (status != noErr) {
-    return {ssl_verify_invalid, nullptr};
-  }
-
-  return {ssl_verify_retry,
-          std::make_unique<MacOSTrustEvaluateTask>(
-              trust.release(), cert_chain.release(), trusted_certs.release())};
+  return std::make_unique<MacOSTrustEvaluateTask>(trust.release(),
+                                                  cert_chain.release());
 }
 
 void SSLCertContext::TrustBuiltinRoots() {

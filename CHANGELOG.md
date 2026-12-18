@@ -252,12 +252,26 @@ of 3.15 or greater. For more details, see
   `FileSystemEntity.type`, and `FileStat.stat`) now return `false` or
   `FileSystemEntityType.notFound` for such paths, while other operations throw
   `FileSystemException`, `ProcessException`, or `SocketException`.
+- TLS 1.3 connections now advertise ML-DSA (`ML-DSA-44`, `ML-DSA-65`, and
+  `ML-DSA-87`) for peer authentication by default, and `SecureServerSocket` can
+  serve ML-DSA certificates ([#65167][]).
+- On macOS and iOS, certificates added to a `SecurityContext` via
+  `setTrustedCertificates`, `setTrustedCertificatesBytes`, `--root-certs-file`,
+  or `--root-certs-cache` are now verified with BoringSSL before falling back
+  to `SecTrust` for built-in system roots, matching Windows, Linux, and Android
+  ([#65167][]). Apple's TLS policy checks (such as requiring a Subject
+  Alternative Name or the 825-day validity cap) are no longer applied to chains
+  verified against custom certificates.
+- `SecurityContext` now enables RFC 8701 GREASE and `ClientHello` extension
+  permutation (which randomizes JA3 fingerprints), and TLS 1.2 no longer offers
+  `ECDHE-ECDSA-AES128-SHA` or `ECDHE-ECDSA-AES256-SHA`.
 
 [#52266]: https://github.com/dart-lang/sdk/issues/52266
 [#63916]: https://github.com/dart-lang/sdk/issues/63916
 [#64806]: https://github.com/dart-lang/sdk/issues/64806
 [#65000]: https://github.com/dart-lang/sdk/issues/65000
 [#65014]: https://github.com/dart-lang/sdk/issues/65014
+[#65167]: https://github.com/dart-lang/sdk/issues/65167
 
 #### `dart:math`
 
@@ -456,6 +470,12 @@ of 3.15 or greater. For more details, see
   `PATH` resolution will now happen with the parent's `PATH` instead of the
   child's `PATH`. Using an absolute path for the `executable` argument to
   `Process.start` etc is recommended to avoid platform-specific differences.
+- TLS 1.3 connections now offer post-quantum hybrid key exchange
+  (`X25519MLKEM768`) by default (first included in 3.13.7). This increases the
+  TLS `ClientHello` size from about 250 bytes to about 1.5 KB, which can expose
+  broken middleboxes or PMTUD blackholes on some networks ([#63670][]).
+
+[#63670]: https://github.com/dart-lang/sdk/issues/63670
 
 #### `dart:isolate`
 
@@ -746,7 +766,9 @@ This is a patch release that:
   system updates are honored. (issue [#64696])
 - Updates BoringSSL to pick up upstream security fixes, including blocking a
   number of compromised intermediate certificates and X.509 path validation
-  fixes. (issue [#568000])
+  fixes, and enables `X25519MLKEM768` post-quantum hybrid key exchange by
+  default in TLS 1.3 (increasing the `ClientHello` size to about 1.5 KB; see
+  [#63670][]). (issue [#568000])
 
 [#64696]: https://github.com/dart-lang/sdk/pull/64696
 [#568000]: https://dart-review.googlesource.com/c/sdk/+/568000

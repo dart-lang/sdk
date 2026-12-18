@@ -9,7 +9,6 @@
 #include <openssl/x509.h>
 
 #include <memory>
-#include <utility>
 
 #include "bin/lockers.h"
 #include "bin/reference_counting.h"
@@ -119,15 +118,17 @@ class SSLCertContext : public ReferenceCounted<SSLCertContext> {
   static TrustEvaluateHandlerFunc GetTrustEvaluateHandler();
 
 #if defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
-  // Prepares platform-specific trust evaluation state on the isolate thread.
-  // Returns `{ssl_verify_ok, nullptr}` or `{ssl_verify_invalid, nullptr}` if
-  // verification can be resolved synchronously, or `{ssl_verify_retry, task}`
-  // (with non-null `task`) to offload evaluation to `TrustEvaluateHandler`.
-  std::pair<ssl_verify_result_t, std::unique_ptr<TrustEvaluateTask>>
-  PrepareTrustEvaluate(SSL* ssl,
-                       SSLFilter* filter,
-                       STACK_OF(X509) * chain,
-                       X509* leaf_cert);
+  // Creates a platform-specific trust evaluation task to run off the isolate
+  // thread when custom-store verification did not trust the chain and
+  // |trust_builtin()| is true.
+  //
+  // Returns nullptr if the platform verifier has nothing to check (e.g. when
+  // hostname matching fails or the leaf certificate cannot be parsed).
+  std::unique_ptr<TrustEvaluateTask> CreatePlatformTrustEvaluateTask(
+      SSL* ssl,
+      SSLFilter* filter,
+      STACK_OF(X509) * chain,
+      X509* leaf_cert);
 #endif  // defined(DART_IO_SUPPORTS_ASYNC_TRUST_EVALUATION)
 
   static bool long_ssl_cert_evaluation() { return long_ssl_cert_evaluation_; }
