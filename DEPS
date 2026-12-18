@@ -578,7 +578,7 @@ deps = {
     "packages": [
       {
       "package": "chromium/fuchsia/gn-sdk",
-      "version": "kFdyRnojbVy0cxvRZueVcnyi4XuxGnAiSK0YOvpzOG8C",
+      "version": "GcUNx47ME_hDGYMcKBwUwoj4OMon0nhdNpx8JBNHsrkC",
       }
     ],
     "condition": 'download_fuchsia_deps',
