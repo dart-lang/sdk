@@ -10,36 +10,33 @@ class _Platform {
   @patch
   static int _numberOfProcessors() => _platformNumberOfProcessors();
   @patch
-  @pragma("vm:external-name", "Platform_PathSeparator")
-  external static String _pathSeparator();
+  static String _pathSeparator() => _platformPathSeparator() as String;
   @patch
-  @pragma("vm:external-name", "Platform_OperatingSystem")
-  external static String _operatingSystem();
+  static String _operatingSystem() => _platformOperatingSystem() as String;
   @patch
-  @pragma("vm:external-name", "Platform_OperatingSystemVersion")
-  external static _operatingSystemVersion();
+  static _operatingSystemVersion() => _platformOperatingSystemVersion();
   @patch
-  @pragma("vm:external-name", "Platform_LocalHostname")
-  external static _localHostname();
+  static _localHostname() => _platformLocalHostname();
   @patch
-  @pragma("vm:external-name", "Platform_ExecutableName")
-  external static _executable();
+  static _executable() => _platformExecutableName();
   @patch
-  @pragma("vm:external-name", "Platform_ResolvedExecutableName")
-  external static _resolvedExecutable();
+  static _resolvedExecutable() => _platformResolvedExecutableName();
   @patch
-  @pragma("vm:external-name", "Platform_Environment")
-  external static _environment();
+  static _environment() => _platformEnvironment();
   @patch
-  @pragma("vm:external-name", "Platform_ExecutableArguments")
-  external static List<String> _executableArguments();
+  static List<String> _executableArguments() =>
+      _platformExecutableArguments() as List<String>;
   @patch
-  @pragma("vm:external-name", "Platform_GetVersion")
-  external static String _version();
+  static String _version() => _platformGetVersion() as String;
 
   @patch
-  @pragma("vm:external-name", "Platform_LocaleName")
-  external static String _localeName();
+  static String _localeName() {
+    final result = _platformLocaleName();
+    if (result is OSError) {
+      throw result;
+    }
+    return result as String;
+  }
 
   @patch
   static String? _packageConfig() => VMLibraryHooks.packageConfigString;
