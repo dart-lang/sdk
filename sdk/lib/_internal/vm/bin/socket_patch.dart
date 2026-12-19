@@ -479,7 +479,8 @@ class _NetworkInterface implements NetworkInterface {
 base class _NativeSocketNativeWrapper extends NativeFieldWrapperClass1 {}
 
 /// Returns error code that corresponds to EINPROGRESS OS error.
-int get _inProgressErrorCode => _osErrorInProgressErrorCode();
+@pragma("vm:external-name", "OSError_inProgressErrorCode")
+external int get _inProgressErrorCode;
 
 // The _NativeSocket class encapsulates an OS socket.
 base class _NativeSocket extends _NativeSocketNativeWrapper

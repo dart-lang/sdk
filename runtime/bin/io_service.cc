@@ -6,7 +6,6 @@
 
 #include "bin/io_service.h"
 
-#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 #include "bin/directory.h"
 #include "bin/file.h"
@@ -74,15 +73,15 @@ Dart_Port IOService::GetServicePort() {
   return port;
 }
 
-extern "C" Dart_Handle DartIo_IOService_NewServicePort() {
+void FUNCTION_NAME(IOService_NewServicePort)(Dart_NativeArguments args) {
   Dart_Port service_port = IOService::GetServicePort();
   if (service_port != ILLEGAL_PORT) {
     // Return a send port for the service port.
-    return Dart_NewSendPort(service_port);
+    Dart_Handle send_port = Dart_NewSendPort(service_port);
+    Dart_SetReturnValue(args, send_port);
   } else {
     // If port is not successfully created throw an error.
     Dart_PropagateError(DartUtils::NewError("Unable to create native port"));
-    return Dart_Null();
   }
 }
 

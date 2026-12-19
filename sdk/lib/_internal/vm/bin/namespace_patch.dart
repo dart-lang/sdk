@@ -9,11 +9,12 @@ base class _NamespaceImpl extends NativeFieldWrapperClass1
     implements _Namespace {
   _NamespaceImpl._();
 
-  static _NamespaceImpl _create(_NamespaceImpl namespace, n) =>
-      _namespaceCreate(namespace, n) as _NamespaceImpl;
-  static int _getPointer(_NamespaceImpl namespace) =>
-      _namespaceGetPointer(namespace);
-  static int _getDefault() => _namespaceGetDefault();
+  @pragma("vm:external-name", "Namespace_Create")
+  external static _NamespaceImpl _create(_NamespaceImpl namespace, n);
+  @pragma("vm:external-name", "Namespace_GetPointer")
+  external static int _getPointer(_NamespaceImpl namespace);
+  @pragma("vm:external-name", "Namespace_GetDefault")
+  external static int _getDefault();
 
   // If the platform supports "namespaces", this method is called by the
   // embedder with the platform-specific namespace information.
