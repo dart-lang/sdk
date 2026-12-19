@@ -106,6 +106,12 @@ class ApiSignature {
     }
   }
 
+  /// Collects the length of [map], then its entries in iteration order.
+  void addMap<K, V>(Map<K, V> map, void Function(K, V) addEntry) {
+    addInt(map.length);
+    map.forEach(addEntry);
+  }
+
   void addMapEntryList<K, V>(
     List<MapEntry<K, V>> entries,
     void Function(K, V) addEntry,
@@ -302,6 +308,12 @@ final class Blake3ApiSignature {
     for (var element in elements) {
       addElement(element);
     }
+  }
+
+  /// Collects the length of [map], then its entries in iteration order.
+  void addMap<K, V>(Map<K, V> map, void Function(K, V) addEntry) {
+    addInt(map.length);
+    map.forEach(addEntry);
   }
 
   void addMapEntryList<K, V>(

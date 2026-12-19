@@ -83,6 +83,14 @@ class ApiSignatureTest {
     ]);
   }
 
+  void test_addMap_preservesIterationOrder() {
+    sig.addMap({2: true, 1: false}, (key, value) {
+      sig.addInt(key);
+      sig.addBool(value);
+    });
+    checkBytes([2, 0, 0, 0, 2, 0, 0, 0, 1, 1, 0, 0, 0, 0]);
+  }
+
   void test_addString() {
     sig.addString('abc');
     sig.addString('\u00f8');
@@ -232,6 +240,7 @@ class Blake3ApiSignatureTest {
     var encoding = ApiSignature.unversioned();
     var features = FeatureSet.latestLanguageVersion();
     var version = Version(3, 11, 2);
+    var map = {'ø': -1, 'a': 1};
     var entries = [MapEntry('a', 1), MapEntry('ø', -1)];
     signature
       ..addFeatureSet(features)
@@ -239,6 +248,10 @@ class Blake3ApiSignatureTest {
       ..addList([1, -1, 3], signature.addInt)
       ..addList<int>([], signature.addInt)
       ..addStringList(['', 'abc', 'ø'])
+      ..addMap(map, (key, value) {
+        signature.addString(key);
+        signature.addInt(value);
+      })
       ..addMapEntryList(entries, (key, value) {
         signature.addString(key);
         signature.addInt(value);
@@ -249,6 +262,10 @@ class Blake3ApiSignatureTest {
       ..addList([1, -1, 3], encoding.addInt)
       ..addList<int>([], encoding.addInt)
       ..addStringList(['', 'abc', 'ø'])
+      ..addMap(map, (key, value) {
+        encoding.addString(key);
+        encoding.addInt(value);
+      })
       ..addMapEntryList(entries, (key, value) {
         encoding.addString(key);
         encoding.addInt(value);
