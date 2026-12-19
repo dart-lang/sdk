@@ -300,10 +300,18 @@ class AnnotationVerifier {
       return;
     }
 
-    // Returns `true` for expressions like `new Foo()` or `null`.
-    bool factoryExpression(Expression? expression) =>
-        expression is TypeQualifiedConstructorInvocation ||
-        expression is NullLiteral;
+    // Returns `true` for expressions like `new Foo()`, `.new()`, `null`,
+    // `throw ...`, or a switch expression whose cases all return factory
+    // expressions.
+    bool factoryExpression(Expression? expression) {
+      expression = expression?.unParenthesized2;
+      return expression is ConstructorInvocation ||
+          expression is NullLiteral ||
+          expression is ThrowExpression ||
+          (expression is SwitchExpression &&
+              expression.cases.isNotEmpty &&
+              expression.cases.every((c) => factoryExpression(c.expression2)));
+    }
 
     if (body is ExpressionFunctionBody && factoryExpression(body.expression2)) {
       return;

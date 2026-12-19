@@ -679,6 +679,128 @@ V1: ConstructorDeclaration
 ''');
   }
 
+  test_redirectedConstructor_typeArguments_annotation() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(Object? _);
+}
+
+class B<T> implements C {}
+
+class C {
+  factory C() = B<(@A(-1) int,)>;
+}
+''');
+
+    var node = result.findNode.annotation('@A');
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      typeReference: ConstructorTypeReference
+        name: A
+        element: <testLibrary>::@class::A
+        type: A
+      element: <testLibrary>::@class::A::@constructor::new
+    argumentList: ArgumentList
+      leftParenthesis: (
+      arguments2
+        UnaryOperatorInvocation
+          operator: -
+          operand: IntegerLiteral
+            literal: 1
+            staticType: int
+          correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+          unaryOperator: negate
+          element: dart:core::@class::int::@method::unary-
+          staticType: int
+      arguments(v1)
+        PrefixExpression
+          operator: -
+          operand: IntegerLiteral
+            literal: 1
+            staticType: int
+          correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+          element: dart:core::@class::int::@method::unary-
+          staticType: int
+      rightParenthesis: )
+    staticType: A
+  name: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    arguments
+      PrefixExpression
+        operator: -
+        operand: IntegerLiteral
+          literal: 1
+          staticType: int
+        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+        element: dart:core::@class::int::@method::unary-
+        staticType: int
+    rightParenthesis: )
+  element: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
+  test_redirectedConstructor_typeArguments_annotation_closure() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A(Object? _);
+}
+
+class B<T> implements C {}
+
+class C {
+  factory C() = B<(@A((e) => e) int,)>;
+//                    ^^^^^^^^
+// [diag.constWithNonConstantArgument] Arguments of a constant creation must be constant expressions.
+}
+''');
+
+    var node = result.findNode.functionExpression('(e) => e');
+    assertResolvedNodeText(node, r'''
+FunctionExpression
+  parameters: FormalParameterList
+    leftParenthesis: (
+    requiredPositionalFormalParameters
+      RegularFormalParameter
+        name: e
+        declaredFragment: <testLibraryFragment> e@96
+          element: hasImplicitType isPublic
+            type: dynamic
+    rightParenthesis: )
+  parameters(v1): FormalParameterList
+    leftParenthesis: (
+    parameter: RegularFormalParameter
+      name: e
+      declaredFragment: <testLibraryFragment> e@96
+        element: hasImplicitType isPublic
+          type: dynamic
+    rightParenthesis: )
+  body: ExpressionFunctionBody
+    functionDefinition: =>
+    expression2: UnqualifiedNameExpression
+      name: e
+      resolution: VariableReadResolution
+        element: e@96
+        type: dynamic
+      staticType: dynamic
+    expression(v1): SimpleIdentifier
+      token: e
+      element: e@96
+      staticType: dynamic
+  declaredFragment: <testLibraryFragment> null@null
+    element: null@null
+      type: dynamic Function(dynamic)
+  correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::_
+  staticType: dynamic Function(dynamic)
+''');
+  }
+
   test_redirectedConstructor_unnamed() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A implements B {

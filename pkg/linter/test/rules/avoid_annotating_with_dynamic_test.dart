@@ -131,9 +131,27 @@ void f(void g([!dynamic x!])) {}
 ''');
   }
 
-  test_genericTypedef() async {
+  test_genericTypedef_named() async {
     await assertDiagnosticsFromMarkup(r'''
-typedef F = void Function([!dynamic x!]);
+typedef F = void Function({[!dynamic x!]});
+''');
+  }
+
+  test_genericTypedef_optionalPositional() async {
+    await assertNoDiagnostics(r'''
+typedef F = void Function([dynamic x]);
+''');
+  }
+
+  test_genericTypedef_positional_named() async {
+    await assertNoDiagnostics(r'''
+typedef F = void Function(dynamic x);
+''');
+  }
+
+  test_genericTypedef_positional_unnamed() async {
+    await assertNoDiagnostics(r'''
+typedef F = void Function(dynamic);
 ''');
   }
 

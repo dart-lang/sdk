@@ -105,6 +105,17 @@ class _Visitor(final AnalysisRule rule, final TypeSystem typeSystem)
     // `(List<int>).toString()` is OK.
     if (expression is TypeLiteral) return;
 
+    // In a collection `if` with an `else` clause, `if (c) (f<T>) else g`
+    // requires parentheses because `else` is not a valid token after type
+    // arguments on a generic function tear-off.
+    if (expression is FunctionReference &&
+        expression.typeArguments != null &&
+        parent is IfElement &&
+        node == parent.thenElement &&
+        parent.elseElement != null) {
+      return;
+    }
+
     if (expression.isOneToken ||
         expression.containsNullAwareInvocationInChain) {
       if (parent is PropertyAccess) {
