@@ -6507,6 +6507,13 @@ CompileTimeErrorCode:
         String displayString() => this;
       }
       ```
+  extensionFactoryWithTypeName:
+    type: compileTimeError
+    parameters: none
+    experiments: static-extensions
+    problemMessage: "Factory constructors in extensions can't be declared with a type name."
+    correctionMessage: Try removing the type name and the period. If the constructor name is 'new', remove it too.
+    hasPublishedDocs: false
   extensionOverrideAccessToStaticMember:
     type: compileTimeError
     parameters: none

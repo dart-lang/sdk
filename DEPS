@@ -75,9 +75,9 @@ vars = {
   # self-service update these by following the go/dart-engprod/browsers.md
   # instructions. d8, the V8 shell, is always checked out.
   "checkout_javascript_engines": False,
-  "d8_tag": "version:16.0.28",
-  "jsshell_tag": "version:161.0",
-  "jsc_tag": "version:326846",
+  "d8_tag": "version:16.2.66",
+  "jsshell_tag": "version:162.0",
+  "jsc_tag": "version:330854",
 
   # https://chrome-infra-packages.appspot.com/p/infra/3pp/tools/gcloud
   "gcloud_version": "version:3@584.0.0.chromium.4",

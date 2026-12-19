@@ -32696,6 +32696,8 @@ final class InBodyConstructorDeclarationImpl extends MemberDeclarationImpl
   @override
   ConstructorFragmentImpl? declaredFragment;
 
+  Scope? factoryRedirectionTargetScope;
+
   Scope? formalParameterInitializerScope;
 
   /// The fields that are not initialized by the constructor.

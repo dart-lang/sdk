@@ -31,7 +31,7 @@ import 'package:analyzer/src/utilities/extensions/object.dart';
 /// invocations.
 class AstResolver {
   final LibraryFragmentImpl _libraryFragment;
-  final InterfaceElementImpl? _enclosingClassElement;
+  final InstanceElementImpl? _enclosingInstanceElement;
   final ExecutableElementImpl? _enclosingExecutableElement;
   final TestingData? _testingData;
   final ScopeAnalyzer _scopeAnalyzer;
@@ -60,7 +60,7 @@ class AstResolver {
       typeSystemOperations: typeSystemOperations,
       testingData: testingData,
       enableFlowAnalysisLog: true,
-      enclosingClassElement: null,
+      enclosingInstanceElement: null,
       enclosingExecutableElement: null,
     );
   }
@@ -73,7 +73,7 @@ class AstResolver {
     required LibraryFragmentImpl libraryFragment,
     required Scope nameScope,
     required AnalysisOptions analysisOptions,
-    required InterfaceElementImpl? enclosingClassElement,
+    required InstanceElementImpl? enclosingInstanceElement,
     required ExecutableElementImpl? enclosingExecutableElement,
   }) {
     return AstResolver._create(
@@ -90,14 +90,14 @@ class AstResolver {
       ),
       testingData: null,
       enableFlowAnalysisLog: false,
-      enclosingClassElement: enclosingClassElement,
+      enclosingInstanceElement: enclosingInstanceElement,
       enclosingExecutableElement: enclosingExecutableElement,
     );
   }
 
   new _({
     required this._libraryFragment,
-    required this._enclosingClassElement,
+    required this._enclosingInstanceElement,
     required this._enclosingExecutableElement,
     required this._testingData,
     required this._scopeAnalyzer,
@@ -116,7 +116,7 @@ class AstResolver {
     required TypeSystemOperations typeSystemOperations,
     required TestingData? testingData,
     required bool enableFlowAnalysisLog,
-    required InterfaceElementImpl? enclosingClassElement,
+    required InstanceElementImpl? enclosingInstanceElement,
     required ExecutableElementImpl? enclosingExecutableElement,
   }) {
     var scopeAnalyzer = ScopeAnalyzer(
@@ -152,7 +152,7 @@ class AstResolver {
 
     return AstResolver._(
       libraryFragment: libraryFragment,
-      enclosingClassElement: enclosingClassElement,
+      enclosingInstanceElement: enclosingInstanceElement,
       enclosingExecutableElement: enclosingExecutableElement,
       testingData: testingData,
       scopeAnalyzer: scopeAnalyzer,
@@ -289,11 +289,11 @@ class AstResolver {
 
   void _prepareEnclosingDeclarations() {
     _scopeAnalyzer.prepareEnclosingDeclarations(
-      enclosingClassElement: _enclosingClassElement,
+      enclosingInstanceElement: _enclosingInstanceElement,
     );
 
     _typeAnalyzer.prepareEnclosingDeclarations(
-      enclosingInstanceElement: _enclosingClassElement,
+      enclosingInstanceElement: _enclosingInstanceElement,
       enclosingExecutableElement: _enclosingExecutableElement,
     );
   }
@@ -402,15 +402,14 @@ class AstResolver {
     required TypeImpl contextType,
   }) {
     var element = fragment.element;
-    var enclosingInterfaceElement = element.enclosingElement2
-        .tryCast<InterfaceElementImpl>();
+    var enclosingElement = element.enclosingElement2;
 
     var astResolver = AstResolver.forLinking(
       inheritance: inheritance,
       libraryFragment: fragment.libraryFragment,
       nameScope: node.initializerScope!,
       analysisOptions: analysisOptions,
-      enclosingClassElement: enclosingInterfaceElement,
+      enclosingInstanceElement: enclosingElement.tryCast(),
       enclosingExecutableElement: null,
     );
 
@@ -422,8 +421,10 @@ class AstResolver {
       if (field.isLate) {
         isThisAccessible = true;
       } else {
-        inScopePrimaryConstructorParameters =
-            enclosingInterfaceElement?.primaryConstructor?.formalParameters;
+        inScopePrimaryConstructorParameters = enclosingElement
+            .tryCast<InterfaceElementImpl>()
+            ?.primaryConstructor
+            ?.formalParameters;
       }
     }
 

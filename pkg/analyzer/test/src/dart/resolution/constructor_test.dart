@@ -939,6 +939,181 @@ V1: ConstructorDeclaration
 ''');
   }
 
+  test_redirectedConstructor_unnamed_inferred() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> implements B<T> {
+  A();
+}
+
+class B<U> {
+  factory B.named() = A;
+}
+''');
+
+    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    assertResolvedNodeText(node, r'''
+InBodyConstructorDeclaration
+  factoryKeyword: factory
+  typeName: B
+  period: .
+  name: named
+  formalParameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  factoryRedirectionTarget: ConstructorReference2
+    typeReference: ConstructorTypeReference
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<U>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: U}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@64
+    element: <testLibrary>::@class::B::@constructor::named
+      type: B<U> Function()
+V1: ConstructorDeclaration
+  factoryKeyword: factory
+  typeName: SimpleIdentifier
+    token: B
+    element: <testLibrary>::@class::B
+    staticType: null
+  period: .
+  name: named
+  parameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  redirectedConstructor: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<U>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: U}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@64
+    element: <testLibrary>::@class::B::@constructor::named
+      type: B<U> Function()
+''');
+  }
+
+  test_redirectedConstructor_unnamed_inferred_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+}
+
+extension E on A<int> {
+  factory named() = A;
+}
+''');
+
+    var node = result.findNode.inBodyConstructorDeclaration('factory named');
+    assertResolvedNodeText(node, r'''
+InBodyConstructorDeclaration
+  factoryKeyword: factory
+  name: named
+  formalParameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  factoryRedirectionTarget: ConstructorReference2
+    typeReference: ConstructorTypeReference
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@57
+    element: <testLibrary>::@extension::E::@constructor::named
+      type: A<int> Function()
+V1: ConstructorDeclaration
+  factoryKeyword: factory
+  name: named
+  parameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  redirectedConstructor: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@57
+    element: <testLibrary>::@extension::E::@constructor::named
+      type: A<int> Function()
+''');
+  }
+
+  test_redirectedConstructor_unnamed_inferred_genericExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+}
+
+extension E<T> on A<T> {
+  factory named() = A;
+}
+''');
+
+    var node = result.findNode.inBodyConstructorDeclaration('factory named');
+    assertResolvedNodeText(node, r'''
+InBodyConstructorDeclaration
+  factoryKeyword: factory
+  name: named
+  formalParameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  factoryRedirectionTarget: ConstructorReference2
+    typeReference: ConstructorTypeReference
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<T>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: T}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@58
+    element: <testLibrary>::@extension::E::@constructor::named
+      type: A<T> Function()
+V1: ConstructorDeclaration
+  factoryKeyword: factory
+  name: named
+  parameters: FormalParameterList
+    leftParenthesis: (
+    rightParenthesis: )
+  separator: =
+  redirectedConstructor: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<T>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: T}
+  body: EmptyFunctionBody
+    semicolon: ;
+  declaredFragment: <testLibraryFragment> named@58
+    element: <testLibrary>::@extension::E::@constructor::named
+      type: A<T> Function()
+''');
+  }
+
   test_redirectedConstructor_unnamed_unresolved() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A implements B {

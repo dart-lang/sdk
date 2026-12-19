@@ -7,6 +7,8 @@ Hand-authored Source Map v3 and ECMA-426 Scopes test fixtures for
 
 -   `mappings/`: Source Map v3 JSON metadata and `mappings` decoding.
 -   `scopes/`: ECMA-426 `scopes` decoding and original scope trees.
+-   `ranges/`: ECMA-426 `ranges` decoding, call sites, bindings, and combined
+    maps.
 -   `errors/`: Malformed inputs that must throw `FormatException` under both
     eager parsing and lazy `toDebugJson()`.
 

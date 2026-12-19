@@ -238,11 +238,11 @@ class ScopesDecoder extends VlqScanner {
     String? kind;
     if (hasName) {
       _scopeNameIndex += expectVlqs();
-      name = _nameAt(_scopeNameIndex);
+      name = _nameAt(NameIndex(_scopeNameIndex));
     }
     if (hasKind) {
       _scopeKindIndex += expectVlqs();
-      kind = _nameAt(_scopeKindIndex);
+      kind = _nameAt(NameIndex(_scopeKindIndex));
     }
 
     // Ignore future trailing fields: https://github.com/tc39/ecma426/issues/272
@@ -297,7 +297,7 @@ class ScopesDecoder extends VlqScanner {
     final variables = <String>[];
     while (current.isVlq) {
       _scopeVariableIndex += expectVlqs();
-      variables.add(_nameAt(_scopeVariableIndex));
+      variables.add(_nameAt(NameIndex(_scopeVariableIndex)));
     }
     endItem();
 
@@ -339,7 +339,8 @@ class ScopesDecoder extends VlqScanner {
     }
   }
 
-  String _nameAt(int index) {
+  String _nameAt(NameIndex nameIndex) {
+    final index = nameIndex.index;
     if (index < 0 || index >= _names.length) {
       unexpected('out-of-range name index $index');
     }

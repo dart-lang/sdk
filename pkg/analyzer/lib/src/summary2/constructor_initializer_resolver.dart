@@ -16,22 +16,23 @@ class ConstructorInitializerResolver {
 
   void resolve() {
     var libraryElement = _libraryBuilder.element;
-    var interfaceElements = <InterfaceElementImpl>[
+    var instanceElements = <InstanceElementImpl>[
       ...libraryElement.classes,
       ...libraryElement.enums,
+      ...libraryElement.extensions,
       ...libraryElement.extensionTypes,
       ...libraryElement.mixins,
     ];
 
-    for (var interfaceElement in interfaceElements) {
-      for (var constructorElement in interfaceElement.constructors) {
-        _constructorElement(interfaceElement, constructorElement);
+    for (var instanceElement in instanceElements) {
+      for (var constructorElement in instanceElement.constructors) {
+        _constructorElement(instanceElement, constructorElement);
       }
     }
   }
 
   void _constructorElement(
-    InterfaceElementImpl interfaceElement,
+    InstanceElementImpl instanceElement,
     ConstructorElementImpl element,
   ) {
     if (!element.isOriginDeclaration) return;
@@ -40,14 +41,15 @@ class ConstructorInitializerResolver {
       var node = _linker.getLinkingNode(fragment);
       switch (node) {
         case InBodyConstructorDeclarationImpl():
-          var initializerScope = node.formalParameterInitializerScope!;
           var analysisOptions = _libraryBuilder.kind.file.analysisOptions;
           var astResolver = AstResolver.forLinking(
             inheritance: _linker.inheritance,
             libraryFragment: fragment.libraryFragment,
-            nameScope: initializerScope,
+            nameScope: node.factoryKeyword != null
+                ? node.factoryRedirectionTargetScope!
+                : node.formalParameterInitializerScope!,
             analysisOptions: analysisOptions,
-            enclosingClassElement: interfaceElement,
+            enclosingInstanceElement: instanceElement,
             enclosingExecutableElement: element,
           );
           astResolver.resolveConstructorDeclaration(node);
@@ -71,7 +73,7 @@ class ConstructorInitializerResolver {
               libraryFragment: fragment.libraryFragment,
               nameScope: initializerScope,
               analysisOptions: analysisOptions,
-              enclosingClassElement: interfaceElement,
+              enclosingInstanceElement: instanceElement,
               enclosingExecutableElement: element,
             );
 

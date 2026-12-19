@@ -365,7 +365,102 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_named_beforeStaticExtensions() {
+  test_constructor_factoryHead_named_augment_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  augment factory named() => throw 0;
+//        ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -400,61 +495,7 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_named_blockBody() {
-    var parseResult = parseTestCodeWithDiagnostics('''
-extension E on A {
-  factory named() {}
-}
-''');
-
-    var node = parseResult.findNode.singleExtensionDeclaration;
-    assertParsedNodeText(node, r'''
-ExtensionDeclaration2
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockInstanceDeclarationBody
-    leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
-    rightBracket: }
-V1: ExtensionDeclaration
-  extensionKeyword: extension
-  name: E
-  onClause: ExtensionOnClause
-    onKeyword: on
-    extendedType: NamedType
-      name: A
-  body: BlockClassBody
-    leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
-    rightBracket: }
-''');
-  }
-
-  test_constructor_factoryHead_named_const_expressionBody() {
+  test_constructor_factoryHead_named_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
   const factory named() => throw 0;
@@ -512,6 +553,217 @@ V1: ExtensionDeclaration
             expression: IntegerLiteral
               literal: 0
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory named() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory named();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory named();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -576,10 +828,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_named_expressionBody() {
+  test_constructor_factoryHead_named_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory named() => throw 0;
+  const factory named() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -594,20 +849,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -618,20 +859,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -688,6 +915,41 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_factoryHead_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory named();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   test_constructor_factoryHead_named_noBody() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
@@ -734,6 +996,41 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory named();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -792,6 +1089,41 @@ V1: ExtensionDeclaration
             name: B
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_named_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory named() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -858,6 +1190,43 @@ V1: ExtensionDeclaration
 ''');
   }
 
+  test_constructor_factoryHead_named_static_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  static factory named() => throw 0;
+//^^^^^^
+// [diag.extraneousModifier] Can't have modifier 'static' here.
+//       ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
   test_constructor_factoryHead_named_typeParameters() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
@@ -920,7 +1289,44 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_new() {
+  test_constructor_factoryHead_named_typeParameters_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory named<T>() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//             ^^^
+// [diag.typeParameterOnConstructor] Constructors can't have type parameters.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
   factory new() => throw 0;
@@ -982,7 +1388,765 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtended_beforeStaticExtensions() {
+  test_constructor_factoryHead_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory new() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory new() => throw 0;
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory new() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory new();
+//                       ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory new();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//                       ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory new();
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory new();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory new() = B;
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory new() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//              ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory new();
+//                 ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory new();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//                 ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory new();
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory new();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory new() = B;
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory new() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//        ^^^
+// [diag.factoryConstructorNewName] Factory constructors can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -1017,10 +2181,10 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtended_blockBody() {
+  test_constructor_factoryHead_sameAsExtended_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  factory A() {}
+  const factory A() => throw 0;
 }
 ''');
 
@@ -1037,15 +2201,19 @@ ExtensionDeclaration2
     leftBracket: {
     members
       InBodyConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         name: A
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1058,15 +2226,230 @@ V1: ExtensionDeclaration
     leftBracket: {
     members
       ConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         name: A
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory A();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1131,10 +2514,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtended_expressionBody() {
+  test_constructor_factoryHead_sameAsExtended_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory A() => throw 0;
+  const factory A() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -1149,20 +2535,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        name: A
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1173,20 +2545,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        name: A
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -1239,6 +2597,126 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory A();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtended_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1301,7 +2779,102 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtension_beforeStaticExtensions() {
+  test_constructor_factoryHead_sameAsExtended_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -1336,10 +2909,10 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtension_blockBody() {
+  test_constructor_factoryHead_sameAsExtension_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  factory E() {}
+  const factory E() => throw 0;
 }
 ''');
 
@@ -1356,15 +2929,19 @@ ExtensionDeclaration2
     leftBracket: {
     members
       InBodyConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         name: E
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1377,15 +2954,230 @@ V1: ExtensionDeclaration
     leftBracket: {
     members
       ConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         name: E
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory E();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory E();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1450,10 +3242,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_sameAsExtension_expressionBody() {
+  test_constructor_factoryHead_sameAsExtension_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory E() => throw 0;
+  const factory E() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -1468,20 +3263,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        name: E
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1492,20 +3273,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        name: E
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -1558,6 +3325,126 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory E();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        name: E
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_sameAsExtension_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1620,7 +3507,100 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_unnamed_beforeStaticExtensions() {
+  test_constructor_factoryHead_sameAsExtension_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory () => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -1655,10 +3635,10 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_unnamed_blockBody() {
+  test_constructor_factoryHead_unnamed_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  factory () {}
+  const factory () => throw 0;
 }
 ''');
 
@@ -1675,14 +3655,18 @@ ExtensionDeclaration2
     leftBracket: {
     members
       InBodyConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1695,14 +3679,225 @@ V1: ExtensionDeclaration
     leftBracket: {
     members
       ConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory () => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory ();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory ();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory ();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory ();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1765,10 +3960,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_factoryHead_unnamed_expressionBody() {
+  test_constructor_factoryHead_unnamed_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory () => throw 0;
+  const factory () = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -1783,19 +3981,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -1806,19 +3991,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -1869,6 +4041,124 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory ();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory ();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_factoryHead_unnamed_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory ();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -1929,10 +4219,80 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_newHead_named() {
+  test_constructor_factoryHead_unnamed_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory () = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  new named();
+  new named() {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new named() {}
 //^^^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
@@ -1963,7 +4323,662 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_newHead_named_beforeStaticExtensions() {
+  test_constructor_newHead_named_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new named() {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new named() {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const new named();
+//               ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const new named();
+//               ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new named() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new named() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new named() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new named() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new named();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new named();
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new named() : this.other();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new named() : this.other();
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external new named();
+//         ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external new named();
+//         ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new named() : assert(true);
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new named() : assert(true);
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new named() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new named() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new named();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_named_noBody_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -1998,12 +5013,12 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_newHead_named_const() {
+  test_constructor_newHead_named_redirecting() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  const new named();
-//      ^^^
-// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+  new named() : this.other();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
 }
 ''');
 
@@ -2032,10 +5047,11 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_newHead_unnamed() {
+  test_constructor_newHead_named_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  new();
+  new named() : this.other();
 //^^^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
@@ -2066,8 +5082,1264 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_newHead_unnamed_const() {
+  test_constructor_newHead_new_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new new() {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new new() {}
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new new() {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new new() {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const new new();
+//               ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//                   ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const new new();
+//               ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//                   ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new new() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new new() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new new() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new new() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new new();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new new();
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new new() : this.other();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new new() : this.other();
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//          ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external new new();
+//         ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//             ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external new new();
+//         ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//             ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new new() : assert(true);
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new new() : assert(true);
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new new() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new new() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new new();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new new();
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new new() : this.other();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new new() : this.other();
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+//    ^^^
+// [diag.newConstructorNewName] Constructors declared with the 'new' keyword can't be named 'new'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new() {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new() {}
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new() {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new() {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const new();
+//               ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const new();
+//               ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new() : assert(true);
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new() : assert(true) {}
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
   const new();
 //      ^^^
@@ -2100,7 +6372,486 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_factory_named_beforeStaticExtensions() {
+  test_constructor_newHead_unnamed_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const new() : this.other();
+//      ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const new() : this.other();
+//      ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external new();
+//         ^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external new();
+//         ^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new() : assert(true);
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new() : assert(true);
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new() : assert(true) {}
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new();
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  new() : this.other();
+//^^^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_newHead_unnamed_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  new() : this.other();
+//^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -2135,10 +6886,10 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_factory_named_blockBody() {
+  test_constructor_typeName_extended_factory_named_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  factory A.named() {}
+  const factory A.named() => throw 0;
 }
 ''');
 
@@ -2155,6 +6906,7 @@ ExtensionDeclaration2
     leftBracket: {
     members
       InBodyConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         typeName: A
         period: .
@@ -2162,10 +6914,13 @@ ExtensionDeclaration2
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -2178,6 +6933,7 @@ V1: ExtensionDeclaration
     leftBracket: {
     members
       ConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         typeName: SimpleIdentifier
           token: A
@@ -2186,10 +6942,234 @@ V1: ExtensionDeclaration
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A.named() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory A.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory A.named();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A.named();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -2259,10 +7239,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_factory_named_expressionBody() {
+  test_constructor_typeName_extended_factory_named_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory A.named() => throw 0;
+  const factory A.named() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -2277,22 +7260,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        typeName: A
-        period: .
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -2303,23 +7270,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        typeName: SimpleIdentifier
-          token: A
-        period: .
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -2377,6 +7327,131 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory A.named();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_named_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A.named();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -2444,10 +7519,849 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_named() {
+  test_constructor_typeName_extended_factory_named_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A.named() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  A.named();
+  factory A.new() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A.new() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A.new() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A.new() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory A.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory A.new();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A.new();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory A.new() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory A.new() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory A.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory A.new();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A.new();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory A.new() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: A
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: A
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_factory_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory A.new() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.named() {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.named() {}
 //^
 // [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
@@ -2479,8 +8393,328 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_named_const() {
+  test_constructor_typeName_extended_named_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.named() {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.named() {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const A.named();
+//               ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const A.named();
+//               ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.named() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.named() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.named() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.named() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.named();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
   const A.named();
 //      ^
@@ -2514,10 +8748,1288 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extended_unnamed() {
+  test_constructor_typeName_extended_named_const_redirecting() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  A();
+  const A.named() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.named() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external A.named();
+//         ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external A.named();
+//         ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.named() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.named() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.named() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.named() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.named();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.named();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.named() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_named_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.named() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.new() {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.new() {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.new() {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.new() {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const A.new();
+//               ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const A.new();
+//               ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.new() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.new() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.new() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.new() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.new();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.new();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A.new() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A.new() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external A.new();
+//         ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external A.new();
+//         ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.new() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.new() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.new() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.new() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.new();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.new();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A.new() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A.new() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A() {}
 }
 ''');
 
@@ -2538,8 +10050,10 @@ ExtensionDeclaration2
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: EmptyFunctionBody
-          semicolon: ;
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -2556,13 +10070,424 @@ V1: ExtensionDeclaration
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A() {}
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A() {}
+//^^^^^
+// [diag.constMethod] Getters, setters and methods can't be declared to be 'const'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A() {}
+//^^^^^
+// [diag.constMethod] Getters, setters and methods can't be declared to be 'const'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: {
+            rightBracket: }
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const A();
+//         ^^^^^
+// [diag.constMethod] Getters, setters and methods can't be declared to be 'const'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        externalKeyword: external
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        externalKeyword: external
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
     rightBracket: }
 ''');
   }
 
-  test_constructor_typeName_extended_unnamed_const() {
+  test_constructor_typeName_extended_unnamed_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const A();
+//         ^^^^^
+// [diag.constMethod] Getters, setters and methods can't be declared to be 'const'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        externalKeyword: external
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        externalKeyword: external
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A() : assert(true);
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A() : assert(true) {}
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_noBody() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
   const A();
@@ -2612,7 +10537,605 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_factory_named_beforeStaticExtensions() {
+  test_constructor_typeName_extended_unnamed_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A();
+//^^^^^
+// [diag.constMethod] Getters, setters and methods can't be declared to be 'const'.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const A() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const A() : this.other();
+//      ^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        externalKeyword: external
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        externalKeyword: external
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        externalKeyword: external
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        externalKeyword: external
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A() : assert(true);
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A() : assert(true) {}
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      MethodDeclaration2
+        name: A
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      MethodDeclaration
+        name: A
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  A() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extended_unnamed_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  A() : this.other();
+//^
+// [diag.invalidConstructorName] The name of a constructor must match the name of the enclosing class.
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.named() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_body_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
 // %before-language-feature: static-extensions
 extension E on A {
@@ -2647,10 +11170,10 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_factory_named_blockBody() {
+  test_constructor_typeName_extension_factory_named_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  factory E.named() {}
+  const factory E.named() => throw 0;
 }
 ''');
 
@@ -2667,6 +11190,7 @@ ExtensionDeclaration2
     leftBracket: {
     members
       InBodyConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         typeName: E
         period: .
@@ -2674,10 +11198,13 @@ ExtensionDeclaration2
         formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -2690,6 +11217,7 @@ V1: ExtensionDeclaration
     leftBracket: {
     members
       ConstructorDeclaration
+        constKeyword: const
         factoryKeyword: factory
         typeName: SimpleIdentifier
           token: E
@@ -2698,10 +11226,234 @@ V1: ExtensionDeclaration
         parameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
-        body: BlockFunctionBody
-          block: Block
-            leftBracket: {
-            rightBracket: }
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E.named() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory E.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory E.named();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E.named();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -2771,10 +11523,13 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_factory_named_expressionBody() {
+  test_constructor_typeName_extension_factory_named_const_redirecting_beforeStaticExtensions() {
     var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
-  factory E.named() => throw 0;
+  const factory E.named() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');
 
@@ -2789,22 +11544,6 @@ ExtensionDeclaration2
       name: A
   body: BlockInstanceDeclarationBody
     leftBracket: {
-    members
-      InBodyConstructorDeclaration
-        factoryKeyword: factory
-        typeName: E
-        period: .
-        name: named
-        formalParameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression2: ThrowExpression
-            throwKeyword: throw
-            expression2: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 V1: ExtensionDeclaration
   extensionKeyword: extension
@@ -2815,23 +11554,6 @@ V1: ExtensionDeclaration
       name: A
   body: BlockClassBody
     leftBracket: {
-    members
-      ConstructorDeclaration
-        factoryKeyword: factory
-        typeName: SimpleIdentifier
-          token: E
-        period: .
-        name: named
-        parameters: FormalParameterList
-          leftParenthesis: (
-          rightParenthesis: )
-        body: ExpressionFunctionBody
-          functionDefinition: =>
-          expression: ThrowExpression
-            throwKeyword: throw
-            expression: IntegerLiteral
-              literal: 0
-          semicolon: ;
     rightBracket: }
 ''');
   }
@@ -2889,6 +11611,131 @@ V1: ExtensionDeclaration
           rightParenthesis: )
         body: EmptyFunctionBody
           semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory E.named();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.named();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: named
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: named
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_named_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E.named();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
     rightBracket: }
 ''');
   }
@@ -2956,10 +11803,848 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_named() {
+  test_constructor_typeName_extension_factory_named_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E.named() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  E.named();
+  factory E.new() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E.new() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E.new() => throw 0;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression2: ThrowExpression
+            throwKeyword: throw
+            expression2: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: ExpressionFunctionBody
+          functionDefinition: =>
+          expression: ThrowExpression
+            throwKeyword: throw
+            expression: IntegerLiteral
+              literal: 0
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E.new() => throw 0;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const factory E.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const factory E.new();
+//               ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E.new();
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const factory E.new() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        constKeyword: const
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const factory E.new() = B;
+//      ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external factory E.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        externalKeyword: external
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external factory E.new();
+//         ^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.new();
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E.new();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  factory E.new() = B;
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    members
+      InBodyConstructorDeclaration
+        factoryKeyword: factory
+        typeName: E
+        period: .
+        name: new
+        formalParameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        factoryRedirectionTarget: ConstructorReference2
+          typeReference: ConstructorTypeReference
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    members
+      ConstructorDeclaration
+        factoryKeyword: factory
+        typeName: SimpleIdentifier
+          token: E
+        period: .
+        name: new
+        parameters: FormalParameterList
+          leftParenthesis: (
+          rightParenthesis: )
+        separator: =
+        redirectedConstructor: ConstructorName
+          type: NamedType
+            name: B
+        body: EmptyFunctionBody
+          semicolon: ;
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_factory_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  factory E.new() = B;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.named() {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.named() {}
 //^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
@@ -2990,8 +12675,319 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_named_const() {
+  test_constructor_typeName_extension_named_const_body() {
     var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.named() {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.named() {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const E.named();
+//               ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const E.named();
+//               ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.named() : assert(true);
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.named() : assert(true);
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.named() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.named() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.named();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
   const E.named();
 //      ^
@@ -3024,8 +13020,1975 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_unnamed() {
+  test_constructor_typeName_extension_named_const_redirecting() {
     var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.named() : this.other();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.named() : this.other();
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external E.named();
+//         ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external E.named();
+//         ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.named() : assert(true);
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.named() : assert(true);
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.named() : assert(true) {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.named() : assert(true) {}
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.named();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.named();
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.named() : this.other();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_named_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.named() : this.other();
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.new() {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.new() {}
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.new() {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.new() {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const E.new();
+//               ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const E.new();
+//               ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.new() : assert(true);
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.new() : assert(true);
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.new() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.new() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.new();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.new();
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E.new() : this.other();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E.new() : this.other();
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external E.new();
+//         ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external E.new();
+//         ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.new() : assert(true);
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.new() : assert(true);
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.new() : assert(true) {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.new() : assert(true) {}
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.new();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.new();
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E.new() : this.other();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_new_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E.new() : this.other();
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E() {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E() {}
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E() {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E() {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external const E();
+//               ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external const E();
+//               ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E() : assert(true);
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E() : assert(true);
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E() : assert(true) {}
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E();
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_redirecting() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  const E() : this.other();
+//      ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_const_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  const E() : this.other();
+//      ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_external() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  external E();
+//         ^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_external_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  external E();
+//         ^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_initializers() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E() : assert(true);
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_initializers_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E() : assert(true);
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_initializers_body() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E() : assert(true) {}
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_initializers_body_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E() : assert(true) {}
+//^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_noBody() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+extension E on A {
+  E();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_noBody_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
 extension E on A {
   E();
 //^
@@ -3058,11 +15021,46 @@ V1: ExtensionDeclaration
 ''');
   }
 
-  test_constructor_typeName_extension_unnamed_const() {
+  test_constructor_typeName_extension_unnamed_redirecting() {
     var parseResult = parseTestCodeWithDiagnostics('''
 extension E on A {
-  const E();
-//      ^
+  E() : this.other();
+//^
+// [diag.extensionDeclaresGenerativeConstructor] Extensions can't declare generative constructors.
+}
+''');
+
+    var node = parseResult.findNode.singleExtensionDeclaration;
+    assertParsedNodeText(node, r'''
+ExtensionDeclaration2
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockInstanceDeclarationBody
+    leftBracket: {
+    rightBracket: }
+V1: ExtensionDeclaration
+  extensionKeyword: extension
+  name: E
+  onClause: ExtensionOnClause
+    onKeyword: on
+    extendedType: NamedType
+      name: A
+  body: BlockClassBody
+    leftBracket: {
+    rightBracket: }
+''');
+  }
+
+  test_constructor_typeName_extension_unnamed_redirecting_beforeStaticExtensions() {
+    var parseResult = parseTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+extension E on A {
+  E() : this.other();
+//^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
 }
 ''');

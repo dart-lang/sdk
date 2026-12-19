@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "file": "ranges_ext.js",
+  "sources": [
+    "future.dart"
+  ],
+  "names": [
+    "run"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFAAA,CKA"
+  ],
+  "ranges": [
+    "VFL,EGAAAtCH,RBC,VJ,JBE,FFA,TA"
+  ]
+}

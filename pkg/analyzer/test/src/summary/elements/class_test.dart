@@ -25973,6 +25973,137 @@ library
 ''');
   }
 
+  test_constructor_secondary_redirected_factory_named_formalParameterSameAsClass() async {
+    var library = await buildLibrary(r'''
+class A implements B {
+  A(int x);
+}
+
+class B {
+  factory B.named(int A) = A;
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:25) (offset:25)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 25
+              formalParameters
+                #F3 requiredPositional isOriginDeclaration x (nameOffset:31) (firstTokenOffset:27) (offset:31)
+                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x
+        #F4 class B (nameOffset:44) (firstTokenOffset:38) (offset:44)
+          element: <testLibrary>::@class::B
+          constructors
+            #F5 isComplete isFactory isOriginDeclaration isRedirecting named (nameOffset:60) (firstTokenOffset:50) (offset:60)
+              element: <testLibrary>::@class::B::@constructor::named
+              factoryKeywordOffset: 50
+              typeName: B
+              typeNameOffset: 58
+              periodOffset: 59
+              formalParameters
+                #F6 requiredPositional isOriginDeclaration A (nameOffset:70) (firstTokenOffset:66) (offset:70)
+                  element: <testLibrary>::@class::B::@constructor::named::@formalParameter::A
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      interfaces
+        B
+      constructors
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+          formalParameters
+            #E0 requiredPositional x
+              firstFragment: #F3
+              type: int
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F4
+      constructors
+        isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@class::B::@constructor::named
+          firstFragment: #F5
+          formalParameters
+            #E1 requiredPositional A
+              firstFragment: #F6
+              type: int
+          redirectedConstructor: <testLibrary>::@class::A::@constructor::new
+''');
+  }
+
+  test_constructor_secondary_redirected_factory_named_formalParameterSameAsPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'test.dart';
+
+class A extends B {
+  A(int x);
+}
+''');
+    var library = await buildLibrary(r'''
+import 'a.dart' as prefix;
+
+class B {
+  factory B.named(int prefix) = prefix.A;
+  B();
+}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      libraryImports
+        package:test/a.dart as prefix (nameOffset:19) (firstTokenOffset:<null>) (offset:19)
+      prefixes
+        <testLibraryFragment>::@prefix::prefix
+          fragments: @19
+      classes
+        #F1 class B (nameOffset:34) (firstTokenOffset:28) (offset:34)
+          element: <testLibrary>::@class::B
+          constructors
+            #F2 isComplete isFactory isOriginDeclaration isRedirecting named (nameOffset:50) (firstTokenOffset:40) (offset:50)
+              element: <testLibrary>::@class::B::@constructor::named
+              factoryKeywordOffset: 40
+              typeName: B
+              typeNameOffset: 48
+              periodOffset: 49
+              formalParameters
+                #F3 requiredPositional isOriginDeclaration prefix (nameOffset:60) (firstTokenOffset:56) (offset:60)
+                  element: <testLibrary>::@class::B::@constructor::named::@formalParameter::prefix
+            #F4 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:82) (offset:82)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 82
+  classes
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F1
+      constructors
+        isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@class::B::@constructor::named
+          firstFragment: #F2
+          formalParameters
+            #E0 requiredPositional prefix
+              firstFragment: #F3
+              type: int
+          redirectedConstructor: package:test/a.dart::@class::A::@constructor::new
+        isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F4
+''');
+  }
+
   test_constructor_secondary_redirected_factory_named_generic() async {
     var library = await buildLibrary(r'''
 class C<T, U> {

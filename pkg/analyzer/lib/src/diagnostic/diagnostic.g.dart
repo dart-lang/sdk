@@ -5685,6 +5685,19 @@ const DiagnosticWithoutArguments extensionDeclaresConstructor =
     );
 
 /// No parameters.
+const DiagnosticWithoutArguments extensionDeclaresGenerativeConstructor =
+    DiagnosticWithoutArgumentsImpl(
+      name: 'extension_declares_generative_constructor',
+      problemMessage: "Extensions can't declare generative constructors.",
+      correctionMessage:
+          "Try removing the constructor declaration, or making it a factory "
+          "constructor.",
+      type: DiagnosticType.SYNTACTIC_ERROR,
+      uniqueName: 'extension_declares_generative_constructor',
+      expectedTypes: [],
+    );
+
+/// No parameters.
 const DiagnosticWithoutArguments extensionDeclaresInstanceField =
     DiagnosticWithoutArgumentsImpl(
       name: 'extension_declares_instance_field',
@@ -5709,6 +5722,20 @@ const DiagnosticWithoutArguments extensionDeclaresMemberOfObject =
       uniqueName: 'extension_declares_member_of_object',
       expectedTypes: [],
     );
+
+/// No parameters.
+const DiagnosticWithoutArguments
+extensionFactoryWithTypeName = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_with_type_name',
+  problemMessage:
+      "Factory constructors in extensions can't be declared with a type name.",
+  correctionMessage:
+      "Try removing the type name and the period. If the constructor name is "
+      "'new', remove it too.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_with_type_name',
+  expectedTypes: [],
+);
 
 /// No parameters.
 const DiagnosticWithoutArguments

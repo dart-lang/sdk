@@ -1168,6 +1168,107 @@ enum E() {
 ''');
   }
 
+  test_extension_inBodyConstructor_factory_factoryHead_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory named() => A();
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extended_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory A.named() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extended_named_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory A.named() => A();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extended_new() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory A.new() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extended_new_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory A.new() => A();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extension_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory E.named() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extension_named_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory E.named() => A();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extension_new() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory E.new() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extension_new_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory E.new() => A();
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
   test_extensionType_inBodyConstructor_constFactory_blockBody() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type const E(int it) {

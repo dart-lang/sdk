@@ -510,6 +510,12 @@ class _Element2Writer extends _AbstractElementWriter {
         _writeFormalParameterElement,
       );
 
+      // In a class the return type is the type of the class, but in an
+      // extension it depends on the on-type, so show it.
+      if (e.enclosingElement2 is ExtensionElementImpl) {
+        _elementPrinter.writeNamedType('returnType', e.returnType2);
+      }
+
       _writeList('constantInitializers', e.constantInitializers, _writeNode);
 
       var superConstructor = e.superConstructor;
@@ -1149,18 +1155,21 @@ class _Element2Writer extends _AbstractElementWriter {
       }
 
       _writeElementList('fields', e, e.fields, _writeFieldElement);
-      if (e is InterfaceElementImpl) {
-        var constructors = e.constructors;
-        if (e is MixinElementImpl) {
-          expect(constructors, isEmpty);
-        } else if (configuration.withConstructors) {
-          _writeElementList(
-            'constructors',
-            e,
-            constructors,
-            _writeConstructorElement,
-          );
-        }
+      switch (e) {
+        case ClassElementImpl():
+        case EnumElementImpl():
+        case ExtensionElementImpl():
+        case ExtensionTypeElementImpl():
+          if (configuration.withConstructors) {
+            _writeElementList(
+              'constructors',
+              e,
+              e.constructors,
+              _writeConstructorElement,
+            );
+          }
+        case MixinElementImpl():
+          expect(e.constructors, isEmpty);
       }
       _writeElementList('getters', e, e.getters, _writeGetterElement);
       _writeElementList('setters', e, e.setters, _writeSetterElement);
@@ -1210,18 +1219,21 @@ class _Element2Writer extends _AbstractElementWriter {
         _writeTypeParameterFragment,
       );
       _writeFragmentList('fields', f, f.fields, _writeFieldFragment);
-      if (f is InterfaceFragmentImpl) {
-        var constructors = f.constructors;
-        if (f is MixinElement) {
-          expect(constructors, isEmpty);
-        } else if (configuration.withConstructors) {
-          _writeFragmentList(
-            'constructors',
-            f,
-            constructors,
-            _writeConstructorFragment,
-          );
-        }
+      switch (f) {
+        case ClassFragmentImpl():
+        case EnumFragmentImpl():
+        case ExtensionFragmentImpl():
+        case ExtensionTypeFragmentImpl():
+          if (configuration.withConstructors) {
+            _writeFragmentList(
+              'constructors',
+              f,
+              f.constructors,
+              _writeConstructorFragment,
+            );
+          }
+        case MixinFragmentImpl():
+          expect(f.constructors, isEmpty);
       }
       _writeFragmentList('getters', f, f.getters, _writeGetterFragment);
       _writeFragmentList('setters', f, f.setters, _writeSetterFragment);

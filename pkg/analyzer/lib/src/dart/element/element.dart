@@ -1011,9 +1011,20 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIncludedInId
   TypeImpl get returnType2 {
-    // TODO(scheglov): return `InvalidType` for a constructor of an extension
-    // without `onDeclaration`, when extensions can have constructors.
-    return _returnType ??= enclosingElement2.thisType;
+    if (_returnType case var returnType?) {
+      return returnType;
+    }
+
+    // A constructor of an extension creates an instance of its on-type. If
+    // the extension has no on-declaration, the constructor is an error, and
+    // it has no valid return type.
+    var enclosingElement = enclosingElement2;
+    if (enclosingElement is ExtensionElementImpl &&
+        enclosingElement.onDeclaration == null) {
+      return _returnType = InvalidTypeImpl.instance;
+    }
+
+    return _returnType = enclosingElement.thisType;
   }
 
   @override
@@ -3357,6 +3368,7 @@ class ExtensionFragmentImpl extends InstanceFragmentImpl
 
   @override
   List<FragmentImpl> get children => [
+    ...constructors,
     ...fields,
     ...getters,
     ...methods,
@@ -5362,7 +5374,27 @@ sealed class InstanceElementImpl extends ElementImpl
   @override
   @trackedIndirectly
   List<ElementImpl> get children {
-    return [...typeParameters, ...fields, ...getters, ...setters, ...methods];
+    return [
+      ...typeParameters,
+      ...fields,
+      ...getters,
+      ...setters,
+      ...methods,
+      ...constructors,
+    ];
+  }
+
+  @override
+  @trackedDirectlyExpensive
+  List<ConstructorElementImpl> get constructors {
+    // TODO(scheglov): record requirements for constructors of extensions,
+    // before the `static-extensions` feature is enabled.
+    ensureReadMembers();
+    return _constructors;
+  }
+
+  set constructors(List<ConstructorElementImpl> value) {
+    _constructors = value;
   }
 
   @override
@@ -5802,7 +5834,7 @@ sealed class InstanceElementImpl extends ElementImpl
   }
 }
 
-abstract class InstanceFragmentImpl extends FragmentImpl
+sealed class InstanceFragmentImpl extends FragmentImpl
     with DeferredMembersReadingMixin, DeferredResolutionReadingMixin
     implements InstanceFragment {
   @override
@@ -5830,6 +5862,7 @@ abstract class InstanceFragmentImpl extends FragmentImpl
     return [...getters, ...setters];
   }
 
+  @override
   List<ConstructorFragmentImpl> get constructors {
     element.ensureReadMembers();
     return _constructors;
@@ -6029,12 +6062,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
   }
 
   @override
-  @trackedIndirectly
-  List<ElementImpl> get children {
-    return [...super.children, ...constructors];
-  }
-
-  @override
   @trackedDirectlyExpensive
   List<ConstructorElementImpl> get constructors {
     globalResultRequirements?.record_instanceElement_constructors(
@@ -6047,10 +6074,6 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
 
     _buildMixinAppConstructors();
     return _constructors;
-  }
-
-  set constructors(List<ConstructorElementImpl> value) {
-    _constructors = value;
   }
 
   @override
@@ -6461,7 +6484,7 @@ sealed class InterfaceElementImpl extends InstanceElementImpl
   void _buildMixinAppConstructors() {}
 }
 
-abstract class InterfaceFragmentImpl extends InstanceFragmentImpl
+sealed class InterfaceFragmentImpl extends InstanceFragmentImpl
     implements InterfaceFragment {
   /// Start index in the element's `mixins` for this fragment's `with` clause.
   int withClauseMixinStartIndex = 0;

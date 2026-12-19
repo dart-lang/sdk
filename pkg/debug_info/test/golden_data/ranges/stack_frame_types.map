@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "file": "frames.js",
+  "sources": [
+    "outlined.dart"
+  ],
+  "names": [
+    "global",
+    "block",
+    "compute"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BCAAA,BFCAE,BCCCC,CFD,CDA,CIA"
+  ],
+  "ranges": [
+    "ECAAA,EHCAAC,EPCAAC,FFA,FDA,FIA"
+  ]
+}

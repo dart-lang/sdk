@@ -550,6 +550,7 @@ class LibraryReader {
             element.getters = _readGetterElements();
             element.setters = _readSetterElements();
             _readVariableGetterSetterLinking();
+            element.constructors = _readConstructorElements();
             element.methods = _readMethodElements();
           });
         });
@@ -582,6 +583,7 @@ class LibraryReader {
                 fragment.fields = _readFieldFragments();
                 fragment.getters = _readGetterFragments();
                 fragment.setters = _readSetterFragments();
+                fragment.constructors = _readConstructorFragments();
                 fragment.methods = _readMethodFragments();
               });
             });

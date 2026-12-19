@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "file": "segments.js",
+  "sources": [
+    "mod.dart"
+  ],
+  "names": [
+    "global",
+    "outer",
+    "inner"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BBAAA,BFCAC,CIA,BFCAC,CGA,CCA"
+  ],
+  "ranges": [
+    "EGAAC,EBBC,FA,EDBAAC,FBK,FCA,EAE,FQ",
+    "",
+    "EHKAAC,FCE"
+  ]
+}

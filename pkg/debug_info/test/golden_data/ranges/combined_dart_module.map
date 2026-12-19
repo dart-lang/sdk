@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "file": "app.wasm",
+  "sourceRoot": "package:app/",
+  "sources": [
+    "main.dart",
+    "dart_core_stub.dart"
+  ],
+  "sourcesContent": [
+    "int doubleIt(int x) => x * 2;\nvoid main() => print(doubleIt(21));\n",
+    null
+  ],
+  "ignoreList": [
+    1
+  ],
+  "names": [
+    "doubleIt",
+    "x",
+    "main",
+    "r0",
+    "print"
+  ],
+  "mappings": "oGACAE,YADuBF,QACRI,oBCCb",
+  "scopes": [
+    "BFAAA,DC,CAd,BFBAE,CAjB",
+    "BFAAI,CEB"
+  ],
+  "ranges": [
+    "EGkDAC,ECKAD,GE,IV,FU,Fe"
+  ]
+}

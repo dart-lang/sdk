@@ -749,6 +749,10 @@ extension_declares_instance_field:
   status: hasFix
   notes: |-
     Remove the field, or add `static`.
+extension_declares_generative_constructor:
+  status: needsEvaluation
+extension_factory_with_type_name:
+  status: needsEvaluation
 extension_override_access_to_static_member:
   status: hasFix
 extension_override_argument_not_assignable:
@@ -2754,8 +2758,6 @@ unintended_html_in_doc_comment:
   notes: |-
     The fix is to encode the angle brackets.
 unnecessary_async:
-  status: hasFix
-unnecessary_await_in_return:
   status: hasFix
 unnecessary_brace_in_string_interps:
   status: hasFix

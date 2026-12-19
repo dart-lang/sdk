@@ -1,0 +1,227 @@
+{
+  "file": "cross.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "a.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 5,
+            "column": 0
+          },
+          "name": "a0",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 6,
+            "column": 0
+          },
+          "end": {
+            "line": 11,
+            "column": 0
+          },
+          "name": "a1",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "url": "b.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 2,
+            "column": 0
+          },
+          "name": "b0",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 3,
+            "column": 0
+          },
+          "end": {
+            "line": 5,
+            "column": 0
+          },
+          "name": "b1",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 6,
+            "column": 0
+          },
+          "end": {
+            "line": 8,
+            "column": 0
+          },
+          "name": "b2",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "url": "c.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 4,
+            "column": 0
+          },
+          "name": "c0",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "start": {
+        "line": 0,
+        "column": 0
+      },
+      "end": {
+        "line": 0,
+        "column": 10
+      },
+      "definition": {
+        "source": 0,
+        "scope": 1
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    },
+    {
+      "start": {
+        "line": 0,
+        "column": 10
+      },
+      "end": {
+        "line": 0,
+        "column": 20
+      },
+      "definition": {
+        "source": 0,
+        "scope": 1
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    },
+    {
+      "start": {
+        "line": 0,
+        "column": 20
+      },
+      "end": {
+        "line": 0,
+        "column": 30
+      },
+      "definition": {
+        "source": 0,
+        "scope": 0
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    },
+    {
+      "start": {
+        "line": 0,
+        "column": 30
+      },
+      "end": {
+        "line": 0,
+        "column": 40
+      },
+      "definition": {
+        "source": 1,
+        "scope": 2
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    },
+    {
+      "start": {
+        "line": 0,
+        "column": 40
+      },
+      "end": {
+        "line": 0,
+        "column": 50
+      },
+      "definition": {
+        "source": 2,
+        "scope": 0
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    },
+    {
+      "start": {
+        "line": 0,
+        "column": 50
+      },
+      "end": {
+        "line": 0,
+        "column": 60
+      },
+      "definition": {
+        "source": 1,
+        "scope": 1
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    }
+  ]
+}

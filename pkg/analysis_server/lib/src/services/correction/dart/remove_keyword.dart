@@ -16,10 +16,6 @@ class RemoveKeyword extends ResolvedCorrectionProducer {
   /// The keyword to remove.
   final Keyword _keyword;
 
-  new awaitKeyword({required super.context})
-    : _keyword = Keyword.AWAIT,
-      fixKind = DartFixKind.removeKeyword;
-
   /// Removes the `await` keyword using [DartFixKind.removeKeywordAwait], which
   /// has a higher priority than [DartFixKind.removeKeyword].
   new awaitOnlyFutures({required super.context})

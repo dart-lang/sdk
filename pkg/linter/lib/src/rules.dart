@@ -493,7 +493,7 @@ void registerLintRules() {
     ..registerLintRule(UnawaitedFutures())
     ..registerLintRule(UnintendedHtmlInDocComment())
     ..registerLintRule(UnnecessaryAsync())
-    ..registerLintRule(UnnecessaryAwaitInReturn())
+    ..registerLintRule(unnecessaryAwaitInReturn)
     ..registerLintRule(UnnecessaryBraceInStringInterps())
     ..registerLintRule(UnnecessaryBreaks())
     ..registerLintRule(UnnecessaryConst())

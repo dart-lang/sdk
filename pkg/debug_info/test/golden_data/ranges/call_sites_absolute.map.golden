@@ -1,0 +1,131 @@
+{
+  "file": "inlined_abs.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "caller.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 20,
+            "column": 0
+          },
+          "name": "main",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "url": "lib.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 15,
+            "column": 0
+          },
+          "name": "mid",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 16,
+            "column": 0
+          },
+          "end": {
+            "line": 25,
+            "column": 0
+          },
+          "name": "leaf",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "start": {
+        "line": 0,
+        "column": 0
+      },
+      "end": {
+        "line": 10,
+        "column": 0
+      },
+      "definition": {
+        "source": 0,
+        "scope": 0
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": [
+        {
+          "start": {
+            "line": 2,
+            "column": 0
+          },
+          "end": {
+            "line": 8,
+            "column": 0
+          },
+          "definition": {
+            "source": 1,
+            "scope": 0
+          },
+          "stackFrameType": "none",
+          "callSite": {
+            "sourceIndex": 0,
+            "line": 5,
+            "column": 4
+          },
+          "bindings": [],
+          "children": [
+            {
+              "start": {
+                "line": 3,
+                "column": 0
+              },
+              "end": {
+                "line": 6,
+                "column": 0
+              },
+              "definition": {
+                "source": 1,
+                "scope": 1
+              },
+              "stackFrameType": "none",
+              "callSite": {
+                "sourceIndex": 1,
+                "line": 7,
+                "column": 2
+              },
+              "bindings": [],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

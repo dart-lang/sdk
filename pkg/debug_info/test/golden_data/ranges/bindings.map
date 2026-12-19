@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "file": "bindings.js",
+  "sources": [
+    "loop.dart"
+  ],
+  "names": [
+    "sum",
+    "n",
+    "acc",
+    "i",
+    "r0",
+    "r1",
+    "r2",
+    "const0"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFAAA,DCCC,CPA"
+  ],
+  "ranges": [
+    "EGAAA,GFIA,HBAMGDEAAIH,HCCCH,EBEA,HCBEF,FEA,FCA"
+  ]
+}

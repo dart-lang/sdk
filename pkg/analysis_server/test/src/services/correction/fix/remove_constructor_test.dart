@@ -21,8 +21,9 @@ class RemoveConstructorTest_extension
   @override
   FixKind get kind => DartFixKind.removeConstructor;
 
-  Future<void> test_betweenFields() async {
+  Future<void> test_betweenFields_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   static int foo = 0;
 
@@ -32,6 +33,7 @@ extension E on int {
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
   static int foo = 0;
 
@@ -40,8 +42,9 @@ extension E on int {
 ''');
   }
 
-  Future<void> test_betweenMethods() async {
+  Future<void> test_betweenMethods_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   void foo() {}
 
@@ -51,6 +54,7 @@ extension E on int {
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
   void foo() {}
 
@@ -87,25 +91,29 @@ extension E on int {
 ''');
   }
 
-  Future<void> test_generative_named() async {
+  Future<void> test_generative_named_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   E.named();
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
 }
 ''');
   }
 
-  Future<void> test_generative_unnamed() async {
+  Future<void> test_generative_unnamed_preStaticExtensions() async {
     await resolveTestCode('''
+// @dart=3.14
 extension E on int {
   E();
 }
 ''');
     await assertHasFix('''
+// @dart=3.14
 extension E on int {
 }
 ''');

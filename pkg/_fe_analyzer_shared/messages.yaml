@@ -1745,6 +1745,20 @@ extensionDeclaresConstructor:
     Remove the constructor or replace it with a static method.
   hasPublishedDocs: true
 
+extensionDeclaresGenerativeConstructor:
+  type: syntacticError
+  parameters: none
+  problemMessage: "Extensions can't declare generative constructors."
+  correctionMessage: "Try removing the constructor declaration, or making it a factory constructor."
+  analyzerCode: extensionDeclaresGenerativeConstructor
+  hasPublishedDocs: false
+  experiments: static-extensions
+  script: |
+    class A {}
+    extension E on A {
+      new named();
+    }
+
 extensionAugmentationHasOnClause:
   type: syntacticError
   parameters: none

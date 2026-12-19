@@ -166,9 +166,11 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
   /// Set information about enclosing declarations.
   void prepareEnclosingDeclarations({
-    InterfaceElementImpl? enclosingClassElement,
+    InstanceElementImpl? enclosingInstanceElement,
   }) {
-    _namedTypeResolver.enclosingClass = enclosingClassElement;
+    // As in `visitExtensionDeclaration2`, only interfaces are enclosing
+    // classes for the resolution of named types.
+    _namedTypeResolver.enclosingClass = enclosingInstanceElement.tryCast();
   }
 
   @override

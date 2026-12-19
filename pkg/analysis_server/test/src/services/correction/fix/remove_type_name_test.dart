@@ -47,6 +47,23 @@ class RemoveTypeNameTest extends FixProcessorForBuiltInLintRuleTest {
   @override
   String get lintCode => LintNames.unnecessary_type_name_in_constructor;
 
+  Future<void> test_factory_explicitNew() async {
+    await resolveTestCode('''
+class C {
+  factory C.new() => C._();
+
+  new _();
+}
+''');
+    await assertHasFix('''
+class C {
+  factory() => C._();
+
+  new _();
+}
+''');
+  }
+
   Future<void> test_factory_named() async {
     await resolveTestCode('''
 class C {

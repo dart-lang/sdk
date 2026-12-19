@@ -4,10 +4,11 @@
 
 import 'indices.dart';
 import 'mappings.dart';
+import 'ranges.dart';
 import 'scopes.dart';
+import 'utils.dart';
 
-/// A 0-based position in generated output.
-typedef GeneratedPosition = (int line, int column);
+export 'utils.dart' show GeneratedPosition;
 
 /// A decoded Source Map v3 supporting forward and reverse position lookups.
 class SourceMap {
@@ -23,6 +24,10 @@ class SourceMap {
   final List<String?> _encodedScopes;
   final List<DecodedScopes?> _decodedScopes;
   Map<SourceIndex, Object>? _scopeErrors;
+  final List<RangeSegment> _rangeSegments;
+  List<RangeSegment>? _segmentsWithRanges;
+  RangeSegment? _firstInvalidRangeSegment;
+  Object? _rangeSegmentsOrderError;
 
   late final MappingsReverseIndex _reverseIndex = MappingsReverseIndex(
     _decodedMappings,
@@ -39,8 +44,8 @@ class SourceMap {
 
   /// Creates a [SourceMap] from [map].
   ///
-  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
-  /// to decode them upfront.
+  /// Scopes and range segments decode on first use, deferring format errors.
+  /// Pass `eager: true` to decode them upfront.
   SourceMap(SourceMapV3 map, {String? baseUrl, bool eager = false})
     : generatedFileName = map.file,
       sourceRoot = map.sourceRoot,
@@ -53,10 +58,26 @@ class SourceMap {
         (i) => i < map.scopes.length ? map.scopes[i] : null,
         growable: false,
       ),
-      _decodedScopes = List<DecodedScopes?>.filled(map.sources.length, null) {
+      _decodedScopes = List<DecodedScopes?>.filled(map.sources.length, null),
+      _rangeSegments = [
+        for (final string in map.ranges)
+          RangeSegment(string, map.names, sourceCount: map.sources.length),
+      ] {
     if (eager) {
       for (int i = 0; i < sources.length; i++) {
         _decodeScopesFor(SourceIndex(i));
+      }
+      GeneratedRange? previousLastRoot;
+      for (final segment in _rangeSegments) {
+        final roots = segment.roots;
+        if (roots.isEmpty) continue;
+        if (previousLastRoot != null) {
+          _checkSegmentRangeOrder(previousLastRoot, roots.first);
+        }
+        for (final root in roots) {
+          _validateRange(root);
+        }
+        previousLastRoot = roots.last;
       }
     }
   }
@@ -64,8 +85,8 @@ class SourceMap {
   /// Parses a Source Map v3 JSON string, resolving relative source paths
   /// against [baseUrl] when provided.
   ///
-  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
-  /// to decode them upfront.
+  /// Scopes and range segments decode on first use, deferring format errors.
+  /// Pass `eager: true` to decode them upfront.
   factory SourceMap.parseJsonString(
     String string, {
     String? baseUrl,
@@ -79,8 +100,8 @@ class SourceMap {
   /// Parses a decoded Source Map v3 JSON object, resolving relative source
   /// paths against [baseUrl] when provided.
   ///
-  /// Scopes decode on first use, deferring format errors. Pass `eager: true`
-  /// to decode them upfront.
+  /// Scopes and range segments decode on first use, deferring format errors.
+  /// Pass `eager: true` to decode them upfront.
   factory SourceMap.parseJson(
     Map<String, Object?> json, {
     String? baseUrl,
@@ -94,10 +115,13 @@ class SourceMap {
   /// [generatedLine] and [generatedColumn] in generated order, so a position
   /// before the first mapping on its line gets the last mapping of an earlier
   /// line. When several mappings share a generated position, the last one in
-  /// decoded order takes precedence.
+  /// decoded order takes precedence. Generated ranges are looked up directly
+  /// at [generatedLine] and [generatedColumn], independently of mappings.
   LookupResult lookupPosition(int generatedLine, int generatedColumn) =>
       LookupResult._(
         this,
+        generatedLine,
+        generatedColumn,
         _decodedMappings.mappingAt(generatedLine, generatedColumn),
       );
 
@@ -145,11 +169,11 @@ class SourceMap {
             ],
           },
       ],
-      'ranges': const <Object?>[],
+      'ranges': _rangesToDebugJson(),
     };
   }
 
-  OriginalPosition? _positionOf(int mapping) {
+  OriginalPosition? _positionOf(MappingIndex mapping) {
     final mappings = _decodedMappings;
     final sourceIndex = mappings.sourceIndex(mapping);
     if (sourceIndex.isNone) return null;
@@ -161,26 +185,240 @@ class SourceMap {
     );
   }
 
-  List<String> _framesOf(int mapping) {
-    final sourceIndex = _decodedMappings.sourceIndex(mapping);
-    if (sourceIndex.isNone) return const [];
-    final location = _positionOf(mapping)!;
-    final name = _enclosingFunctionName(location, sourceIndex);
-    return [_describeFrame(name, location, inlined: false)];
+  List<String> _framesOf(MappingIndex mapping, GeneratedRange? range) {
+    // The original location of the innermost frame, and then of its callers.
+    var locationSourceIndex = mapping.isNone
+        ? SourceIndex.none
+        : _decodedMappings.sourceIndex(mapping);
+    var location = locationSourceIndex.isNone ? null : _positionOf(mapping);
+    var hasInlined = false;
+    final frames = <String>[];
+    for (; range != null; range = range.parent) {
+      final callSite = _callSiteOf(range);
+      final name = _frameNameOf(range);
+      if (name != null) {
+        // Hidden frames are omitted, but an inlined original function still
+        // advances to its call site.
+        if (!range.isHidden) {
+          frames.add(_describeFrame(name, location, inlined: callSite != null));
+        }
+        // A range without a call site is the enclosing generated function,
+        // not an inlined original function.
+        if (callSite == null) return frames;
+        hasInlined = true;
+        locationSourceIndex = callSite.sourceIndex;
+        location = callSite.position;
+        continue;
+      }
+      if (callSite == null) {
+        // A hidden generated function is omitted even when its defining
+        // original scope is absent or not a stack frame. An original
+        // generated function stops the walk at the generated function
+        // boundary.
+        if (range.stackFrameType == .hidden) return frames;
+        if (range.stackFrameType == .original) break;
+      }
+    }
+    // No generated function range matched, or an inlined original function had
+    // no enclosing generated function range.
+    if (!hasInlined && location == null) return frames;
+    final name = _enclosingFunctionName(location, locationSourceIndex);
+    frames.add(_describeFrame(name, location, inlined: false));
+    return frames;
   }
 
-  // Frame name from the innermost enclosing stack-frame scope, falling back to
-  // the mapping name only when no stack-frame scope contains the location.
+  // Non-empty segments in generated order; reading start avoids full decoding.
+  // Stops at the first segment whose start fails to parse so lookups in
+  // earlier valid segments still succeed.
+  List<RangeSegment> _ensureSegmentStarts() {
+    final orderError = _rangeSegmentsOrderError;
+    if (orderError != null) throw orderError;
+    final existing = _segmentsWithRanges;
+    if (existing != null) return existing;
+
+    final nonEmpty = <RangeSegment>[];
+    GeneratedPosition? previousStart;
+    for (final segment in _rangeSegments) {
+      final GeneratedPosition? start;
+      try {
+        start = segment.start;
+      } catch (_) {
+        _firstInvalidRangeSegment = segment;
+        break;
+      }
+      if (start == null) continue;
+      if (previousStart != null &&
+          isBefore(
+            start.line,
+            start.column,
+            previousStart.line,
+            previousStart.column,
+          )) {
+        _throwSegmentOrderError('Out-of-order range segment at $start');
+      }
+      previousStart = start;
+      nonEmpty.add(segment);
+    }
+    return _segmentsWithRanges = nonEmpty;
+  }
+
+  // The innermost range that contains generated `line` and `column`, or `null`
+  // if there is none.
+  //
+  // Segments are in generated order, so only the last segment that starts at
+  // or before the position can contain it, and only that one is decoded.
+  GeneratedRange? _rangeAt(int line, int column) {
+    final segments = _ensureSegmentStarts();
+    final firstAfter = binarySearchFirstWhere(0, segments.length, (i) {
+      final start = segments[i].start!;
+      return isBefore(line, column, start.line, start.column);
+    });
+    if (firstAfter == 0) {
+      if (segments.isEmpty && _firstInvalidRangeSegment != null) {
+        _firstInvalidRangeSegment!.ensureFullyDecoded();
+      }
+      return null;
+    }
+    final index = firstAfter - 1;
+    final segment = segments[index];
+    final roots = segment.roots;
+    final lastRoot = roots.last;
+    if (index > 0 && segments[index - 1].start == segment.start) {
+      _checkSegmentRangeOrder(segments[index - 1].roots.last, roots.first);
+    }
+    if (index + 1 < segments.length) {
+      final nextStart = segments[index + 1].start!;
+      if (isBefore(
+        nextStart.line,
+        nextStart.column,
+        lastRoot.endLine,
+        lastRoot.endColumn,
+      )) {
+        _throwSegmentOrderError('Overlapping range segments at $nextStart');
+      }
+    } else if (_firstInvalidRangeSegment != null &&
+        !isBefore(line, column, lastRoot.endLine, lastRoot.endColumn)) {
+      _firstInvalidRangeSegment!.ensureFullyDecoded();
+    }
+    return segment.innermostAt(line, column);
+  }
+
+  void _checkSegmentRangeOrder(
+    GeneratedRange previousLast,
+    GeneratedRange nextFirst,
+  ) {
+    if (isBefore(
+      nextFirst.startLine,
+      nextFirst.startColumn,
+      previousLast.endLine,
+      previousLast.endColumn,
+    )) {
+      _throwSegmentOrderError(
+        'Out-of-order or overlapping range segment at '
+        '${nextFirst.startLine}:${nextFirst.startColumn}',
+      );
+    }
+  }
+
+  Never _throwSegmentOrderError(String message) {
+    final error = FormatException(message);
+    _rangeSegmentsOrderError = error;
+    throw error;
+  }
+
+  void _validateRange(GeneratedRange range) {
+    if (range.hasDefinition) {
+      _scopeAt(range.definitionSourceIndex, range.definitionScopeIndex);
+    }
+    _callSiteOf(range);
+    for (final child in range.children) {
+      _validateRange(child);
+    }
+  }
+
+  OriginalScope _scopeAt(SourceIndex sourceIndex, ScopeIndex scopeIndex) {
+    final scopes = _scopesFor(sourceIndex);
+    if (scopeIndex.isNone || scopeIndex.index >= scopes.length) {
+      throw FormatException(
+        'Scope index ${scopeIndex.index} out of range for source '
+        '${sourceIndex.index} with ${scopes.length} scopes',
+      );
+    }
+    return scopes[scopeIndex];
+  }
+
+  String? _frameNameOf(GeneratedRange range) {
+    if (!range.hasDefinition) return null;
+    final scope = _scopeAt(
+      range.definitionSourceIndex,
+      range.definitionScopeIndex,
+    );
+    if (!scope.isStackFrame) return null;
+    return scope.name ?? '<unknown>';
+  }
+
+  // Resolves `range`'s call site and source index, or `null` if absent.
+  //
+  // Without a source index, the position is relative to the defining original
+  // function scope of the innermost enclosing range.
+  _ResolvedCallSite? _callSiteOf(GeneratedRange range) {
+    final raw = range.callSite;
+    if (raw == null) return null;
+    if (raw.sourceIndex.isValid) {
+      assert(raw.line != -1 && raw.column != -1);
+      return _ResolvedCallSite(
+        raw.sourceIndex,
+        OriginalPosition(sources[raw.sourceIndex.index], raw.line, raw.column),
+      );
+    }
+    for (var parent = range.parent; parent != null; parent = parent.parent) {
+      if (!parent.hasDefinition) continue;
+      final sourceIndex = parent.definitionSourceIndex;
+      final scope = _scopeAt(sourceIndex, parent.definitionScopeIndex);
+      if (!scope.isStackFrame) continue;
+
+      // One-VLQ call sites offset column from scope start; two-VLQ call sites
+      // use an absolute column.
+      final int line;
+      final int column;
+      if (raw.line == -1) {
+        line = scope.startLine;
+        column = scope.startColumn + raw.column;
+      } else {
+        line = scope.startLine + raw.line;
+        column = raw.column;
+      }
+      if (line > RangesDecoder.maxPosition ||
+          column > RangesDecoder.maxPosition) {
+        throw FormatException('Call site position out of range: $line:$column');
+      }
+      return _ResolvedCallSite(
+        sourceIndex,
+        OriginalPosition(sources[sourceIndex.index], line, column),
+      );
+    }
+    throw FormatException(
+      'Relative call site has no enclosing stack-frame range',
+    );
+  }
+
+  // Frame name from the innermost enclosing original function scope, falling
+  // back to the mapping name only when no original function scope contains the
+  // location. Call-site positions have a null name, so a leaf mapping name
+  // does not leak onto an outer caller.
   String _enclosingFunctionName(
-    OriginalPosition location,
+    OriginalPosition? location,
     SourceIndex sourceIndex,
   ) {
-    final scope = _scopesFor(sourceIndex).innermostAt(
-      location.line,
-      location.column,
-      (scope) => scope.isStackFrame,
-    );
-    return (scope != null ? scope.name : location.name) ?? '<unknown>';
+    if (location != null && sourceIndex.isValid) {
+      final scope = _scopesFor(sourceIndex).innermostAt(
+        location.line,
+        location.column,
+        (scope) => scope.isStackFrame,
+      );
+      if (scope != null) return scope.name ?? '<unknown>';
+    }
+    return location?.name ?? '<unknown>';
   }
 
   DecodedScopes _scopesFor(SourceIndex sourceIndex) {
@@ -206,9 +444,9 @@ class SourceMap {
     }
   }
 
-  String? _nameOrNull(int nameIndex) {
-    if (nameIndex < 0) return null;
-    return names[nameIndex];
+  String? _nameOrNull(NameIndex nameIndex) {
+    if (nameIndex.isNone) return null;
+    return names[nameIndex.index];
   }
 
   List<Map<String, Object?>> _mappingsToDebugJson() {
@@ -217,25 +455,50 @@ class SourceMap {
     return [
       for (int line = 0; line < mappings.lineCount; line++)
         for (
-          int mapping = mappings.lineStart(line);
-          mapping < mappings.lineStart(line + 1);
-          mapping++
+          int i = mappings.lineStart(line);
+          i < mappings.lineStart(line + 1);
+          i++
         )
-          {
-            'generated': {
-              'line': line,
-              'column': mappings.generatedColumn(mapping),
-            },
-            'original': mappings.sourceIndex(mapping).isNone
-                ? null
-                : {
-                    'source': mappings.sourceIndex(mapping).index,
-                    'line': mappings.sourceLine(mapping),
-                    'column': mappings.sourceColumn(mapping),
-                  },
-            'name': _nameOrNull(mappings.nameIndex(mapping)),
-          },
+          _mappingToDebugJson(mappings, line, MappingIndex(i)),
     ];
+  }
+
+  Map<String, Object?> _mappingToDebugJson(
+    SourceMapMappings mappings,
+    int line,
+    MappingIndex mapping,
+  ) {
+    final sourceIndex = mappings.sourceIndex(mapping);
+    return {
+      'generated': {'line': line, 'column': mappings.generatedColumn(mapping)},
+      'original': sourceIndex.isNone
+          ? null
+          : {
+              'source': sourceIndex.index,
+              'line': mappings.sourceLine(mapping),
+              'column': mappings.sourceColumn(mapping),
+            },
+      'name': _nameOrNull(mappings.nameIndex(mapping)),
+    };
+  }
+
+  List<Map<String, Object?>> _rangesToDebugJson() {
+    final orderError = _rangeSegmentsOrderError;
+    if (orderError != null) throw orderError;
+    final result = <Map<String, Object?>>[];
+    GeneratedRange? previousLastRoot;
+    for (final segment in _rangeSegments) {
+      final roots = segment.roots;
+      if (roots.isEmpty) continue;
+      if (previousLastRoot != null) {
+        _checkSegmentRangeOrder(previousLastRoot, roots.first);
+      }
+      for (final root in roots) {
+        result.add(_rangeToDebugJson(root));
+      }
+      previousLastRoot = roots.last;
+    }
+    return result;
   }
 
   Map<String, Object?> _scopeToDebugJson(OriginalScope scope) {
@@ -250,6 +513,55 @@ class SourceMap {
         for (final child in scope.children) _scopeToDebugJson(child),
       ],
     };
+  }
+
+  Map<String, Object?> _rangeToDebugJson(GeneratedRange range) {
+    if (range.hasDefinition) {
+      _scopeAt(range.definitionSourceIndex, range.definitionScopeIndex);
+    }
+    return {
+      'start': {'line': range.startLine, 'column': range.startColumn},
+      'end': {'line': range.endLine, 'column': range.endColumn},
+      'definition': !range.hasDefinition
+          ? null
+          : {
+              'source': range.definitionSourceIndex.index,
+              'scope': range.definitionScopeIndex.index,
+            },
+      'stackFrameType': range.stackFrameType.name,
+      'callSite': _callSiteToDebugJson(range),
+      'bindings': _bindingsToDebugJson(range.bindings),
+      'children': [
+        for (final child in range.children) _rangeToDebugJson(child),
+      ],
+    };
+  }
+
+  Map<String, Object?>? _callSiteToDebugJson(GeneratedRange range) {
+    final callSite = _callSiteOf(range);
+    if (callSite == null) return null;
+    final position = callSite.position;
+    return {
+      'sourceIndex': callSite.sourceIndex.index,
+      'line': position.line,
+      'column': position.column,
+    };
+  }
+
+  List<List<Map<String, Object?>>> _bindingsToDebugJson(
+    List<List<BindingRecord>> list,
+  ) {
+    if (list.isEmpty) return [];
+    return [
+      for (final bindings in list)
+        [
+          for (final binding in bindings)
+            {
+              'binding': binding.binding,
+              'from': {'line': binding.fromLine, 'column': binding.fromColumn},
+            },
+        ],
+    ];
   }
 
   static List<Source> _buildSources(SourceMapV3 map, String? baseUrl) {
@@ -295,23 +607,39 @@ class SourceMap {
 /// Result of a forward lookup in a [SourceMap].
 final class LookupResult {
   final SourceMap _sourceMap;
-  final int _mapping;
+  final int _generatedLine;
+  final int _generatedColumn;
+  final MappingIndex _mapping;
 
-  LookupResult._(this._sourceMap, this._mapping);
+  LookupResult._(
+    this._sourceMap,
+    this._generatedLine,
+    this._generatedColumn,
+    this._mapping,
+  );
 
   /// The original source position, or `null` if there is no position
   /// information.
   OriginalPosition? get position =>
-      _mapping < 0 ? null : _sourceMap._positionOf(_mapping);
+      _mapping.isNone ? null : _sourceMap._positionOf(_mapping);
 
-  /// Descriptions of the original stack frames, innermost first.
+  /// Descriptions of the original stack frames, innermost first: one for each
+  /// inlined original function with an inlined marker after its name, and then
+  /// one for the generated function that the code is in.
   ///
   /// Each description is a function name and an original location, as
   /// `uri:line:column` with a 1-based line and column. This is a provisional
   /// format for tests and tools.
-  List<String> get frames =>
-      _mapping < 0 ? const [] : _sourceMap._framesOf(_mapping);
+  List<String> get frames => _sourceMap._framesOf(
+    _mapping,
+    _sourceMap._rangeAt(_generatedLine, _generatedColumn),
+  );
 }
+
+final class const _ResolvedCallSite(
+  final SourceIndex sourceIndex,
+  final OriginalPosition position,
+);
 
 /// A 0-based position in an original [Source].
 final class OriginalPosition {
