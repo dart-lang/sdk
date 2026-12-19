@@ -19,58 +19,60 @@ extern "C" intptr_t DartIo_Platform_NumberOfProcessors() {
   return Platform::NumberOfProcessors();
 }
 
-extern "C" Dart_Handle DartIo_Platform_OperatingSystem() {
+void FUNCTION_NAME(Platform_OperatingSystem)(Dart_NativeArguments args) {
   Dart_Handle str = DartUtils::NewString(Platform::OperatingSystem());
   ThrowIfError(str);
-  return str;
+  Dart_SetReturnValue(args, str);
 }
 
-extern "C" Dart_Handle DartIo_Platform_OperatingSystemVersion() {
+void FUNCTION_NAME(Platform_OperatingSystemVersion)(Dart_NativeArguments args) {
   const char* version = Platform::OperatingSystemVersion();
   if (version == nullptr) {
-    return DartUtils::NewDartOSError();
+    Dart_SetReturnValue(args, DartUtils::NewDartOSError());
   } else {
     Dart_Handle str = DartUtils::NewString(version);
     ThrowIfError(str);
-    return str;
+    Dart_SetReturnValue(args, str);
   }
 }
 
-extern "C" Dart_Handle DartIo_Platform_PathSeparator() {
+void FUNCTION_NAME(Platform_PathSeparator)(Dart_NativeArguments args) {
   Dart_Handle str = DartUtils::NewString(File::PathSeparator());
   ThrowIfError(str);
-  return str;
+  Dart_SetReturnValue(args, str);
 }
 
-extern "C" Dart_Handle DartIo_Platform_LocalHostname() {
+void FUNCTION_NAME(Platform_LocalHostname)(Dart_NativeArguments args) {
   const intptr_t HOSTNAME_LENGTH = 256;
   char hostname[HOSTNAME_LENGTH];
   if (Platform::LocalHostname(hostname, HOSTNAME_LENGTH)) {
     Dart_Handle str = DartUtils::NewString(hostname);
     ThrowIfError(str);
-    return str;
+    Dart_SetReturnValue(args, str);
   } else {
-    return DartUtils::NewDartOSError();
+    Dart_SetReturnValue(args, DartUtils::NewDartOSError());
   }
 }
 
-extern "C" Dart_Handle DartIo_Platform_ExecutableName() {
+void FUNCTION_NAME(Platform_ExecutableName)(Dart_NativeArguments args) {
   if (Platform::GetExecutableName() != nullptr) {
-    return Dart_NewStringFromCString(Platform::GetExecutableName());
+    Dart_SetReturnValue(
+        args, Dart_NewStringFromCString(Platform::GetExecutableName()));
   } else {
-    return Dart_Null();
+    Dart_SetReturnValue(args, Dart_Null());
   }
 }
 
-extern "C" Dart_Handle DartIo_Platform_ResolvedExecutableName() {
+void FUNCTION_NAME(Platform_ResolvedExecutableName)(Dart_NativeArguments args) {
   if (Platform::GetResolvedExecutableName() != nullptr) {
-    return Dart_NewStringFromCString(Platform::GetResolvedExecutableName());
+    Dart_SetReturnValue(
+        args, Dart_NewStringFromCString(Platform::GetResolvedExecutableName()));
   } else {
-    return Dart_Null();
+    Dart_SetReturnValue(args, Dart_Null());
   }
 }
 
-extern "C" Dart_Handle DartIo_Platform_ExecutableArguments() {
+void FUNCTION_NAME(Platform_ExecutableArguments)(Dart_NativeArguments args) {
   int end = Platform::GetScriptIndex();
   char** argv = Platform::GetArgv();
   Dart_Handle string_type = DartUtils::GetDartType("dart:core", "String");
@@ -82,16 +84,16 @@ extern "C" Dart_Handle DartIo_Platform_ExecutableArguments() {
     ThrowIfError(str);
     ThrowIfError(Dart_ListSetAt(result, i - 1, str));
   }
-  return result;
+  Dart_SetReturnValue(args, result);
 }
 
-extern "C" Dart_Handle DartIo_Platform_Environment() {
+void FUNCTION_NAME(Platform_Environment)(Dart_NativeArguments args) {
   intptr_t count = 0;
   char** env = Platform::Environment(&count);
   if (env == nullptr) {
     OSError error(-1, "Failed to retrieve environment variables.",
                   OSError::kUnknown);
-    return DartUtils::NewDartOSError(&error);
+    Dart_SetReturnValue(args, DartUtils::NewDartOSError(&error));
   } else {
     Dart_Handle result = Dart_NewList(count);
     ThrowIfError(result);
@@ -107,20 +109,20 @@ extern "C" Dart_Handle DartIo_Platform_Environment() {
       ThrowIfError(error);
       result_idx++;
     }
-    return result;
+    Dart_SetReturnValue(args, result);
   }
 }
 
-extern "C" Dart_Handle DartIo_Platform_GetVersion() {
-  return Dart_NewStringFromCString(Dart_VersionString());
+void FUNCTION_NAME(Platform_GetVersion)(Dart_NativeArguments args) {
+  Dart_SetReturnValue(args, Dart_NewStringFromCString(Dart_VersionString()));
 }
 
-extern "C" Dart_Handle DartIo_Platform_LocaleName() {
+void FUNCTION_NAME(Platform_LocaleName)(Dart_NativeArguments args) {
   const char* locale = Platform::LocaleName();
   if (locale == nullptr) {
-    return DartUtils::NewDartOSError();
+    Dart_SetReturnValue(args, DartUtils::NewDartOSError());
   } else {
-    return Dart_NewStringFromCString(locale);
+    Dart_SetReturnValue(args, Dart_NewStringFromCString(locale));
   }
 }
 

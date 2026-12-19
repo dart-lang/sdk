@@ -5,7 +5,6 @@
 #include "bin/eventhandler.h"
 
 #include "bin/builtin.h"
-#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 #include "bin/file_system_watcher.h"
 #include "bin/lockers.h"
@@ -78,20 +77,21 @@ void EventHandler::SendFromNative(intptr_t id, Dart_Port port, int64_t data) {
   event_handler->SendData(id, port, data);
 }
 
-extern "C" void DartIo_EventHandler_SendData(Dart_Handle sender,
-                                             Dart_Handle port_handle,
-                                             Dart_Handle data_handle) {
+/*
+ * Send data to the EventHandler thread to register for a given instance
+ * args[0] a ReceivePort args[1] with a notification event args[2].
+ */
+void FUNCTION_NAME(EventHandler_SendData)(Dart_NativeArguments args) {
   // Get the id out of the send port. If the handle is not a send port
   // we will get an error and propagate that out.
+  Dart_Handle handle = Dart_GetNativeArgument(args, 1);
   Dart_Port dart_port;
-  Dart_Handle result = Dart_SendPortGetId(port_handle, &dart_port);
-  if (Dart_IsError(result)) {
-    Dart_PropagateError(result);
+  handle = Dart_SendPortGetId(handle, &dart_port);
+  if (Dart_IsError(handle)) {
+    Dart_PropagateError(handle);
     UNREACHABLE();
   }
-  // TODO(dacoharkes): Migrate `data_handle` to `int64_t` in the signature once
-  // 32-bit simulator FFI supports it.
-  int64_t data = DartUtils::GetIntegerValue(data_handle);
+  Dart_Handle sender = Dart_GetNativeArgument(args, 0);
   intptr_t id;
   if (Dart_IsNull(sender)) {
     id = kTimerId;
@@ -102,13 +102,14 @@ extern "C" void DartIo_EventHandler_SendData(Dart_Handle sender,
     socket->Retain();  // inc refcount before sending to the eventhandler.
     id = reinterpret_cast<intptr_t>(socket);
   }
+  int64_t data = DartUtils::GetIntegerValue(Dart_GetNativeArgument(args, 2));
   event_handler->SendData(id, dart_port, data);
 }
 
-// TODO(dacoharkes): Migrate return type to `int64_t` once 32-bit simulator FFI
-// supports it.
-extern "C" Dart_Handle DartIo_EventHandler_TimerMillisecondClock() {
-  return Dart_NewInteger(TimerUtils::GetCurrentMonotonicMillis());
+void FUNCTION_NAME(EventHandler_TimerMillisecondClock)(
+    Dart_NativeArguments args) {
+  int64_t now = TimerUtils::GetCurrentMonotonicMillis();
+  Dart_SetReturnValue(args, Dart_NewInteger(now));
 }
 
 }  // namespace bin

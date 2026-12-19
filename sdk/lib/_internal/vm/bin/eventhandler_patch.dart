@@ -7,9 +7,9 @@ part of "common_patch.dart";
 @patch
 class _EventHandler {
   @patch
-  static void _sendData(Object? sender, SendPort sendPort, int data) =>
-      _eventHandlerSendData(sender, sendPort, data);
+  @pragma("vm:external-name", "EventHandler_SendData")
+  external static void _sendData(Object? sender, SendPort sendPort, int data);
 
-  static int _timerMillisecondClock() =>
-      _eventHandlerTimerMillisecondClock() as int;
+  @pragma("vm:external-name", "EventHandler_TimerMillisecondClock")
+  external static int _timerMillisecondClock();
 }

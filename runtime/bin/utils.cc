@@ -7,7 +7,6 @@
 #include <errno.h>  // NOLINT
 
 #include "bin/builtin.h"
-#include "bin/dart_io_ffi.h"
 #include "bin/dartutils.h"
 
 #include "include/dart_api.h"
@@ -18,8 +17,8 @@
 namespace dart {
 namespace bin {
 
-extern "C" intptr_t DartIo_OSError_inProgressErrorCode() {
-  return EINPROGRESS;
+void FUNCTION_NAME(OSError_inProgressErrorCode)(Dart_NativeArguments args) {
+  Dart_SetIntegerReturnValue(args, EINPROGRESS);
 }
 
 }  // namespace bin
