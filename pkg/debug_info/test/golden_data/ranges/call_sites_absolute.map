@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "file": "inlined_abs.js",
+  "sources": [
+    "caller.dart",
+    "lib.dart"
+  ],
+  "names": [
+    "main",
+    "mid",
+    "leaf"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFAAA,CUA",
+    "BFAAC,CPA,BFBAC,CJA"
+  ],
+  "ranges": [
+    "EGAAA,EDCACA,IAFE,EDBAAC,IBHC,FDA,FCA,FCA"
+  ]
+}

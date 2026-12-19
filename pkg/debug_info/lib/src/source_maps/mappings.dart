@@ -20,6 +20,7 @@ class SourceMapV3 {
   final List<int> ignoreList;
   final SourceMapMappings mappings;
   final List<String?> scopes;
+  final List<String> ranges;
 
   /// Top-level JSON extension properties with keys starting with `x_`.
   final Map<String, Object?> extensions;
@@ -33,6 +34,7 @@ class SourceMapV3 {
     required this.ignoreList,
     required this.mappings,
     this.scopes = const [],
+    this.ranges = const [],
     this.extensions = const {},
   });
 
@@ -63,6 +65,7 @@ class SourceMapV3 {
     final ignoreList = _optionalListOf<int>(json, 'ignoreList', 'integer');
     final mappingsString = _requiredString(json, 'mappings');
     final scopes = _optionalListOf<String?>(json, 'scopes', 'string or null');
+    final ranges = _optionalListOf<String>(json, 'ranges', 'string');
 
     Map<String, Object?>? extensions;
     for (final MapEntry(:key, :value) in json.entries) {
@@ -84,6 +87,7 @@ class SourceMapV3 {
         nameCount: names.length,
       ),
       scopes: scopes,
+      ranges: ranges,
       extensions: extensions == null
           ? const {}
           : Map<String, Object?>.unmodifiable(extensions),
@@ -204,45 +208,46 @@ class SourceMapMappings {
   int lineStart(int line) => _lineStarts[line];
 
   /// The generated line of [mapping].
-  int generatedLine(int mapping) {
+  int generatedLine(MappingIndex mapping) {
     // The line before the first line that starts after `mapping`.
     final nextLine = binarySearchFirstWhere(
       0,
       lineCount,
-      (line) => _lineStarts[line] > mapping,
+      (line) => _lineStarts[line] > mapping.index,
     );
     return nextLine - 1;
   }
 
-  int generatedColumn(int mapping) => _columns[mapping];
+  int generatedColumn(MappingIndex mapping) => _columns[mapping.index];
 
   /// The index into `sources` of the source of [mapping], or
   /// [SourceIndex.none] if [mapping] has no source position.
-  SourceIndex sourceIndex(int mapping) =>
-      SourceIndex(_data.sourceIndex(mapping));
+  SourceIndex sourceIndex(MappingIndex mapping) =>
+      SourceIndex(_data.sourceIndex(mapping.index));
 
-  int sourceLine(int mapping) => _data.sourceLine(mapping);
+  int sourceLine(MappingIndex mapping) => _data.sourceLine(mapping.index);
 
-  int sourceColumn(int mapping) => _data.sourceColumn(mapping);
+  int sourceColumn(MappingIndex mapping) => _data.sourceColumn(mapping.index);
 
-  /// The index into `names` of the name of [mapping], or -1.
-  int nameIndex(int mapping) => _data.nameIndex(mapping);
+  /// The index into `names` of the name of [mapping], or [NameIndex.none].
+  NameIndex nameIndex(MappingIndex mapping) =>
+      NameIndex(_data.nameIndex(mapping.index));
 
   /// The last mapping at or before [line] and [column] in generated order, or
-  /// -1 if there is none.
+  /// [MappingIndex.none] if there is none.
   ///
   /// Mappings are in generated order, so the mapping before the first mapping
   /// on [line] is the last mapping of the earlier lines. When multiple
   /// mappings share a generated position, the last one takes precedence.
-  int mappingAt(int line, int column) {
-    if (line < 0) return -1;
-    if (line >= lineCount) return length - 1;
+  MappingIndex mappingAt(int line, int column) {
+    if (line < 0) return MappingIndex.none;
+    if (line >= lineCount) return MappingIndex(length - 1);
     final firstAfter = binarySearchFirstWhere(
       _lineStarts[line],
       _lineStarts[line + 1],
       (mapping) => _columns[mapping] > column,
     );
-    return firstAfter - 1;
+    return MappingIndex(firstAfter - 1);
   }
 }
 
@@ -270,8 +275,8 @@ class MappingsReverseIndex {
   factory MappingsReverseIndex(SourceMapMappings mappings, int sourceCount) {
     // Count the mappings of each source, then place them.
     final groupStarts = Int32List(sourceCount + 1);
-    for (int mapping = 0; mapping < mappings.length; mapping++) {
-      final sourceIndex = mappings.sourceIndex(mapping);
+    for (int i = 0; i < mappings.length; i++) {
+      final sourceIndex = mappings.sourceIndex(MappingIndex(i));
       if (sourceIndex.isValid) groupStarts[sourceIndex.index + 1]++;
     }
     for (int i = 0; i < sourceCount; i++) {
@@ -279,16 +284,16 @@ class MappingsReverseIndex {
     }
     final next = Int32List.fromList(groupStarts);
     final order = Int32List(groupStarts[sourceCount]);
-    for (int mapping = 0; mapping < mappings.length; mapping++) {
-      final sourceIndex = mappings.sourceIndex(mapping);
-      if (sourceIndex.isValid) order[next[sourceIndex.index]++] = mapping;
+    for (int i = 0; i < mappings.length; i++) {
+      final sourceIndex = mappings.sourceIndex(MappingIndex(i));
+      if (sourceIndex.isValid) order[next[sourceIndex.index]++] = i;
     }
     return MappingsReverseIndex._(mappings, groupStarts, order);
   }
 
   /// The distinct generated positions of the mappings at [line] of the source
   /// at [sourceIndex], and at [column] if given, in generated order.
-  List<(int, int)> generatedPositions(
+  List<GeneratedPosition> generatedPositions(
     SourceIndex sourceIndex,
     int line,
     int? column,
@@ -299,32 +304,38 @@ class MappingsReverseIndex {
     final end = _groupStarts[index + 1];
     if (_isSorted[index] == 0) {
       Int32List.sublistView(_order, start, end).sort((a, b) {
-        final lineOrder = mappings.sourceLine(a) - mappings.sourceLine(b);
+        final mappingA = MappingIndex(a);
+        final mappingB = MappingIndex(b);
+        final lineOrder =
+            mappings.sourceLine(mappingA) - mappings.sourceLine(mappingB);
         if (lineOrder != 0) return lineOrder;
-        final columnOrder = mappings.sourceColumn(a) - mappings.sourceColumn(b);
+        final columnOrder =
+            mappings.sourceColumn(mappingA) - mappings.sourceColumn(mappingB);
         if (columnOrder != 0) return columnOrder;
         return a - b;
       });
       _isSorted[index] = 1;
     }
     final first = binarySearchFirstWhere(start, end, (i) {
-      final mapping = _order[i];
+      final mapping = MappingIndex(_order[i]);
       final mappingLine = mappings.sourceLine(mapping);
       if (mappingLine != line) return mappingLine > line;
       return column == null || mappings.sourceColumn(mapping) >= column;
     });
     final matches = <int>[];
     for (int i = first; i < end; i++) {
-      final mapping = _order[i];
+      final mappingIndex = _order[i];
+      final mapping = MappingIndex(mappingIndex);
       if (mappings.sourceLine(mapping) != line) break;
       if (column != null && mappings.sourceColumn(mapping) != column) break;
-      matches.add(mapping);
+      matches.add(mappingIndex);
     }
     // Generated order, without repeating a position.
     matches.sort();
-    final positions = <(int, int)>[];
-    for (final mapping in matches) {
-      final position = (
+    final positions = <GeneratedPosition>[];
+    for (final mappingIndex in matches) {
+      final mapping = MappingIndex(mappingIndex);
+      final position = GeneratedPosition(
         mappings.generatedLine(mapping),
         mappings.generatedColumn(mapping),
       );

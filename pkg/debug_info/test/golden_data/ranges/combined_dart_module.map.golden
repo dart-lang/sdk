@@ -1,0 +1,169 @@
+{
+  "file": "app.wasm",
+  "mappings": [
+    {
+      "generated": {
+        "line": 0,
+        "column": 100
+      },
+      "original": {
+        "source": 0,
+        "line": 1,
+        "column": 0
+      },
+      "name": "main"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 112
+      },
+      "original": {
+        "source": 0,
+        "line": 0,
+        "column": 23
+      },
+      "name": "doubleIt"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 120
+      },
+      "original": {
+        "source": 0,
+        "line": 1,
+        "column": 15
+      },
+      "name": "print"
+    },
+    {
+      "generated": {
+        "line": 0,
+        "column": 140
+      },
+      "original": {
+        "source": 1,
+        "line": 2,
+        "column": 2
+      },
+      "name": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "main.dart",
+      "content": "int doubleIt(int x) => x * 2;\nvoid main() => print(doubleIt(21));\n",
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 0,
+            "column": 29
+          },
+          "name": "doubleIt",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [
+            "x"
+          ],
+          "children": []
+        },
+        {
+          "start": {
+            "line": 1,
+            "column": 0
+          },
+          "end": {
+            "line": 1,
+            "column": 35
+          },
+          "name": "main",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    },
+    {
+      "url": "dart_core_stub.dart",
+      "content": null,
+      "ignored": true,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 4,
+            "column": 1
+          },
+          "name": "print",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "start": {
+        "line": 0,
+        "column": 100
+      },
+      "end": {
+        "line": 0,
+        "column": 160
+      },
+      "definition": {
+        "source": 0,
+        "scope": 1
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": [
+        {
+          "start": {
+            "line": 0,
+            "column": 110
+          },
+          "end": {
+            "line": 0,
+            "column": 130
+          },
+          "definition": {
+            "source": 0,
+            "scope": 0
+          },
+          "stackFrameType": "none",
+          "callSite": {
+            "sourceIndex": 0,
+            "line": 1,
+            "column": 21
+          },
+          "bindings": [
+            [
+              {
+                "binding": "r0",
+                "from": {
+                  "line": 0,
+                  "column": 110
+                }
+              }
+            ]
+          ],
+          "children": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "file": "bindings.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "loop.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 15,
+            "column": 0
+          },
+          "name": "sum",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [
+            "n",
+            "acc",
+            "i"
+          ],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "start": {
+        "line": 0,
+        "column": 0
+      },
+      "end": {
+        "line": 10,
+        "column": 0
+      },
+      "definition": {
+        "source": 0,
+        "scope": 0
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [
+        [
+          {
+            "binding": "r0",
+            "from": {
+              "line": 0,
+              "column": 0
+            }
+          }
+        ],
+        [
+          {
+            "binding": "const0",
+            "from": {
+              "line": 0,
+              "column": 0
+            }
+          },
+          {
+            "binding": "r1",
+            "from": {
+              "line": 0,
+              "column": 12
+            }
+          },
+          {
+            "binding": null,
+            "from": {
+              "line": 3,
+              "column": 4
+            }
+          },
+          {
+            "binding": "r2",
+            "from": {
+              "line": 3,
+              "column": 12
+            }
+          }
+        ],
+        [
+          {
+            "binding": null,
+            "from": {
+              "line": 0,
+              "column": 0
+            }
+          },
+          {
+            "binding": "r2",
+            "from": {
+              "line": 2,
+              "column": 2
+            }
+          }
+        ]
+      ],
+      "children": [
+        {
+          "start": {
+            "line": 4,
+            "column": 0
+          },
+          "end": {
+            "line": 8,
+            "column": 0
+          },
+          "definition": null,
+          "stackFrameType": "none",
+          "callSite": null,
+          "bindings": [
+            [],
+            [],
+            [
+              {
+                "binding": "r0",
+                "from": {
+                  "line": 5,
+                  "column": 4
+                }
+              }
+            ]
+          ],
+          "children": []
+        }
+      ]
+    }
+  ]
+}

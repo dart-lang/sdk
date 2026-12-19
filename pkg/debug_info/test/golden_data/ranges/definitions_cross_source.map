@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "file": "cross.js",
+  "sources": [
+    "a.dart",
+    "b.dart",
+    "c.dart"
+  ],
+  "names": [
+    "a0",
+    "a1",
+    "b0",
+    "b1",
+    "b2",
+    "c0"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFAAA,CFA,BFBAC,CFA",
+    "BFAAE,CCA,BFBAC,CCA,BFBAC,CCA",
+    "BFAAK,CEA"
+  ],
+  "ranges": [
+    "EGAAC,FK,EGAAA,FK,EGAAD,FK,EGACC,FK,EGACA,FK,EGADB,FK"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "file": "inlined_rel.js",
+  "sources": [
+    "app.dart",
+    "helper.dart"
+  ],
+  "names": [
+    "outer",
+    "block",
+    "fastPath",
+    "tiny"
+  ],
+  "mappings": "",
+  "scopes": [
+    "BFKEA,BCCGC,CND,CFB",
+    "BFAAE,CFA,BFBAC,CCA"
+  ],
+  "ranges": [
+    "EGAAA,EDBACB,IG,FBA,ECAAD,IAP,FBA,EDBADB,EBBA,EDBACA,IFI,FBA,FBA,FBA,FBA"
+  ]
+}

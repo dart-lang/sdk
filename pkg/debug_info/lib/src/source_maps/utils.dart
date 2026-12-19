@@ -2,6 +2,21 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+/// A 0-based position in generated output.
+final class const GeneratedPosition(final int line, final int column) {
+  @override
+  bool operator ==(Object other) =>
+      other is GeneratedPosition &&
+      line == other.line &&
+      column == other.column;
+
+  @override
+  int get hashCode => Object.hash(line, column);
+
+  @override
+  String toString() => '$line:$column';
+}
+
 /// Whether [line]:[column] is strictly before [otherLine]:[otherColumn].
 bool isBefore(int line, int column, int otherLine, int otherColumn) =>
     line < otherLine || (line == otherLine && column < otherColumn);

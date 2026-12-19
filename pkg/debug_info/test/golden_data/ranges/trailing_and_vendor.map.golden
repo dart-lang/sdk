@@ -1,0 +1,48 @@
+{
+  "file": "ranges_ext.js",
+  "mappings": [],
+  "sources": [
+    {
+      "url": "future.dart",
+      "content": null,
+      "ignored": false,
+      "rootScopes": [
+        {
+          "start": {
+            "line": 0,
+            "column": 0
+          },
+          "end": {
+            "line": 10,
+            "column": 0
+          },
+          "name": "run",
+          "kind": null,
+          "isStackFrame": true,
+          "variables": [],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "start": {
+        "line": 0,
+        "column": 0
+      },
+      "end": {
+        "line": 5,
+        "column": 0
+      },
+      "definition": {
+        "source": 0,
+        "scope": 0
+      },
+      "stackFrameType": "original",
+      "callSite": null,
+      "bindings": [],
+      "children": []
+    }
+  ]
+}
