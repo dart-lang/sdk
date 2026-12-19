@@ -18,6 +18,7 @@ import 'package:yaml/yaml.dart';
 
 import '../core.dart';
 import '../progress.dart';
+import '../telemetry/target_package.dart';
 
 class InstallCommand extends DartdevCommand {
   static const cmdName = 'install';
@@ -57,7 +58,9 @@ See https://dart.dev/to/package-descriptors for more details.''';
   @override
   CommandCategory get commandCategory => CommandCategory.global;
 
-  InstallCommand({bool verbose = false})
+  final OnTargetPackageResolved? onTargetPackageResolved;
+
+  InstallCommand({bool verbose = false, this.onTargetPackageResolved})
     : super(cmdName, cmdDescription, verbose) {
     argParser.addOption(
       gitPathOption,
@@ -376,6 +379,7 @@ See https://dart.dev/to/package-descriptors for more details.''';
       lockFileForBundle: lockFileForBundle,
       appBundleDirectory: DartInstallDirectory().localAppBundle(packageName),
       isLocalPath: true,
+      targetPackage: null,
     );
   }
 
@@ -413,10 +417,20 @@ See https://dart.dev/to/package-descriptors for more details.''';
     final sourcePackagePubspecFile = File.fromUri(
       sourcePackageRootDirectory.uri.resolve('pubspec.yaml'),
     );
+    final helperLockFile = PubspecLockFile.loadSync(helperPackageLockFile);
     final appBundleDirectory = selectAppBundleDirectory(
       packageName,
-      helperPackageDirectory,
-      helperPackageLockFile,
+      helperLockFile,
+    );
+    final targetPackage = extractTargetPackageTelemetryFromLockFile(
+      helperLockFile,
+      packageName,
+      rawConstraintOrDescriptor: switch (parsedArgs) {
+        DescriptorInstallCommandParsedArguments(:final descriptor) =>
+          descriptor,
+        NonDescriptorInstallCommandParsedArguments(:final versionConstraint) =>
+          versionConstraint,
+      },
     );
 
     return (
@@ -427,6 +441,7 @@ See https://dart.dev/to/package-descriptors for more details.''';
       lockFileForBundle: helperPackageLockFile,
       appBundleDirectory: appBundleDirectory,
       isLocalPath: false,
+      targetPackage: targetPackage,
     );
   }
 
@@ -530,10 +545,8 @@ See https://dart.dev/to/package-descriptors for more details.''';
 
   static AppBundleDirectory selectAppBundleDirectory(
     String packageName,
-    Directory helperPackageDir,
-    File helperPackageLockFile,
+    PubspecLockFileSyntax lockFile,
   ) {
-    final lockFile = PubspecLockFile.loadSync(helperPackageLockFile);
     final resolvedPackage = lockFile.packages![packageName]!;
     final source = resolvedPackage.source;
 
@@ -868,6 +881,9 @@ See https://dart.dev/to/package-descriptors for more details.''';
           packageName: packageName,
           tempDirectory: tempDirectory,
         );
+        if (resolved.targetPackage case final telemetry?) {
+          onTargetPackageResolved?.call(telemetry);
+        }
 
         final executables = loadDeclaredExecutables(
           resolved.sourcePackagePubspecFile,
@@ -953,6 +969,7 @@ typedef ResolvedInstallPackage = ({
   File lockFileForBundle,
   AppBundleDirectory appBundleDirectory,
   bool isLocalPath,
+  TargetPackageTelemetry? targetPackage,
 });
 
 sealed class InstallCommandParsedArguments {

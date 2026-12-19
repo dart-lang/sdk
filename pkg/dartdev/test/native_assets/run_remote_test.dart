@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -490,6 +491,92 @@ void main(List<String> args) async {
       },
     );
   }
+
+  skippableTest(
+    'dart run remote drains SIGINT while child exits',
+    timeout: longTimeout,
+    () async {
+      if (Platform.isWindows) return;
+      await inTempDir((tempUri) async {
+        final pkgUri = tempUri.resolve('sigint_pkg/');
+        await Directory.fromUri(pkgUri.resolve('bin/')).create(recursive: true);
+        await File.fromUri(pkgUri.resolve('pubspec.yaml')).writeAsString('''
+name: sigint_pkg
+environment:
+  sdk: ^3.8.0
+executables:
+  sigint_pkg:
+''');
+        await File.fromUri(pkgUri.resolve('bin/sigint_pkg.dart')).writeAsString(
+          '''
+import 'dart:io';
+
+void main() {
+  stdout.writeln('READY');
+  stdin.readLineSync();
+  exit(42);
+}
+''',
+        );
+
+        final dartDataHome = tempUri.resolve('dart_home/');
+        await Directory.fromUri(dartDataHome).create();
+        final environment = <String, String>{
+          _dartDirectoryEnvKey: dartDataHome.toFilePath(),
+        };
+
+        final process = await Process.start(
+          Platform.resolvedExecutable,
+          [
+            if (fromDartdevSource) _dartDevEntryScriptUri.toFilePath(),
+            'run',
+            'sigint_pkg@{path: ${pkgUri.toFilePath()}}',
+          ],
+          environment: environment,
+        );
+        final ready = Completer<void>();
+        final stdoutBuf = StringBuffer();
+        final stderrBuf = StringBuffer();
+        addTearDown(() {
+          process.kill();
+          printOnFailure('stdout:\n$stdoutBuf\nstderr:\n$stderrBuf');
+        });
+        const utf8Decoder = Utf8Decoder(allowMalformed: true);
+        process.stdout
+            .transform(utf8Decoder)
+            .transform(const LineSplitter())
+            .listen((line) {
+              stdoutBuf.writeln(line);
+              if (line == 'READY' && !ready.isCompleted) {
+                ready.complete();
+              }
+            });
+        process.stderr.transform(utf8Decoder).listen(stderrBuf.write);
+        unawaited(
+          process.exitCode.then((code) {
+            if (!ready.isCompleted) {
+              ready.completeError(
+                StateError(
+                  'Process exited with code $code before printing READY',
+                ),
+              );
+            }
+          }),
+        );
+
+        await ready.future;
+        // Send SIGINT to dartdev; with SIGINT draining enabled, dartdev stays
+        // alive until the child finishes and returns the child's exit code.
+        process.kill(ProcessSignal.sigint);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        process.stdin.writeln('done');
+        await process.stdin.close();
+
+        final exitCode = await process.exitCode;
+        expect(exitCode, equals(fromDartdevSource ? 0 : 42));
+      });
+    },
+  );
 }
 
 Future<(Uri gitUri, String gitRef)> _setupGitRepo(

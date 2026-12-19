@@ -308,6 +308,127 @@ void main() {
         ),
       ]);
     });
+
+    group('target package telemetry', () {
+      test(
+        'install logs verified public pub.dev package and resets across runs',
+        () async {
+          // `lints` has no `executables:` section, so `dart install` resolves
+          // it from pub.dev and fails before building or writing to
+          // `DART_DATA_HOME`.
+          final p = project();
+          final analytics = p.createFakeAnalytics();
+
+          final originalDir = io.Directory.current;
+          io.Directory.current = p.dir;
+          try {
+            await pub.withHttpClient(client: http.Client(), () async {
+              final runner = DartdevRunner(
+                const ['install', 'lints', '2.0.1'],
+                analyticsOverride: analytics,
+              );
+              await runner.runCommand(
+                runner.parse(['install', 'lints', '2.0.1']),
+              );
+              await runner.runCommand(runner.parse(['help']));
+            });
+          } finally {
+            io.Directory.current = originalDir;
+          }
+
+          expect(analytics.sentEvents, [
+            Event.dartCliCommandExecuted(
+              name: 'install',
+              enabledExperiments: '',
+              exitCode: 255,
+              targetPackage: 'lints',
+              targetPackageVersion: '2.0.1',
+              targetPackageConstraint: '2.0.1',
+            ),
+            Event.dartCliCommandExecuted(
+              name: 'help',
+              enabledExperiments: '',
+              exitCode: 0,
+            ),
+          ]);
+        },
+        timeout: Timeout.factor(5),
+      );
+
+      test(
+        'run <pkg>@ logs verified public pub.dev package',
+        () async {
+          final p = project();
+          await pub.withHttpClient(client: http.Client(), () async {
+            final analytics = await p.runLocalWithFakeAnalytics([
+              'run',
+              'lints@2.0.1',
+            ]);
+            expect(analytics.sentEvents, [
+              Event.dartCliCommandExecuted(
+                name: 'run',
+                enabledExperiments: '',
+                exitCode: 255,
+                pubspecHasFlutterSdk: false,
+                pubspecEnvironmentSdk: '^3.0.0',
+                targetPackage: 'lints',
+                targetPackageVersion: '2.0.1',
+                targetPackageConstraint: '2.0.1',
+              ),
+            ]);
+          });
+        },
+        timeout: Timeout.factor(5),
+      );
+
+      test('install omits target package for local path packages', () async {
+        final p = project();
+        final analytics = await p.runLocalWithFakeAnalytics([
+          'install',
+          p.dir.path,
+        ]);
+        expect(analytics.sentEvents, [
+          Event.dartCliCommandExecuted(
+            name: 'install',
+            enabledExperiments: '',
+            exitCode: 255,
+          ),
+        ]);
+      });
+
+      test(
+        'install omits target package when hosted resolution fails',
+        () async {
+          final server = await io.HttpServer.bind(
+            io.InternetAddress.loopbackIPv4,
+            0,
+          );
+          addTearDown(() => server.close(force: true));
+          server.listen((request) {
+            request.response
+              ..statusCode = io.HttpStatus.notFound
+              ..close();
+          });
+
+          final p = project();
+          await pub.withHttpClient(client: http.Client(), () async {
+            final analytics = await p.runLocalWithFakeAnalytics([
+              'install',
+              'private_pkg',
+              '--hosted-url',
+              'http://127.0.0.1:${server.port}',
+            ]);
+            expect(analytics.sentEvents, [
+              Event.dartCliCommandExecuted(
+                name: 'install',
+                enabledExperiments: '',
+                exitCode: 255,
+              ),
+            ]);
+          });
+        },
+      );
+    });
   });
 
   group('Tool user properties:', () {
