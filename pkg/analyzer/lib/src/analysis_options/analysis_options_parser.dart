@@ -137,7 +137,12 @@ final class _ApplyState {
   /// The language version of the host SDK, for which experiments are enabled.
   final Version sdkLanguageVersion;
 
+  final Map<String, ErrorProcessor> _errorProcessorsByCode = {};
   final Map<String, RuleConfig> _linterRuleConfigs = {};
+
+  /// An including file can change the severity of a diagnostic after an
+  /// included file has specified which severities cannot be ignored.
+  final Set<DiagnosticSeverity> _unignorableSeverities = {};
 
   bool _hasLinterSection = false;
   YamlNode? _legacyPluginsNode;
@@ -155,6 +160,9 @@ final class _ApplyState {
   }
 
   AnalysisOptionsImpl build() {
+    builder.errorProcessors = _errorProcessorsByCode.values.toList();
+    _addUnignorableNamesForSeverities();
+
     if (_hasLinterSection) {
       var lintRules = Registry.ruleRegistry.enabled(_linterRuleConfigs);
       if (lintRules.isNotEmpty) {
@@ -164,6 +172,22 @@ final class _ApplyState {
     }
 
     return builder.build();
+  }
+
+  void _addUnignorableNamesForSeverities() {
+    if (_unignorableSeverities.isEmpty) {
+      return;
+    }
+
+    for (var code in diagnosticCodeValues) {
+      var name = code.lowerCaseName;
+      var processor = _errorProcessorsByCode[name];
+      // A processor with a null severity explicitly ignores the diagnostic.
+      var severity = processor == null ? code.severity : processor.severity;
+      if (_unignorableSeverities.contains(severity)) {
+        builder.unignorableDiagnosticCodeNames.add(name);
+      }
+    }
   }
 
   void _applyAnalyzer(File file, _ParsedAnalyzerData analyzer) {
@@ -179,21 +203,7 @@ final class _ApplyState {
     if (cannotIgnore.names case var names?) {
       for (var name in names) {
         if (severityMap[name] case var severity?) {
-          for (var diagnostic in diagnosticCodeValues) {
-            // If the severity of [error] is also changed in this options file,
-            // use the changed severity.
-            var processors = builder.errorProcessors.where(
-              (processor) => processor.code == diagnostic.lowerCaseName,
-            );
-            DiagnosticSeverity? diagnosticSeverity = processors.isNotEmpty
-                ? processors.first.severity
-                : diagnostic.severity;
-            if (diagnosticSeverity == severity) {
-              builder.unignorableDiagnosticCodeNames.add(
-                diagnostic.lowerCaseName,
-              );
-            }
-          }
+          _unignorableSeverities.add(severity);
         } else {
           builder.unignorableDiagnosticCodeNames.add(name.toLowerCase());
         }
@@ -220,14 +230,9 @@ final class _ApplyState {
 
   void _applyErrorProcessors(_ParsedErrorProcessorsData errorProcessors) {
     if (errorProcessors.processors case var processors?) {
-      var processorsByCode = {
-        for (var processor in builder.errorProcessors)
-          processor.code: processor,
-      };
       for (var processor in processors) {
-        processorsByCode[processor.code] = processor;
+        _errorProcessorsByCode[processor.code] = processor;
       }
-      builder.errorProcessors = processorsByCode.values.toList();
     }
   }
 
