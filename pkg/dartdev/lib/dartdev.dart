@@ -40,6 +40,7 @@ import 'src/core.dart';
 import 'src/experiments.dart';
 import 'src/progress.dart';
 import 'src/sdk.dart';
+import 'src/telemetry/target_package.dart';
 import 'src/unified_analytics.dart';
 import 'src/utils.dart';
 import 'src/vm_interop_handler.dart';
@@ -116,6 +117,7 @@ class DartdevRunner extends CommandRunner<int> {
 
   Analytics? _unifiedAnalytics;
   final bool _isAnalyticsTest;
+  TargetPackageTelemetry? _targetPackageTelemetry;
 
   /// Overrides `io.stdout.hasTerminal`, for testing.
   final bool? _stdoutHasTerminal;
@@ -193,6 +195,7 @@ class DartdevRunner extends CommandRunner<int> {
         nativeAssetsExperimentEnabled: nativeAssetsExperimentEnabled,
         dataAssetsExperimentEnabled: dataAssetsExperimentEnabled,
         vmArgs: _vmArgs,
+        onTargetPackageResolved: _recordTargetPackageTelemetry,
       ),
     );
     addCommand(ServeCommand(verbose: verbose));
@@ -204,7 +207,12 @@ class DartdevRunner extends CommandRunner<int> {
     );
     addCommand(ToolingDaemonCommand(verbose: verbose));
     if (nativeAssetsExperimentEnabled) {
-      addCommand(InstallCommand(verbose: verbose));
+      addCommand(
+        InstallCommand(
+          verbose: verbose,
+          onTargetPackageResolved: _recordTargetPackageTelemetry,
+        ),
+      );
       addCommand(InstalledCommand(verbose: verbose));
       addCommand(UninstallCommand(verbose: verbose));
     }
@@ -281,8 +289,13 @@ class DartdevRunner extends CommandRunner<int> {
     return command is DartdevCommand ? command : null;
   }
 
+  void _recordTargetPackageTelemetry(TargetPackageTelemetry telemetry) {
+    _targetPackageTelemetry = telemetry;
+  }
+
   @override
   Future<int> runCommand(ArgResults topLevelResults) async {
+    _targetPackageTelemetry = null;
     final stopwatch = Stopwatch()..start();
 
     final environment = _environment ?? io.Platform.environment;
@@ -463,6 +476,7 @@ class DartdevRunner extends CommandRunner<int> {
             final pubspecTelemetry = shouldCollectPubspec
                 ? collectPubspecTelemetry()
                 : null;
+            final targetPackage = _targetPackageTelemetry;
             unifiedAnalytics.send(
               Event.dartCliCommandExecuted(
                 name: path,
@@ -472,6 +486,9 @@ class DartdevRunner extends CommandRunner<int> {
                 pubspecHasFlutterSdk: pubspecTelemetry?.hasFlutterSdk,
                 pubspecDependencies: pubspecTelemetry?.publicDependencies,
                 pubspecEnvironmentSdk: pubspecTelemetry?.environmentSdk,
+                targetPackage: targetPackage?.package,
+                targetPackageVersion: targetPackage?.version,
+                targetPackageConstraint: targetPackage?.constraint,
               ),
             );
             for (final event

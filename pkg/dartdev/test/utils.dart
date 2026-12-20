@@ -287,7 +287,7 @@ class TestProject {
     List<String> arguments, {
     String? workingDir,
   }) async {
-    final analytics = _createFakeAnalytics();
+    final analytics = createFakeAnalytics();
 
     final originalDir = Directory.current;
     Directory.current = dir;
@@ -299,7 +299,7 @@ class TestProject {
     return analytics;
   }
 
-  FakeAnalytics _createFakeAnalytics() {
+  FakeAnalytics createFakeAnalytics() {
     final fs = MemoryFileSystem.test(style: FileSystemStyle.posix);
     final homeDirectory = fs.directory('/');
     final FakeAnalytics initialAnalytics = Analytics.fake(

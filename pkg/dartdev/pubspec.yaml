@@ -45,6 +45,7 @@ dependencies:
   perf_witness: any
   pub: any
   pub_formats: any
+  pub_semver: any
   shelf: any
   shelf_static: any
   unified_analytics: any
@@ -58,7 +59,6 @@ dev_dependencies:
   expect: any
   fake_async: any
   lints: any
-  pub_semver: any
   record_use: any
   test: any
   test_descriptor: any

@@ -25,6 +25,7 @@ import '../generate_kernel.dart';
 import '../native_assets.dart';
 import '../resident_frontend_constants.dart';
 import '../resident_frontend_utils.dart';
+import '../telemetry/target_package.dart';
 import '../utils.dart';
 import '../vm_interop_handler.dart';
 import 'compilation_server.dart';
@@ -57,12 +58,14 @@ class RunCommand extends DartdevCommand {
   final bool nativeAssetsExperimentEnabled;
   final bool dataAssetsExperimentEnabled;
   final List<String> vmArgs;
+  final OnTargetPackageResolved? onTargetPackageResolved;
 
   RunCommand({
     bool verbose = false,
     this.nativeAssetsExperimentEnabled = false,
     this.dataAssetsExperimentEnabled = false,
     this.vmArgs = const <String>[],
+    this.onTargetPackageResolved,
   }) : super(cmdName, '''
 Run a Dart program from a file, inline code (-e), or a local or remote package.
 
@@ -807,6 +810,9 @@ See https://dart.dev/to/package-descriptors for more details.''', verbose) {
           packageName: packageName,
           tempDirectory: tempDirectory,
         );
+        if (resolved.targetPackage case final telemetry?) {
+          onTargetPackageResolved?.call(telemetry);
+        }
         final appBundleDirectory = resolved.appBundleDirectory;
 
         // If the pubspec lock file changed (or if installing from a mutable
@@ -848,13 +854,25 @@ See https://dart.dev/to/package-descriptors for more details.''', verbose) {
         // The app-bundle contains executables (not AOT snapshots) to make it
         // self-contained. So, spawn a process instead of loading a snapshot in
         // the VM.
-        final process = await Process.start(
-          executableFile.path,
-          arguments,
-          mode: ProcessStartMode.inheritStdio, // Enable using stdin etc.
-          environment: VmInteropHandler.environmentOverrides,
-        );
-        return await process.exitCode;
+        //
+        // Drain SIGINT while the child runs so foreground process-group Ctrl-C
+        // (where the child also receives SIGINT and resets SIG_DFL on exec)
+        // terminates the child rather than dartdev, allowing temp-dir cleanup
+        // and analytics flushing to complete (matching package:pub's executable
+        // runner). Note that a direct `kill -INT` to the `dart` process alone
+        // will be drained until the child exits.
+        final sigintSubscription = ProcessSignal.sigint.watch().listen((_) {});
+        try {
+          final process = await Process.start(
+            executableFile.path,
+            arguments,
+            mode: ProcessStartMode.inheritStdio, // Enable using stdin etc.
+            environment: VmInteropHandler.environmentOverrides,
+          );
+          return await process.exitCode;
+        } finally {
+          await sigintSubscription.cancel();
+        }
       } on InstallException catch (e) {
         log.stderr(e.message);
         return genericErrorExitCode;
