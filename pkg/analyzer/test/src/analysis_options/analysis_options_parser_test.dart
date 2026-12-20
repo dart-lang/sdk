@@ -70,6 +70,47 @@ analyzer:
     expect(unignorableCodeNames.length, greaterThan(500));
   }
 
+  test_analyzer_cannotIgnore_include_demotedFromError() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include: other_options.yaml
+analyzer:
+  errors:
+    unused_import: warning
+''',
+      getFile('$testPackageRootPath/other_options.yaml'): '''
+analyzer:
+  errors:
+    unused_import: error
+  cannot-ignore:
+    - error
+''',
+    });
+
+    expect(
+      options.unignorableDiagnosticCodeNames,
+      isNot(contains('unused_import')),
+    );
+  }
+
+  test_analyzer_cannotIgnore_include_promotedToError() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include: other_options.yaml
+analyzer:
+  errors:
+    unused_import: error
+''',
+      getFile('$testPackageRootPath/other_options.yaml'): '''
+analyzer:
+  cannot-ignore:
+    - error
+''',
+    });
+
+    expect(options.unignorableDiagnosticCodeNames, contains('unused_import'));
+  }
+
   test_analyzer_cannotIgnore_invalid_notList() {
     var analysisOptions = parseAnalysisOptionsWithDiagnostics('''
 analyzer:
@@ -143,6 +184,19 @@ AnalysisOptionsImpl
     invalid_assignment
     unused_import
 ''');
+  }
+
+  test_analyzer_cannotIgnore_severity_errorExcludesIgnoredDiagnostic() {
+    var analysisOptions = parseAnalysisOptionsWithDiagnostics('''
+analyzer:
+  errors:
+    invalid_assignment: ignore
+  cannot-ignore:
+    - error
+''');
+
+    var unignorableCodeNames = analysisOptions.unignorableDiagnosticCodeNames;
+    expect(unignorableCodeNames, isNot(contains('invalid_assignment')));
   }
 
   test_analyzer_cannotIgnore_severity_errorIncludesReclassifiedDiagnostic() {
