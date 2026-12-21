@@ -63,7 +63,7 @@ analyzer:
     var a = newFile('$testPackageLibPath/a.dart', r'''
 import 'excluded/b.dart';
 ''');
-    newFile('$testPackageLibPath/excluded/b.dart', r'''
+    var b = newFile('$testPackageLibPath/excluded/b.dart', r'''
 /// @docImport 'c.dart';
 library;
 ''');
@@ -75,8 +75,12 @@ import 'd.dart';
     await setRoots(included: [workspaceRootPath], excluded: []);
     await server.onAnalysisComplete;
 
-    // `c.dart` is known only as a doc import of `b.dart`, which is not
-    // analyzed, so analysis does not need its library cycle, or `d.dart`.
+    // Discover the doc import of `b.dart` without computing the library
+    // cycle of `c.dart`, which would also read `d.dart`.
+    var driver = server.getAnalysisDriver(a.path)!;
+    var bState = driver.fsState.getExistingFromPath(b.path)!;
+    bState.kind.discoverReferencedFiles();
+
     var knownPaths = _knownPaths(a);
     expect(knownPaths, contains(c.path));
     expect(knownPaths, isNot(contains(d.path)));
