@@ -2,7 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:kernel/ast.dart' show Nullability;
+import 'package:kernel/ast.dart' show Nullability, Variance;
 
 abstract class ParsedType {
   R accept<R, A>(Visitor<R, A> visitor, A a);
@@ -314,19 +314,29 @@ class ParsedVoidType extends ParsedType {
 }
 
 class ParsedTypeVariable extends ParsedType {
+  final Variance? variance;
+
   final String name;
 
   final ParsedType? bound;
 
-  new(this.name, this.bound);
+  new(this.name, this.bound, {this.variance})
+    : assert(variance != Variance.unrelated);
 
   @override
   String toString() {
-    if (bound == null) return name;
+    Variance? variance = this.variance;
+    if (variance == null && bound == null) return name;
     StringBuffer sb = new StringBuffer();
+    if (variance != null) {
+      sb.write(variance.keyword);
+      sb.write(" ");
+    }
     sb.write(name);
-    sb.write(" extends ");
-    sb.write(bound);
+    if (bound != null) {
+      sb.write(" extends ");
+      sb.write(bound);
+    }
     return "$sb";
   }
 
@@ -625,12 +635,23 @@ class Parser {
   }
 
   ParsedTypeVariable parseTypeVariable() {
+    Variance? variance;
+    Token? next = peek.next;
+    if (next != null && next.isIdentifier && next.text != "extends") {
+      if (optionalAdvance("in")) {
+        variance = Variance.contravariant;
+      } else if (optionalAdvance("inout")) {
+        variance = Variance.invariant;
+      } else if (optionalAdvance("out")) {
+        variance = Variance.covariant;
+      }
+    }
     String name = parseName();
     ParsedType? bound;
     if (optionalAdvance("extends")) {
       bound = parseType();
     }
-    return new ParsedTypeVariable(name, bound);
+    return new ParsedTypeVariable(name, bound, variance: variance);
   }
 
   ParsedClass parseClass() {
