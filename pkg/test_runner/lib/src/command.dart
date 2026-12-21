@@ -996,32 +996,78 @@ class RRCommand extends Command {
       originalCommand._equal(other.originalCommand);
 }
 
-abstract class AdbCommand {
-  String get buildPath;
-  List<String> get extraLibraries;
-}
-
-class AdbPrecompilationCommand extends Command implements AdbCommand {
-  @override
+sealed class AdbCommand extends Command {
   final String buildPath; // Path to the output directory of the build.
   final String processTestFilename;
   final String abstractSocketTestFilename;
-  final String precompiledTestDirectory;
   final List<String> arguments;
-  final bool useElf;
-  @override
   final List<String> extraLibraries;
 
-  AdbPrecompilationCommand(
+  AdbCommand._(
+    super.displayName,
     this.buildPath,
     this.processTestFilename,
     this.abstractSocketTestFilename,
-    this.precompiledTestDirectory,
     this.arguments,
-    this.useElf,
     this.extraLibraries, {
     super.index = 0,
-  }) : super._("adb_precompilation");
+  }) : super._();
+
+  @override
+  VMCommandOutput createOutput(
+    int exitCode,
+    bool timedOut,
+    List<int> stdout,
+    List<int> stderr,
+    Duration time,
+    bool compilationSkipped, [
+    int pid = 0,
+  ]) => VMCommandOutput(this, exitCode, timedOut, stdout, stderr, time, pid);
+
+  @override
+  void _buildHashCode(HashCodeBuilder builder) {
+    super._buildHashCode(builder);
+    builder.add(buildPath);
+    builder.add(processTestFilename);
+    builder.add(abstractSocketTestFilename);
+    builder.addJson(arguments);
+    builder.addJson(extraLibraries);
+  }
+
+  @override
+  bool _equal(covariant AdbCommand other) =>
+      super._equal(other) &&
+      buildPath == other.buildPath &&
+      processTestFilename == other.processTestFilename &&
+      abstractSocketTestFilename == other.abstractSocketTestFilename &&
+      deepJsonCompare(arguments, other.arguments) &&
+      deepJsonCompare(extraLibraries, other.extraLibraries);
+
+  @override
+  String get reproductionCommand => throw UnimplementedError();
+}
+
+class AdbPrecompilationCommand extends AdbCommand {
+  final String precompiledTestDirectory;
+  final bool useElf;
+
+  AdbPrecompilationCommand(
+    String buildPath,
+    String processTestFilename,
+    String abstractSocketTestFilename,
+    this.precompiledTestDirectory,
+    List<String> arguments,
+    this.useElf,
+    List<String> extraLibraries, {
+    super.index = 0,
+  }) : super._(
+         "adb_precompilation",
+         buildPath,
+         processTestFilename,
+         abstractSocketTestFilename,
+         arguments,
+         extraLibraries,
+       );
 
   @override
   AdbPrecompilationCommand indexedCopy(int index) => AdbPrecompilationCommand(
@@ -1036,63 +1082,43 @@ class AdbPrecompilationCommand extends Command implements AdbCommand {
   );
 
   @override
-  VMCommandOutput createOutput(
-    int exitCode,
-    bool timedOut,
-    List<int> stdout,
-    List<int> stderr,
-    Duration time,
-    bool compilationSkipped, [
-    int pid = 0,
-  ]) => VMCommandOutput(this, exitCode, timedOut, stdout, stderr, time, pid);
-
-  @override
-  _buildHashCode(HashCodeBuilder builder) {
+  void _buildHashCode(HashCodeBuilder builder) {
     super._buildHashCode(builder);
-    builder.add(buildPath);
     builder.add(precompiledTestDirectory);
-    builder.add(arguments);
     builder.add(useElf);
-    extraLibraries.forEach(builder.add);
   }
 
   @override
   bool _equal(AdbPrecompilationCommand other) =>
       super._equal(other) &&
-      buildPath == other.buildPath &&
       useElf == other.useElf &&
-      arguments == other.arguments &&
-      precompiledTestDirectory == other.precompiledTestDirectory &&
-      deepJsonCompare(extraLibraries, other.extraLibraries);
+      precompiledTestDirectory == other.precompiledTestDirectory;
 
   @override
   String toString() =>
       'Steps to push precompiled runner and precompiled code '
       'to an attached device. Uses (and requires) adb.';
-
-  @override
-  String get reproductionCommand => throw UnimplementedError();
 }
 
-class AdbDartkCommand extends Command implements AdbCommand {
-  @override
-  final String buildPath;
-  final String processTestFilename;
-  final String abstractSocketTestFilename;
+class AdbDartkCommand extends AdbCommand {
   final String kernelFile;
-  final List<String> arguments;
-  @override
-  final List<String> extraLibraries;
 
   AdbDartkCommand(
-    this.buildPath,
-    this.processTestFilename,
-    this.abstractSocketTestFilename,
+    String buildPath,
+    String processTestFilename,
+    String abstractSocketTestFilename,
     this.kernelFile,
-    this.arguments,
-    this.extraLibraries, {
+    List<String> arguments,
+    List<String> extraLibraries, {
     super.index = 0,
-  }) : super._("adb_precompilation");
+  }) : super._(
+         "adb_dartk",
+         buildPath,
+         processTestFilename,
+         abstractSocketTestFilename,
+         arguments,
+         extraLibraries,
+       );
 
   @override
   AdbDartkCommand indexedCopy(int index) => AdbDartkCommand(
@@ -1106,40 +1132,19 @@ class AdbDartkCommand extends Command implements AdbCommand {
   );
 
   @override
-  _buildHashCode(HashCodeBuilder builder) {
+  void _buildHashCode(HashCodeBuilder builder) {
     super._buildHashCode(builder);
-    builder.add(buildPath);
     builder.add(kernelFile);
-    builder.add(arguments);
-    builder.add(extraLibraries);
   }
 
   @override
   bool _equal(AdbDartkCommand other) =>
-      super._equal(other) &&
-      buildPath == other.buildPath &&
-      arguments == other.arguments &&
-      extraLibraries == other.extraLibraries &&
-      kernelFile == other.kernelFile;
-
-  @override
-  VMCommandOutput createOutput(
-    int exitCode,
-    bool timedOut,
-    List<int> stdout,
-    List<int> stderr,
-    Duration time,
-    bool compilationSkipped, [
-    int pid = 0,
-  ]) => VMCommandOutput(this, exitCode, timedOut, stdout, stderr, time, pid);
+      super._equal(other) && kernelFile == other.kernelFile;
 
   @override
   String toString() =>
       'Steps to push Dart VM and Dill file '
       'to an attached device. Uses (and requires) adb.';
-
-  @override
-  String get reproductionCommand => throw UnimplementedError();
 }
 
 class JSCommandLineCommand extends ProcessCommand {

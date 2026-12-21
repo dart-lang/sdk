@@ -11,6 +11,7 @@ import 'dart:io' as io;
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
+import 'package:path/path.dart' as p;
 
 import 'android.dart';
 import 'browser_controller.dart';
@@ -610,19 +611,27 @@ class CommandExecutorImpl implements CommandExecutor {
       return _getBatchRunner(command.displayName).runCommand(command, timeout);
     } else if (command is ScriptCommand) {
       return command.run();
-    } else if (command is AdbPrecompilationCommand ||
-        command is AdbDartkCommand) {
+    } else if (command is AdbCommand) {
       return adbDevicePool!.acquireDevice().then((AdbDevice device) async {
         try {
-          if (command is AdbPrecompilationCommand) {
-            return await _runAdbPrecompilationCommand(device, command, timeout);
-          } else {
-            return await _runAdbDartkCommand(
+          return switch (command) {
+            AdbPrecompilationCommand() => await _runAdbCommand(
               device,
-              command as AdbDartkCommand,
-              timeout,
-            );
-          }
+              command,
+              hostRunner: '${command.buildPath}/exe.stripped/dartaotruntime',
+              runnerName: 'dartaotruntime',
+              testdir: command.precompiledTestDirectory,
+              timeout: timeout,
+            ),
+            AdbDartkCommand() => await _runAdbCommand(
+              device,
+              command,
+              hostRunner: '${command.buildPath}/dartvm',
+              runnerName: 'dartvm',
+              testdir: io.File(command.kernelFile).parent.path,
+              timeout: timeout,
+            ),
+          };
         } finally {
           adbDevicePool!.releaseDevice(device);
         }
@@ -680,28 +689,28 @@ class CommandExecutorImpl implements CommandExecutor {
     'UBSANRISCV64': 'libclang_rt.ubsan_standalone-riscv64-android.so',
   };
 
-  Future<CommandOutput> _runAdbPrecompilationCommand(
+  Future<CommandOutput> _runAdbCommand(
     AdbDevice device,
-    AdbPrecompilationCommand command,
-    int timeout,
-  ) async {
+    AdbCommand command, {
+    required String hostRunner,
+    required String runnerName,
+    required String testdir,
+    required int timeout,
+  }) async {
     var buildPath = command.buildPath;
     var processTest = command.processTestFilename;
     var abstractSocketTest = command.abstractSocketTestFilename;
-    var testdir = command.precompiledTestDirectory;
     var deviceDir = device.deviceDir;
     var deviceTestDir = "$deviceDir/test";
     var arguments = command.arguments.map(
       (argument) => argument.replaceAll("<deviceTestDir>", deviceTestDir),
     );
 
-    // We copy all the files which the vm precompiler puts into the test
+    // Copy all files (compiled artifacts and OtherResources) from the test
     // directory.
-    var files = io.Directory(testdir)
-        .listSync()
-        .map((file) => file.path)
-        .map((path) => path.substring(path.lastIndexOf('/') + 1))
-        .toList();
+    var files = io.Directory(
+      testdir,
+    ).listSync().map((file) => p.basename(file.path)).toList();
 
     var timeoutDuration = Duration(seconds: timeout);
 
@@ -720,15 +729,12 @@ class CommandExecutorImpl implements CommandExecutor {
       }
     });
     steps.add(
-      () => device.pushCachedData(
-        '$buildPath/exe.stripped/dartaotruntime',
-        '$deviceDir/dartaotruntime',
-      ),
+      () => device.pushCachedData(hostRunner, '$deviceDir/$runnerName'),
     );
     steps.add(
       () => device.pushCachedData(
-        '$buildPath/dartaotruntime.sym',
-        '$deviceDir/dartaotruntime.sym',
+        '$buildPath/$runnerName.sym',
+        '$deviceDir/$runnerName.sym',
       ),
     );
     steps.add(
@@ -744,7 +750,7 @@ class CommandExecutorImpl implements CommandExecutor {
       () => device.runAdbShellCommand([
         'chmod',
         '777',
-        '$deviceDir/dartaotruntime $deviceDir/process_test $deviceDir/abstract_socket_test',
+        '$deviceDir/$runnerName $deviceDir/process_test $deviceDir/abstract_socket_test',
       ]),
     );
 
@@ -764,7 +770,7 @@ class CommandExecutorImpl implements CommandExecutor {
       () => device.runAdbShellCommand([
         'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceTestDir:$deviceDir;'
             'export TEST_COMPILATION_DIR=$deviceTestDir;'
-            '$deviceDir/dartaotruntime',
+            '$deviceDir/$runnerName',
         '--android-log-to-stderr',
         ...arguments,
       ], timeout: timeoutDuration),
@@ -811,100 +817,6 @@ class CommandExecutorImpl implements CommandExecutor {
     }
     return command.createOutput(
       exitCode,
-      result.timedOut,
-      utf8.encode('$writer'),
-      [],
-      stopwatch.elapsed,
-      false,
-    );
-  }
-
-  Future<CommandOutput> _runAdbDartkCommand(
-    AdbDevice device,
-    AdbDartkCommand command,
-    int timeout,
-  ) async {
-    var buildPath = command.buildPath;
-    var hostKernelFile = command.kernelFile;
-    var deviceDir = device.deviceDir;
-    var deviceTestDir = "$deviceDir/test";
-    var arguments = command.arguments.map(
-      (argument) => argument.replaceAll("<deviceTestDir>", deviceTestDir),
-    );
-
-    var timeoutDuration = Duration(seconds: timeout);
-
-    var steps = <_StepFunction>[];
-
-    steps.add(() => device.runAdbShellCommand(['rm', '-Rf', deviceTestDir]));
-    steps.add(() => device.runAdbShellCommand(['mkdir', '-p', deviceTestDir]));
-    _compilerRT.forEach((k, v) {
-      if (buildPath.contains(k)) {
-        steps.add(
-          () => device.pushCachedData(
-            './third_party/android_tools/ndk/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/lib/linux/$v',
-            '$deviceDir/$v',
-          ),
-        );
-      }
-    });
-    steps.add(
-      () => device.pushCachedData('$buildPath/dartvm', '$deviceDir/dartvm'),
-    );
-    steps.add(
-      () => device.pushCachedData(
-        '$buildPath/dartvm.sym',
-        '$deviceDir/dartvm.sym',
-      ),
-    );
-    steps.add(
-      () => device.runAdbCommand([
-        'push',
-        hostKernelFile,
-        '$deviceTestDir/out.dill',
-      ]),
-    );
-
-    steps.addAll(_pushLibraries(command, device, deviceDir, deviceTestDir));
-
-    steps.add(
-      () => device.runAdbShellCommand([
-        'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceTestDir:$deviceDir;'
-            '$deviceDir/dartvm',
-        '--android-log-to-stderr',
-        ...arguments,
-      ], timeout: timeoutDuration),
-    );
-
-    var stopwatch = Stopwatch()..start();
-    var writer = StringBuffer();
-
-    await device.waitForBootCompleted();
-    await device.waitForDevice();
-
-    late AdbCommandResult result;
-    for (var i = 0; i < steps.length; i++) {
-      var step = steps[i];
-      var commandStopwatch = Stopwatch()..start();
-      result = await step();
-
-      writer.writeln("Executing ${result.command}");
-      if (result.stdout.isNotEmpty) {
-        writer.writeln("Stdout:\n${result.stdout.trim()}");
-      }
-      if (result.stderr.isNotEmpty) {
-        writer.writeln("Stderr:\n${result.stderr.trim()}");
-      }
-      writer.writeln("ExitCode: ${result.exitCode}");
-      writer.writeln("Time: ${commandStopwatch.elapsed}");
-      writer.writeln("");
-
-      // If one command fails, we stop processing the others and return
-      // immediately.
-      if (result.exitCode != 0) break;
-    }
-    return command.createOutput(
-      result.exitCode,
       result.timedOut,
       utf8.encode('$writer'),
       [],
