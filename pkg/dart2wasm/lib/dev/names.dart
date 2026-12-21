@@ -2,23 +2,25 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:cfg/ir/functions.dart';
 import 'package:kernel/ast.dart' as ast;
 
-/// Returns [member]'s label.
+/// Returns [function]'s label.
 ///
 /// Getters and setters are prefixed with `get:` and `set:`.
 ///
 /// Example: `package:foo/foo.dart::Foo.bar`, or
 /// `package:foo/foo.dart::Foo.get:bar` for a getter.
-String memberLabel(ast.Member member) {
+String memberLabel(CFunction function) {
+  final member = function.member;
   final libraryUri = member.enclosingLibrary.importUri;
   final className = member.enclosingClass?.name;
   var name = member.name.text;
   if (member is ast.Constructor && name.isEmpty) {
     name = 'new';
-  } else if (member is ast.Procedure && member.isGetter) {
+  } else if (function is GetterFunction) {
     name = 'get:$name';
-  } else if (member is ast.Procedure && member.isSetter) {
+  } else if (function is SetterFunction) {
     name = 'set:$name';
   }
   if (className != null) {
@@ -33,12 +35,21 @@ String memberLabel(ast.Member member) {
 String classLabel(ast.Class cls) =>
     '${cls.enclosingLibrary.importUri}::${cls.name}';
 
-/// Returns instance [member]'s name.
+/// Returns instance member [function]'s name.
 ///
-/// Example: `mem` or `_mem@package:foo/foo.dart` if private.
-String instanceMemberName(ast.Member member) {
-  final name = member.name;
-  return name.isPrivate ? '${name.text}@${name.library!.importUri}' : name.text;
+/// Getters and setters are prefixed with `get:` and `set:`.
+///
+/// Example: `mem`, `get:mem`, or `_mem@package:foo/foo.dart` if private.
+String instanceMemberName(CFunction function) {
+  final name = function.member.name;
+  final text = name.isPrivate
+      ? '${name.text}@${name.library!.importUri}'
+      : name.text;
+  return switch (function) {
+    GetterFunction() => 'get:$text',
+    SetterFunction() => 'set:$text',
+    _ => text,
+  };
 }
 
 /// Returns the label of [cls]'s instance member [name] with [shape].

@@ -54,6 +54,7 @@ The runtime maps class labels, member names, and shapes to IDs.
 A shape is a member's positional parameter count and named parameters (sorted),
 like `1,a,b` for `foo(x, {b, a})`.
 Each class defines its superclass and members by name and shape.
+Getters and setters are members named like `get:foo` and `set:foo`.
 Calls are dispatched by resolving a member ID and shape ID from the receiver's
 class, walking its superclass hierarchy.
 

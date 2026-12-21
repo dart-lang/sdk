@@ -200,23 +200,22 @@ class ModuleCompiler {
   }
 
   void _compileProcedure(ast.Procedure procedure, {required bool isMain}) {
-    final cFunction = functionRegistry.getFunction(procedure);
-    final graph = _buildCfg(cFunction);
-    final function = _buildWasmFunction(
-      memberLabel(procedure),
-      functionTypeFor(cFunction),
-      (b) => DevCfgToWasm(this, graph, b).generate(),
+    final cFunction = functionRegistry.getFunction(
+      procedure,
+      isGetter: procedure.isGetter,
+      isSetter: procedure.isSetter,
     );
+    final function = _compileFunction(cFunction);
     if (procedure.isInstanceMember) {
       defineInstanceMember(
         procedure.enclosingClass!,
-        instanceMemberName(procedure),
+        instanceMemberName(cFunction),
         shapeLabel(procedure.function),
         function,
       );
     } else {
       if (isMain) _exportMain(function);
-      defineStatic(memberLabel(procedure), function);
+      defineStatic(memberLabel(cFunction), function);
     }
   }
 
@@ -231,13 +230,7 @@ class ModuleCompiler {
   /// Compiles [constructor] as a static that takes the new object.
   void _compileConstructor(ast.Constructor constructor) {
     final cFunction = functionRegistry.getFunction(constructor);
-    final graph = _buildCfg(cFunction);
-    final function = _buildWasmFunction(
-      memberLabel(constructor),
-      functionTypeFor(cFunction),
-      (b) => DevCfgToWasm(this, graph, b).generate(),
-    );
-    defineStatic(memberLabel(constructor), function);
+    defineStatic(memberLabel(cFunction), _compileFunction(cFunction));
   }
 
   /// Compiles [forwarder], filling omitted parameters with
@@ -246,7 +239,7 @@ class ModuleCompiler {
     final Forwarder(:cls, :callerShape, :target) = forwarder;
     final targetFunction = functionRegistry.getFunction(target);
     final targetType = functionTypeFor(targetFunction);
-    final name = instanceMemberName(target);
+    final name = instanceMemberName(targetFunction);
     final function = _buildWasmFunction(
       forwarder.functionName,
       _functionType(callerShape.parameterCount, hasReceiver: true),
@@ -258,11 +251,21 @@ class ModuleCompiler {
           callerShape.named,
         );
         pushArguments(b, targetFunction, targetType, arguments, b.locals);
-        callInstanceMemberStatic(b, target, targetType);
+        callInstanceMemberStatic(b, targetFunction, targetType);
         b.end();
       },
     );
     defineForwarder(cls, name, callerShape.label, function);
+  }
+
+  /// Compiles [cFunction] to a Wasm function.
+  w.BaseFunction _compileFunction(CFunction cFunction) {
+    final graph = _buildCfg(cFunction);
+    return _buildWasmFunction(
+      memberLabel(cFunction),
+      functionTypeFor(cFunction),
+      (b) => DevCfgToWasm(this, graph, b).generate(),
+    );
   }
 
   /// Builds [cFunction]'s CFG representation.
@@ -491,18 +494,18 @@ class ModuleCompiler {
     _start.global_get(_shapeId(shape));
   }
 
-  /// Emits a call to instance [member] with [type] as a static.
+  /// Emits a call to instance member [target] with [type] as a static.
   ///
   /// Expects the arguments on the stack (including the receiver).
   void callInstanceMemberStatic(
     w.InstructionsBuilder b,
-    ast.Procedure member,
+    CFunction target,
     w.FunctionType type,
   ) {
     final staticId = _instanceMemberStaticId(
-      member.enclosingClass!,
-      instanceMemberName(member),
-      shapeLabel(member.function),
+      target.member.enclosingClass!,
+      instanceMemberName(target),
+      shapeLabel(target.functionNode!),
     );
     b.global_get(staticId);
     b.call_indirect(type, runtime.staticFunctionsTable);
