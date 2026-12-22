@@ -154,9 +154,8 @@ final class DevWasmInstructionLowerer
   @override
   void visitDirectCall(DirectCall instr) {
     final target = instr.target;
-    // TODO(dart2wasm): Support other targets and type arguments.
-    if ((target is! RegularFunction && target is! GenerativeConstructor) ||
-        instr.hasTypeArguments) {
+    // TODO(dart2wasm): Support type arguments.
+    if (!_canCall(target) || instr.hasTypeArguments) {
       throw UnimplementedError('Unsupported directCall to $target');
     }
     final member = target.member;
@@ -183,13 +182,9 @@ final class DevWasmInstructionLowerer
     if (member.isInstanceMember) {
       // TODO(dart2wasm): Super calls may be stale if an override is added in
       // the class hierarchy during hot reload. Resolve them at runtime instead.
-      gen.moduleCompiler.callInstanceMemberStatic(
-        b,
-        member as ast.Procedure,
-        signature,
-      );
+      gen.moduleCompiler.callInstanceMemberStatic(b, target, signature);
     } else {
-      gen.moduleCompiler.callStatic(b, memberLabel(member), signature);
+      gen.moduleCompiler.callStatic(b, memberLabel(target), signature);
     }
     if (signature.outputs.isNotEmpty) {
       storeResult(instr, signature.outputs.single);
@@ -199,8 +194,8 @@ final class DevWasmInstructionLowerer
   @override
   void visitInterfaceCall(InterfaceCall instr) {
     final target = instr.interfaceTarget;
-    // TODO(dart2wasm): Support getters, setters, and type arguments.
-    if (target is! RegularFunction || instr.hasTypeArguments) {
+    // TODO(dart2wasm): Support type arguments.
+    if (!_canCall(target) || instr.hasTypeArguments) {
       throw UnimplementedError('Unsupported interfaceCall to $target');
     }
     final signature = gen.moduleCompiler.functionTypeFor(target);
@@ -208,7 +203,7 @@ final class DevWasmInstructionLowerer
     gen.moduleCompiler.callInstance(
       b,
       gen.getLocal(instr.receiver),
-      instanceMemberName(target.member),
+      instanceMemberName(target),
       shapeLabel(target.functionNode!),
       signature,
     );
@@ -226,6 +221,19 @@ final class DevWasmInstructionLowerer
     gen.moduleCompiler.allocateObject(b, cls);
     storeResult(instr, gen.moduleCompiler.receiverType);
   }
+
+  /// Whether calls to [target] are supported.
+  // TODO(dart2wasm): Support implicit field accessors and tear-offs.
+  bool _canCall(CFunction target) => switch (target) {
+    MethodExtractor() ||
+    ImplicitFieldGetter() ||
+    ImplicitFieldSetter() => false,
+    RegularFunction() ||
+    GenerativeConstructor() ||
+    GetterFunction() ||
+    SetterFunction() => true,
+    _ => false,
+  };
 
   /// Pushes [instr]'s arguments for a call to [target] with [signature].
   void _pushArguments(

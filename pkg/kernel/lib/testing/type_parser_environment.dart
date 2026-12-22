@@ -315,6 +315,7 @@ class TypeParserEnvironment {
     return const _KernelFromParsedType().computeTypeParameterEnvironment(
       parseTypeVariables("<${typeParameters}>"),
       this,
+      allowVariance: true,
     );
   }
 
@@ -484,6 +485,7 @@ class _KernelFromParsedType implements Visitor<Node, TypeParserEnvironment> {
     ParameterEnvironment parameterEnvironment = computeTypeParameterEnvironment(
       node.typeVariables,
       environment,
+      allowVariance: true,
     );
     TypeParameterList parameters = parameterEnvironment.parameters;
     setParents(parameters, cls);
@@ -513,6 +515,10 @@ class _KernelFromParsedType implements Visitor<Node, TypeParserEnvironment> {
         cls.implementedTypes.add(
           toSupertype(_parseOptionalInterfaceType(interfaces[i], environment)!),
         );
+      }
+      ParsedFunctionType? callableType = node.callableType;
+      if (callableType != null) {
+        _parseType(callableType, environment);
       }
     }
     return cls;
@@ -591,6 +597,7 @@ class _KernelFromParsedType implements Visitor<Node, TypeParserEnvironment> {
     ParameterEnvironment parameterEnvironment = computeTypeParameterEnvironment(
       node.typeVariables,
       environment,
+      allowVariance: true,
     );
     TypeParameterList parameters = parameterEnvironment.parameters;
     setParents(parameters, extensionTypeDeclaration);
@@ -705,16 +712,27 @@ class _KernelFromParsedType implements Visitor<Node, TypeParserEnvironment> {
     return new Supertype.byReference(type.classReference, type.typeArguments);
   }
 
+  Never _throwDisallowedVariance(Variance variance) {
+    throw "Variance modifier '${variance.keyword}' is only allowed on "
+        "class and extension type parameters.";
+  }
+
   ParameterEnvironment computeTypeParameterEnvironment(
     List<ParsedTypeVariable> typeVariables,
-    TypeParserEnvironment environment,
-  ) {
+    TypeParserEnvironment environment, {
+    bool allowVariance = false,
+  }) {
     Map<String, TypeParameter> typeParametersByName = <String, TypeParameter>{};
     TypeParameterList typeParameters = TypeParameterList.mapped(typeVariables, (
       ParsedTypeVariable typeVariable,
     ) {
+      Variance? variance = typeVariable.variance;
+      if (!allowVariance && variance != null) {
+        _throwDisallowedVariance(variance);
+      }
       String name = typeVariable.name;
-      return typeParametersByName[name] = new TypeParameter(name);
+      return typeParametersByName[name] = new TypeParameter(name)
+        ..variance = variance;
     });
     TypeParserEnvironment nestedEnvironment = environment._extend(
       typeParametersByName,
@@ -768,6 +786,10 @@ class _KernelFromParsedType implements Visitor<Node, TypeParserEnvironment> {
     StructuralParameterList typeParameters = StructuralParameterList.mapped(
       typeVariables,
       (ParsedTypeVariable typeVariable) {
+        Variance? variance = typeVariable.variance;
+        if (variance != null) {
+          _throwDisallowedVariance(variance);
+        }
         String name = typeVariable.name;
         return typeParametersByName[name] = new StructuralParameter(name);
       },
