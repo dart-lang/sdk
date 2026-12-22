@@ -392,6 +392,7 @@ struct simd128_value_t {
 // Determine whether we will be using the simulator.
 #if defined(TARGET_ARCH_X64)
 #if !defined(HOST_ARCH_X64)
+#define TARGET_HOST_MISMATCH 1
 #define DART_INCLUDE_SIMULATOR 1
 #endif
 #elif defined(TARGET_ARCH_ARM)
@@ -403,14 +404,17 @@ struct simd128_value_t {
 #endif
 #elif defined(TARGET_ARCH_ARM64)
 #if !defined(HOST_ARCH_ARM64)
+#define TARGET_HOST_MISMATCH 1
 #define DART_INCLUDE_SIMULATOR 1
 #endif
 #elif defined(TARGET_ARCH_RISCV32)
 #if !defined(HOST_ARCH_RISCV32)
+#define TARGET_HOST_MISMATCH 1
 #define DART_INCLUDE_SIMULATOR 1
 #endif
 #elif defined(TARGET_ARCH_RISCV64)
 #if !defined(HOST_ARCH_RISCV64)
+#define TARGET_HOST_MISMATCH 1
 #define DART_INCLUDE_SIMULATOR 1
 #endif
 #else

@@ -43,19 +43,24 @@ extern "C" void SimulatorFfiCallbackTrampolineEnd();
 COMPILE_ASSERT(sizeof(CallbackContext) == 18 * sizeof(uword));
 COMPILE_ASSERT(FfiCallbackMetadata::kDoRedirectedFfiCallback == 1);
 #if defined(TARGET_ARCH_ARM64)
-#if defined(DART_TARGET_OS_FUCHSIA)
-COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
-COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 482);
+#if defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID)
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 64 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 8154);
 #elif defined(DART_TARGET_OS_MACOS)
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 16 * KB);
 COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 2010);
 #else
-COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 64 * KB);
-COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 8154);
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 474);
 #endif
 #elif defined(TARGET_ARCH_RISCV64)
+#if defined(DART_TARGET_OS_ANDROID)
+COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 64 * KB);
+COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 8164);
+#else
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
 COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 484);
+#endif
 #elif defined(TARGET_ARCH_ARM)
 COMPILE_ASSERT(FfiCallbackMetadata::kPageSize == 4 * KB);
 COMPILE_ASSERT(FfiCallbackMetadata::NumCallbackTrampolinesPerPage() == 488);

@@ -90,6 +90,7 @@ class DartEntryScope : public TransitionToGenerated {
   ApiLocalScope* saved_api_scope_;
 };
 
+#if !defined(TARGET_HOST_MISMATCH)
 // Note: The invocation stub follows the C ABI, so we cannot pass C++ struct
 // values like ObjectPtr. In some calling conventions (IA32), ObjectPtr is
 // passed/returned different from a pointer.
@@ -102,6 +103,7 @@ extern "C" typedef uword /*ObjectPtr*/ (*invokestub)(
     uword /*ArrayPtr*/ arguments_descriptor,
     uword /*ArrayPtr*/ arguments,
     Thread* thread);
+#endif  // !defined(TARGET_HOST_MISMATCH)
 
 // Private helper for converting types and switching between Simulator
 // and CPU invocations.
@@ -109,9 +111,9 @@ static ObjectPtr InvokeDartCode(uword entry_point,
                                 const Array& arguments_descriptor,
                                 const Array& arguments,
                                 Thread* thread) {
-  uword stub = StubCode::InvokeDartCode().EntryPoint();
 #if defined(DART_INCLUDE_SIMULATOR)
   if (FLAG_use_simulator) {
+    uword stub = StubCode::InvokeDartCode().EntryPoint();
     return static_cast<ObjectPtr>(
         static_cast<intptr_t>(Simulator::Current()->Call(
             stub, entry_point, static_cast<uword>(arguments_descriptor.ptr()),
@@ -119,6 +121,12 @@ static ObjectPtr InvokeDartCode(uword entry_point,
             reinterpret_cast<uword>(thread))));
   }
 #endif
+#if defined(TARGET_HOST_MISMATCH)
+  FATAL(
+      "Cannot execute Dart code natively when host and target architectures "
+      "differ");
+#else
+  uword stub = StubCode::InvokeDartCode().EntryPoint();
 #if defined(HOST_ARCH_ARM64E)
   stub = reinterpret_cast<uword>(ptrauth_sign_unauthenticated(
       reinterpret_cast<void*>(stub), ptrauth_key_function_pointer, 0));
@@ -128,6 +136,7 @@ static ObjectPtr InvokeDartCode(uword entry_point,
       invoke(entry_point, static_cast<uword>(arguments_descriptor.ptr()),
              static_cast<uword>(arguments.ptr()), thread);
   return static_cast<ObjectPtr>(result);
+#endif
 }
 
 ObjectPtr DartEntry::InvokeFunction(const Function& function,

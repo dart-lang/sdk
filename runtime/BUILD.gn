@@ -92,6 +92,12 @@ config("add_empty_macho_section_config") {
 config("dart_precompiler_config") {
   defines = []
   defines += [ "DART_PRECOMPILER" ]
+  if (!dart_force_simulator && dart_target_arch == target_cpu) {
+    # When cross-compiling (e.g. host x64 targeting arm64),
+    # DART_INCLUDE_SIMULATOR is defined due to the host/target arch mismatch,
+    # but gen_snapshot targets real hardware by default rather than a simulator.
+    defines += [ "DART_PRECOMPILER_TARGET_HARDWARE" ]
+  }
   if (is_clang) {
     cflags = [ "-fno-omit-frame-pointer" ]
   }
@@ -205,15 +211,33 @@ config("dart_arch_config") {
   }
   if (dart_force_simulator) {
     defines += [ "DART_INCLUDE_SIMULATOR" ]
-    if (!is_win && target_cpu == "arm64" && dart_target_arch == "arm64") {
+  }
+
+  # Enable FFI calls/callbacks on simulators (must stay in sync with
+  # ffi_trampolines_*.S selection in runtime/vm/BUILD.gn, which excludes
+  # Windows and switches on current_cpu rather than target_cpu):
+  # - Checks current_cpu (host binary arch), not target_cpu, because in
+  #   cross-builds (e.g. target_cpu = "arm64", dart_target_arch = "arm64")
+  #   host-toolchain binaries (current_cpu = "x64", e.g. clang_x64/dartvm)
+  #   execute via the simulator while target-toolchain binaries run natively.
+  #   (Cross-compiling gen_snapshot also gets SIMULATOR_FFI, but
+  #   dart_precompiler_config defines DART_PRECOMPILER_TARGET_HARDWARE so
+  #   use_simulator defaults to false for real-hardware targets.)
+  if (!is_win) {
+    if (dart_force_simulator && current_cpu == "arm64" &&
+        dart_target_arch == "arm64") {
+      # Same-arch ARM64 simulator (simarm64_arm64; ffi_trampolines_arm64.S).
       defines += [ "SIMULATOR_FFI" ]
-    }
-  } else if (!is_win) {
-    if ((dart_target_arch == "arm64" || dart_target_arch == "riscv64" ||
-         dart_target_arch == "arm") && target_cpu == "x64") {
+    } else if ((dart_target_arch == "arm64" || dart_target_arch == "riscv64" ||
+                dart_target_arch == "arm") && current_cpu == "x64") {
+      # x64-hosted simulators (simarm64, simriscv64, simarm_x64 precompiler)
+      # and x64 host tools in arm64/riscv64/arm cross-builds
+      # (ffi_trampolines_x64.S for 64-bit targets).
       defines += [ "SIMULATOR_FFI" ]
     } else if ((dart_target_arch == "arm" || dart_target_arch == "riscv32") &&
-               target_cpu == "x86") {
+               current_cpu == "x86") {
+      # 32-bit x86-hosted simulators (simarm, simriscv32;
+      # ffi_trampolines_ia32.S).
       defines += [ "SIMULATOR_FFI" ]
     }
   }

@@ -14,6 +14,12 @@
 #if defined(__x86_64__) && defined(SIMULATOR_FFI) &&                           \
     (defined(TARGET_ARCH_ARM64) || defined(TARGET_ARCH_RISCV64))
 
+#if !defined(DART_TARGET_OS_ANDROID) && !defined(DART_TARGET_OS_FUCHSIA) &&    \
+    !defined(DART_TARGET_OS_LINUX) && !defined(DART_TARGET_OS_MACOS) &&        \
+    !defined(DART_TARGET_OS_WINDOWS)
+#error "DART_TARGET_OS_* must be defined"
+#endif
+
 .text
 
 #if defined(__APPLE__)
@@ -129,15 +135,19 @@ LOCAL_SYMBOL(start_before_padding):
   .endr
 LOCAL_SYMBOL(start):
 #if defined(TARGET_ARCH_ARM64)
-#if defined(__Fuchsia__)
-  .rept 482 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
-#elif defined(__APPLE__)
+#if defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID)
+  .rept 8154 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+#elif defined(DART_TARGET_OS_MACOS)
   .rept 2010 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
 #else
-  .rept 8154 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+  .rept 474 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
 #endif
 #elif defined(TARGET_ARCH_RISCV64)
+#if defined(DART_TARGET_OS_ANDROID)
+  .rept 8164 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+#else
   .rept 484 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+#endif
 #endif
   callq LOCAL_SYMBOL(body)
   .byte 0x0f, 0x1f, 0x00  // 3-byte NOP (total 8 bytes per trampoline)
@@ -192,19 +202,24 @@ LOCAL_SYMBOL(body):
   // and round down to the page size (FfiCallbackMetadata::kPageMask).
   leaq LOCAL_SYMBOL(start_before_padding)(%rip), %rax
 #if defined(TARGET_ARCH_ARM64)
-#if defined(__Fuchsia__)
-  andq $~(0x1000-1), %rax   // FfiCallbackMetadata::kPageSize = 4k
-  addq $0x2000, %rax
-#elif defined(__APPLE__)
+#if defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID)
+  andq $~(0x10000-1), %rax  // FfiCallbackMetadata::kPageSize = 64k
+  addq $0x20000, %rax
+#elif defined(DART_TARGET_OS_MACOS)
   andq $~(0x4000-1), %rax   // FfiCallbackMetadata::kPageSize = 16k
   addq $0x8000, %rax
 #else
-  andq $~(0x10000-1), %rax  // FfiCallbackMetadata::kPageSize = 64k
-  addq $0x20000, %rax
-#endif
-#elif defined(TARGET_ARCH_RISCV64)
   andq $~(0x1000-1), %rax   // FfiCallbackMetadata::kPageSize = 4k
   addq $0x2000, %rax
+#endif
+#elif defined(TARGET_ARCH_RISCV64)
+#if defined(DART_TARGET_OS_ANDROID)
+  andq $~(0x10000-1), %rax  // FfiCallbackMetadata::kPageSize = 64k
+  addq $0x20000, %rax
+#else
+  andq $~(0x1000-1), %rax   // FfiCallbackMetadata::kPageSize = 4k
+  addq $0x2000, %rax
+#endif
 #endif
   movq (LOCAL_SYMBOL(start) - LOCAL_SYMBOL(start_before_padding) + 8)(%rax), %rax  // FfiCallbackMetadata::kDoRedirectedFfiCallback
   callq *%rax
