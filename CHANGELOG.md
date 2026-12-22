@@ -1,5 +1,7 @@
 ## 3.14.5
 
+**Released on:** 2026-12-22
+
 This is a patch release that:
 
 - Updates `dart pub` to stop extracting symlinks, hardlinks, and special files
