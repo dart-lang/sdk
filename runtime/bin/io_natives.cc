@@ -22,7 +22,6 @@ namespace bin {
 // Some classes, like File and Directory, list their implementations in
 // builtin_natives.cc instead.
 #define IO_NATIVE_LIST(V)                                                      \
-  V(Crypto_GetRandomBytes, 1)                                                  \
   V(Directory_Create, 2)                                                       \
   V(Directory_CreateTemp, 2)                                                   \
   V(Directory_Current, 1)                                                      \
@@ -34,8 +33,6 @@ namespace bin {
   V(Directory_SetAsyncDirectoryListerPointer, 2)                               \
   V(Directory_SetCurrent, 2)                                                   \
   V(Directory_SystemTemp, 1)                                                   \
-  V(EventHandler_SendData, 3)                                                  \
-  V(EventHandler_TimerMillisecondClock, 0)                                     \
   V(File_AreIdentical, 3)                                                      \
   V(File_Close, 1)                                                             \
   V(File_Copy, 3)                                                              \
@@ -91,21 +88,6 @@ namespace bin {
   V(InternetAddress_Parse, 1)                                                  \
   V(InternetAddress_ParseScopedLinkLocalAddress, 1)                            \
   V(InternetAddress_RawAddrToString, 1)                                        \
-  V(IOService_NewServicePort, 0)                                               \
-  V(Namespace_Create, 2)                                                       \
-  V(Namespace_GetDefault, 0)                                                   \
-  V(Namespace_GetPointer, 1)                                                   \
-  V(OSError_inProgressErrorCode, 0)                                            \
-  V(Platform_OperatingSystem, 0)                                               \
-  V(Platform_OperatingSystemVersion, 0)                                        \
-  V(Platform_PathSeparator, 0)                                                 \
-  V(Platform_LocalHostname, 0)                                                 \
-  V(Platform_ExecutableName, 0)                                                \
-  V(Platform_ResolvedExecutableName, 0)                                        \
-  V(Platform_Environment, 0)                                                   \
-  V(Platform_ExecutableArguments, 0)                                           \
-  V(Platform_GetVersion, 0)                                                    \
-  V(Platform_LocaleName, 0)                                                    \
   V(Process_Start, 12)                                                         \
   V(Process_Wait, 5)                                                           \
   V(Process_KillPid, 2)                                                        \
@@ -216,7 +198,25 @@ namespace bin {
 
 #define IO_FFI_NATIVE_LIST(V)                                                  \
   IO_FFI_NATIVE_LIST_OS_SPECIFIC(V)                                            \
-  V(DartIo_Platform_NumberOfProcessors)
+  V(DartIo_Crypto_GetRandomBytes)                                              \
+  V(DartIo_EventHandler_SendData)                                              \
+  V(DartIo_EventHandler_TimerMillisecondClock)                                 \
+  V(DartIo_IOService_NewServicePort)                                           \
+  V(DartIo_Namespace_Create)                                                   \
+  V(DartIo_Namespace_GetDefault)                                               \
+  V(DartIo_Namespace_GetPointer)                                               \
+  V(DartIo_OSError_inProgressErrorCode)                                        \
+  V(DartIo_Platform_Environment)                                               \
+  V(DartIo_Platform_ExecutableArguments)                                       \
+  V(DartIo_Platform_ExecutableName)                                            \
+  V(DartIo_Platform_GetVersion)                                                \
+  V(DartIo_Platform_LocalHostname)                                             \
+  V(DartIo_Platform_LocaleName)                                                \
+  V(DartIo_Platform_NumberOfProcessors)                                        \
+  V(DartIo_Platform_OperatingSystem)                                           \
+  V(DartIo_Platform_OperatingSystemVersion)                                    \
+  V(DartIo_Platform_PathSeparator)                                             \
+  V(DartIo_Platform_ResolvedExecutableName)
 
 IO_NATIVE_LIST(DECLARE_FUNCTION);
 
