@@ -185,46 +185,87 @@ class SourceMap {
     );
   }
 
-  List<String> _framesOf(MappingIndex mapping, GeneratedRange? range) {
-    // The original location of the innermost frame, and then of its callers.
+  List<SourceFrame>? _framesOf(MappingIndex mapping, GeneratedRange? range) {
+    // Source location of the current frame, updated to each caller's call site
+    // as we walk out of inlined ranges.
     var locationSourceIndex = mapping.isNone
         ? SourceIndex.none
         : _decodedMappings.sourceIndex(mapping);
     var location = locationSourceIndex.isNone ? null : _positionOf(mapping);
-    var hasInlined = false;
-    final frames = <String>[];
+    final frames = <SourceFrame>[];
+
+    // Appends the enclosing frame inferred from `location` and returns all
+    // collected frames, or `null` when there is no source location.
+    List<SourceFrame>? finishWithEnclosingFrame() {
+      final currentLocation = location;
+      if (currentLocation == null) {
+        assert(frames.isEmpty);
+        return null;
+      }
+      final name = _enclosingFunctionName(currentLocation, locationSourceIndex);
+      frames.add(
+        SourceFrame(
+          name: name,
+          uri: currentLocation.source.uri,
+          line: currentLocation.line,
+          column: currentLocation.column,
+          inlined: false,
+          ignored: currentLocation.source.ignored,
+        ),
+      );
+      return List.unmodifiableOf(frames);
+    }
+
     for (; range != null; range = range.parent) {
       final callSite = _callSiteOf(range);
-      final name = _frameNameOf(range);
-      if (name != null) {
-        // Hidden frames are omitted, but an inlined original function still
-        // advances to its call site.
-        if (!range.isHidden) {
-          frames.add(_describeFrame(name, location, inlined: callSite != null));
+      final scope = _definingFrameScopeOf(range);
+      if (scope != null) {
+        if (range.stackFrameType != .hidden) {
+          final source =
+              location?.source ?? sources[range.definitionSourceIndex.index];
+          frames.add(
+            SourceFrame(
+              name: scope.name,
+              uri: source.uri,
+              line: location?.line,
+              column: location?.column,
+              inlined: callSite != null,
+              ignored: source.ignored,
+            ),
+          );
         }
-        // A range without a call site is the enclosing generated function,
-        // not an inlined original function.
-        if (callSite == null) return frames;
-        hasInlined = true;
+        // No call site means we've reached the enclosing function, so return
+        // the collected frames.
+        if (callSite == null) {
+          return frames.isEmpty ? const [] : List.unmodifiableOf(frames);
+        }
+        // Step out to the call site in the caller, even when this inlined
+        // frame was hidden above.
         locationSourceIndex = callSite.sourceIndex;
         location = callSite.position;
         continue;
       }
       if (callSite == null) {
-        // A hidden generated function is omitted even when its defining
-        // original scope is absent or not a stack frame. An original
-        // generated function stops the walk at the generated function
-        // boundary.
-        if (range.stackFrameType == .hidden) return frames;
-        if (range.stackFrameType == .original) break;
+        switch (range.stackFrameType) {
+          case .hidden:
+            // Hidden function without a defining stack-frame scope: omit its
+            // frame and return any visible inlined frames collected so far.
+            return frames.isEmpty ? const [] : List.unmodifiableOf(frames);
+          case .original:
+            // Visible function without a defining stack-frame scope: stop
+            // before any lexically outer function and infer this frame from
+            // `location`.
+            return finishWithEnclosingFrame();
+          case .none:
+          case .reserved:
+            // Not a stack-frame range; keep walking to enclosing ranges.
+            break;
+        }
       }
     }
-    // No generated function range matched, or an inlined original function had
-    // no enclosing generated function range.
-    if (!hasInlined && location == null) return frames;
-    final name = _enclosingFunctionName(location, locationSourceIndex);
-    frames.add(_describeFrame(name, location, inlined: false));
-    return frames;
+    // No enclosing function range matched, for example when ranges are absent
+    // or only cover inlined calls. Infer the enclosing frame from `location`.
+    return finishWithEnclosingFrame();
   }
 
   // Non-empty segments in generated order; reading start avoids full decoding.
@@ -347,14 +388,13 @@ class SourceMap {
     return scopes[scopeIndex];
   }
 
-  String? _frameNameOf(GeneratedRange range) {
+  OriginalScope? _definingFrameScopeOf(GeneratedRange range) {
     if (!range.hasDefinition) return null;
     final scope = _scopeAt(
       range.definitionSourceIndex,
       range.definitionScopeIndex,
     );
-    if (!scope.isStackFrame) return null;
-    return scope.name ?? '<unknown>';
+    return scope.isStackFrame ? scope : null;
   }
 
   // Resolves `range`'s call site and source index, or `null` if absent.
@@ -402,23 +442,22 @@ class SourceMap {
     );
   }
 
-  // Frame name from the innermost enclosing original function scope, falling
-  // back to the mapping name only when no original function scope contains the
-  // location. Call-site positions have a null name, so a leaf mapping name
-  // does not leak onto an outer caller.
-  String _enclosingFunctionName(
-    OriginalPosition? location,
+  // Frame name from the innermost enclosing function scope, falling back to
+  // the mapping name only when no function scope contains the location.
+  // Call-site positions have a null name, so a leaf mapping name does not leak
+  // onto an outer caller.
+  String? _enclosingFunctionName(
+    OriginalPosition location,
     SourceIndex sourceIndex,
   ) {
-    if (location != null && sourceIndex.isValid) {
-      final scope = _scopesFor(sourceIndex).innermostAt(
-        location.line,
-        location.column,
-        (scope) => scope.isStackFrame,
-      );
-      if (scope != null) return scope.name ?? '<unknown>';
-    }
-    return location?.name ?? '<unknown>';
+    assert(sourceIndex.isValid);
+    final scope = _scopesFor(sourceIndex).innermostAt(
+      location.line,
+      location.column,
+      (scope) => scope.isStackFrame,
+    );
+    if (scope != null) return scope.name;
+    return location.name;
   }
 
   DecodedScopes _scopesFor(SourceIndex sourceIndex) {
@@ -611,6 +650,17 @@ final class LookupResult {
   final int _generatedColumn;
   final MappingIndex _mapping;
 
+  /// The stack frames at this position, innermost first, or `null` when the
+  /// position is unmapped with no defining or hidden function range.
+  ///
+  /// To correspond with a single position, all except the last frame must have
+  /// been inlined. The last frame will also be inlined if its function was
+  /// inlined into a hidden function.
+  late final List<SourceFrame>? frames = _sourceMap._framesOf(
+    _mapping,
+    _sourceMap._rangeAt(_generatedLine, _generatedColumn),
+  );
+
   LookupResult._(
     this._sourceMap,
     this._generatedLine,
@@ -622,18 +672,69 @@ final class LookupResult {
   /// information.
   OriginalPosition? get position =>
       _mapping.isNone ? null : _sourceMap._positionOf(_mapping);
+}
 
-  /// Descriptions of the original stack frames, innermost first: one for each
-  /// inlined original function with an inlined marker after its name, and then
-  /// one for the generated function that the code is in.
+/// A decoded source stack frame.
+final class SourceFrame {
+  /// The function name, or `null` if anonymous or unknown.
+  final String? name;
+
+  /// The resolved URI of the source file, or `null` if unknown or invalid.
+  final Uri? uri;
+
+  /// The 0-based line in the source file, or `null` if unknown.
   ///
-  /// Each description is a function name and an original location, as
-  /// `uri:line:column` with a 1-based line and column. This is a provisional
-  /// format for tests and tools.
-  List<String> get frames => _sourceMap._framesOf(
-    _mapping,
-    _sourceMap._rangeAt(_generatedLine, _generatedColumn),
-  );
+  /// [line] and [column] are either both `null` or both non-negative.
+  final int? line;
+
+  /// The 0-based column in the source file, or `null` if unknown.
+  ///
+  /// [line] and [column] are either both `null` or both non-negative.
+  final int? column;
+
+  /// Whether this frame was inlined into its caller.
+  final bool inlined;
+
+  /// Whether this frame belongs to a source listed in `ignoreList`.
+  final bool ignored;
+
+  const SourceFrame({
+    this.name,
+    this.uri,
+    this.line,
+    this.column,
+    this.inlined = false,
+    this.ignored = false,
+  }) : assert((line == null) == (column == null)),
+       assert(line == null || line >= 0),
+       assert(column == null || column >= 0);
+
+  @override
+  bool operator ==(Object other) =>
+      other is SourceFrame &&
+      name == other.name &&
+      uri == other.uri &&
+      line == other.line &&
+      column == other.column &&
+      inlined == other.inlined &&
+      ignored == other.ignored;
+
+  @override
+  int get hashCode => Object.hash(name, uri, line, column, inlined, ignored);
+
+  /// Formats this frame with 0-based line and column numbers.
+  @override
+  String toString() {
+    final buffer = StringBuffer(name ?? '<unknown>');
+    if (inlined) buffer.write(' (inlined)');
+    if (ignored) buffer.write(' (ignored)');
+    if (line == null) {
+      buffer.write(uri == null ? ' <unknown location>' : ' $uri');
+    } else {
+      buffer.write(' ${uri ?? '<unknown source>'}:$line:$column');
+    }
+    return buffer.toString();
+  }
 }
 
 final class const _ResolvedCallSite(
@@ -684,23 +785,4 @@ final class Source {
     final label = uri ?? rawUrl ?? '<unknown>';
     return ignored ? 'Source($label, ignored)' : 'Source($label)';
   }
-}
-
-/// Formats a stack frame description with [name], an inlined marker when
-/// [inlined] is `true`, and [location] as `uri:line:column` with 1-based
-/// line and column.
-String _describeFrame(
-  String name,
-  OriginalPosition? location, {
-  required bool inlined,
-}) {
-  final buffer = StringBuffer(name);
-  if (inlined) buffer.write(' (inlined)');
-  if (location == null) {
-    buffer.write(' <unknown location>');
-  } else {
-    final uri = location.source.uri ?? '<unknown source>';
-    buffer.write(' $uri:${location.line + 1}:${location.column + 1}');
-  }
-  return buffer.toString();
 }

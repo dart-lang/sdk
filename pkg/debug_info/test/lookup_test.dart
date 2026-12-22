@@ -22,6 +22,8 @@ void main() {
   testFrames();
   testHiddenFrames();
   testFramesWithoutRanges();
+  testSourceFrameEdgeCases();
+  testSourceFrameValueSemanticsAndToString();
   testReverseLookup();
   testExtensions();
   testOptionalNullKeys();
@@ -44,11 +46,13 @@ void main() {
 
 /// Format errors in scopes and ranges surface on decode, not on lazy parse.
 void testLazyDecoding() {
+  final aJs = Uri.parse('a.js');
+  final fFrame = [SourceFrame(name: 'f', uri: aJs, line: 0, column: 0)];
   final sourceMap = SourceMap.parseJson(malformedScopesAndRanges());
   final result = sourceMap.lookupPosition(0, 0);
   Expect.equals('0:0', describe(result.position));
   // The frames decode only the scopes and the segment that they need.
-  Expect.listEquals(['f a.js:1:1'], result.frames);
+  Expect.listEquals(fFrame, result.frames!);
   Expect.listEquals([
     const GeneratedPosition(0, 0),
   ], sourceMap.generatedPositionsFor(sourceMap.sources.first, 0));
@@ -68,12 +72,14 @@ void testLazyDecoding() {
     'scopes': ['BFAAA,CKA'],
   };
   final lazyRanges = SourceMap.parseJson(rangesOnly);
-  Expect.listEquals(['f a.js:1:1'], lazyRanges.lookupPosition(0, 0).frames);
+  Expect.listEquals(fFrame, lazyRanges.lookupPosition(0, 0).frames!);
+  final badRangeResult = lazyRanges.lookupPosition(0, 20);
+  Expect.equals('0:0', describe(badRangeResult.position));
   final firstRangeFrameError = Expect.throws<FormatException>(
-    () => lazyRanges.lookupPosition(0, 20).frames,
+    () => badRangeResult.frames,
   );
   final secondRangeFrameError = Expect.throws<FormatException>(
-    () => lazyRanges.lookupPosition(0, 20).frames,
+    () => badRangeResult.frames,
   );
   final rangeJsonError = Expect.throws<FormatException>(lazyRanges.toDebugJson);
   Expect.identical(firstRangeFrameError, secondRangeFrameError);
@@ -95,7 +101,7 @@ void testLazyDecoding() {
       'ranges': ['ECAAA,FK', badSecondSegment],
     };
     final lazy = SourceMap.parseJson(map);
-    Expect.listEquals(['f a.js:1:1'], lazy.lookupPosition(0, 0).frames);
+    Expect.listEquals(fFrame, lazy.lookupPosition(0, 0).frames!);
     final frameError = Expect.throws<FormatException>(
       () => lazy.lookupPosition(0, 10).frames,
     );
@@ -163,8 +169,9 @@ void testForwardLookup() {
   Expect.equals('1:0', at(0, 5));
   Expect.equals('1:0', at(0, 6));
 
-  // An unmapped entry has no position.
+  // An unmapped entry has no position or frames.
   Expect.isNull(sourceMap.lookupPosition(0, 10).position);
+  Expect.isNull(sourceMap.lookupPosition(0, 10).frames);
   Expect.equals('0:20', at(0, 12));
   Expect.equals('0:20', at(0, 100));
 
@@ -176,7 +183,7 @@ void testForwardLookup() {
 
   // There is nothing before the first entry.
   Expect.isNull(sourceMap.lookupPosition(0, 1).position);
-  Expect.listEquals([], sourceMap.lookupPosition(0, 1).frames);
+  Expect.isNull(sourceMap.lookupPosition(0, 1).frames);
 }
 
 void testWasmOffsets() {
@@ -251,52 +258,61 @@ void testOriginalPositionToString() {
 }
 
 void testFrames() {
+  final aDart = Uri.parse('a.dart');
   final sourceMap = SourceMap.parseJson(framesMap());
-  List<String> framesAt(int offset) => sourceMap.lookupOffset(offset).frames;
+  List<SourceFrame>? framesAt(int offset) =>
+      sourceMap.lookupOffset(offset).frames;
 
   Expect.listEquals([
-    'leaf (inlined) a.dart:52:5',
-    'helper (inlined) a.dart:36:5',
-    'main a.dart:6:3',
-  ], framesAt(135));
+    SourceFrame(name: 'leaf', uri: aDart, line: 51, column: 4, inlined: true),
+    SourceFrame(name: 'helper', uri: aDart, line: 35, column: 4, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 5, column: 2),
+  ], framesAt(135)!);
   Expect.listEquals([
-    'helper (inlined) a.dart:33:1',
-    'main a.dart:6:3',
-  ], framesAt(155));
-  Expect.listEquals(['main a.dart:2:1'], framesAt(100));
-  Expect.listEquals(['main a.dart:7:1'], framesAt(170));
-  Expect.listEquals([], framesAt(50));
+    SourceFrame(name: 'helper', uri: aDart, line: 32, column: 0, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 5, column: 2),
+  ], framesAt(155)!);
+  Expect.listEquals([
+    SourceFrame(name: 'main', uri: aDart, line: 1, column: 0),
+  ], framesAt(100)!);
+  Expect.listEquals([
+    SourceFrame(name: 'main', uri: aDart, line: 6, column: 0),
+  ], framesAt(170)!);
+  Expect.isNull(framesAt(50));
 
   // Range lookup uses the queried offset, not the snapped mapping's offset:
   // offset 122 is inside `helper` even though the active mapping is at 100,
   // and offset 145 is past `leaf` even though the active mapping is at 135.
   Expect.listEquals([
-    'helper (inlined) a.dart:2:1',
-    'main a.dart:6:3',
-  ], framesAt(122));
+    SourceFrame(name: 'helper', uri: aDart, line: 1, column: 0, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 5, column: 2),
+  ], framesAt(122)!);
   Expect.listEquals([
-    'helper (inlined) a.dart:52:5',
-    'main a.dart:6:3',
-  ], framesAt(145));
+    SourceFrame(name: 'helper', uri: aDart, line: 51, column: 4, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 5, column: 2),
+  ], framesAt(145)!);
 
   // Without a range for the caller, the caller is named after the function
   // scope that contains the call site.
   Expect.listEquals([
-    'helper (inlined) a.dart:34:2',
-    'main a.dart:11:7',
-  ], framesAt(305));
+    SourceFrame(name: 'helper', uri: aDart, line: 33, column: 1, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 10, column: 6),
+  ], framesAt(305)!);
   // Past the end of the inlined range at 310, the range no longer applies even
   // though the mapping at 305 is still active.
-  Expect.listEquals(['helper a.dart:34:2'], framesAt(315));
+  Expect.listEquals([
+    SourceFrame(name: 'helper', uri: aDart, line: 33, column: 1),
+  ], framesAt(315)!);
 }
 
 /// A hidden range has no frame, but its call site still locates its caller.
 void testHiddenFrames() {
+  final aDart = Uri.parse('a.dart');
   final sourceMap = SourceMap.parseJson(framesMap(hideHelper: true));
   Expect.listEquals([
-    'leaf (inlined) a.dart:52:5',
-    'main a.dart:6:3',
-  ], sourceMap.lookupOffset(135).frames);
+    SourceFrame(name: 'leaf', uri: aDart, line: 51, column: 4, inlined: true),
+    SourceFrame(name: 'main', uri: aDart, line: 5, column: 2),
+  ], sourceMap.lookupOffset(135).frames!);
 
   // A hidden inlined range with no enclosing function range does not leak the
   // inlined mapping's name onto the caller frame.
@@ -325,7 +341,11 @@ void testHiddenFrames() {
       encodeItems([
         [
           u(rangeStart),
-          u(RangeFlag.hasDefinition | RangeFlag.isHidden),
+          u(
+            RangeFlag.hasDefinition |
+                RangeFlag.isStackFrame |
+                RangeFlag.isHidden,
+          ),
           u(100),
           s(0),
           s(0),
@@ -336,8 +356,8 @@ void testHiddenFrames() {
     ],
   });
   Expect.listEquals([
-    '<unknown> a.dart:6:3',
-  ], hiddenInlined.lookupOffset(105).frames);
+    SourceFrame(uri: aDart, line: 5, column: 2),
+  ], hiddenInlined.lookupOffset(105).frames!);
 
   // A hidden generated function with a non-stack-frame defining original scope
   // such as an outlined block, or with no defining scope, hides its frame
@@ -408,29 +428,466 @@ void testHiddenFrames() {
 
   // Hidden outlined block omits its own frame instead of attributing to
   // `compute`, while keeping frames inlined inside it.
-  Expect.listEquals([], outlinedAndNested.lookupOffset(10).frames);
+  Expect.listEquals(
+    const <SourceFrame>[],
+    outlinedAndNested.lookupOffset(10).frames!,
+  );
   Expect.listEquals([
-    'helper (inlined) a.dart:23:1',
-  ], outlinedAndNested.lookupOffset(25).frames);
-  // Hidden generated function with null definition returns no frames.
-  Expect.listEquals([], outlinedAndNested.lookupOffset(45).frames);
+    SourceFrame(name: 'helper', uri: aDart, line: 22, column: 0, inlined: true),
+  ], outlinedAndNested.lookupOffset(25).frames!);
+  // Hidden function with null definition returns an empty list.
+  Expect.listEquals(
+    const <SourceFrame>[],
+    outlinedAndNested.lookupOffset(45).frames!,
+  );
   // Nested original generated functions without a stack-frame definition stop
   // at their generated frame boundary instead of walking up to `compute`.
   Expect.listEquals([
-    'other a.dart:33:1',
-  ], outlinedAndNested.lookupOffset(65).frames);
+    SourceFrame(name: 'other', uri: aDart, line: 32, column: 0),
+  ], outlinedAndNested.lookupOffset(65).frames!);
   Expect.listEquals([
-    'other a.dart:33:1',
-  ], outlinedAndNested.lookupOffset(85).frames);
+    SourceFrame(name: 'other', uri: aDart, line: 32, column: 0),
+  ], outlinedAndNested.lookupOffset(85).frames!);
 }
 
 /// Without ranges or scopes, a frame is named after the mapping.
 void testFramesWithoutRanges() {
+  final aDart = Uri.parse('a.dart');
   final sourceMap = SourceMap.parseJson(wasmMap());
-  Expect.listEquals(['main a.dart:11:3'], sourceMap.lookupOffset(100).frames);
   Expect.listEquals([
-    '<unknown> a.dart:12:5',
-  ], sourceMap.lookupOffset(120).frames);
+    SourceFrame(name: 'main', uri: aDart, line: 10, column: 2),
+  ], sourceMap.lookupOffset(100).frames!);
+  Expect.listEquals([
+    SourceFrame(uri: aDart, line: 11, column: 4),
+  ], sourceMap.lookupOffset(120).frames!);
+}
+
+void testSourceFrameEdgeCases() {
+  const scopeStart = ScopesTag.originalScopeStart;
+  const scopeEnd = ScopesTag.originalScopeEnd;
+  const function = ScopeFlag.hasName | ScopeFlag.isStackFrame;
+  const anonymousFunction = ScopeFlag.isStackFrame;
+  const rangeStart = ScopesTag.generatedRangeStart;
+  const rangeEnd = ScopesTag.generatedRangeEnd;
+  const callSite = ScopesTag.generatedRangeCallSite;
+  const defined = RangeFlag.hasDefinition;
+  const generatedFunction = defined | RangeFlag.isStackFrame;
+  final aDart = Uri.parse('a.dart');
+  final sdkDart = Uri.parse('sdk.dart');
+
+  // Non-stack-frame range without a mapping returns null.
+  final nonStackFrameRange = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': <String>[],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(0), u(0), u(0)],
+        [u(scopeEnd), u(5), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        [u(rangeStart), u(defined), u(0), s(0), s(0)],
+        [u(rangeEnd), u(10)],
+      ]),
+    ],
+  }, eager: true);
+  Expect.isNull(nonStackFrameRange.lookupOffset(5).frames);
+
+  // Anonymous defining stack-frame range keeps name null even when a mapping
+  // has a token name, and resolves definingSource.uri when unmapped.
+  final anonymousRange = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['localVar'],
+    'mappings': encodeMappings([
+      [
+        [10, 0, 4, 2, 0],
+      ],
+    ]),
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(anonymousFunction), u(0), u(0)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        [u(rangeStart), u(generatedFunction), u(0), s(0), s(0)],
+        [u(rangeEnd), u(20)],
+      ]),
+    ],
+  }, eager: true);
+  Expect.listEquals([
+    SourceFrame(uri: aDart),
+  ], anonymousRange.lookupOffset(5).frames!);
+  Expect.listEquals([
+    SourceFrame(uri: aDart, line: 4, column: 2),
+  ], anonymousRange.lookupOffset(15).frames!);
+
+  // Visible stack-frame range without a defining stack-frame scope stops at
+  // the function boundary and returns null when unmapped.
+  final boundaryWithoutMapping = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['outer'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(0), u(0), s(0)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        [u(rangeStart), u(generatedFunction), u(0), s(0), s(0)],
+        [u(rangeStart), u(RangeFlag.isStackFrame), u(10)],
+        [u(rangeEnd), u(10)],
+        [u(rangeEnd), u(10)],
+      ]),
+    ],
+  }, eager: true);
+  Expect.isNull(boundaryWithoutMapping.lookupOffset(15).frames);
+
+  // Hidden stackFrameType with a defining stack-frame scope returns an empty
+  // list rather than null, even when unmapped.
+  final hiddenDefined = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['hiddenFn'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(0), u(0), s(0)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        [
+          u(rangeStart),
+          u(defined | RangeFlag.isStackFrame | RangeFlag.isHidden),
+          u(0),
+          s(0),
+          s(0),
+        ],
+        [u(rangeEnd), u(10)],
+      ]),
+    ],
+  }, eager: true);
+  Expect.listEquals(
+    const <SourceFrame>[],
+    hiddenDefined.lookupOffset(5).frames!,
+  );
+
+  // Reserved stackFrameType is treated like none, so with a defining
+  // stack-frame scope it stays visible rather than hidden.
+  final reservedDefined = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['fn'],
+    'mappings': '',
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(0), u(0), s(0)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        [u(rangeStart), u(defined | RangeFlag.isHidden), u(0), s(0), s(0)],
+        [u(rangeEnd), u(10)],
+      ]),
+    ],
+  }, eager: true);
+  Expect.listEquals([
+    SourceFrame(name: 'fn', uri: aDart),
+  ], reservedDefined.lookupOffset(5).frames!);
+
+  // Inlined stack-frame ranges without a mapping use the defining source for
+  // uri and ignored when visible, and still step to callSite when hidden.
+  // Also verifies ignored propagation with and without a mapping.
+  final inlinedAndIgnored = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart', 'sdk.dart'],
+    'ignoreList': [1],
+    'names': ['outer', 'sdkInlined', 'sdkHidden', 'sdkOuter'],
+    'mappings': encodeMappings([
+      [
+        [50, 1, 20, 4],
+      ],
+    ]),
+    'scopes': [
+      encodeItems([
+        [u(scopeStart), u(function), u(0), u(0), s(0)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+      encodeItems([
+        [u(scopeStart), u(function), u(0), u(0), s(1)],
+        [u(scopeEnd), u(5), u(0)],
+        [u(scopeStart), u(function), u(5), u(0), s(1)],
+        [u(scopeEnd), u(5), u(0)],
+        [u(scopeStart), u(function), u(5), u(0), s(1)],
+        [u(scopeEnd), u(10), u(0)],
+      ]),
+    ],
+    'ranges': [
+      encodeItems([
+        // Enclosing outer in a.dart from 0 to 40.
+        [u(rangeStart), u(generatedFunction), u(0), s(0), s(0)],
+        // Visible inlined sdkInlined in ignored sdk.dart from 5 to 15.
+        [u(rangeStart), u(defined), u(5), s(1), s(0)],
+        [u(callSite), u(0), u(3), u(2)],
+        [u(rangeEnd), u(10)],
+        // Hidden inlined sdkHidden in ignored sdk.dart from 20 to 30.
+        [
+          u(rangeStart),
+          u(defined | RangeFlag.isStackFrame | RangeFlag.isHidden),
+          u(5),
+          s(0),
+          s(1),
+        ],
+        [u(callSite), u(0), u(7), u(4)],
+        [u(rangeEnd), u(10)],
+        [u(rangeEnd), u(10)],
+        // Enclosing sdkOuter in ignored sdk.dart from 40 to 60.
+        [u(rangeStart), u(generatedFunction), u(0), s(0), s(1)],
+        [u(rangeEnd), u(20)],
+      ]),
+    ],
+  }, eager: true);
+  // Visible inlined range with no mapping uses defining source sdk.dart.
+  Expect.listEquals([
+    SourceFrame(name: 'sdkInlined', uri: sdkDart, inlined: true, ignored: true),
+    SourceFrame(name: 'outer', uri: aDart, line: 3, column: 2),
+  ], inlinedAndIgnored.lookupOffset(10).frames!);
+  // Hidden inlined range with no mapping still uses its callSite for outer.
+  Expect.listEquals([
+    SourceFrame(name: 'outer', uri: aDart, line: 7, column: 4),
+  ], inlinedAndIgnored.lookupOffset(25).frames!);
+  // Ignored enclosing function with no mapping.
+  Expect.listEquals([
+    SourceFrame(name: 'sdkOuter', uri: sdkDart, ignored: true),
+  ], inlinedAndIgnored.lookupOffset(45).frames!);
+  // Ignored enclosing function with mapping.
+  Expect.listEquals([
+    SourceFrame(
+      name: 'sdkOuter',
+      uri: sdkDart,
+      line: 20,
+      column: 4,
+      ignored: true,
+    ),
+  ], inlinedAndIgnored.lookupOffset(55).frames!);
+
+  // Null and malformed source URIs flow through LookupResult.frames as uri null
+  // both with and without a mapping.
+  for (final rawSource in [null, 'http://[::1']) {
+    final nullUriMap = SourceMap.parseJson({
+      'version': 3,
+      'sources': [rawSource],
+      'names': ['f'],
+      'mappings': encodeMappings([
+        [
+          [10, 0, 3, 1],
+        ],
+      ]),
+      'scopes': [
+        encodeItems([
+          [u(scopeStart), u(function), u(0), u(0), s(0)],
+          [u(scopeEnd), u(10), u(0)],
+        ]),
+      ],
+      'ranges': [
+        encodeItems([
+          [u(rangeStart), u(generatedFunction), u(0), s(0), s(0)],
+          [u(rangeEnd), u(20)],
+        ]),
+      ],
+    }, eager: true);
+    Expect.listEquals([
+      const SourceFrame(name: 'f'),
+    ], nullUriMap.lookupOffset(5).frames!);
+    Expect.listEquals([
+      const SourceFrame(name: 'f', line: 3, column: 1),
+    ], nullUriMap.lookupOffset(15).frames!);
+  }
+}
+
+void testSourceFrameValueSemanticsAndToString() {
+  final aDart = Uri.parse('a.dart');
+  final bDart = Uri.parse('b.dart');
+
+  // Cross-SourceMap value equality holds across distinct Source instances.
+  final map1 = SourceMap.parseJson(framesMap());
+  final map2 = SourceMap.parseJson(framesMap());
+  Expect.isFalse(identical(map1.sources.single, map2.sources.single));
+  final frames1 = map1.lookupOffset(135).frames!;
+  final frames2 = map2.lookupOffset(135).frames!;
+  Expect.listEquals(frames1, frames2);
+  for (int i = 0; i < frames1.length; i++) {
+    Expect.equals(frames1[i].hashCode, frames2[i].hashCode);
+  }
+
+  // Token-level OriginalPosition.name does not affect SourceFrame equality.
+  final withTokenName = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': ['f', 'localVar'],
+    'mappings': encodeMappings([
+      [
+        [10, 0, 1, 2, 1],
+        [20, 0, 1, 2],
+      ],
+    ]),
+    'scopes': ['BFAAA,CKA'],
+  });
+  Expect.equals('localVar', withTokenName.lookupOffset(10).position!.name);
+  Expect.isNull(withTokenName.lookupOffset(20).position!.name);
+  Expect.listEquals(
+    withTokenName.lookupOffset(10).frames!,
+    withTokenName.lookupOffset(20).frames!,
+  );
+
+  // Per-field inequality across all 6 fields plus non-SourceFrame.
+  final base = SourceFrame(
+    name: 'f',
+    uri: aDart,
+    line: 1,
+    column: 2,
+    inlined: false,
+    ignored: false,
+  );
+  Expect.equals(
+    base,
+    SourceFrame(name: 'f', uri: Uri.parse('a.dart'), line: 1, column: 2),
+  );
+  Expect.equals(
+    base.hashCode,
+    SourceFrame(
+      name: 'f',
+      uri: Uri.parse('a.dart'),
+      line: 1,
+      column: 2,
+    ).hashCode,
+  );
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'g', uri: aDart, line: 1, column: 2),
+  );
+  Expect.notEquals(base, SourceFrame(uri: aDart, line: 1, column: 2));
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'f', uri: bDart, line: 1, column: 2),
+  );
+  Expect.notEquals(base, const SourceFrame(name: 'f', line: 1, column: 2));
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'f', uri: aDart, line: 2, column: 2),
+  );
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'f', uri: aDart, line: 1, column: 3),
+  );
+  Expect.notEquals(base, SourceFrame(name: 'f', uri: aDart));
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'f', uri: aDart, line: 1, column: 2, inlined: true),
+  );
+  Expect.notEquals(
+    base,
+    SourceFrame(name: 'f', uri: aDart, line: 1, column: 2, ignored: true),
+  );
+  Expect.notEquals(base, 'f a.dart:1:2');
+
+  // Constructor invariant assertions for half-null and negative coordinates.
+  Expect.throwsAssertionError(() => SourceFrame(line: 0));
+  Expect.throwsAssertionError(() => SourceFrame(column: 0));
+  Expect.throwsAssertionError(() => SourceFrame(line: -1, column: 0));
+  Expect.throwsAssertionError(() => SourceFrame(line: 0, column: -1));
+
+  // LookupResult.frames is cached per LookupResult instance.
+  final cachedResult = map1.lookupOffset(135);
+  Expect.identical(cachedResult.frames, cachedResult.frames);
+
+  // Returned frame lists are unmodifiable for both non-empty and empty hidden
+  // results.
+  Expect.throws<UnsupportedError>(() => frames1.add(const SourceFrame()));
+  Expect.throws<UnsupportedError>(() => frames1[0] = const SourceFrame());
+  final hiddenMap = SourceMap.parseJson({
+    'version': 3,
+    'sources': ['a.dart'],
+    'names': <String>[],
+    'mappings': '',
+    'ranges': [
+      encodeItems([
+        [
+          u(ScopesTag.generatedRangeStart),
+          u(RangeFlag.isStackFrame | RangeFlag.isHidden),
+          u(0),
+        ],
+        [u(ScopesTag.generatedRangeEnd), u(10)],
+      ]),
+    ],
+  });
+  final hiddenFrames = hiddenMap.lookupOffset(5).frames!;
+  Expect.isTrue(hiddenFrames.isEmpty);
+  Expect.throws<UnsupportedError>(() => hiddenFrames.add(const SourceFrame()));
+
+  // SourceFrame.toString formats 0-based coordinates and surfaces markers.
+  Expect.equals(
+    'leaf a.dart:51:4',
+    SourceFrame(name: 'leaf', uri: aDart, line: 51, column: 4).toString(),
+  );
+  Expect.equals(
+    '<unknown> a.dart:12:4',
+    SourceFrame(uri: aDart, line: 12, column: 4).toString(),
+  );
+  Expect.equals(
+    'leaf (inlined) a.dart:51:4',
+    SourceFrame(
+      name: 'leaf',
+      uri: aDart,
+      line: 51,
+      column: 4,
+      inlined: true,
+    ).toString(),
+  );
+  Expect.equals(
+    'leaf (ignored) a.dart:51:4',
+    SourceFrame(
+      name: 'leaf',
+      uri: aDart,
+      line: 51,
+      column: 4,
+      ignored: true,
+    ).toString(),
+  );
+  Expect.equals(
+    'leaf (inlined) (ignored) a.dart:51:4',
+    SourceFrame(
+      name: 'leaf',
+      uri: aDart,
+      line: 51,
+      column: 4,
+      inlined: true,
+      ignored: true,
+    ).toString(),
+  );
+  Expect.equals(
+    'outer a.dart',
+    SourceFrame(name: 'outer', uri: aDart).toString(),
+  );
+  Expect.equals(
+    'outer <unknown location>',
+    const SourceFrame(name: 'outer').toString(),
+  );
+  Expect.equals(
+    'f <unknown source>:3:1',
+    const SourceFrame(name: 'f', line: 3, column: 1).toString(),
+  );
 }
 
 void testReverseLookup() {
@@ -1001,12 +1458,14 @@ void testOverlappingScopeFrames() {
       ]),
     ],
   });
+  final aDart = Uri.parse('a.dart');
+  final posDart = Uri.parse('pos.dart');
   Expect.listEquals([
-    'x a.dart:3:6',
-  ], accessorsWithRanges.lookupOffset(100).frames);
+    SourceFrame(name: 'x', uri: aDart, line: 2, column: 5),
+  ], accessorsWithRanges.lookupOffset(100).frames!);
   Expect.listEquals([
-    'x= a.dart:3:6',
-  ], accessorsWithRanges.lookupOffset(200).frames);
+    SourceFrame(name: 'x=', uri: aDart, line: 2, column: 5),
+  ], accessorsWithRanges.lookupOffset(200).frames!);
 
   // Without generated ranges, an exact tie on span and depth picks the first
   // sibling in pre-order.
@@ -1022,8 +1481,8 @@ void testOverlappingScopeFrames() {
     'scopes': [accessorsScopes],
   });
   Expect.listEquals([
-    'x a.dart:3:6',
-  ], accessorsWithoutRanges.lookupOffset(100).frames);
+    SourceFrame(name: 'x', uri: aDart, line: 2, column: 5),
+  ], accessorsWithoutRanges.lookupOffset(100).frames!);
 
   // Without generated ranges, the narrower sibling `atOrigin` beats `Pos` in
   // both sibling orders, while positions outside `atOrigin` resolve to `Pos`.
@@ -1061,11 +1520,15 @@ void testOverlappingScopeFrames() {
       ]),
       'scopes': [scopes],
     });
-    Expect.listEquals(['Pos pos.dart:2:11'], sourceMap.lookupOffset(10).frames);
     Expect.listEquals([
-      'atOrigin pos.dart:4:21',
-    ], sourceMap.lookupOffset(20).frames);
-    Expect.listEquals(['Pos pos.dart:7:11'], sourceMap.lookupOffset(30).frames);
+      SourceFrame(name: 'Pos', uri: posDart, line: 1, column: 10),
+    ], sourceMap.lookupOffset(10).frames!);
+    Expect.listEquals([
+      SourceFrame(name: 'atOrigin', uri: posDart, line: 3, column: 20),
+    ], sourceMap.lookupOffset(20).frames!);
+    Expect.listEquals([
+      SourceFrame(name: 'Pos', uri: posDart, line: 6, column: 10),
+    ], sourceMap.lookupOffset(30).frames!);
   }
 
   // A deeper child inside an earlier sibling beats a wider later sibling, and
@@ -1091,8 +1554,8 @@ void testOverlappingScopeFrames() {
     ],
   });
   Expect.listEquals([
-    'inner a.dart:6:1',
-  ], deeperChildSourceMap.lookupOffset(10).frames);
+    SourceFrame(name: 'inner', uri: aDart, line: 5, column: 0),
+  ], deeperChildSourceMap.lookupOffset(10).frames!);
 
   final sameSpanChildFirst = encodeItems([
     [u(scopeStart), u(function), u(1), u(0), s(0)],
@@ -1122,7 +1585,9 @@ void testOverlappingScopeFrames() {
       ]),
       'scopes': [scopes],
     });
-    Expect.listEquals(['aInner a.dart:6:1'], sourceMap.lookupOffset(10).frames);
+    Expect.listEquals([
+      SourceFrame(name: 'aInner', uri: aDart, line: 5, column: 0),
+    ], sourceMap.lookupOffset(10).frames!);
   }
 
   // Partial overlap prefers the later start, out-of-order root scopes are
@@ -1151,14 +1616,14 @@ void testOverlappingScopeFrames() {
     ],
   });
   Expect.listEquals([
-    'second a.dart:3:1',
-  ], rootsSourceMap.lookupOffset(10).frames);
+    SourceFrame(name: 'second', uri: aDart, line: 2, column: 0),
+  ], rootsSourceMap.lookupOffset(10).frames!);
   Expect.listEquals([
-    'first a.dart:8:1',
-  ], rootsSourceMap.lookupOffset(20).frames);
+    SourceFrame(name: 'first', uri: aDart, line: 7, column: 0),
+  ], rootsSourceMap.lookupOffset(20).frames!);
   Expect.listEquals([
-    'first a.dart:13:1',
-  ], rootsSourceMap.lookupOffset(30).frames);
+    SourceFrame(name: 'first', uri: aDart, line: 12, column: 0),
+  ], rootsSourceMap.lookupOffset(30).frames!);
 }
 
 void testScopeFrameBoundariesAndAnonymous() {
@@ -1166,6 +1631,7 @@ void testScopeFrameBoundariesAndAnonymous() {
   const scopeEnd = ScopesTag.originalScopeEnd;
   const function = ScopeFlag.hasName | ScopeFlag.isStackFrame;
   const anonymousFunction = ScopeFlag.isStackFrame;
+  final aDart = Uri.parse('a.dart');
 
   final sourceMap = SourceMap.parseJson({
     'version': 3,
@@ -1211,26 +1677,32 @@ void testScopeFrameBoundariesAndAnonymous() {
 
   // Start-inclusive and end-exclusive boundaries; zero-length `empty` is
   // excluded at 0:10 so `second` wins.
-  Expect.listEquals(['first a.dart:1:3'], sourceMap.lookupOffset(10).frames);
-  Expect.listEquals(['second a.dart:1:11'], sourceMap.lookupOffset(20).frames);
-
-  // Outside all stack-frame scopes falls back to mapping name or `<unknown>`.
   Expect.listEquals([
-    'outsideName a.dart:3:6',
-  ], sourceMap.lookupOffset(30).frames);
+    SourceFrame(name: 'first', uri: aDart, line: 0, column: 2),
+  ], sourceMap.lookupOffset(10).frames!);
   Expect.listEquals([
-    '<unknown> a.dart:4:1',
-  ], sourceMap.lookupOffset(40).frames);
+    SourceFrame(name: 'second', uri: aDart, line: 0, column: 10),
+  ], sourceMap.lookupOffset(20).frames!);
 
-  // Anonymous stack-frame scope yields `<unknown>` rather than leaking the
+  // Outside all stack-frame scopes falls back to mapping name or null.
+  Expect.listEquals([
+    SourceFrame(name: 'outsideName', uri: aDart, line: 2, column: 5),
+  ], sourceMap.lookupOffset(30).frames!);
+  Expect.listEquals([
+    SourceFrame(uri: aDart, line: 3, column: 0),
+  ], sourceMap.lookupOffset(40).frames!);
+
+  // Anonymous stack-frame scope yields null name rather than leaking the
   // mapping identifier name or enclosing function name.
   Expect.listEquals([
-    '<unknown> a.dart:13:5',
-  ], sourceMap.lookupOffset(50).frames);
+    SourceFrame(uri: aDart, line: 12, column: 4),
+  ], sourceMap.lookupOffset(50).frames!);
   Expect.listEquals([
-    '<unknown> a.dart:13:9',
-  ], sourceMap.lookupOffset(60).frames);
-  Expect.listEquals(['outer a.dart:16:1'], sourceMap.lookupOffset(70).frames);
+    SourceFrame(uri: aDart, line: 12, column: 8),
+  ], sourceMap.lookupOffset(60).frames!);
+  Expect.listEquals([
+    SourceFrame(name: 'outer', uri: aDart, line: 15, column: 0),
+  ], sourceMap.lookupOffset(70).frames!);
 }
 
 void testInvalidOverlappingScopes() {
@@ -1447,7 +1919,9 @@ void testScopeValidation() {
     'mappings': 'AAAA',
     'scopes': [nestedScopes(512)],
   }, eager: true);
-  Expect.listEquals(['f a.dart:1:1'], maxDepthMap.lookupOffset(0).frames);
+  Expect.listEquals([
+    SourceFrame(name: 'f', uri: Uri.parse('a.dart'), line: 0, column: 0),
+  ], maxDepthMap.lookupOffset(0).frames!);
   Expect.isTrue(jsonEncode(maxDepthMap.toDebugJson()).isNotEmpty);
 
   expectInvalidScope(nestedScopes(513));
@@ -1589,27 +2063,53 @@ void testRangeLookupEdgeCases() {
     ],
   };
 
+  final aDart = Uri.parse('a.dart');
   for (final eager in [false, true]) {
     final sourceMap = SourceMap.parseJson(map, eager: eager);
-    List<String> framesAt(int offset) => sourceMap.lookupOffset(offset).frames;
+    List<SourceFrame>? framesAt(int offset) =>
+        sourceMap.lookupOffset(offset).frames;
 
     Expect.listEquals([
-      'sibling (inlined) a.dart:23:1',
-      'outer a.dart:3:1',
-    ], framesAt(10));
-    Expect.listEquals(['outer a.dart:6:1'], framesAt(20));
+      SourceFrame(
+        name: 'sibling',
+        uri: aDart,
+        line: 22,
+        column: 0,
+        inlined: true,
+      ),
+      SourceFrame(name: 'outer', uri: aDart, line: 2, column: 0),
+    ], framesAt(10)!);
     Expect.listEquals([
-      'inner (inlined) a.dart:33:1',
-      'sibling (inlined) a.dart:22:1',
-      'outer a.dart:5:1',
-    ], framesAt(30));
-    Expect.listEquals(['outer a.dart:7:1'], framesAt(75));
-    Expect.listEquals(['seg2 a.dart:43:1'], framesAt(110));
+      SourceFrame(name: 'outer', uri: aDart, line: 5, column: 0),
+    ], framesAt(20)!);
+    Expect.listEquals([
+      SourceFrame(
+        name: 'inner',
+        uri: aDart,
+        line: 32,
+        column: 0,
+        inlined: true,
+      ),
+      SourceFrame(
+        name: 'sibling',
+        uri: aDart,
+        line: 21,
+        column: 0,
+        inlined: true,
+      ),
+      SourceFrame(name: 'outer', uri: aDart, line: 4, column: 0),
+    ], framesAt(30)!);
+    Expect.listEquals([
+      SourceFrame(name: 'outer', uri: aDart, line: 6, column: 0),
+    ], framesAt(75)!);
+    Expect.listEquals([
+      SourceFrame(name: 'seg2', uri: aDart, line: 42, column: 0),
+    ], framesAt(110)!);
 
     // A range with no mapping at or before the offset still resolves frames.
     final result = sourceMap.lookupOffset(5);
     Expect.isNull(result.position);
-    Expect.listEquals(['outer <unknown location>'], result.frames);
+    Expect.listEquals([SourceFrame(name: 'outer', uri: aDart)], result.frames!);
   }
 }
 
@@ -1921,6 +2421,7 @@ void testRangeValidation() {
     ...List.filled(depth - 1, 'FA'),
   ].join(',');
 
+  final aDart = Uri.parse('a.dart');
   final maxDepthMap = SourceMap.parseJson({
     'version': 3,
     'sources': ['a.dart'],
@@ -1929,7 +2430,9 @@ void testRangeValidation() {
     'scopes': ['BFAAA,CBA'],
     'ranges': [nestedRanges(512)],
   }, eager: true);
-  Expect.listEquals(['f a.dart:1:1'], maxDepthMap.lookupOffset(0).frames);
+  Expect.listEquals([
+    SourceFrame(name: 'f', uri: aDart, line: 0, column: 0),
+  ], maxDepthMap.lookupOffset(0).frames!);
   Expect.isTrue(jsonEncode(maxDepthMap.toDebugJson()).isNotEmpty);
 
   expectInvalidRange(
@@ -2026,7 +2529,9 @@ void testRangeValidation() {
     'scopes': ['BFAAA,CKA'],
     'ranges': ['ECAAA,FA', 'ECAAA,FK'],
   }, eager: true);
-  Expect.listEquals(['f a.dart:1:1'], emptyThenReal.lookupOffset(0).frames);
+  Expect.listEquals([
+    SourceFrame(name: 'f', uri: aDart, line: 0, column: 0),
+  ], emptyThenReal.lookupOffset(0).frames!);
 }
 
 void testReservedStackFrameType() {
@@ -2047,6 +2552,7 @@ void testReservedStackFrameType() {
   final ranges = sourceMap.toDebugJson()['ranges'] as List<Object?>;
   final range = ranges.single as Map<String, Object?>;
   Expect.equals('reserved', range['stackFrameType']);
+  Expect.isNull(sourceMap.lookupOffset(5).frames);
 }
 
 /// A source map whose scopes for `b.js` and whose second segment of ranges are
@@ -2092,7 +2598,7 @@ Map<String, Object?> framesMap({bool hideHelper = false}) {
   const callSite = ScopesTag.generatedRangeCallSite;
   const defined = RangeFlag.hasDefinition;
   const generatedFunction = defined | RangeFlag.isStackFrame;
-  final helper = hideHelper ? defined | RangeFlag.isHidden : defined;
+  final helper = hideHelper ? generatedFunction | RangeFlag.isHidden : defined;
   return {
     'version': 3,
     'sources': ['a.dart'],

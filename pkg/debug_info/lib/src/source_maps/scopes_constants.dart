@@ -47,6 +47,7 @@ abstract final class RangeFlag {
   /// When set, the range corresponds to a generated stack frame.
   static const int isStackFrame = 0x4;
 
-  /// When set, the frame for this range is omitted from stack traces.
+  /// When set with [isStackFrame], the frame for this range is omitted from
+  /// stack traces.
   static const int isHidden = 0x8;
 }

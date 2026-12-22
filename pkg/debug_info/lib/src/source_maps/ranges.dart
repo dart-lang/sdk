@@ -156,10 +156,6 @@ final class GeneratedRange {
 
   bool get hasDefinition => definitionSourceIndex.isValid;
 
-  /// Whether this range suppresses its frame from stack traces, covering both
-  /// [StackFrameType.hidden] and [StackFrameType.reserved].
-  bool get isHidden => stackFrameType == .hidden || stackFrameType == .reserved;
-
   void _finish(
     int endLine,
     int endColumn,
@@ -177,7 +173,7 @@ final class GeneratedRange {
 ///
 /// - [none]: not a generated stack frame, such as a block or inlined body.
 /// - [original]: a generated stack frame shown in stack traces.
-/// - [reserved]: hidden bit set without the stack-frame bit.
+/// - [reserved]: hidden bit set without the stack-frame bit; treated as [none].
 /// - [hidden]: a generated stack frame omitted from stack traces.
 enum StackFrameType { none, original, reserved, hidden }
 

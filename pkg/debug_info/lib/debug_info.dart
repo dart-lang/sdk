@@ -21,4 +21,10 @@ export 'src/module.dart' show AssociatedDebugInfoModule, DebugInfoModuleBuilder;
 export 'src/program.dart'
     show DebugInfoProgram, OriginalSource, OriginalSourceInfo, ScopeBuilder;
 export 'src/source_maps/source_map.dart'
-    show GeneratedPosition, LookupResult, OriginalPosition, Source, SourceMap;
+    show
+        GeneratedPosition,
+        LookupResult,
+        OriginalPosition,
+        Source,
+        SourceFrame,
+        SourceMap;
