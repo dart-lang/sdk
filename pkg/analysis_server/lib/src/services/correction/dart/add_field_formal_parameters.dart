@@ -13,6 +13,30 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:collection/collection.dart';
 
+/// Adds parameters to a class or enum constructor to initialize uninitialized
+/// final fields.
+///
+/// Applies to generative constructors and primary constructors of classes and
+/// enums, preserving the declaration order of the uninitialized final fields.
+/// Only applies at a single location (not in bulk fixes).
+///
+/// Supports two modes:
+///
+/// * Positional (default): adds required positional initializing formal
+///   parameters (such as `this.a`) after any existing required positional
+///   parameters and before any optional positional or named parameters.
+/// * Named (`requiredNamed`): adds named parameters, creating a `{...}`
+///   section if none exists, and does nothing if the constructor already has
+///   optional positional parameters. Potentially non-nullable fields receive
+///   `required` parameters, while nullable fields receive optional named
+///   parameters. When `always_put_required_named_parameters_first` is enabled,
+///   required named parameters are ordered before optional ones. For private
+///   fields, uses an initializing formal (such as `this._foo`) when private
+///   named parameters are enabled and the field has a valid public name;
+///   otherwise, adds a typed parameter with a derived public name (prefixed
+///   with `p` if stripping leading underscores does not yield a valid
+///   identifier) and initializes the field in the constructor's initializer
+///   list (such as `required int foo` with `_foo = foo`).
 class AddFieldFormalParameters extends ResolvedCorrectionProducer {
   static final _charAfterUnderscore = RegExp('[^_]');
 

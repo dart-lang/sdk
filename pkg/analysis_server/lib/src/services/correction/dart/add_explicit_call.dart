@@ -10,6 +10,14 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 
+/// Adds an explicit `.call` to an expression that implicitly tears off a
+/// callable object's `call` method.
+///
+/// Inserts `.call` immediately after the target expression and before any
+/// explicit type arguments (for example, changing `C()` to `C().call` and
+/// `c<int>` to `c.call<int>`). Wraps the target expression in parentheses when
+/// needed so that `.call` applies to the entire expression (for example,
+/// changing `await c` to `(await c).call` or `c1 ?? c2` to `(c1 ?? c2).call`).
 class AddExplicitCall extends ResolvedCorrectionProducer {
   new({required super.context});
 

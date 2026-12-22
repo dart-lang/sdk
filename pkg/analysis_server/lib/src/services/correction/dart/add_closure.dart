@@ -22,6 +22,38 @@ import 'package:linter/src/lint_names.dart';
 /// only the name should be.
 typedef _Parameter = ({String name, FormalParameterElement? element});
 
+/// Adds a missing closure or adds missing parameters to an existing closure to
+/// match an expected function type.
+///
+/// Supports four modes corresponding to its constructors:
+///
+/// * `expression`: inserts a closure with an empty body in place of a missing
+///   expression when a function type or `Function` is expected, including a
+///   bare `return;` statement, a variable initializer, an assignment, an arrow
+///   function body, a switch expression case, a conditional expression branch,
+///   or a positional argument (for example, `void Function(int a) f = ;` to
+///   `void Function(int a) f = (a) {};`).
+/// * `named`: inserts a closure with an empty body as the missing value of a
+///   named argument whose parameter expects a function type or `Function` (for
+///   example, `f(callback: );` to `f(callback: (p0) {});`).
+/// * `positional`: inserts a closure with an empty body as the next missing
+///   positional argument in a function, method, or constructor invocation when
+///   that parameter expects a function type or `Function` (for example,
+///   `f(0, name: 1);` to `f(0, (a) {}, name: 1);`). Skipped if the argument
+///   list has a named argument missing its value.
+/// * `parameters`: adds missing positional and named parameters to an existing
+///   closure (including the first mismatched closure inside nested conditional
+///   or switch expressions), merging into an existing optional positional or
+///   named parameter group when present (for example, `f((a) => a)` to
+///   `f((a, b) => a)`). Skipped if an existing explicitly typed parameter is
+///   incompatible with the expected parameter type.
+///
+/// Generated positional parameters reuse declared names from the expected
+/// function type when available, falling back to `p0`, `p1`, and so on while
+/// avoiding collisions with used parameter names. Parameter types are omitted
+/// unless `always_specify_types` is enabled, and required named parameters are
+/// written first when `always_put_required_named_parameters_first` is enabled.
+/// Only applies at a single location and is not bulk-fixable.
 class AddMissingClosureParameters extends ResolvedCorrectionProducer {
   final _Kind _kind;
 

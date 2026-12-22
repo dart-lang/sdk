@@ -8,6 +8,12 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds a leading newline to a multiline string literal.
+///
+/// Inserts a newline immediately after the opening triple quotes (such as
+/// `'''`, `"""`, `r'''`, or `r"""`) so the string's content starts on the next
+/// line. Because Dart ignores a newline immediately following the opening
+/// quotes of a multiline string, this preserves the string's value.
 class AddLeadingNewlineToString extends ResolvedCorrectionProducer {
   new({required super.context});
 

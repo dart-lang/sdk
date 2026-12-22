@@ -13,6 +13,25 @@ import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds a missing positional parameter to a function, method, or constructor
+/// declaration to match an extra positional argument or an unmatched positional
+/// `super` parameter.
+///
+/// Produces up to two fixes:
+/// * Adds a required positional parameter after any existing required
+///   positional parameters (for example, changing `void f(int a)` to
+///   `void f(int a, double d)` for `f(1, 2.0)`).
+/// * Adds an optional positional parameter in square brackets (for example,
+///   changing `void f(int a)` to `void f(int a, [double? d])`), when the target
+///   declaration has no existing optional positional or named parameters.
+///
+/// The new parameter's name and type are inferred from the corresponding
+/// argument or `super` parameter (with a nullable type when optional, or
+/// `Object?` if no type can be determined).
+///
+/// Applies only at a single location (not in bulk) and only when the target is
+/// explicitly declared in an editable file (for example, not an implicit
+/// default constructor).
 class AddMissingParameter extends MultiCorrectionProducer {
   new({required super.context});
 

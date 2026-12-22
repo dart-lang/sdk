@@ -11,6 +11,18 @@ import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 
+/// Adds underscore (`_`) digit separators every three digits in decimal
+/// integer and floating-point literals.
+///
+/// Groups digits from right to left in the whole-number part and exponent
+/// (for example, `1234567` becomes `1_234_567` and `1e23456` becomes
+/// `1e23_456`), and from left to right in the fractional part (for example,
+/// `1.2345678` becomes `1.234_567_8`). Also applies when the literal is
+/// preceded by a unary minus.
+///
+/// Only separates parts that contain at least five digits, replaces any
+/// existing separators with normalized groupings, and makes no change if the
+/// literal is already formatted that way or has no eligible part.
 class AddDigitSeparatorEveryThreeDigits extends _AddDigitSeparators {
   new({required super.context});
 
@@ -29,6 +41,17 @@ class AddDigitSeparatorEveryThreeDigits extends _AddDigitSeparators {
   };
 }
 
+/// Adds underscore (`_`) digit separators every two digits in hexadecimal
+/// integer literals.
+///
+/// Groups digits from right to left after the `0x` or `0X` prefix while
+/// preserving the prefix casing (for example, `0x123456` becomes `0x12_34_56`
+/// and `0X12345` becomes `0X1_23_45`). Also applies when the literal is
+/// preceded by a unary minus.
+///
+/// Only applies to literals with at least four hexadecimal digits, replaces
+/// any existing separators with normalized groupings, and makes no change if
+/// the literal is already formatted that way.
 class AddDigitSeparatorEveryTwoDigits extends _AddDigitSeparators {
   new({required super.context});
 

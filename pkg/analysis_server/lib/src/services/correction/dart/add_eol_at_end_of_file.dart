@@ -9,6 +9,13 @@ import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Ensures that a file ends with a single end-of-line sequence.
+///
+/// * If the file does not end with a line ending, appends a single line ending
+///   matching the file's existing style (or the default line ending if the
+///   file has none).
+/// * If the file ends with multiple consecutive line endings, replaces them
+///   with a single line ending matching the file's existing style.
 class AddEolAtEndOfFile extends ResolvedCorrectionProducer {
   new({required super.context});
 

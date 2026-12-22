@@ -9,6 +9,26 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds a `base`, `final`, or `sealed` modifier to a class or mixin
+/// declaration that subtypes a `base` or `final` type.
+///
+/// Places the modifier after any leading comments and metadata annotations.
+/// Supports three modes corresponding to its constructors:
+///
+/// * `baseModifier`: adds `base` to a class, mixin application class, or mixin
+///   declaration (for example, `class B extends A {}` to
+///   `base class B extends A {}`, or `mixin B implements A {}` to
+///   `base mixin B implements A {}`).
+/// * `finalModifier`: adds `final` to a class or mixin application class
+///   declaration (for example, `class B extends A {}` to
+///   `final class B extends A {}`).
+/// * `sealedModifier`: adds `sealed` to a class or mixin application class
+///   declaration (for example, `class B extends A {}` to
+///   `sealed class B extends A {}`).
+///
+/// Can be applied at a single location or across a single file, but not in
+/// bulk across files because choosing between `base`, `final`, and `sealed`
+/// depends on the intended class hierarchy.
 class AddClassModifier extends ResolvedCorrectionProducer {
   final String modifier;
 

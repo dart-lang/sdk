@@ -11,6 +11,36 @@ import 'package:analyzer/dart/element/type_system.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds the `async` modifier to a synchronous function, method, or closure.
+///
+/// Supports four modes corresponding to its constructors:
+///
+/// * Default constructor: converts the enclosing synchronous non-generator
+///   function body to `async` when `await` or `await for` is used in a
+///   synchronous context, wrapping an explicit non-`Future`, non-`dynamic`
+///   return type in `Future` (for example, `void f() { await g(); }` to
+///   `Future<void> f() async { await g(); }`).
+/// * `discardedFutures`: converts the enclosing synchronous non-generator
+///   function body to `async` (updating its return type to `Future` when
+///   appropriate) and inserts `await` before a discarded `Future` or
+///   `FutureOr` expression (for example, `void f() { g(); }` to
+///   `Future<void> f() async { await g(); }`), skipping cascades where adding
+///   `await` alone would be invalid or change precedence.
+/// * `missingReturn`: adds `async` to a synchronous function or method
+///   declared to return `Future<void>` whose body can complete normally and
+///   contains no `return` statements (for example, `Future<void> f() {}` to
+///   `Future<void> f() async {}`).
+/// * `wrongReturnType`: adds `async` to a synchronous non-generator function,
+///   method, or closure whose expected return type is `Future<T>` when all of
+///   its returned values (ignoring nested functions and closures) are valid for
+///   an `async` return of `Future<T>` (for example,
+///   `Future<String> f() { return ''; }` to
+///   `Future<String> f() async { return ''; }`).
+///
+/// Does not apply when the function body already has a modifier (`async`,
+/// `async*`, or `sync*`). Applies only at a single location (not in bulk)
+/// because adding `async` changes behavior and return types and may not be the
+/// intended fix.
 class AddAsync extends ResolvedCorrectionProducer {
   final _Type _type;
 

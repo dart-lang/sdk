@@ -9,6 +9,14 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds an empty argument or parameter list (`()`) where one is missing.
+///
+/// * For an annotation referencing a constructor without arguments (such as
+///   `@A`), appends `()` to the annotation, producing `@A()`.
+/// * For a legacy function-type `typedef` missing its parameter list (such as
+///   `typedef F<E>;`), inserts `()` before the trailing `;`, producing
+///   `typedef F<E>();`. Does nothing when legacy function-type `typedef`
+///   syntax is not supported.
 class AddEmptyArgumentList extends ResolvedCorrectionProducer {
   new({required super.context});
 

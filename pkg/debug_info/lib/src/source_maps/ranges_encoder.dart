@@ -38,6 +38,7 @@ class RangesEncoder {
     assert(line > _lastLine || column >= _lastColumn);
     final hasDefinition = definitionSourceIndex >= 0;
     assert(!hasDefinition || definitionScopeIndex >= 0);
+    assert(!isHidden || isStackFrame);
     _startItem(ScopesTag.generatedRangeStart);
     final lineDelta = line - _lastLine;
     final hasLine = lineDelta != 0;

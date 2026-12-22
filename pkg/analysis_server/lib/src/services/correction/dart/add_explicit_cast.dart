@@ -15,6 +15,27 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 
+/// Adds or updates an explicit cast on an expression whose static type is not
+/// assignable to its expected type.
+///
+/// Applies to expressions used as the right-hand side of an assignment, a
+/// variable initializer, an argument in an argument list, or the index of an
+/// index expression:
+///
+/// * If the expression is already an `as` cast (such as `a as B`), replaces
+///   its target type with the expected type (`a as C`).
+/// * For `List`, `Set`, and `Map` expressions cast to a matching core
+///   collection type, appends `.cast<...>()` (such as `a.cast<B>()` or
+///   `a.cast<B, A>()`), or updates the type arguments of an existing
+///   `.cast<...>()` call. When the expression is a `.toList()` or `.toSet()`
+///   call on a core collection, inserts or updates `.cast<...>()` on its
+///   receiver instead (such as `a.where(...).cast<B>().toList()`).
+/// * Otherwise, appends `as T` (such as `a as B`).
+///
+/// Wraps the cast target in parentheses when needed for operator precedence
+/// (such as `(a..m()) as B`). Does not apply when the expression is
+/// incomplete, has type `Null`, or fails assignability only because its type
+/// is nullable. Can be applied to a single diagnostic or across a single file.
 class AddExplicitCast extends ResolvedCorrectionProducer {
   new({required super.context});
 
