@@ -11,6 +11,23 @@ import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds missing `case` clauses to a `switch` statement over an enum.
+///
+/// Used for pre-patterns language versions (Dart 2.19 and earlier). Appends a
+/// stub `case` clause at the end of the `switch` statement for each enum
+/// constant not already handled (such as `case E.a:`), followed by a
+/// `case null:` clause when the switched expression has a nullable enum type
+/// and `null` is not already handled. Each added clause contains a
+/// `// TODO: Handle this case.` comment and a `break;` statement, and missing
+/// `{}` braces are inserted around the body if needed.
+///
+/// If the enum is only accessible through prefixed imports, the generated
+/// clauses qualify the enum name with the shortest applicable import prefix
+/// (for example, `case my.E.a:`).
+///
+/// Only applies to a single location (not bulk fixes) because each generated
+/// clause requires user logic. Does not apply if the closing `)` of the
+/// switched expression is missing or if no unhandled cases remain.
 class AddMissingEnumCaseClauses extends ResolvedCorrectionProducer {
   new({required super.context});
 

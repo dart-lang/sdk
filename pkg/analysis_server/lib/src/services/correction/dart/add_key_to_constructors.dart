@@ -20,6 +20,28 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:collection/collection.dart';
 
+/// Adds a named `key` parameter to a Flutter widget constructor and forwards
+/// it to the superclass constructor.
+///
+/// Depending on the widget declaration:
+///
+/// * On a class with no declared constructors, inserts a default constructor
+///   accepting a named `key` parameter. The constructor is marked `const` when
+///   the superclass's default constructor is `const` and the class can be
+///   instantiated as a constant (all instance fields are `final`, non-`late`,
+///   and have constant initializers).
+/// * On an existing constructor or primary constructor, inserts a named `key`
+///   parameter into its parameter list, creating `{...}` or adding it at the
+///   start of existing named parameters. No change is made if the constructor
+///   has optional positional parameters (`[...]`).
+///
+/// When super parameters are enabled, uses `super.key` (for example,
+/// `MyWidget({super.key});` or `class MyWidget({super.key})`) and removes any
+/// redundant unnamed `super()` initializer. Otherwise, adds `Key? key` and
+/// forwards `key: key` by adding or updating a `super(...)` initializer unless
+/// the constructor is a factory or redirecting constructor.
+///
+/// Does nothing if Flutter's `Key` type is not available.
 class AddKeyToConstructors extends ResolvedCorrectionProducer {
   new({required super.context});
 

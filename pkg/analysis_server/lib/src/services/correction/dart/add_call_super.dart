@@ -10,6 +10,21 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 
+/// Adds a `super` call at the start of an overriding method body.
+///
+/// Forwards parameters from the overriding method that correspond to the
+/// overridden method's parameters: positional parameters are matched by
+/// position and named parameters by name (for example, `super.m(x, y: y);`),
+/// while extra parameters added by the override are omitted.
+///
+/// * For a block body, inserts the `super` call as the first statement.
+/// * For an expression body (such as `=> expr;`), converts it into a block
+///   body containing the `super` call followed by the original expression
+///   (prefixed with `return` when returning a value).
+///
+/// Does not apply to abstract or external methods without a body, and only
+/// applies at a single location (not in bulk) because placing the `super` call
+/// first is not always the intended order.
 class AddCallSuper extends ResolvedCorrectionProducer {
   var _addition = '';
 

@@ -10,6 +10,40 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds an `await` keyword before an expression or a `for-in` loop.
+///
+/// Supports six modes corresponding to its constructors:
+///
+/// * `argumentType`: inserts `await` before a `Future`-typed expression passed
+///   as a positional or named argument, used as an index, or assigned via
+///   `[]=` when the awaited value is assignable to the expected type (for
+///   example, `foo(bar())` to `foo(await bar())` or `list[0] = bar()` to
+///   `list[0] = await bar()`).
+/// * `assignment`: inserts `await` before a `Future`-typed expression in a
+///   variable initializer or on the right-hand side of an assignment when the
+///   awaited value is assignable to the target type (for example,
+///   `String s = bar();` to `String s = await bar();`).
+/// * `forIn`: for a `for-in` loop whose iterated expression has an invalid
+///   type, inserts `await` before `for` if the expression is a `Stream` (for
+///   example, `for (var x in stream)` to `await for (var x in stream)`), or
+///   before the iterated expression if it is a `Future` of an `Iterable` (for
+///   example, `for (var x in future)` to `for (var x in await future)`).
+/// * `nonBool`: inserts `await` before a `Future<bool>` expression used as a
+///   condition where a `bool` is expected (for example, `if (check())` to
+///   `if (await check())`).
+/// * `return_`: inserts `await` before the returned expression in a `return`
+///   statement or arrow function body (for example, `return future;` to
+///   `return await future;` or `=> future;` to `=> await future;`).
+/// * `unawaited`: inserts `await` before an unawaited `Future` or `FutureOr`
+///   expression (for example, `a.m();` to `await a.m();`), skipping cascades
+///   where adding `await` alone would be invalid or change precedence.
+///
+/// For `argumentType`, `assignment`, `forIn`, and `nonBool`, also converts an
+/// enclosing synchronous non-generator function body to `async` (and updates
+/// its return type to `Future` when appropriate).
+///
+/// Applies only at a single location (not in bulk) because adding `await` can
+/// change execution behavior and may not be the intended fix.
 class AddAwait extends ResolvedCorrectionProducer {
   /// The kind of correction to be made.
   final _CorrectionKind _correctionKind;

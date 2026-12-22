@@ -16,6 +16,35 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:analyzer_plugin/utilities/range_factory.dart';
 import 'package:linter/src/diagnostic.dart' as diag;
 
+/// Adds a `const` modifier to make a constructor, pattern, expression, or
+/// variable declaration constant.
+///
+/// Depending on the target construct, this correction:
+///
+/// * Adds `const` to a constructor or primary constructor declaration (for
+///   example, `A();` becomes `const A();`, and `class A();` becomes
+///   `class const A();`).
+/// * Makes a pattern expression a valid constant pattern by adding `const`
+///   before it, or by wrapping a generic type literal, binary expression, or
+///   prefix expression in `const (...)`, reusing existing parentheses when
+///   present (for example, `case 5 * 5:` and `case (5 * 5):` become
+///   `case const (5 * 5):`, and `case List<A>:` becomes
+///   `case const (List<A>):`).
+/// * Adds `const` before a list, set, or map literal, a constructor
+///   invocation without a `new` keyword, or a dot-shorthand constructor
+///   invocation (for example, `[]` becomes `const []`, `C()` becomes
+///   `const C()`, and `.new()` becomes `const .new()`), removing any nested
+///   `const` keywords that become redundant outside of closures.
+/// * Replaces `final` with `const` on a non-`late` top-level, local, or
+///   `static` field declaration initialized by a constructor invocation when
+///   the `prefer_const_declarations` lint is enabled and every variable in
+///   the declaration list can be made `const` (for example, `final c = C();`
+///   becomes `const c = C();`). Instance fields instead receive `const` on
+///   the initializer.
+///
+/// When applied across a file, avoids inserting a redundant `const` on an
+/// expression if an enclosing expression or variable declaration was already
+/// made `const` in the same edit.
 class AddConst extends ResolvedCorrectionProducer {
   new({required super.context});
 

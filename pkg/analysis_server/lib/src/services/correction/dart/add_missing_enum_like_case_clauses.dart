@@ -12,6 +12,22 @@ import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dar
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:linter/src/extensions.dart';
 
+/// Adds missing `case` clauses for an enum-like type to a `switch` statement.
+///
+/// When a `switch` statement switches on an enum-like class or extension type,
+/// this fix appends a `case` clause at the end of the `switch` statement for
+/// each unhandled static constant value of that type, sorted alphabetically by
+/// constant name. Each inserted clause uses a qualified constant reference
+/// (such as `case E.a:`, including any required import prefix) followed by a
+/// `// TODO: Handle this case.` comment and a `break;` statement.
+///
+/// * Existing `case` clauses are matched by constant value, so local aliases,
+///   parenthesized cases, import-prefixed references, and dot shorthands
+///   (such as `case .a:`) are recognized as already handled.
+/// * When multiple constants share the same value, a non-deprecated constant
+///   name is preferred over deprecated aliases.
+/// * Applies only at a single location because each generated clause requires
+///   manual implementation.
 class AddMissingEnumLikeCaseClauses extends ResolvedCorrectionProducer {
   new({required super.context});
 

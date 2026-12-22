@@ -14,6 +14,24 @@ import 'package:analyzer_plugin/utilities/assist/assist.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds the `late` modifier to a variable or field declaration.
+///
+/// For example, transforms `final String s;` into `late final String s;`, or
+/// `String s;` into `late String s;`. Does not apply if the declaration is
+/// already `late` or cannot be `late` (such as `const`, `abstract`, or
+/// `external` declarations).
+///
+/// Supports two modes:
+///
+/// * By default, operates either directly on a variable or field declaration,
+///   or on a reference to a `final` field without a setter (such as an
+///   assignment `c.s = ''` or `s = ''`). When invoked on a field reference,
+///   only modifies a single-variable `final` field declared in the same file.
+/// * In the `this_` mode, operates on an explicit or implicit `this` reference
+///   inside an instance field initializer (such as `B b = B(this);` or
+///   `bool isEven = v.isEven;`), adding `late` to that field declaration.
+///
+/// Only applies at a single location and is not available as a bulk fix.
 class AddLate extends ResolvedCorrectionProducer {
   final _Type _type;
 

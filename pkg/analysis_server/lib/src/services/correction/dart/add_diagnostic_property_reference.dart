@@ -18,6 +18,31 @@ import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 import 'package:linter/src/diagnostic.dart' as diag;
 import 'package:linter/src/lint_names.dart';
 
+/// Adds a diagnostic property reference in `debugFillProperties` for a
+/// field or getter in a Flutter `Diagnosticable` class.
+///
+/// Generates a statement calling `add` on the `DiagnosticPropertiesBuilder`
+/// parameter with a property class chosen from the property's type:
+///
+/// * Function types use `ObjectFlagProperty<T>.has('name', name)`.
+/// * `int`, `double`, and `String` use `IntProperty`, `DoubleProperty`, and
+///   `StringProperty`.
+/// * Enum types use `EnumProperty<T>`.
+/// * `Iterable` types use `IterableProperty<E>`.
+/// * `Color` uses `ColorProperty`, and `Matrix4` uses `TransformProperty`.
+/// * All other types use `DiagnosticsProperty<T>`, omitting the type
+///   argument for `dynamic` or untyped declarations, or preserving the
+///   written type annotation when the type is unresolved.
+///
+/// If the class already declares `debugFillProperties` with a block body
+/// and a `DiagnosticPropertiesBuilder` parameter, the reference is appended
+/// to that method using the parameter's name. If `debugFillProperties` is
+/// not declared, an `@override` method calling
+/// `super.debugFillProperties(properties)` is inserted.
+///
+/// Applies only to fields and getters in a non-augmentation class that
+/// implements or mixes in `Diagnosticable`. When applied in bulk, all
+/// undescribed properties in each class are added together in a single edit.
 class AddDiagnosticPropertyReference extends ResolvedCorrectionProducer {
   new({required super.context});
 

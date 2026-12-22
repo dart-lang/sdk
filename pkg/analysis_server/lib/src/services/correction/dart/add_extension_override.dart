@@ -12,6 +12,22 @@ import 'package:analyzer/src/utilities/extensions/ast.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_core.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
 
+/// Adds an extension override to disambiguate an extension member access.
+///
+/// When a method, getter, or setter access matches multiple extensions
+/// applicable to the target's type, offers a fix for each applicable named
+/// extension in scope:
+///
+/// * Wraps an explicit target expression in an extension override (for
+///   example, changing `x.foo()` to `E(x).foo()`), reusing existing
+///   parentheses if the target is already parenthesized (changing `(0).a` to
+///   `E(0).a`).
+/// * Inserts an explicit `this` override before an unqualified member access
+///   (for example, changing `value` to `E(this).value`).
+///
+/// Unnamed extensions are omitted because they cannot be referenced by name.
+/// Because selecting the intended extension requires a user decision, fixes
+/// are only offered at a single location and cannot be applied in bulk.
 class AddExtensionOverride extends MultiCorrectionProducer {
   new({required super.context});
 
