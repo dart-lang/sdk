@@ -77,6 +77,12 @@ LOCAL_SYMBOL(copy1):
 
 #if defined(SIMULATOR_FFI)
 
+#if !defined(DART_TARGET_OS_ANDROID) && !defined(DART_TARGET_OS_FUCHSIA) &&    \
+    !defined(DART_TARGET_OS_LINUX) && !defined(DART_TARGET_OS_MACOS) &&        \
+    !defined(DART_TARGET_OS_WINDOWS)
+#error "DART_TARGET_OS_* must be defined"
+#endif
+
 #if defined(__APPLE__)
 .globl _SimulatorFfiCalloutTrampoline
 .private_extern _SimulatorFfiCalloutTrampoline
@@ -149,12 +155,12 @@ LOCAL_SYMBOL(start_before_padding):
   brk 0 // ubsan padding
   brk 0 // ubsan padding
 LOCAL_SYMBOL(start):
-#if defined(__Fuchsia__)
-  .rept 482 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
-#elif defined(__APPLE__)
+#if defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID)
+  .rept 8154 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+#elif defined(DART_TARGET_OS_MACOS)
   .rept 2010 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
 #else
-  .rept 8154 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
+  .rept 474 // FfiCallbackMetadata::NumCallbackTrampolinesPerPage()
 #endif
   adr x9, 0
   b LOCAL_SYMBOL(body)
@@ -183,15 +189,15 @@ LOCAL_SYMBOL(body):
   mov x1, x9  // I.e., which callback.
 
   adr x2, LOCAL_SYMBOL(start_before_padding)
-#if defined(__Fuchsia__)
-  and x2, x2, ~(0x1000-1)  // FfiCallbackMetadata::kPageSize = 4k
-  add x2, x2, 0x2000
-#elif defined(__APPLE__)
+#if defined(DART_TARGET_OS_LINUX) || defined(DART_TARGET_OS_ANDROID)
+  and x2, x2, ~(0x10000-1)  // FfiCallbackMetadata::kPageSize = 64k
+  add x2, x2, 0x20000
+#elif defined(DART_TARGET_OS_MACOS)
   and x2, x2, ~(0x4000-1)  // FfiCallbackMetadata::kPageSize = 16k
   add x2, x2, 0x8000
 #else
-  and x2, x2, ~(0x10000-1)  // FfiCallbackMetadata::kPageSize = 64k
-  add x2, x2, 0x20000
+  and x2, x2, ~(0x1000-1)  // FfiCallbackMetadata::kPageSize = 4k
+  add x2, x2, 0x2000
 #endif
   add x2, x2, LOCAL_SYMBOL(start) - LOCAL_SYMBOL(start_before_padding)
   ldr x2, [x2, #8]  // FfiCallbackMetadata::kDoRedirectedFfiCallback

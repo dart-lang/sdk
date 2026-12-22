@@ -20,7 +20,16 @@ constexpr bool kDartPrecompiledRuntime = true;
 constexpr bool kDartPrecompiledRuntime = false;
 #endif
 
-#if defined(DART_INCLUDE_SIMULATOR)
+// In runtimes (dartvm / dartaotruntime) and VM unit tests (TESTING),
+// FLAG_use_simulator controls whether compiled Dart code executes in the
+// in-process simulator (e.g., cross-arch simulator builds, or same-arch
+// builds with dart_force_simulator such as iOS JIT fallback).
+// In gen_snapshot (DART_PRECOMPILER && !TESTING), it instead controls whether
+// emitted AOT code targets a simulator (e.g., simulator FFI trampolines and
+// calling conventions) vs. real hardware, so cross-compiling gen_snapshot
+// targeting real hardware defaults to false.
+#if defined(DART_INCLUDE_SIMULATOR) &&                                         \
+    !(defined(DART_PRECOMPILER_TARGET_HARDWARE) && !defined(TESTING))
 constexpr bool kDefaultUseSimulator = true;
 #else
 constexpr bool kDefaultUseSimulator = false;

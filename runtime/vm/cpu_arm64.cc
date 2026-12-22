@@ -10,6 +10,7 @@
 
 #include "vm/cpuinfo.h"
 
+#if defined(HOST_ARCH_ARM64)
 #if defined(DART_HOST_OS_FUCHSIA)
 #include <zircon/syscalls.h>
 #elif defined(DART_HOST_OS_MACOS) || defined(DART_HOST_OS_IOS)
@@ -17,13 +18,14 @@
 #elif defined(DART_HOST_OS_WINDOWS)
 #include <processthreadsapi.h>
 #endif
+#endif
 
 namespace dart {
 
 void CPU::FlushICache(uword start, uword size) {
 #if defined(DART_PRECOMPILED_RUNTIME)
   UNREACHABLE();
-#else
+#elif defined(HOST_ARCH_ARM64)
 #if defined(DART_INCLUDE_SIMULATOR)
   if (FLAG_use_simulator) {
     return;

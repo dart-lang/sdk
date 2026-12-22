@@ -4,8 +4,7 @@
 
 part of "common_patch.dart";
 
-@pragma("vm:external-name", "IOService_NewServicePort")
-external SendPort _newServicePort();
+SendPort _newServicePort() => _ioServiceNewServicePort() as SendPort;
 
 @patch
 class _IOService {

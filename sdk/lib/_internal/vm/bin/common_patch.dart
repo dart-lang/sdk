@@ -57,8 +57,8 @@ part "sync_socket_patch.dart";
 @patch
 class _IOCrypto {
   @patch
-  @pragma("vm:external-name", "Crypto_GetRandomBytes")
-  external static Uint8List getRandomBytes(int count);
+  static Uint8List getRandomBytes(int count) =>
+      _cryptoGetRandomBytes(count) as Uint8List;
 }
 
 @pragma("vm:entry-point", "call")
