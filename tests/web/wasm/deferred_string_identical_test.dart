@@ -10,7 +10,13 @@ import '' deferred as d2;
 import 'package:expect/expect.dart';
 
 const _shortConst = 'hello_world';
+const _shortMainShared = 'main_shared';
 const _shortSurrogate = '\uD800';
+const _shortSurrogateMain = '\uD801';
+const _shortSurrogatePair = '\u{1F600}';
+const _shortProto = '__proto__';
+const _shortCtor = 'constructor';
+const _shortSingleD1 = 'only_in_d1';
 const _longConst =
     'this_is_a_long_string_constant_that_exceeds_the_deduplication_'
     'threshold_so_it_stays_shared_in_a_single_deferred_module_'
@@ -30,6 +36,42 @@ String getShortD1() => _shortConst;
 String getShortD2() => _shortConst;
 
 @pragma('wasm:never-inline')
+String getMainSharedD1() => _shortMainShared;
+
+@pragma('wasm:never-inline')
+String getMainSharedD2() => _shortMainShared;
+
+@pragma('wasm:never-inline')
+String getSurrogateMainD1() => _shortSurrogateMain;
+
+@pragma('wasm:never-inline')
+String getProtoD1() => _shortProto;
+
+@pragma('wasm:never-inline')
+String getProtoD2() => _shortProto;
+
+@pragma('wasm:never-inline')
+String getCtorD1() => _shortCtor;
+
+@pragma('wasm:never-inline')
+String getCtorD2() => _shortCtor;
+
+@pragma('wasm:never-inline')
+String getSingleD1() => _shortSingleD1;
+
+@pragma('wasm:never-inline')
+String getSingleAgainD1() => _shortSingleD1;
+
+@pragma('wasm:prefer-inline')
+String _inlinedShort() => 'inlined_short_const';
+
+@pragma('wasm:never-inline')
+String getInlinedD1() => _inlinedShort();
+
+@pragma('wasm:never-inline')
+String getInlinedD2() => _inlinedShort();
+
+@pragma('wasm:never-inline')
 String? getShortNullableD1(bool b) => b ? _shortConst : null;
 
 @pragma('wasm:never-inline')
@@ -46,6 +88,12 @@ String getSurrogateD1() => _shortSurrogate;
 
 @pragma('wasm:never-inline')
 String getSurrogateD2() => _shortSurrogate;
+
+@pragma('wasm:never-inline')
+String getSurrogatePairD1() => _shortSurrogatePair;
+
+@pragma('wasm:never-inline')
+String getSurrogatePairD2() => _shortSurrogatePair;
 
 @pragma('wasm:never-inline')
 String getLongD1() => _longConst;
@@ -110,12 +158,33 @@ void main() async {
   Expect.isTrue(identicalStr(d1.getSurrogateD1(), d2.getSurrogateD2()));
   Expect.isTrue(identicalObj(d1.getSurrogateD1(), d2.getSurrogateD2()));
 
+  // Valid surrogate pairs go through the JS proxy with their value intact.
+  final pair = d1.getSurrogatePairD1();
+  Expect.isTrue(identicalStr(pair, d2.getSurrogatePairD2()));
+  Expect.listEquals([0xD83D, 0xDE00], pair.codeUnits);
+
   Expect.isTrue(identicalStr(d1.getLongD1(), d2.getLongD2()));
   Expect.isTrue(identicalObj(d1.getLongD1(), d2.getLongD2()));
 
+  // Deferred modules reuse the main module's string globals.
+  Expect.isTrue(identicalStr(_shortMainShared, d1.getMainSharedD1()));
+  Expect.isTrue(identicalStr(d1.getMainSharedD1(), d2.getMainSharedD2()));
+  Expect.isTrue(identicalObj(_shortMainShared, d2.getMainSharedD2()));
+  Expect.isTrue(identicalStr(_shortSurrogateMain, d1.getSurrogateMainD1()));
+
+  // Prototype-named strings canonicalize cleanly through the JS proxy. Don't use
+  // these directly in main, otherwise its globals are used instead.
+  Expect.isTrue(identicalStr(d1.getProtoD1(), d2.getProtoD2()));
+  Expect.isTrue(identicalStr(d1.getCtorD1(), d2.getCtorD2()));
+
+  // Cross-module inlined helpers and single-module strings stay canonical.
+  Expect.isTrue(identicalStr(d1.getInlinedD1(), d2.getInlinedD2()));
+  Expect.isTrue(identicalStr(d1.getSingleD1(), d1.getSingleAgainD1()));
+
+  // Dynamically constructed strings are not identical to constants.
   final dyn = ['hello', 'world'].join('_');
-  Expect.isTrue(identicalStr(s1, dyn));
-  Expect.isTrue(identicalObj(s1, dyn));
+  Expect.isFalse(identicalStr(s1, dyn));
+  Expect.isFalse(identicalObj(s1, dyn));
 
   Expect.isFalse(identicalStr(s1, 'other'));
   Expect.isFalse(identicalObj(s1, 123));

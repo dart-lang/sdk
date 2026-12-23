@@ -285,7 +285,7 @@ class DartGlobals {
     }
     global.initializer.end();
     return WasmGlobalDartGlobal(
-      global.build(),
+      translator.buildGlobal(global),
       initializedFlag: initializerFlag,
     );
   }

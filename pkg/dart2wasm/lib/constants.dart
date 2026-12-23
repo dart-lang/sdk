@@ -158,6 +158,10 @@ class Constants {
   final Translator translator;
   final Map<Constant, ConstantInfo> constantInfo = {};
   final Map<Constant, Map<w.ModuleBuilder, w.Global>> valueTypeConstants = {};
+  final List<void Function()> _linkingActions = [];
+  final Map<StringConstant, w.Global> _mainShortStrings = {};
+  final Map<StringConstant, Map<w.ModuleBuilder, List<w.InstructionsBuilder>>>
+  _deferredShortStringReads = {};
   final Map<w.ModuleBuilder, w.DataSegmentBuilder> _byteSegments = {};
   late final ClassInfo typeInfo = translator.classInfo[translator.typeClass]!;
 
@@ -203,7 +207,12 @@ class Constants {
 
   bool currentlyCreating = false;
 
-  Constants(this.translator);
+  static const _boxStringName = r'$boxString';
+
+  Constants(this.translator) {
+    // Reserve this early since we only know if it's needed when linking.
+    translator.exportNamer.reserveName(_boxStringName);
+  }
 
   // All constant constructs should go in the main module.
   Types get types => translator.types;
@@ -366,6 +375,99 @@ class Constants {
       deferredModuleGuard,
       dummyValueIfIncompatible: dummyValueIfIncompatible,
     ).instantiate(constant);
+  }
+
+  w.Global _defineShortString(w.ModuleBuilder module, StringConstant constant) {
+    final info = translator.classInfo[translator.stringImplClass]!;
+    final global = module.globals.define(
+      w.GlobalType(info.nonNullableType, mutable: false),
+      _constantAccessor._constantName(constant),
+    );
+    global.initializer
+      ..pushObjectHeaderFields(translator, info)
+      ..global_get(
+        translator.getInternalizedStringGlobal(module, constant.value),
+      )
+      ..struct_new(info.struct)
+      ..end();
+    return global.build();
+  }
+
+  w.ValueType _readShortString(
+    w.InstructionsBuilder b,
+    StringConstant constant,
+  ) {
+    final module = b.moduleBuilder;
+    if (module == translator.mainModule) {
+      final global = _mainShortStrings[constant] ??= _defineShortString(
+        module,
+        constant,
+      );
+      b.global_get(global);
+      return global.type.type;
+    }
+
+    final type =
+        translator.classInfo[translator.stringImplClass]!.nonNullableType;
+    final patch = b.createPatchableRegion(const [], [type]);
+    if (patch != null) {
+      final reads = _deferredShortStringReads[constant] ??= {};
+      (reads[module] ??= []).add(patch);
+    }
+    return type;
+  }
+
+  /// Resolves deferred constant reads after code generation.
+  void link() {
+    for (int i = 0; i < _linkingActions.length; i++) {
+      _linkingActions[i]();
+    }
+    _linkingActions.clear();
+    // Linking other constants can introduce more short string reads.
+    _linkShortStrings();
+  }
+
+  void _linkShortStrings() {
+    if (_deferredShortStringReads.isEmpty) return;
+    final info = translator.classInfo[translator.stringImplClass]!;
+    final type = w.GlobalType(info.nonNullableType, mutable: false);
+    bool needsBoxString = false;
+    _deferredShortStringReads.forEach((constant, reads) {
+      final mainGlobal = _mainShortStrings[constant];
+      reads.forEach((module, patches) {
+        final w.Global global;
+        if (mainGlobal != null) {
+          global = mainGlobal;
+        } else if (reads.length == 1) {
+          global = _defineShortString(module, constant);
+        } else {
+          // Only strings shared exclusively by deferred modules need the JS
+          // proxy to supply the same box regardless of module load order.
+          needsBoxString = true;
+          global = module.globals.import('S', constant.value, type);
+        }
+        for (final patch in patches) {
+          translator.globals.readGlobal(patch, global);
+        }
+      });
+    });
+    _deferredShortStringReads.clear();
+    if (needsBoxString) _exportBoxString(info);
+  }
+
+  void _exportBoxString(ClassInfo info) {
+    final main = translator.mainModule;
+    final type = translator.typesBuilder.defineFunction(
+      [w.RefType.extern(nullable: false)],
+      [info.nonNullableType],
+    );
+    final box = main.functions.define(type, _boxStringName);
+    box.body
+      ..pushObjectHeaderFields(translator, info)
+      ..local_get(box.locals.single)
+      ..struct_new(info.struct)
+      ..end();
+    main.exports.export(_boxStringName, box.build());
   }
 
   InstanceConstant _lowerTypeToConstant(DartType type) {
@@ -721,6 +823,14 @@ class ConstantInstantiator extends ConstantVisitor<w.ValueType>
   }
 
   @override
+  w.ValueType visitStringConstant(StringConstant constant) {
+    if (!constant.bypassesPartitioning(translator.options)) {
+      return super.visitStringConstant(constant);
+    }
+    return constants._readShortString(b, constant);
+  }
+
+  @override
   w.ValueType visitInstanceConstant(InstanceConstant constant) {
     if (constant.classNode == translator.wasmI32Class) {
       int value = (constant.fieldValues.values.single as IntConstant).value;
@@ -825,9 +935,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
           .constant;
 
   ConstantInfo? ensureConstant(Constant constant) {
-    if (constant is IntConstant || constant is DoubleConstant) {
-      // Value types do not have identity and as such we don't need a unique box
-      // for them. They are lazily created at instantiation time.
+    if (constant.bypassesPartitioning(translator.options)) {
       return null;
     }
 
@@ -904,6 +1012,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
 
   @override
   ConstantInfo? visitStringConstant(StringConstant constant) {
+    assert(!constant.bypassesPartitioning(translator.options));
     ClassInfo info = translator.classInfo[translator.stringImplClass]!;
     final standalone = translator.options.standalone;
 
@@ -1439,13 +1548,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
           b.local_get(namedArgsListLocal);
           translator.callFunction(tearOffClosure.dynamicCallEntry!, b);
           b.end();
-          if (!functionBuilder.body.hasPatchPoints) {
-            functionBuilder.build();
-          } else {
-            translator.linkingActions.add(functionBuilder.build);
-          }
-
-          return functionBuilder.function;
+          return translator.buildFunction(functionBuilder);
         }
 
         void declareAndAddRefFunc(w.BaseFunction function) {
@@ -1491,12 +1594,7 @@ class ConstantCreator extends ConstantVisitor<ConstantInfo?>
           }
           translator.callFunction(tearOffFunction, b2);
           b2.end();
-          if (!functionBuilder.body.hasPatchPoints) {
-            functionBuilder.build();
-          } else {
-            translator.linkingActions.add(functionBuilder.build);
-          }
-          return functionBuilder.function;
+          return translator.buildFunction(functionBuilder);
         }
 
         void fillVtableEntry(int posArgCount, NameCombination nameCombination) {
@@ -1959,7 +2057,7 @@ class _ConstantAccessor {
 
     final patchInstructions = b.createPatchableRegion([], [info.type]);
     if (patchInstructions != null) {
-      translator.linkingActions.add(() {
+      translator.constants._linkingActions.add(() {
         // All constant uses have been discovered during codegen phase so we can
         // now decide into which module to place the constant and patch the
         // constant access to load it from there.
@@ -2203,13 +2301,7 @@ class _ConstantAccessor {
     b.local_get(temp);
     b.end();
     translator.recordInitializerTrace(initFunctionBuilder.function, b);
-    if (!initFunctionBuilder.body.hasPatchPoints) {
-      initFunctionBuilder.build();
-    } else {
-      translator.linkingActions.add(initFunctionBuilder.build);
-    }
-
-    return initFunctionBuilder.function;
+    return translator.buildFunction(initFunctionBuilder);
   }
 
   w.BaseFunction _createLazyTableInitializer(
@@ -2236,13 +2328,7 @@ class _ConstantAccessor {
     b.local_get(temp);
     b.end();
     translator.recordInitializerTrace(initFunctionBuilder.function, b);
-    if (!initFunctionBuilder.body.hasPatchPoints) {
-      initFunctionBuilder.build();
-    } else {
-      translator.linkingActions.add(initFunctionBuilder.build);
-    }
-
-    return initFunctionBuilder.function;
+    return translator.buildFunction(initFunctionBuilder);
   }
 
   w.Global _createNonLazyConstant(
@@ -2267,19 +2353,17 @@ class _ConstantAccessor {
       definedGlobal.initializer,
     );
 
-    return definedGlobal.build();
+    return translator.buildGlobal(definedGlobal);
   }
 
   bool constantIsAlwaysEager(Constant constant) {
     if (constant is NullConstant ||
         constant is BoolConstant ||
-        constant is IntConstant ||
-        constant is DoubleConstant) {
+        constant.bypassesPartitioning(translator.options)) {
       // We can always eagerly use those constants because
       //   * null is not a heap object
       //   * true/false should always be defined in main module
-      //   * int/double do not have identity and can be just materialized (plus
-      //     boxed if needed)
+      //   * constants that bypass partitioning are available in any module
       return true;
     }
     if (constant is InstanceConstant) {

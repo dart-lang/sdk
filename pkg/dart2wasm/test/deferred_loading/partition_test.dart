@@ -12,6 +12,7 @@ import 'package:compiler/src/deferred_load/program_split_constraints/parser.dart
 import 'package:dart2wasm/deferred_load/partition.dart';
 import 'package:dart2wasm/deferred_loading.dart';
 import 'package:dart2wasm/modules.dart';
+import 'package:dart2wasm/translator.dart' show TranslatorOptions;
 import 'package:dart2wasm/util.dart';
 
 import 'package:kernel/ast.dart';
@@ -176,6 +177,7 @@ Future testPartitionExpectation(
       loadingMap,
       findWasmRoots(coreTypes, component),
       constraints: constraints,
+      translatorOptions: TranslatorOptions(),
     );
 
     final actual = partition.toText(sdkRootUri, includeRoot: false);

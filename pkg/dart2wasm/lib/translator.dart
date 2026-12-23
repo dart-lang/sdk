@@ -80,7 +80,14 @@ class TranslatorOptions {
   bool enableProtobufTreeShaker = false;
   bool enableProtobufMixinTreeShaker = false;
   int inliningLimit = 0;
+  int minSharedStringLength = 128;
   int? sharedMemoryMaxPages;
+
+  /// Whether [value] can bypass deferred partitioning as a short JS string.
+  bool isShortString(String value) =>
+      !standalone &&
+      value.length < minSharedStringLength &&
+      !_hasUnpairedSurrogate(value);
 
   bool get inlining => inliningOverride ?? optimizationLevel >= 1;
   bool get minify => minifyOverride ?? optimizationLevel >= 2;
@@ -100,6 +107,37 @@ class TranslatorOptions {
       enableUniqueTypes ??
       (optimizationLevel == 0 ||
           !(enableDeferredLoading || enableMultiModuleStressTestMode));
+}
+
+bool _hasUnpairedSurrogate(String str) {
+  for (int i = 0; i < str.length; i++) {
+    int codeUnit = str.codeUnitAt(i);
+    if (codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
+      if (i + 1 >= str.length ||
+          str.codeUnitAt(i + 1) < 0xDC00 ||
+          str.codeUnitAt(i + 1) > 0xDFFF) {
+        return true;
+      } else {
+        i++;
+      }
+    } else if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
+      return true;
+    }
+  }
+  return false;
+}
+
+extension ConstantPartitioning on Constant {
+  /// Whether this constant can be used from any module without being assigned to
+  /// one by deferred partitioning.
+  ///
+  /// Numbers have no identity so each module can have its own copy. Short
+  /// strings are canonicalized across modules when linking.
+  bool bypassesPartitioning(TranslatorOptions options) => switch (this) {
+    IntConstant() || DoubleConstant() => true,
+    StringConstant(:final value) => options.isShortString(value),
+    _ => false,
+  };
 }
 
 /// The main entry point for the translation from kernel to Wasm and the hub for
@@ -459,8 +497,22 @@ class Translator with KernelNodes {
   /// Maps compiled members to their [Closures], with capture information.
   final Map<Member, Closures> _memberClosures = {};
 
-  final List<void Function()> linkingActions = [];
+  final List<void Function()> _deferredBuilds = [];
   final List<void Function()> deferredLoadingPatches = [];
+
+  /// Builds [builder] once all its constant reads have been patched.
+  w.DefinedFunction buildFunction(w.FunctionBuilder builder) {
+    if (!builder.body.hasPatchPoints) return builder.build();
+    _deferredBuilds.add(builder.build);
+    return builder.function;
+  }
+
+  /// Builds [builder] once its initializer has been patched.
+  w.DefinedGlobal buildGlobal(w.GlobalBuilder builder) {
+    if (!builder.initializer.hasPatchPoints) return builder.build();
+    _deferredBuilds.add(builder.build);
+    return builder.global;
+  }
 
   Closures getClosures(Member member, {bool findCaptures = true}) =>
       findCaptures
@@ -550,9 +602,11 @@ class Translator with KernelNodes {
     );
 
     assert(compilationQueue.isEmpty);
-    for (final action in linkingActions) {
-      action();
+    constants.link();
+    for (final build in _deferredBuilds) {
+      build();
     }
+    _deferredBuilds.clear();
     assert(compilationQueue.isEmpty);
 
     constructorClosures.clear();
@@ -2599,25 +2653,7 @@ class Translator with KernelNodes {
       return internalizedString;
     }
 
-    bool hasUnpairedSurrogate(String str) {
-      for (int i = 0; i < str.length; i++) {
-        int codeUnit = str.codeUnitAt(i);
-        if (codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
-          if (i + 1 >= str.length ||
-              str.codeUnitAt(i + 1) < 0xDC00 ||
-              str.codeUnitAt(i + 1) > 0xDFFF) {
-            return true;
-          } else {
-            i++;
-          }
-        } else if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    if (hasUnpairedSurrogate(s)) {
+    if (_hasUnpairedSurrogate(s)) {
       // Unpaired surrogates can't be encoded as UTF-8, import them from JS
       // runtime.
       final i = internalizedStringsForJSRuntime.length;
@@ -2932,11 +2968,7 @@ class CompilationTask {
     if (printWasm) {
       print(function.body.trace);
     }
-    if (!function.body.hasPatchPoints) {
-      function.build();
-    } else {
-      translator.linkingActions.add(function.build);
-    }
+    translator.buildFunction(function);
   }
 }
 
@@ -3007,11 +3039,7 @@ class AstCompilationTask extends CompilationTask {
     if (printWasm) {
       print(function.body.trace);
     }
-    if (!function.body.hasPatchPoints) {
-      function.build();
-    } else {
-      translator.linkingActions.add(function.build);
-    }
+    translator.buildFunction(function);
   }
 
   ({String name, String? exportName}) _getNames(Translator translator) {
@@ -3911,13 +3939,7 @@ class PartialInstantiator {
       b.return_();
       b.end();
 
-      if (!function.body.hasPatchPoints) {
-        function.build();
-      } else {
-        translator.linkingActions.add(function.build);
-      }
-
-      return function.function;
+      return translator.buildFunction(function);
     });
   }
 
@@ -3957,13 +3979,7 @@ class PartialInstantiator {
       b.return_();
       b.end();
 
-      if (!function.body.hasPatchPoints) {
-        function.build();
-      } else {
-        translator.linkingActions.add(function.build);
-      }
-
-      return function.function;
+      return translator.buildFunction(function);
     });
   }
 }

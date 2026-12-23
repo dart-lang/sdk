@@ -73,6 +73,7 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
       loadingMap,
       findWasmRoots(coreTypes, component),
       constraints: constraints,
+      translatorOptions: options.translatorOptions,
     );
 
     final builder = ModuleMetadataBuilder(options);
