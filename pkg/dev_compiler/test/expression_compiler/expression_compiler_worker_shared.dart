@@ -404,7 +404,7 @@ void runExpressionCompilationTests(ExpressionCompilerWorkerTestDriver driver) {
 
         driver.requestController.add({
           'command': 'CompileExpression',
-          'expression': '5 is int && 5.isOdd',
+          'expression': '5 is int && 5.isOdd && int.parse("5") == 5',
           'line': 5,
           'column': 1,
           'jsModules': {},

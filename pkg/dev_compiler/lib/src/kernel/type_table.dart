@@ -135,49 +135,45 @@ String _typeString(DartType type, {bool flat = false}) {
 }
 
 class TypeTable {
-  /// Mapping from type parameters to the types which must have their
+  /// Mapping from type parameters to the type recipes which must have their
   /// cache/generator variables discharged at the binding site for the
   /// type variable since the type definition depends on the type
   /// parameter.
   final _scopeDependencies =
-      </* TypeParameter | StructuralParameter */ Object, List<DartType>>{};
+      </* TypeParameter | StructuralParameter */ Object, List<String>>{};
 
-  /// Contains types with any free type parameters and maps them to a unique
-  /// JS identifier.
+  /// Contains type recipes with any free type parameters and maps them to a
+  /// unique JS identifier.
   ///
   /// Used to reference types hoisted to the top of a generic class or generic
   /// function (as opposed to the top of the entire module).
-  final _unboundTypeIds = HashMap<DartType, js_ast.Identifier>();
+  final _unboundTypeIds = HashMap<String, js_ast.Identifier>();
 
-  /// Holds JS type generators keyed by their underlying DartType.
-  final ModuleItemContainer<DartType> typeContainer;
+  /// Holds JS type generators keyed by their RTI recipe.
+  late final ModuleItemContainer<String> typeContainer;
+
+  /// Maps RTI recipes to the first normalized type recorded for each, used for
+  /// readable JS property names.
+  final _typesByRecipe = <String, DartType>{};
 
   final js_ast.Expression Function(String, [List<Object>]) _runtimeCall;
 
-  TypeTable(String name, this._runtimeCall)
-    : typeContainer = ModuleItemContainer<DartType>.asObject(
-        name,
-        keyToString: (DartType t) => escapeIdentifier(_typeString(t)),
-      );
-
-  /// Returns true if [type] is already recorded in the table.
-  bool _isNamed(DartType type) =>
-      typeContainer.contains(type) || _unboundTypeIds.containsKey(type);
-
-  Set<Library> incrementalLibraries() {
-    var libraries = <Library>{};
-    for (var t in typeContainer.incrementalModuleItems) {
-      if (t is InterfaceType) {
-        libraries.add(t.classNode.enclosingLibrary);
-      }
-    }
-    return libraries;
+  TypeTable(String name, this._runtimeCall) {
+    typeContainer = ModuleItemContainer<String>.asObject(
+      name,
+      keyToString: (String recipe) =>
+          escapeIdentifier(_typeString(_typesByRecipe[recipe]!)),
+    );
   }
+
+  /// Returns true if [recipe] is already recorded in the table.
+  bool _isNamed(String recipe) =>
+      typeContainer.contains(recipe) || _unboundTypeIds.containsKey(recipe);
 
   /// Emit the initializer statements for the type container, which contains
   /// all named types with fully bound type parameters.
   List<js_ast.Statement> dischargeBoundTypes() {
-    js_ast.Expression emitValue(DartType t, ModuleItemData data) {
+    js_ast.Expression emitValue(String recipe, ModuleItemData data) {
       var access = js.call('#.#', [data.id, data.jsKey]);
       return js.call('() => ((# = #)())', [
         access,
@@ -187,16 +183,16 @@ class TypeTable {
 
     var boundTypes = typeContainer.emit(emitValue: emitValue);
     // Bound types should only be emitted once (even across multiple evals).
-    for (var t in typeContainer.keys) {
-      typeContainer.setNoEmit(t);
+    for (var recipe in typeContainer.keys) {
+      typeContainer.setNoEmit(recipe);
     }
     return boundTypes;
   }
 
-  js_ast.Statement _dischargeFreeType(DartType type) {
-    typeContainer.setNoEmit(type);
-    var init = typeContainer[type]!;
-    var id = _unboundTypeIds[type]!;
+  js_ast.Statement _dischargeFreeType(String recipe) {
+    typeContainer.setNoEmit(recipe);
+    var init = typeContainer[recipe]!;
+    var id = _unboundTypeIds[recipe]!;
     // TODO(vsm): Change back to `let`.
     // See https://github.com/dart-lang/sdk/issues/40380.
     return js.statement('var # = () => ((# = #)());', [
@@ -223,8 +219,10 @@ class TypeTable {
     );
     var decls = <js_ast.Statement>[];
     var types = formals == null
-        ? typeContainer.keys.where((p) => freeTypeParameters(p).isNotEmpty)
-        : formals.expand((p) => _scopeDependencies[p] ?? <DartType>[]).toSet();
+        ? typeContainer.keys.where(
+            (r) => freeTypeParameters(_typesByRecipe[r]!).isNotEmpty,
+          )
+        : formals.expand((p) => _scopeDependencies[p] ?? <String>[]).toSet();
 
     for (var t in types) {
       var stmt = _dischargeFreeType(t);
@@ -233,24 +231,24 @@ class TypeTable {
     return decls;
   }
 
-  /// Emit a JS expression that evaluates to the generator for [type].
+  /// Emit a JS expression that evaluates to the generator for [recipe].
   ///
-  /// If [type] does not already have a generator name chosen for it,
+  /// If [recipe] does not already have a generator name chosen for it,
   /// assign it one, using [typeRep] as its initializer.
-  js_ast.Expression _nameType(DartType type, js_ast.Expression typeRep) {
-    if (!typeContainer.contains(type)) {
-      typeContainer[type] = typeRep;
+  js_ast.Expression _nameType(String recipe, js_ast.Expression typeRep) {
+    if (!typeContainer.contains(recipe)) {
+      typeContainer[recipe] = typeRep;
     }
-    typeContainer.setEmitIfIncremental(type);
-    return _unboundTypeIds[type] ?? typeContainer.access(type);
+    typeContainer.setEmitIfIncremental(recipe);
+    return _unboundTypeIds[recipe] ?? typeContainer.access(recipe);
   }
 
   /// Record the dependencies of the type on its free variables.
   ///
   /// Returns true if [type] is a free type parameter (but not a bound) and so
   /// is not locally hoisted.
-  bool recordScopeDependencies(DartType type) {
-    if (_isNamed(type)) {
+  bool recordScopeDependencies(DartType type, String recipe) {
+    if (_isNamed(recipe)) {
       return false;
     }
 
@@ -277,7 +275,7 @@ class TypeTable {
     if (freeVariables.isNotEmpty) {
       // TODO(40273) Remove prepended text when we have a better way to hide
       // these names from debug tools.
-      _unboundTypeIds[type] = js_ast.ScopedId(
+      _unboundTypeIds[recipe] = js_ast.ScopedId(
         escapeIdentifier('__t\$${_typeString(type)}'),
       );
     }
@@ -285,37 +283,29 @@ class TypeTable {
     for (var free in freeVariables) {
       // If `free` is a promoted type parameter, get the original one so we can
       // find it in our map.
-      _scopeDependencies.putIfAbsent(free, () => []).add(type);
+      _scopeDependencies.putIfAbsent(free, () => []).add(recipe);
     }
     return false;
   }
 
-  /// Given a type [type], and a JS expression [typeRep] which implements it,
-  /// add the type and its representation to the table, returning an
-  /// expression which implements the type (but which caches the value).
-  js_ast.Expression nameType(DartType type, js_ast.Expression typeRep) {
-    if (recordScopeDependencies(type)) {
-      return typeRep;
-    }
-    var name = _nameType(type, typeRep);
-    return js.call('#()', [name]);
-  }
-
-  /// Like [nameType] but for function types.
+  /// Given a normalized [type], a JS expression [typeRep] which implements it,
+  /// and its RTI [recipe], add the recipe and its representation to the table,
+  /// returning an expression which implements the type (but which caches the
+  /// value).
   ///
-  /// The boolean parameter [lazy] indicates that the resulting expression
-  /// should be a function that is invoked to compute the type, rather than the
-  /// type itself. This allows better integration with `lazyFn`, avoiding an
-  /// extra level of indirection.
-  js_ast.Expression nameFunctionType(
-    FunctionType type,
-    js_ast.Expression typeRep, {
-    bool lazy = false,
-  }) {
-    if (recordScopeDependencies(type)) {
-      return lazy ? js_ast.ArrowFun([], typeRep) : typeRep;
+  /// Only normalized types should be passed for [type].
+  js_ast.Expression nameType(
+    DartType type,
+    js_ast.Expression typeRep,
+    String recipe,
+  ) {
+    if (!_isNamed(recipe)) {
+      if (recordScopeDependencies(type, recipe)) {
+        return typeRep;
+      }
+      _typesByRecipe[recipe] = type;
     }
-    var name = _nameType(type, typeRep);
-    return lazy ? name : js.call('#()', [name]);
+    var name = _nameType(recipe, typeRep);
+    return js.call('#()', [name]);
   }
 }

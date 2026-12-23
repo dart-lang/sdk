@@ -4380,6 +4380,10 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       ]);
     }
 
+    var normalizedType = _futureOrNormalizer.normalize(
+      type.extensionTypeErasure,
+    );
+
     /// Returns an expression that evaluates a type [recipe] in a type
     /// [environment] resulting in an rti object.
     js_ast.Expression evalInEnvironment(
@@ -4392,11 +4396,12 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
           // will lazily lookup the RTI object on first access and then replace
           // the lazy getter with the initialized RTI object.
           return _typeTable.nameType(
-            type,
+            normalizedType,
             js.call('#._Universe.eval(#, "$recipe", true)', [
               _emitLibraryName(_rtiLibrary),
               _runtimeCall('typeUniverse'),
             ]),
+            recipe,
           );
         case BindingTypeEnvironment():
           js_ast.Expression env;
@@ -4448,9 +4453,6 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       );
     }
 
-    var normalizedType = _futureOrNormalizer.normalize(
-      type.extensionTypeErasure,
-    );
     try {
       var result = _typeRecipeGenerator.recipeInEnvironment(
         normalizedType,
@@ -4624,11 +4626,7 @@ class LibraryCompiler extends ComputeOnceConstantVisitor<js_ast.Expression>
       ...fun.body.statements,
     ]);
 
-    // Import all necessary libraries, including libraries accessed from the
-    // current module and libraries accessed from the type table.
-    for (var library in _typeTable.incrementalLibraries()) {
-      _emitLibraryName(library);
-    }
+    // Import all necessary libraries accessed from the current module.
     _emitImports(items);
     _emitExportsAsImports(items, _currentLibrary!);
 
