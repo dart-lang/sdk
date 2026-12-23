@@ -11903,6 +11903,50 @@ class TypeParameterElementImpl extends ElementImpl
     );
   }
 
+  /// Returns whether this type parameter occurs in an invariant position in
+  /// [type].
+  ///
+  /// Unlike [computeVarianceInType], separate covariant and contravariant
+  /// occurrences do not count as an invariant position.
+  bool occursInInvariantPosition(DartType type) {
+    if (type is InterfaceTypeImpl) {
+      for (var i = 0; i < type.typeArguments.length; i++) {
+        var argument = type.typeArguments[i];
+        var parameter = type.element.typeParameters[i];
+        if (parameter.variance.isInvariant) {
+          if (!computeVarianceInType(argument).isUnrelated) {
+            return true;
+          }
+        } else if (occursInInvariantPosition(argument)) {
+          return true;
+        }
+      }
+    } else if (type is FunctionType) {
+      for (var parameter in type.typeParameters) {
+        // Any occurrence in a type parameter bound is invariant.
+        var bound = parameter.bound;
+        if (bound != null && !computeVarianceInType(bound).isUnrelated) {
+          return true;
+        }
+      }
+      if (occursInInvariantPosition(type.returnType)) {
+        return true;
+      }
+      for (var formalParameter in type.formalParameters) {
+        if (occursInInvariantPosition(formalParameter.type)) {
+          return true;
+        }
+      }
+    } else if (type is RecordTypeImpl) {
+      for (var field in type.fields) {
+        if (occursInInvariantPosition(field.type)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   @override
   void visitChildren<T>(ElementVisitor2<T> visitor) {
     for (var child in children) {

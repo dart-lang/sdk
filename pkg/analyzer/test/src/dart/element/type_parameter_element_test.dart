@@ -218,6 +218,156 @@ class TypeParameterElementTest extends AbstractTypeSystemTest {
       });
     });
   }
+
+  test_occursInInvariantPosition_function() {
+    buildTestLibrary(classes: [ClassSpec('class Invariant<inout X>')]);
+
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(
+        T.occursInInvariantPosition(scope.parseType('T Function()')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('void Function([T])')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('T Function([T])')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('void Function<U>()')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('void Function<U extends num>()'),
+        ),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('void Function<U extends T>()'),
+        ),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('void Function<U extends List<T>>()'),
+        ),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<T> Function()')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('void Function([Invariant<T>])'),
+        ),
+        isTrue,
+      );
+    });
+
+    // Not the `T` for which we check.
+    withTypeParameterScope('T', (scope1) {
+      var T = scope1.typeParameter('T');
+      scope1.withTypeParameterScope('T', (scope2) {
+        expect(
+          T.occursInInvariantPosition(
+            scope2.parseType('void Function<U extends T>()'),
+          ),
+          isFalse,
+        );
+      });
+    });
+  }
+
+  test_occursInInvariantPosition_interface() {
+    buildTestLibrary(
+      classes: [
+        ClassSpec('class Covariant<out X>'),
+        ClassSpec('class Contravariant<in X>'),
+        ClassSpec('class Invariant<inout X>'),
+      ],
+    );
+
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.occursInInvariantPosition(parseType('int')), isFalse);
+      expect(T.occursInInvariantPosition(scope.parseType('List<T>')), isFalse);
+      expect(
+        T.occursInInvariantPosition(scope.parseType('List<T Function([T])>')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Covariant<T>')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Contravariant<T>')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<int>')),
+        isFalse,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<T>')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('Invariant<void Function([T])>'),
+        ),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('List<Invariant<T>>')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(
+          scope.parseType('Contravariant<Invariant<T>>'),
+        ),
+        isTrue,
+      );
+    });
+  }
+
+  test_occursInInvariantPosition_record() {
+    buildTestLibrary(classes: [ClassSpec('class Invariant<inout X>')]);
+
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.occursInInvariantPosition(scope.parseType('(T,)')), isFalse);
+      expect(
+        T.occursInInvariantPosition(scope.parseType('(T, void Function([T]))')),
+        isFalse,
+      );
+      expect(T.occursInInvariantPosition(scope.parseType('({T a})')), isFalse);
+      expect(
+        T.occursInInvariantPosition(scope.parseType('(Invariant<T>,)')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('({Invariant<T> a})')),
+        isTrue,
+      );
+    });
+  }
+
+  test_occursInInvariantPosition_typeParameter() {
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      expect(T.occursInInvariantPosition(scope.parseType('T')), isFalse);
+      expect(T.occursInInvariantPosition(parseType('dynamic')), isFalse);
+      expect(T.occursInInvariantPosition(parseType('InvalidType')), isFalse);
+      expect(T.occursInInvariantPosition(parseType('Never')), isFalse);
+      expect(T.occursInInvariantPosition(parseType('void')), isFalse);
+    });
+  }
 }
 
 @reflectiveTest

@@ -8015,6 +8015,15 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
               methodParameter.declaredFragment!.element;
 
           if (methodParameterElement.isCovariant) {
+            if (typeParameter.occursInInvariantPosition(
+              methodParameterElement.type,
+            )) {
+              _checkForWrongVariancePosition(
+                typeParameter,
+                Variance.invariant,
+                methodParameter,
+              );
+            }
             continue;
           }
           var methodParameterVariance = Variance.contravariant.combine(
