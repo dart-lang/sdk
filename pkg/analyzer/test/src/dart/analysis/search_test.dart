@@ -960,6 +960,40 @@ testFile
     );
   }
 
+  test_declarations_unnamed() async {
+    await resolveTestCode('''
+var ;
+void () {}
+typedef = int;
+class A {
+  A.();
+  var ;
+  void () {}
+}
+void foo() {}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      'foo',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  FUNCTION foo
+    offset: 78 9:6
+    codeOffset: 73 + 13
+    parameters: ()
+''',
+    );
+  }
+
   test_directSubtypeReferences_class_discover2() async {
     var aaaPackageRootPath = '$packagesRootPath/aaa';
     var bbbPackageRootPath = '$packagesRootPath/bbb';
