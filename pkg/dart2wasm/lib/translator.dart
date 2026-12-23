@@ -83,18 +83,11 @@ class TranslatorOptions {
   int minSharedStringLength = 128;
   int? sharedMemoryMaxPages;
 
-  /// Whether the target environment supports JS string builtins
-  /// (`wasm:js-string`) and uses `JSStringImpl` for Dart strings.
-  ///
-  /// Standalone builds use `EmbedderStringImpl` instead, which cannot be
-  /// eagerly instantiated in Wasm global initializers or compared via
-  /// `wasm:js-string.equals`.
-  bool get supportsJSString => !standalone;
-
-  /// Whether string constants of [value] are instantiated per-module rather
-  /// than deduplicated into a shared module.
-  bool isPerModuleString(String value) =>
-      supportsJSString && value.length < minSharedStringLength;
+  /// Whether [value] can bypass deferred partitioning as a short JS string.
+  bool isShortString(String value) =>
+      !standalone &&
+      value.length < minSharedStringLength &&
+      !_hasUnpairedSurrogate(value);
 
   bool get inlining => inliningOverride ?? optimizationLevel >= 1;
   bool get minify => minifyOverride ?? optimizationLevel >= 2;
@@ -116,12 +109,33 @@ class TranslatorOptions {
           !(enableDeferredLoading || enableMultiModuleStressTestMode));
 }
 
-extension PerModuleConstant on Constant {
-  /// Whether this constant is instantiated per-module rather than deduplicated
-  /// into a single shared constant global across modules.
-  bool isInstantiatedPerModule(TranslatorOptions options) => switch (this) {
+bool _hasUnpairedSurrogate(String str) {
+  for (int i = 0; i < str.length; i++) {
+    int codeUnit = str.codeUnitAt(i);
+    if (codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
+      if (i + 1 >= str.length ||
+          str.codeUnitAt(i + 1) < 0xDC00 ||
+          str.codeUnitAt(i + 1) > 0xDFFF) {
+        return true;
+      } else {
+        i++;
+      }
+    } else if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
+      return true;
+    }
+  }
+  return false;
+}
+
+extension ConstantPartitioning on Constant {
+  /// Whether this constant can be used from any module without being assigned to
+  /// one by deferred partitioning.
+  ///
+  /// Numbers have no identity so each module can have its own copy. Short
+  /// strings are canonicalized across modules when linking.
+  bool bypassesPartitioning(TranslatorOptions options) => switch (this) {
     IntConstant() || DoubleConstant() => true,
-    StringConstant(:final value) => options.isPerModuleString(value),
+    StringConstant(:final value) => options.isShortString(value),
     _ => false,
   };
 }
@@ -230,7 +244,6 @@ class Translator with KernelNodes {
 
   /// Internalized strings to move to the JS runtime
   final List<String> internalizedStringsForJSRuntime = [];
-  final Map<String, int> _internalizedStringsForJSRuntimeIndices = {};
   final Map<(w.ModuleBuilder, String), w.Global> _internalizedStringGlobals =
       {};
 
@@ -309,10 +322,6 @@ class Translator with KernelNodes {
     Nullability.nonNullable,
   );
   late final boxedDoubleType = boxedDoubleClass.getThisType(
-    coreTypes,
-    Nullability.nonNullable,
-  );
-  late final stringImplType = stringImplClass.getThisType(
     coreTypes,
     Nullability.nonNullable,
   );
@@ -458,14 +467,6 @@ class Translator with KernelNodes {
   final Map<w.Module, w.ModuleBuilder> moduleToBuilder = {};
   bool get hasMultipleModules => _moduleOutputData.hasMultipleModules;
 
-  /// Whether string constants may be instantiated per-module across multiple
-  /// modules, requiring `identical` to compare JS strings by value rather than
-  /// reference equality.
-  bool get stringHasValueIdentity =>
-      hasMultipleModules &&
-      options.supportsJSString &&
-      options.minSharedStringLength > 0;
-
   w.ModuleBuilder moduleForReference(Reference reference) {
     final module = _moduleOutputData.moduleForReference(reference);
     return _outputToBuilder[module]!;
@@ -496,8 +497,22 @@ class Translator with KernelNodes {
   /// Maps compiled members to their [Closures], with capture information.
   final Map<Member, Closures> _memberClosures = {};
 
-  final List<void Function()> linkingActions = [];
+  final List<void Function()> _deferredBuilds = [];
   final List<void Function()> deferredLoadingPatches = [];
+
+  /// Builds [builder] once all its constant reads have been patched.
+  w.DefinedFunction buildFunction(w.FunctionBuilder builder) {
+    if (!builder.body.hasPatchPoints) return builder.build();
+    _deferredBuilds.add(builder.build);
+    return builder.function;
+  }
+
+  /// Builds [builder] once its initializer has been patched.
+  w.DefinedGlobal buildGlobal(w.GlobalBuilder builder) {
+    if (!builder.initializer.hasPatchPoints) return builder.build();
+    _deferredBuilds.add(builder.build);
+    return builder.global;
+  }
 
   Closures getClosures(Member member, {bool findCaptures = true}) =>
       findCaptures
@@ -587,9 +602,11 @@ class Translator with KernelNodes {
     );
 
     assert(compilationQueue.isEmpty);
-    for (final action in linkingActions) {
-      action();
+    constants.link();
+    for (final build in _deferredBuilds) {
+      build();
     }
+    _deferredBuilds.clear();
     assert(compilationQueue.isEmpty);
 
     constructorClosures.clear();
@@ -2636,38 +2653,16 @@ class Translator with KernelNodes {
       return internalizedString;
     }
 
-    bool hasUnpairedSurrogate(String str) {
-      for (int i = 0; i < str.length; i++) {
-        int codeUnit = str.codeUnitAt(i);
-        if (codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
-          if (i + 1 >= str.length ||
-              str.codeUnitAt(i + 1) < 0xDC00 ||
-              str.codeUnitAt(i + 1) > 0xDFFF) {
-            return true;
-          } else {
-            i++;
-          }
-        } else if (codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    if (hasUnpairedSurrogate(s)) {
+    if (_hasUnpairedSurrogate(s)) {
       // Unpaired surrogates can't be encoded as UTF-8, import them from JS
-      // runtime. Strings may be duplicated across modules, so deduplicate to
-      // allocate only one runtime index per string.
-      final i = _internalizedStringsForJSRuntimeIndices.putIfAbsent(s, () {
-        final index = internalizedStringsForJSRuntime.length;
-        internalizedStringsForJSRuntime.add(s);
-        return index;
-      });
+      // runtime.
+      final i = internalizedStringsForJSRuntime.length;
       internalizedString = module.globals.import(
         's',
         '$i',
         w.GlobalType(w.RefType.extern(nullable: false), mutable: false),
       );
+      internalizedStringsForJSRuntime.add(s);
     } else {
       internalizedString = module.globals.import(
         '',
@@ -2973,11 +2968,7 @@ class CompilationTask {
     if (printWasm) {
       print(function.body.trace);
     }
-    if (!function.body.hasPatchPoints) {
-      function.build();
-    } else {
-      translator.linkingActions.add(function.build);
-    }
+    translator.buildFunction(function);
   }
 }
 
@@ -3048,11 +3039,7 @@ class AstCompilationTask extends CompilationTask {
     if (printWasm) {
       print(function.body.trace);
     }
-    if (!function.body.hasPatchPoints) {
-      function.build();
-    } else {
-      translator.linkingActions.add(function.build);
-    }
+    translator.buildFunction(function);
   }
 
   ({String name, String? exportName}) _getNames(Translator translator) {
@@ -3952,13 +3939,7 @@ class PartialInstantiator {
       b.return_();
       b.end();
 
-      if (!function.body.hasPatchPoints) {
-        function.build();
-      } else {
-        translator.linkingActions.add(function.build);
-      }
-
-      return function.function;
+      return translator.buildFunction(function);
     });
   }
 
@@ -3998,13 +3979,7 @@ class PartialInstantiator {
       b.return_();
       b.end();
 
-      if (!function.body.hasPatchPoints) {
-        function.build();
-      } else {
-        translator.linkingActions.add(function.build);
-      }
-
-      return function.function;
+      return translator.buildFunction(function);
     });
   }
 }

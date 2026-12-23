@@ -19,15 +19,10 @@
   (global $"WasmArray<_NamedParameter>[0]" (import "M" "global5") (ref $Array<_NamedParameter>))
   (global $"WasmArray<_Type>[0]" (import "M" "global2") (ref $Array<_Type>))
   (global $"WasmArray<_Type>[1]" (import "M" "global4") (ref $Array<_Type>))
-  (global $.globalH0Foo (import "" "globalH0Foo") (ref extern))
+  (global $S.globalH0Foo (import "S" "globalH0Foo") (ref $JSExternWrapper))
   (global $_TopType (import "M" "global3") (ref $_TopType))
   (table $M.constant-table0 (import "M" "constant-table0") 1 (ref null $_FunctionType))
   (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 10 funcref)
-  (global $"\"globalH0Foo\"" (ref $JSExternWrapper)
-    (i32.const 68)
-    (i32.const 0)
-    (global.get $.globalH0Foo)
-    (struct.new $JSExternWrapper))
   (global $"globalH0Foo tear-off" (mut (ref null $#Closure-0-1))
     (ref.null none))
   (global $H0 (mut (ref null $H0))
@@ -81,7 +76,7 @@
     local.get $var2
   )
   (func $"globalH0Foo tear-off trampoline" (param $var0 (ref struct)) (param $var1 (ref null $#Top)) (result (ref null $#Top))
-    global.get $"\"globalH0Foo\""
+    global.get $S.globalH0Foo
     i32.const 5
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
     ref.null none

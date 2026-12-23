@@ -31,21 +31,16 @@
   (global $"WasmArray<_NamedParameter>[0]" (import "M" "global5") (ref $Array<_NamedParameter>))
   (global $"WasmArray<_Type>[0]" (import "M" "global2") (ref $Array<_Type>))
   (global $"WasmArray<_Type>[1]" (import "M" "global4") (ref $Array<_Type>))
-  (global $.globalH0Foo (import "" "globalH0Foo") (ref extern))
+  (global $"\")\"" (import "M" "global9") (ref $JSExternWrapper))
   (global $.globalH1Bar< (import "" "globalH1Bar<") (ref extern))
+  (global $S.globalH0Foo (import "S" "globalH0Foo") (ref $JSExternWrapper))
   (global $_InterfaceType (import "M" "global8") (ref $_InterfaceType))
   (global $_TopType (import "M" "global3") (ref $_TopType))
   (table $M.constant-table0 (import "M" "constant-table0") 1 (ref null $_FunctionType))
   (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 10 funcref)
   (global $"InstantiationConstant(globalH1Foo<int>)" (mut (ref null $#Closure-0-1))
     (ref.null none))
-  (global $"\")\"" (ref $JSExternWrapper) <...>)
   (global $"\">(\"" (ref $JSExternWrapper) <...>)
-  (global $"\"globalH0Foo\"" (ref $JSExternWrapper)
-    (i32.const 68)
-    (i32.const 0)
-    (global.get $.globalH0Foo)
-    (struct.new $JSExternWrapper))
   (global $"\"globalH1Bar<\"" (ref $JSExternWrapper)
     (i32.const 68)
     (i32.const 0)
@@ -190,7 +185,7 @@
       call_indirect $M.cross-module-funcs-0 (result (ref $H0))
     end $label1
     drop
-    global.get $"\"globalH0Foo\""
+    global.get $S.globalH0Foo
     i32.const 5
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
   )

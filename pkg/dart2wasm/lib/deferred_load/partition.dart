@@ -33,7 +33,7 @@ Partitioning partitionAppplication(
   DeferredModuleLoadingMap loadingMap,
   Set<Reference> roots, {
   ConstraintData? constraints,
-  TranslatorOptions? translatorOptions,
+  required TranslatorOptions translatorOptions,
 }) {
   final Map<TreeNode, DirectCallMetadata> directCallMetadata =
       (component.metadata[DirectCallMetadataRepository.repositoryTag]
@@ -84,7 +84,7 @@ Partitioning partitionAppplication(
     devirtualizionOracle,
     loadingMap,
     assertsEnabled,
-    translatorOptions ?? TranslatorOptions(),
+    translatorOptions,
   );
   final algorithm = _Algorithm(
     component,

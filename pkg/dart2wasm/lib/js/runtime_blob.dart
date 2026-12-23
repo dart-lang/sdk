@@ -174,6 +174,11 @@ class InstantiatedApp {
 ''');
 
 final moduleLoadingHelperTemplate = Template(r'''
+    const stringImports = new Proxy(Object.create(null), {
+      get(cache, s) {
+        return cache[s] ??= dartInstance.exports.$boxString(s);
+      },
+    });
     async function handleDeferredModuleBytes(moduleName, source) {
       const builtins = this.builtins;
       source = await source;
@@ -184,6 +189,7 @@ final moduleLoadingHelperTemplate = Template(r'''
         ...baseImports,
         ...additionalImports,
         "<<MAIN_MODULE_NAME>>": dartInstance.exports,
+        S: stringImports,
       });
       return {module, instance: moduleInstance};
     }

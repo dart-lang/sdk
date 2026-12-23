@@ -210,17 +210,13 @@ final class ProdWasmInstructionLowerer
         ComparisonOpcode.doubleLessOrEqual ||
         ComparisonOpcode.doubleGreater ||
         ComparisonOpcode.doubleGreaterOrEqual => true,
-        ComparisonOpcode.equal || ComparisonOpcode.notEqual =>
+        ComparisonOpcode.equal ||
+        ComparisonOpcode.notEqual ||
+        ComparisonOpcode.identical ||
+        ComparisonOpcode.notIdentical =>
           instr.left.type is NullType ||
               instr.right.type is NullType ||
               (!instr.left.type.canBeNum && !instr.right.type.canBeNum),
-        ComparisonOpcode.identical || ComparisonOpcode.notIdentical =>
-          instr.left.type is NullType ||
-              instr.right.type is NullType ||
-              (!instr.left.type.canBeNum &&
-                  !instr.right.type.canBeNum &&
-                  (!instr.left.type.canBeString ||
-                      !instr.right.type.canBeString)),
         _ => false,
       },
       BinaryIntOp(:final op) =>

@@ -35,10 +35,14 @@ namespace bin {
 // The run_vm_tests binary has the DART_PRECOMPILER set in order to allow unit
 // tests to exercise JIT and AOT pipeline.
 //
-// Only on X64 do we have kernel-service.dart.snapshot available otherwise we
-// need to fall back to the built-in one (if we have it).
+// Only on native host X64 do we have kernel-service.dart.snapshot available;
+// on cross-compiled Android/Fuchsia targets, simulator builds, and non-X64
+// architectures we fall back to the built-in kernel_service.dill (if we have
+// it).
 #if defined(EXCLUDE_CFE_AND_KERNEL_PLATFORM) ||                                \
-    (defined(DART_PRECOMPILER) && defined(TARGET_ARCH_X64))
+    (defined(DART_PRECOMPILER) && defined(TARGET_ARCH_X64) &&                  \
+     !defined(DART_INCLUDE_SIMULATOR) && !defined(DART_HOST_OS_ANDROID) &&     \
+     !defined(DART_HOST_OS_FUCHSIA))
 const uint8_t* kernel_service_dill = nullptr;
 const intptr_t kernel_service_dill_size = 0;
 #else

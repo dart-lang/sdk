@@ -120,11 +120,7 @@ class CfgMemberCodeGenerator implements CodeGenerator {
 
     final pipeline = Pipeline([
       SSAComputation(),
-      ValueNumbering(
-        simplification: Simplification(
-          stringHasValueIdentity: translator.stringHasValueIdentity,
-        ),
-      ),
+      ValueNumbering(simplification: Simplification()),
       ConstantPropagation(),
       DeadCodeElimination(),
       LowerIrreducibleControlFlow(),

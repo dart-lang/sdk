@@ -7,10 +7,10 @@
   (type $_Environment <...>)
   (type $_InterfaceType <...>)
   (type $_Type <...>)
+  (global $"\")\"" (import "M" "/") (ref $JSExternWrapper))
   (global $_InterfaceType (import "M" "&") (ref $_InterfaceType))
   (table $M.$ (import "M" "$") 674 funcref)
   (table $M.% (import "M" "%") 20 funcref)
-  (global $"\")\"_34" (ref $JSExternWrapper) <...>)
   (global $"\">.takeT(\"" (ref $JSExternWrapper) <...>)
   (global $"\"Foo<\"" (ref $JSExternWrapper) <...>)
   (elem $M.% <...>)
@@ -22,7 +22,7 @@
     struct.get $Foo $field2
     global.get $"\">.takeT(\""
     local.get $var1
-    global.get $"\")\"_34"
+    global.get $"\")\""
     array.new_fixed $Array<Object?> 5
     i32.const 15
     call_indirect $M.% (param (ref $Array<Object?>)) (result (ref $JSExternWrapper))
