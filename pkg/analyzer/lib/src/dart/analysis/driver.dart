@@ -422,7 +422,6 @@ class AnalysisDriver {
       packagesFile: analysisContext?.contextRoot.packagesFile,
       externalSummaries: _externalSummaries,
       fileSystemState: _fsState,
-      withFineDependencies: withFineDependencies,
     );
   }
 

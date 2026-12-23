@@ -457,6 +457,9 @@ class AnalyzerStatePrinter {
       if (cycle.manifestSignature case var signature?) {
         sink.writelnWithIndent(idProvider.manifestSignature(signature));
       }
+      if (cycle.nonTransitiveApiSignature case var signature?) {
+        sink.writelnWithIndent(idProvider.nonTransitiveApiSignature(signature));
+      }
       _writeStringList('transitivePackages', cycle.transitivePackages.sorted());
 
       var userIds = cycle.directUsers
@@ -730,6 +733,7 @@ class IdProvider {
   final Map<String, String> _shortToKey = {};
   final Map<String, String> _apiSignature = {};
   final Map<String, String> _manifestSignature = {};
+  final Map<String, String> _nonTransitiveApiSignature = {};
 
   Set<FileState> _currentFiles = {};
   Set<FileKind> _currentFileKinds = {};
@@ -775,6 +779,12 @@ class IdProvider {
   String manifestSignature(String signature) {
     var length = _manifestSignature.length;
     return _manifestSignature[signature] ??= 'manifestSignature_$length';
+  }
+
+  String nonTransitiveApiSignature(String signature) {
+    var length = _nonTransitiveApiSignature.length;
+    return _nonTransitiveApiSignature[signature] ??=
+        'nonTransitiveApiSignature_$length';
   }
 
   /// Register that [kind] is an object that can be referenced.

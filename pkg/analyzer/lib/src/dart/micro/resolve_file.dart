@@ -763,7 +763,6 @@ class FileResolver {
         sourceFactory: sourceFactory,
         externalSummaries: SummaryDataStore(),
         packagesFile: null,
-        withFineDependencies: false,
         testData: testData?.libraryContext,
       );
 

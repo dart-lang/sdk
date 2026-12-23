@@ -1948,9 +1948,6 @@ final class LibraryFileKind extends FileKind {
   /// The [FileKind] that created this object in [FileKind.asLibrary].
   final FileKind? recoveredFrom;
 
-  /// The cache for [apiSignature].
-  Uint8List? _apiSignature;
-
   /// The cache for the library diagnostics bundle key.
   ///
   /// It is based on the content of all library files, plus other data that
@@ -1962,22 +1959,6 @@ final class LibraryFileKind extends FileKind {
 
   new({required super.file, required this.name, this.recoveredFrom}) {
     file._fsState._libraryNameToFiles.add(this);
-  }
-
-  /// The unlinked API signature of all library files.
-  Uint8List get apiSignature {
-    if (_apiSignature case var apiSignature?) {
-      return apiSignature;
-    }
-
-    var builder = ApiSignature();
-
-    var sortedFiles = files.sortedBy((file) => file.path);
-    for (var file in sortedFiles) {
-      builder.addBytes(file.apiSignature);
-    }
-
-    return _apiSignature = builder.toByteList();
   }
 
   /// The libraries imported by `@docImport`s of the files of this library.

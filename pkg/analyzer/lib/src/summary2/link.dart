@@ -35,12 +35,8 @@ LinkResult link({
   required LinkedElementFactory elementFactory,
   required OperationPerformanceImpl performance,
   required List<LibraryFileKind> inputLibraries,
-  required String apiSignature,
 }) {
-  var linker = Linker(
-    elementFactory: elementFactory,
-    apiSignature: apiSignature,
-  );
+  var linker = Linker(elementFactory: elementFactory);
   linker.link(performance: performance, inputLibraries: inputLibraries);
 
   return LinkResult(resolutionBytes: linker.resolutionBytes);
@@ -61,7 +57,6 @@ class DeclaringFormalParameterInfo {
 
 class Linker {
   final LinkedElementFactory elementFactory;
-  final String apiSignature;
 
   /// Libraries that are being linked.
   final Map<Uri, LibraryBuilder> builders = {};
@@ -74,7 +69,7 @@ class Linker {
   Map<Uri, LibraryManifest> newLibraryManifests = {};
   late Uint8List resolutionBytes;
 
-  new({required this.elementFactory, required this.apiSignature});
+  new({required this.elementFactory});
 
   AnalysisContextImpl get analysisContext {
     return elementFactory.analysisContext;

@@ -48,7 +48,6 @@ class LibraryContext {
   final StreamController<Object>? eventsController;
   final FileSystemState fileSystemState;
   final File? packagesFile;
-  final bool withFineDependencies;
 
   late final AnalysisContextImpl analysisContext;
   late final LinkedElementFactory elementFactory;
@@ -66,7 +65,6 @@ class LibraryContext {
     required DeclaredVariables declaredVariables,
     required SourceFactory sourceFactory,
     required this.packagesFile,
-    required this.withFineDependencies,
     required SummaryDataStore? externalSummaries,
   }) {
     testData?.instance = this;
@@ -291,14 +289,13 @@ class LibraryContext {
 
       Uint8List newLinkedBytes;
       try {
-        if (withFineDependencies) {
+        if (fileSystemState.withFineDependencies) {
           var requirements = RequirementsManifest();
           globalResultRequirements = requirements;
 
           var linkResult = performance.run('link', (performance) {
             return link(
               elementFactory: elementFactory,
-              apiSignature: cycle.nonTransitiveApiSignature,
               performance: performance,
               inputLibraries: cycle.libraries,
             );
@@ -329,7 +326,7 @@ class LibraryContext {
 
           var bundleId = ManifestItemId.generate();
           var newEntry = _LinkedBundleCacheEntry(
-            nonTransitiveApiSignature: cycle.nonTransitiveApiSignature,
+            nonTransitiveApiSignature: cycle.nonTransitiveApiSignature!,
             id: bundleId,
             requirementsBytes: requirements.toBytes(),
             libraryManifests: newLibraryManifests,
@@ -362,7 +359,6 @@ class LibraryContext {
           var linkResult = performance.run('link', (performance) {
             return link(
               elementFactory: elementFactory,
-              apiSignature: cycle.nonTransitiveApiSignature,
               performance: performance,
               inputLibraries: cycle.libraries,
             );
@@ -372,7 +368,7 @@ class LibraryContext {
           var requirements = RequirementsManifest();
           var bundleId = ManifestItemId.generate();
           var newEntry = _LinkedBundleCacheEntry(
-            nonTransitiveApiSignature: cycle.nonTransitiveApiSignature,
+            nonTransitiveApiSignature: '',
             id: bundleId,
             requirementsBytes: requirements.toBytes(),
             libraryManifests: {},
@@ -454,7 +450,7 @@ class LibraryContext {
 
       // If we don't track fine dependencies, any hit is good enough.
       // The key already depends on the transitive API signature.
-      if (!withFineDependencies) {
+      if (!fileSystemState.withFineDependencies) {
         return _LinkedBundleProbeResult(
           libraryManifests: entry.libraryManifests,
           linkedBytes: entry.linkedBytes,
@@ -574,7 +570,11 @@ class LibraryCycleTestData {
 
 /// A bundle of linked libraries.
 class _LinkedBundleCacheEntry {
-  /// See [LibraryCycle.nonTransitiveApiSignature].
+  /// The [LibraryCycle.nonTransitiveApiSignature] for fine-grained validation.
+  ///
+  /// When fine-grained dependencies are disabled, the cache key already
+  /// includes the transitive API signature, so this field is unused.
+  /// We serialize an empty string to preserve the cache format.
   final String nonTransitiveApiSignature;
 
   /// Unique ID of this bundle to pair digests with bundles.
