@@ -194,11 +194,6 @@ final List<Option> options = [
     "read-program-split",
     (o, value) => o.programSplitConstraintsUri = value,
   ),
-  IntOption(
-    "min-shared-string-length",
-    (o, value) => o.translatorOptions.minSharedStringLength = value,
-    defaultsTo: "${_d.translatorOptions.minSharedStringLength}",
-  ),
   Flag(
     "enable-multi-module-stress-test-mode",
     (o, value) => o.translatorOptions.enableMultiModuleStressTestMode = value,

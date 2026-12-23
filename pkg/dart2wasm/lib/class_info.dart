@@ -161,13 +161,6 @@ class FieldIndex {
       FieldIndex.syncStarIteratorYieldStarIterable,
     );
     check(translator.ffiPointerClass, "_address", FieldIndex.ffiPointerAddress);
-    if (translator.options.supportsJSString) {
-      check(
-        translator.stringImplClass.superclass!,
-        "_externRef",
-        FieldIndex.jsStringImplRef,
-      );
-    }
   }
 }
 

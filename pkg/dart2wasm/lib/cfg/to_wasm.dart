@@ -599,14 +599,7 @@ abstract base class WasmInstructionLowerer<T extends CfgToWasm>
           storeResult(instr, w.NumType.i32);
           return;
         }
-        final isReferenceEqual =
-            !instr.left.type.canBeNum &&
-            !instr.right.type.canBeNum &&
-            (instr.op == ComparisonOpcode.equal ||
-                instr.op == ComparisonOpcode.notEqual ||
-                !instr.left.type.canBeString ||
-                !instr.right.type.canBeString);
-        if (isReferenceEqual) {
+        if (!instr.left.type.canBeNum && !instr.right.type.canBeNum) {
           const eqRefType = w.RefType.eq(nullable: true);
           final leftLocal = gen.getLocal(instr.left);
           final rightLocal = gen.getLocal(instr.right);

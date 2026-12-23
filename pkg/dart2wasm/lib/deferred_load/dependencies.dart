@@ -10,7 +10,6 @@ import 'package:vm/metadata/procedure_attributes.dart';
 
 import '../js/util.dart' show JsInteropMemberData;
 import '../modules.dart';
-import '../translator.dart' show PerModuleConstant, TranslatorOptions;
 import 'devirtualization_oracle.dart';
 import 'id_table.dart';
 
@@ -21,7 +20,6 @@ class DependenciesCollector {
   final DevirtualizionOracle _devirtualizionOracle;
   final DeferredModuleLoadingMap _loadingMap;
   final bool _assertsEnabled;
-  final TranslatorOptions _translatorOptions;
 
   final Map<TreeNode, ProcedureAttributesMetadata> procedureAttributeMetadata;
 
@@ -56,7 +54,6 @@ class DependenciesCollector {
     this._devirtualizionOracle,
     this._loadingMap,
     this._assertsEnabled,
-    this._translatorOptions,
   );
 
   /// Returns the set of constants referred to by the (possibly composed)
@@ -239,7 +236,8 @@ class _ConstantDependenciesCollector extends RecursiveVisitor {
 
   @override
   void defaultConstantReference(Constant node) {
-    if (node.isInstantiatedPerModule(_owner._translatorOptions)) {
+    if (node is IntConstant || node is DoubleConstant) {
+      // Integers and doubles don't have identity, they are compared by value.
       return;
     }
     _owner._constants.addDirect(_owner._idTable.constantId(node));
@@ -656,9 +654,6 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
 
   @override
   void visitStringLiteral(StringLiteral node) {
-    if (_owner._translatorOptions.isPerModuleString(node.value)) {
-      return;
-    }
     addConstant(StringConstant(node.value));
   }
 
@@ -685,7 +680,8 @@ class _ReferenceDependenciesCollector extends RecursiveVisitor {
   @override
   void visitConstantExpression(ConstantExpression node) {
     final constant = node.constant;
-    if (constant.isInstantiatedPerModule(_owner._translatorOptions)) {
+    if (constant is IntConstant || constant is DoubleConstant) {
+      // Integers and doubles don't have identity, they are compared by value.
       return;
     }
     addConstant(constant);

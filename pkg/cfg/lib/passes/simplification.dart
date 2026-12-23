@@ -13,10 +13,8 @@ import 'package:cfg/utils/misc.dart';
 final class Simplification extends Pass
     implements InstructionVisitor<Instruction> {
   final ConstantFolding constantFolding = ConstantFolding();
-  final bool stringHasValueIdentity;
 
-  Simplification({this.stringHasValueIdentity = false})
-    : super('Simplification');
+  Simplification() : super('Simplification');
 
   @override
   void run() {
@@ -143,12 +141,7 @@ final class Simplification extends Pass
     }
     // Simplify identical to equal/intEqual.
     if (instr.op == .identical || instr.op == .notIdentical) {
-      final canBothBeValueType =
-          (left.type.canBeNum && right.type.canBeNum) ||
-          (stringHasValueIdentity &&
-              left.type.canBeString &&
-              right.type.canBeString);
-      if (!canBothBeValueType) {
+      if (!left.type.canBeNum || !right.type.canBeNum) {
         instr.op = instr.op == .identical ? .equal : .notEqual;
       } else if (left.type is IntType && right.type is IntType) {
         instr.op = instr.op == .identical ? .intEqual : .intNotEqual;

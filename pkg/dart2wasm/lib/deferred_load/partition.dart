@@ -16,7 +16,6 @@ import 'package:vm/metadata/table_selector.dart';
 
 import '../modules.dart' show DeferredModuleLoadingMap;
 import '../reference_extensions.dart';
-import '../translator.dart' show TranslatorOptions;
 import 'dependencies.dart';
 import 'devirtualization_oracle.dart';
 import 'dominators.dart';
@@ -33,7 +32,6 @@ Partitioning partitionAppplication(
   DeferredModuleLoadingMap loadingMap,
   Set<Reference> roots, {
   ConstraintData? constraints,
-  TranslatorOptions? translatorOptions,
 }) {
   final Map<TreeNode, DirectCallMetadata> directCallMetadata =
       (component.metadata[DirectCallMetadataRepository.repositoryTag]
@@ -84,7 +82,6 @@ Partitioning partitionAppplication(
     devirtualizionOracle,
     loadingMap,
     assertsEnabled,
-    translatorOptions ?? TranslatorOptions(),
   );
   final algorithm = _Algorithm(
     component,
