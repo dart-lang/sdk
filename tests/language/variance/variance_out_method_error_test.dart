@@ -203,8 +203,9 @@ class A<out T> {
   // [cfe] Can't use 'out' type variable 'T' in an 'in' position.
 
   void method33(covariant InvBoundFunction<T> x) {}
+  //            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
   //                      ^
-  // [analyzer] unspecified
   // [cfe] unspecified
 
   (T, void Function(T)) method34() => throw "uncalled";

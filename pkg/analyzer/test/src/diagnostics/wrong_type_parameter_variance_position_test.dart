@@ -28,6 +28,19 @@ enum E<in T> {
 ''');
   }
 
+  test_enum_out_method_covariant_invariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+enum E<out T> {
+  a;
+
+  void m(covariant Inv<T> x) {}
+//       ^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
   test_enum_out_method_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 enum E<out T> {
@@ -180,6 +193,98 @@ class A<out T> {
 ''');
   }
 
+  test_method_in_covariant_functionTypeBound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<in T> {
+  void m(covariant void Function<X extends T>() f) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_functionTypeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant void Function(Inv<T>) f) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_functionTypeReturn() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant Inv<T> Function() f) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_invariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant Inv<T> x) {}
+//       ^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_mixedFunction() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<in T> {
+  void m(covariant T Function(T) f) {}
+}
+''');
+  }
+
+  test_method_in_covariant_nestedInvariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant List<Inv<T>> x) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_recordMixed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<in T> {
+  void m(covariant (T, void Function(T)) x) {}
+}
+''');
+  }
+
+  test_method_in_covariant_recordNamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant ({Inv<T> a}) x) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_in_covariant_recordPositional() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<in T> {
+  void m(covariant (Inv<T>,) x) {}
+//       ^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
   test_method_in_record_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<in T> {
@@ -198,10 +303,112 @@ class A<in T> {
 ''');
   }
 
+  test_method_inout_covariant_invariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<inout T> {
+  void m(covariant Inv<T> x) {}
+}
+''');
+  }
+
   test_method_inout_record_parameterAndReturnType() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<inout T> {
   (T, void Function(T)) m((T, void Function(T)) r) => r;
+}
+''');
+  }
+
+  test_method_out_covariant_extensionTypeInvariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type InvET<inout T>(T it) {}
+class A<out T> {
+  void m(covariant InvET<T> x) {}
+//       ^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_out_covariant_functionTypeBound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<out T> {
+  void m(covariant void Function<X extends T>() f) {}
+//       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_out_covariant_functionTypeBoundUnrelated() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<out T> {
+  void m(covariant void Function<X extends num>() f) {}
+}
+''');
+  }
+
+  test_method_out_covariant_inherited() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class Base<out T> {
+  void m(covariant Object? x) {}
+}
+class Sub<out T> extends Base<T> {
+  void m(Inv<T> x) {}
+//       ^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_out_covariant_inherited_mixedFunction() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Base<out T> {
+  void m(covariant Object? x) {}
+}
+class Sub<out T> extends Base<T> {
+  void m(T Function(T) x) {}
+}
+''');
+  }
+
+  test_method_out_covariant_invariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<out T> {
+  void m(covariant Inv<T> x) {}
+//       ^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
+}
+''');
+  }
+
+  test_method_out_covariant_invariantTypeArgumentUnrelated() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<out T, inout U> {
+  void m(covariant Inv<int> x, covariant Inv<U> y) {}
+}
+''');
+  }
+
+  test_method_out_covariant_mixedFunction() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<out T> {
+  void m(covariant T Function(T) f) {}
+}
+''');
+  }
+
+  test_method_out_covariant_setter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+class A<out T> {
+  set x(covariant Inv<T> value) {}
+//      ^^^^^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
 }
 ''');
   }
@@ -253,6 +460,17 @@ mixin M<in T> {
   T? f;
 //   ^
 // [diag.wrongTypeParameterVariancePosition] The 'in' type parameter 'T' can't be used in an 'out' position.
+}
+''');
+  }
+
+  test_mixin_out_method_covariant_invariantTypeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class Inv<inout T> {}
+mixin M<out T> {
+  void m(covariant Inv<T> x) {}
+//       ^^^^^^^^^^^^^^^^^^
+// [diag.wrongTypeParameterVariancePosition] The 'out' type parameter 'T' can't be used in an 'inout' position.
 }
 ''');
   }
