@@ -41,7 +41,7 @@ static constexpr const char* kNone = "No Test or Benchmarks";
 static constexpr const char* kList = "List all Tests and Benchmarks";
 static constexpr const char* kAllBenchmarks = "All Benchmarks";
 static const char* run_filter = kNone;
-static const char* kernel_snapshot = nullptr;
+static char* kernel_snapshot = nullptr;
 
 static int run_matches = 0;
 
@@ -84,10 +84,12 @@ static void PrintUsage() {
   Syslog::PrintErr(
       "Usage: one of the following\n"
       "  run_vm_tests --list\n"
-      "  run_vm_tests [--dfe=<snapshot file name>] --benchmarks\n"
-      "  run_vm_tests [--dfe=<snapshot file name>] [vm-flags ...] <test name>\n"
-      "  run_vm_tests [--dfe=<snapshot file name>] [vm-flags ...] <benchmark "
-      "name>\n");
+      "  run_vm_tests [--suppress-core-dump] [--dfe=<snapshot file name>] "
+      "--benchmarks\n"
+      "  run_vm_tests [--suppress-core-dump] [--dfe=<snapshot file name>] "
+      "[vm-flags ...] <test name>\n"
+      "  run_vm_tests [--suppress-core-dump] [--dfe=<snapshot file name>] "
+      "[vm-flags ...] <benchmark name>\n");
 }
 
 #define CHECK_RESULT(result)                                                   \
@@ -430,27 +432,36 @@ static int Main(int argc, const char** argv) {
   int arg_pos = 1;
   bool start_kernel_isolate = false;
   bool suppress_core_dump = false;
-  if (strcmp(argv[arg_pos], "--suppress-core-dump") == 0) {
-    suppress_core_dump = true;
-    ShiftArgs(&argc, argv);
+  while (arg_pos < argc) {
+    if (strcmp(argv[arg_pos], "--suppress-core-dump") == 0) {
+      suppress_core_dump = true;
+      ShiftArgs(&argc, argv);
+    } else if (strcmp(argv[arg_pos], "--dfe") == 0 ||
+               strncmp(argv[arg_pos], "--dfe=", strlen("--dfe=")) == 0) {
+      const char* delim = argv[arg_pos] + strlen("--dfe");
+      if (*delim != '=' || strlen(delim + 1) == 0) {
+        Syslog::PrintErr("Invalid value for the option: %s\n", argv[arg_pos]);
+        PrintUsage();
+        return 1;
+      }
+      free(kernel_snapshot);
+      kernel_snapshot = Utils::StrDup(delim + 1);
+      start_kernel_isolate = true;
+      ShiftArgs(&argc, argv);
+    } else {
+      break;
+    }
+  }
+
+  if (arg_pos >= argc) {
+    PrintUsage();
+    return 1;
   }
 
   if (suppress_core_dump) {
     bin::Platform::SetCoreDumpResourceLimit(0);
   } else {
     bin::InitializeCrashpadClient();
-  }
-
-  if (strncmp(argv[arg_pos], "--dfe", strlen("--dfe")) == 0) {
-    const char* delim = strstr(argv[arg_pos], "=");
-    if (delim == nullptr || strlen(delim + 1) == 0) {
-      Syslog::PrintErr("Invalid value for the option: %s\n", argv[arg_pos]);
-      PrintUsage();
-      return 1;
-    }
-    kernel_snapshot = Utils::StrDup(delim + 1);
-    start_kernel_isolate = true;
-    ShiftArgs(&argc, argv);
   }
 
   if (arg_pos == argc - 1 && strcmp(argv[arg_pos], "--benchmarks") == 0) {
