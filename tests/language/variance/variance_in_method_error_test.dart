@@ -201,8 +201,8 @@ class A<in T> {
   void method32(covariant InvBoundFunction<T> x) {}
   //            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   // [analyzer] COMPILE_TIME_ERROR.WRONG_TYPE_PARAMETER_VARIANCE_POSITION
-  //                      ^
-  // [cfe] unspecified
+  //                                          ^
+  // [cfe] Can't use 'in' type variable 'T' in an 'inout' position.
 
   (T, void Function(T)) method33() => throw "uncalled";
   // [error column 3, length 21]
