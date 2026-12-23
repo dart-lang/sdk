@@ -31,6 +31,44 @@ class C {
 ''');
   }
 
+  test_doesNotUseIs_class_message() async {
+    await assertDiagnostics(
+      r'''
+class C {
+  int? x;
+
+  @override
+  bool operator ==(Object other) {
+    C otherC = other as C;
+    return otherC.x == x;
+  }
+}
+''',
+      [
+        lint(83, 10, messageContainsAll: ["Missing type test for 'C'"]),
+      ],
+    );
+  }
+
+  test_doesNotUseIs_mixin_message() async {
+    await assertDiagnostics(
+      r'''
+mixin M {
+  int? x;
+
+  @override
+  bool operator ==(Object other) {
+    M otherM = other as M;
+    return otherM.x == x;
+  }
+}
+''',
+      [
+        lint(83, 10, messageContainsAll: ["Missing type test for 'M'"]),
+      ],
+    );
+  }
+
   test_usesIs() async {
     await assertNoDiagnostics(r'''
 class C {

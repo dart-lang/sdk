@@ -1253,7 +1253,42 @@ driver
 ''');
   }
 
-  test_libraryCycle_manifestSignature_withFineDependencies() {
+  test_libraryCycle_fineDependencies_disabled() {
+    withFineDependencies = false;
+    var file = newFile(testFile.path, '');
+
+    var cycle = fileStateFor(file).kind.library!.libraryCycle;
+    expect(cycle.linkedKey, '${cycle.apiSignature}.linked');
+
+    assertDriverStateString(testFile, r'''
+driver
+  workState
+    fileTracker
+      anyPendingFile: null
+      numberOfPendingFiles: 0
+    workPriority: nothing
+  fileSystemState
+    files
+      /home/test/lib/test.dart
+        uri: package:test/test.dart
+        current
+          id: file_0
+          kind: library_0
+            libraryImports
+              library_1 dart:core synthetic
+            fileKinds: library_0
+            cycle_0
+              dependencies: dart:core
+              libraries: library_0
+              apiSignature_0
+          unlinkedKey: k00
+  libraryContext
+    libraryCycles
+    elementFactory
+''');
+  }
+
+  test_libraryCycle_fineDependencies_enabled() {
     withFineDependencies = true;
     writeTestPackageConfig(
       PackageConfigFileBuilder()
@@ -1290,6 +1325,7 @@ driver
               libraries: library_0
               apiSignature_0
               manifestSignature_0
+              nonTransitiveApiSignature_0
               transitivePackages
                 aaa
                 test
@@ -1307,46 +1343,12 @@ driver
               libraries: library_1
               apiSignature_1
               manifestSignature_1
+              nonTransitiveApiSignature_1
               transitivePackages
                 aaa
               users: cycle_0
           referencingFiles: file_0
           unlinkedKey: k01
-  libraryContext
-    libraryCycles
-    elementFactory
-''');
-  }
-
-  test_libraryCycle_manifestSignature_withoutFineDependencies() {
-    withFineDependencies = false;
-    var file = newFile(testFile.path, '');
-
-    var cycle = fileStateFor(file).kind.library!.libraryCycle;
-    expect(cycle.linkedKey, '${cycle.apiSignature}.linked');
-
-    assertDriverStateString(testFile, r'''
-driver
-  workState
-    fileTracker
-      anyPendingFile: null
-      numberOfPendingFiles: 0
-    workPriority: nothing
-  fileSystemState
-    files
-      /home/test/lib/test.dart
-        uri: package:test/test.dart
-        current
-          id: file_0
-          kind: library_0
-            libraryImports
-              library_1 dart:core synthetic
-            fileKinds: library_0
-            cycle_0
-              dependencies: dart:core
-              libraries: library_0
-              apiSignature_0
-          unlinkedKey: k00
   libraryContext
     libraryCycles
     elementFactory

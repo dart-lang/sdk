@@ -1518,8 +1518,8 @@ class _FindLibraryDeclarations {
   void _addClasses(List<InterfaceElement> elements) {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
-      if (element.name case var name?) {
-        _addDeclaration(element, name);
+      if (element.name != null) {
+        _addDeclaration(element);
         _addGetters(element.getters);
         _addConstructors(element.constructors);
         _addFields(element.fields);
@@ -1533,14 +1533,20 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       if (element.isOriginDeclaration) {
-        _addDeclaration(element, element.name!);
+        _addDeclaration(element);
       }
     }
   }
 
-  void _addDeclaration(Element element, String name) {
+  void _addDeclaration(Element element) {
     if (result.hasMoreDeclarationsThan(maxResults)) {
       throw const _MaxNumberOfDeclarationsError();
+    }
+
+    // Invalid/incomplete code can produce declarations without names.
+    var name = element.name;
+    if (name == null) {
+      return;
     }
 
     var enclosing = element.enclosingElement2;
@@ -1634,10 +1640,7 @@ class _FindLibraryDeclarations {
   void _addExtensions(List<ExtensionElement> elements) {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
-      var name = element.name;
-      if (name != null) {
-        _addDeclaration(element, name);
-      }
+      _addDeclaration(element);
       _addFields(element.fields);
       _addGetters(element.getters);
       _addMethods(element.methods);
@@ -1649,15 +1652,14 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       if (element.isOriginDeclaration) {
-        _addDeclaration(element, element.name!);
+        _addDeclaration(element);
       }
     }
   }
 
   void _addFunctions(List<TopLevelFunctionElement> elements) {
     for (var i = 0; i < elements.length; i++) {
-      var element = elements[i];
-      _addDeclaration(element, element.name!);
+      _addDeclaration(elements[i]);
     }
   }
 
@@ -1665,15 +1667,14 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       if (element.isOriginDeclaration) {
-        _addDeclaration(element, element.displayName);
+        _addDeclaration(element);
       }
     }
   }
 
   void _addMethods(List<MethodElement> elements) {
     for (var i = 0; i < elements.length; i++) {
-      var element = elements[i];
-      _addDeclaration(element, element.name!);
+      _addDeclaration(elements[i]);
     }
   }
 
@@ -1681,15 +1682,14 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       if (element.isOriginDeclaration) {
-        _addDeclaration(element, element.displayName);
+        _addDeclaration(element);
       }
     }
   }
 
   void _addTypeAliases(List<TypeAliasElement> elements) {
     for (var i = 0; i < elements.length; i++) {
-      var element = elements[i];
-      _addDeclaration(element, element.name!);
+      _addDeclaration(elements[i]);
     }
   }
 
@@ -1697,7 +1697,7 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       if (element.isOriginDeclaration) {
-        _addDeclaration(element, element.name!);
+        _addDeclaration(element);
       }
     }
   }

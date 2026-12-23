@@ -52,14 +52,15 @@ class LibraryCycle {
   /// affected element.
   final String? manifestSignature;
 
-  /// The non-transitive API signature of this cycle.
+  /// The non-transitive API signature of this cycle's own files, or `null` when
+  /// fine-grained dependencies are disabled.
   ///
   /// It is based on the API signatures of all files of the [libraries]. But
   /// it does *not* include API signatures of dependencies. We want to know
-  /// when we have to relink this bundle. And the idea of the fine grained
+  /// when we have to relink this bundle. And the idea of the fine-grained
   /// dependencies is that library cycles depend only on a small number of
   /// elements from their dependency cycles, not on all of them.
-  final String nonTransitiveApiSignature;
+  final String? nonTransitiveApiSignature;
 
   new({
     required this.libraries,
@@ -220,15 +221,12 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
       }
     }
 
-    var sortedFiles = libraries
-        .expand((library) => library.files)
-        .sortedBy((file) => file.path);
-
     Set<String> transitivePackages = const {};
 
     // Without fine-grained dependencies, the transitive API signature
     // already determines the cache key for the linked bundle.
     String? manifestSignature;
+    String? nonTransitiveApiSignature;
     if (computer._uriResolutionEnvironment case var environment?) {
       transitivePackages = {
         for (var dependency in directDependencies)
@@ -238,18 +236,19 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
       var manifestBuilder = ApiSignature();
       manifestBuilder.addBytes(computer.saltForElements);
       environment.addToSignature(manifestBuilder, transitivePackages);
+      var apiSignatureBuilder = ApiSignature();
+      var sortedFiles = libraries
+          .expand((library) => library.files)
+          .sortedBy((file) => file.path);
       for (var file in sortedFiles) {
         manifestBuilder.addString(file.path);
         manifestBuilder.addString(file.uriStr);
+        apiSignatureBuilder.addBytes(file.apiSignature);
+        apiSignatureBuilder.addLanguageVersion(file.packageLanguageVersion);
+        file.kind.addDirectivesSignature(apiSignatureBuilder);
       }
       manifestSignature = manifestBuilder.toHex();
-    }
-
-    var nonTransitiveApiSignature = ApiSignature();
-    for (var file in sortedFiles) {
-      nonTransitiveApiSignature.addBytes(file.apiSignature);
-      nonTransitiveApiSignature.addLanguageVersion(file.packageLanguageVersion);
-      file.kind.addDirectivesSignature(nonTransitiveApiSignature);
+      nonTransitiveApiSignature = apiSignatureBuilder.toHex();
     }
 
     // Create the LibraryCycle instance for the cycle.
@@ -260,7 +259,7 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
       directDependencies: directDependencies.toFixedList(),
       apiSignature: apiSignature.toHex(),
       manifestSignature: manifestSignature,
-      nonTransitiveApiSignature: nonTransitiveApiSignature.toHex(),
+      nonTransitiveApiSignature: nonTransitiveApiSignature,
     );
 
     // Set the instance into the libraries.

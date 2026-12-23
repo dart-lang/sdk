@@ -48,15 +48,17 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   }
 
   String _getTypeName(MethodDeclaration method) {
-    var parent = method.parent;
-    if (parent is ClassDeclaration) {
-      return parent.namePart.typeName.lexeme;
-    } else if (parent is EnumDeclaration) {
-      return parent.namePart.typeName.lexeme;
-    } else if (parent is MixinDeclaration) {
-      return parent.name.lexeme;
-    } else if (parent is ExtensionDeclaration) {
-      if (parent.onClause case var onClause?) {
+    // The parent of the method is the body of the declaration, so look for
+    // the enclosing declaration.
+    var declaration = method.thisOrAncestorOfType<CompilationUnitMember>();
+    if (declaration is ClassDeclaration) {
+      return declaration.namePart.typeName.lexeme;
+    } else if (declaration is EnumDeclaration) {
+      return declaration.namePart.typeName.lexeme;
+    } else if (declaration is MixinDeclaration) {
+      return declaration.name.lexeme;
+    } else if (declaration is ExtensionDeclaration) {
+      if (declaration.onClause case var onClause?) {
         return onClause.extendedType.toSource();
       }
     }
