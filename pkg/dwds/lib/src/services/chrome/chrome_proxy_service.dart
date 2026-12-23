@@ -952,7 +952,10 @@ final class ChromeProxyService extends ProxyService<ChromeAppInspector> {
             ],
           };
     try {
-      await _performClientSideHotReload(isolateId);
+      await _performClientSideHotReload(
+        isolateId,
+        pauseOnReload: pause ?? false,
+      );
     } catch (e) {
       _logger.info('Hot reload failed: $e');
       return getFailedReloadReport(e.toString());
@@ -963,7 +966,10 @@ final class ChromeProxyService extends ProxyService<ChromeAppInspector> {
 
   /// Performs a client-side hot reload by fetching libraries, handling
   /// PausePostRequests, and invoking the reload.
-  Future<void> _performClientSideHotReload(String isolateId) async {
+  Future<void> _performClientSideHotReload(
+    String isolateId, {
+    bool pauseOnReload = false,
+  }) async {
     _logger.info('Attempting a hot reload');
 
     final debugger = await debuggerFuture;
@@ -1003,7 +1009,8 @@ final class ChromeProxyService extends ProxyService<ChromeAppInspector> {
     if (reloadedSrcs.isNotEmpty) await parsedAllReloadedSrcs.future;
     await parsedScriptsSubscription.cancel();
 
-    if (!pauseIsolatesOnStart) {
+    if (!pauseOnReload) {
+      await _reinitializeForHotReload(reloadedModulesToLibraries);
       // Finish hot reload immediately.
       _logger.info('Issuing \$dartHotReloadEndDwds request');
       await inspector.jsEvaluate(
