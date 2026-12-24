@@ -287,6 +287,11 @@ class NodeTextExpectationsCollector {
       argument: _ArgumentIndex(0),
     ),
     _AssertMethod(
+      className: 'ScannerTest',
+      methodName: '_scanWithDiagnostics',
+      argument: _ArgumentIndex(0),
+    ),
+    _AssertMethod(
       className: 'SearchTest',
       methodName: 'assertDeclarationsText',
       argument: _ArgumentIndex(2),

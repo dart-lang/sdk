@@ -48,7 +48,12 @@ class Scanner {
   bool _preserveComments = preserveCommentsDefaultForTesting;
   List<int>? _lineStarts;
 
-  Version? _overrideVersion;
+  /// The result of handling the first [fasta.LanguageVersionToken], or `null`
+  /// if there was no such token yet.
+  ///
+  /// The `version` is `null` if the token is invalid. The next tokens are
+  /// ignored even then.
+  ({Version? version})? _firstOverride;
 
   late FeatureSet _featureSet;
 
@@ -70,8 +75,11 @@ class Scanner {
   List<int> get lineStarts => _lineStarts ?? _lineStartsZero;
 
   /// The language version override specified for this compilation unit using a
-  /// token like '// @dart = 2.7', or `null` if no override is specified.
-  Version? get overrideVersion => _overrideVersion;
+  /// token like '// @dart = 2.7', or `null` if no override is specified, or it
+  /// is invalid.
+  ///
+  /// If there is more than one such token, only the first one applies.
+  Version? get overrideVersion => _firstOverride?.version;
 
   set preserveComments(bool preserveComments) {
     _preserveComments = preserveComments;
@@ -113,6 +121,12 @@ class Scanner {
     fasta.Scanner scanner,
     fasta.LanguageVersionToken versionToken,
   ) {
+    // Only the first token applies, even if it is invalid.
+    if (_firstOverride != null) {
+      return;
+    }
+    _firstOverride = (version: null);
+
     var overrideMajor = versionToken.major;
     var overrideMinor = versionToken.minor;
     if (overrideMajor < 0 || overrideMinor < 0) {
@@ -120,8 +134,6 @@ class Scanner {
     }
 
     var overrideVersion = Version(overrideMajor, overrideMinor, 0);
-    _overrideVersion = overrideVersion;
-
     var latestVersion = _latestLanguageVersion;
     if (overrideVersion > latestVersion) {
       reportError(
@@ -132,11 +144,12 @@ class Scanner {
             )
             .atOffset(offset: versionToken.offset, length: versionToken.length),
       );
-      _overrideVersion = null;
-    } else {
-      _featureSet = _featureSetForOverriding.restrictToVersion(overrideVersion);
-      scanner.configuration = ExperimentalFeaturesStatus(_featureSet)
-          .buildScannerConfiguration();
+      return;
     }
+
+    _firstOverride = (version: overrideVersion);
+    _featureSet = _featureSetForOverriding.restrictToVersion(overrideVersion);
+    scanner.configuration = ExperimentalFeaturesStatus(_featureSet)
+        .buildScannerConfiguration();
   }
 }

@@ -5,15 +5,25 @@
 import 'package:_fe_analyzer_shared/src/scanner/error_token.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/token.dart';
+import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/scanner/scanner.dart';
+import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/string_source.dart';
+import 'package:analyzer_testing/src/expected_diagnostics.dart';
+import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
+
+import '../src/dart/resolution/node_text_expectations.dart';
+import '../util/diff.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(LineInfoTest);
     defineReflectiveTests(ScannerTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -182,6 +192,90 @@ class ScannerTest {
     );
     scanner.tokenize();
     // Don't check features, but should not crash.
+  }
+
+  test_multipleOverrides_first_greater() {
+    var scanner = _scanWithDiagnostics(r'''
+// @dart = 3.0
+// @dart = 2.19
+''');
+    expect(scanner.overrideVersion, Version(3, 0, 0));
+    expect(scanner.featureSet.isEnabled(Feature.records), isTrue);
+  }
+
+  test_multipleOverrides_first_greaterThanLatest() {
+    var latestVersion = ExperimentStatus.currentVersion;
+    var scanner = _scanWithDiagnostics('''
+// @dart = 99.0
+// [diag.invalidLanguageVersionOverrideGreater][column 1][length 15] The language version override can't specify a version greater than the latest known language version: ${latestVersion.major}.${latestVersion.minor}.
+// @dart = 2.19
+''');
+    expect(scanner.overrideVersion, isNull);
+    expect(scanner.featureSet.isEnabled(Feature.records), isTrue);
+  }
+
+  test_multipleOverrides_first_less() {
+    var scanner = _scanWithDiagnostics(r'''
+// @dart = 2.19
+// @dart = 3.0
+''');
+    expect(scanner.overrideVersion, Version(2, 19, 0));
+    expect(scanner.featureSet.isEnabled(Feature.records), isFalse);
+  }
+
+  test_multipleOverrides_first_overflow() {
+    var scanner = _scanWithDiagnostics(r'''
+// @dart = 99999999999999999999999999999999.0
+// @dart = 2.19
+''');
+    expect(scanner.overrideVersion, isNull);
+    expect(scanner.featureSet.isEnabled(Feature.records), isTrue);
+  }
+
+  test_multipleOverrides_second_greaterThanLatest() {
+    var scanner = _scanWithDiagnostics(r'''
+// @dart = 2.19
+// @dart = 99.0
+''');
+    expect(scanner.overrideVersion, Version(2, 19, 0));
+    expect(scanner.featureSet.isEnabled(Feature.records), isFalse);
+  }
+
+  /// Scans [content] as a library of a package with the latest language
+  /// version, and checks that its inline diagnostic markers match the
+  /// diagnostics that the scanner reports.
+  Scanner _scanWithDiagnostics(String content) {
+    var cleanContent = removeDiagnosticExpectations(content);
+    var diagnosticListener = RecordingDiagnosticListener();
+    var diagnosticReporter = DiagnosticReporter(
+      diagnosticListener,
+      StringSource(cleanContent, ''),
+    );
+
+    var featureSet = FeatureSet.latestLanguageVersion();
+    var scanner = Scanner(
+      inputText: cleanContent,
+      reportError: diagnosticReporter.report,
+    );
+    scanner.configureFeatures(
+      featureSetForOverriding: featureSet,
+      featureSet: featureSet,
+    );
+    scanner.tokenize();
+
+    var actual = updateExpectedDiagnostics(
+      content: cleanContent,
+      actualDiagnostics: diagnosticListener.diagnostics,
+    );
+    if (actual != content) {
+      NodeTextExpectationsCollector.add(actual);
+      if (NodeTextExpectationsCollector.shouldPrintFailureDetails) {
+        printPrettyDiff(content, actual);
+      }
+      fail('See the difference above.');
+    }
+
+    return scanner;
   }
 }
 
