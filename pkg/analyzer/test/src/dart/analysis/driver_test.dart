@@ -8041,18 +8041,18 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -8087,7 +8087,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -8111,18 +8111,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
         interface: #M11(new)
           map
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
           implemented
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -8234,11 +8234,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M9(new)
           foo: #M1
+          bar: #M9(new)
         declaredGetters
-          bar: #M10(new)
           foo: #M2
+          bar: #M10(new)
         interface: #M11(new)
           map
             bar: #M10(new)
@@ -8396,11 +8396,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -9216,18 +9216,18 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -9262,7 +9262,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -9286,18 +9286,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
         interface: #M11(new)
           map
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
           implemented
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -9961,33 +9961,33 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
       B: #M6
         interface: #M7
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           superImplemented
             [0]
-              bar: #M3
-              foo: #M4
+              bar: #M4
+              foo: #M3
           inherited
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M8
     exportMap
       A: #M0
@@ -10016,7 +10016,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
           B
             requestedDeclaredGetters
               foo: <null>
@@ -10037,33 +10037,33 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M11(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M12(new)
-          foo: #M4
         interface: #M13(new)
           map
             bar: #M12(new)
-            foo: #M4
+            foo: #M3
           implemented
             bar: #M12(new)
-            foo: #M4
+            foo: #M3
       B: #M6
         interface: #M14(new)
           map
             bar: #M12(new)
-            foo: #M4
+            foo: #M3
           implemented
             bar: #M12(new)
-            foo: #M4
+            foo: #M3
           superImplemented
             [0]
               bar: #M12(new)
-              foo: #M4
+              foo: #M3
           inherited
             bar: #M12(new)
-            foo: #M4
+            foo: #M3
     exportMapId: #M8
     exportMap
       A: #M0
@@ -10269,18 +10269,18 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -10308,7 +10308,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
 [status] idle
 ''',
       updatedA: r'''
@@ -10325,18 +10325,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
         interface: #M11(new)
           map
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
           implemented
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -10811,18 +10811,18 @@ void f(A a) {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -10867,11 +10867,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
         interfaces
           A
             methods
-              foo: #M4
+              foo: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -10892,14 +10892,14 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          foo: #M2
+          foo: #M1
         declaredGetters
-          foo: #M4
+          foo: #M3
         interface: #M10(new)
           map
-            foo: #M4
+            foo: #M3
           implemented
-            foo: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -11708,8 +11708,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8(new)
           foo: #M1
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -11851,15 +11851,15 @@ void f() {
   package:test/b.dart
     hashForRequirements: #H1
     declaredGetters
-      v: #M12
-      x: #M13
+      x: #M12
+      v: #M13
     declaredVariables
-      v: #M14
-      x: #M15
+      x: #M14
+      v: #M15
     exportMapId: #M16
     exportMap
-      v: #M12
-      x: #M13
+      v: #M13
+      x: #M12
 [operation] linkLibraryCycle
   package:test/test.dart
     hashForRequirements: #H2
@@ -11880,12 +11880,12 @@ void f() {
         libraryMetadataId: #M19
         exportMapId: #M16
         exportMap
-          v: #M12
+          v: #M13
           v=: <null>
         reExportDeprecatedOnly
           v: false
         requestedDeclaredVariables
-          v: #M14
+          v: #M15
 [status] idle
 ''',
       updatedA: r'''
@@ -11943,15 +11943,15 @@ abstract class X implements A, B {}
   package:test/b.dart
     hashForRequirements: #H1
     declaredGetters
-      v: #M12
-      x: #M13
+      x: #M12
+      v: #M13
     declaredVariables
-      v: #M14
-      x: #M15
+      x: #M14
+      v: #M15
     exportMapId: #M16
     exportMap
-      v: #M12
-      x: #M13
+      v: #M13
+      x: #M12
 [operation] reuseLinkedBundle
   package:test/test.dart
     hashForRequirements: #H2
@@ -12056,8 +12056,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -12874,15 +12874,15 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -12894,18 +12894,18 @@ class B extends A {}
       B: #M5
         interface: #M6
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           superImplemented
             [0]
-              bar: #M1
-              foo: #M2
+              bar: #M2
+              foo: #M1
           inherited
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M7
     exportMap
       B: #M5
@@ -12944,7 +12944,7 @@ class B extends A {}
           A
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M2 #M1
+            allDeclaredMethods: #M1 #M2
         interfaces
           A
             allDeclaredConstructors: #M8
@@ -12972,14 +12972,14 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
           foo: #M10(new)
+          bar: #M2
         interface: #M11(new)
           map
-            bar: #M1
+            bar: #M2
             foo: #M10(new)
           implemented
-            bar: #M1
+            bar: #M2
             foo: #M10(new)
     exportMapId: #M4
     exportMap
@@ -12999,17 +12999,17 @@ class A {
       B: #M5
         interface: #M12(new)
           map
-            bar: #M1
+            bar: #M2
             foo: #M10(new)
           implemented
-            bar: #M1
+            bar: #M2
             foo: #M10(new)
           superImplemented
             [0]
-              bar: #M1
+              bar: #M2
               foo: #M10(new)
           inherited
-            bar: #M1
+            bar: #M2
             foo: #M10(new)
     exportMapId: #M7
     exportMap
@@ -13035,8 +13035,8 @@ class A {
     libraryUri: package:test/a.dart
     instanceName: A
     childrenPropertyName: methods
-    expectedIds: #M2 #M1
-    actualIds: #M10(new) #M1
+    expectedIds: #M1 #M2
+    actualIds: #M10(new) #M2
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -13057,7 +13057,7 @@ class A {
           A
             allDeclaredGetters: []
             allDeclaredSetters: []
-            allDeclaredMethods: #M10(new) #M1
+            allDeclaredMethods: #M10(new) #M2
         interfaces
           A
             allDeclaredConstructors: #M8
@@ -13942,15 +13942,15 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -13985,7 +13985,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -14009,15 +14009,15 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M7(new)
-          foo: #M2
         interface: #M8(new)
           map
             bar: #M7(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M7(new)
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -16206,8 +16206,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -16536,30 +16536,30 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
       B: #M4
         interface: #M5
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           superImplemented
             [0]
-              bar: #M1
-              foo: #M2
+              bar: #M2
+              foo: #M1
           inherited
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M6
     exportMap
       A: #M0
@@ -16588,7 +16588,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
           B
             requestedDeclaredMethods
               foo: <null>
@@ -16609,30 +16609,30 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         interface: #M10(new)
           map
             bar: #M9(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M9(new)
-            foo: #M2
+            foo: #M1
       B: #M4
         interface: #M11(new)
           map
             bar: #M9(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M9(new)
-            foo: #M2
+            foo: #M1
           superImplemented
             [0]
               bar: #M9(new)
-              foo: #M2
+              foo: #M1
           inherited
             bar: #M9(new)
-            foo: #M2
+            foo: #M1
     exportMapId: #M6
     exportMap
       A: #M0
@@ -16834,15 +16834,15 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -16870,7 +16870,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -16887,15 +16887,15 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M7(new)
-          foo: #M2
         interface: #M8(new)
           map
             bar: #M7(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M7(new)
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -17585,8 +17585,8 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8(new)
           foo: #M1
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -17701,8 +17701,8 @@ abstract class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -17745,15 +17745,15 @@ void f(A a) {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -17798,7 +17798,7 @@ void f(A a) {
         interfaces
           A
             methods
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -17820,15 +17820,15 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M8(new)
-          foo: #M2
         interface: #M9(new)
           map
             bar: #M8(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M8(new)
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -19749,18 +19749,18 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -19795,7 +19795,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -19819,18 +19819,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M10(new)
-          foo=: #M4
         interface: #M11(new)
           map
             bar=: #M10(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M10(new)
-            foo=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -20494,33 +20494,33 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
       B: #M6
         interface: #M7
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           superImplemented
             [0]
-              bar=: #M3
-              foo=: #M4
+              bar=: #M4
+              foo=: #M3
           inherited
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M8
     exportMap
       A: #M0
@@ -20549,7 +20549,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
           B
             requestedDeclaredSetters
               foo=: <null>
@@ -20570,33 +20570,33 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M11(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M12(new)
-          foo=: #M4
         interface: #M13(new)
           map
             bar=: #M12(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M12(new)
-            foo=: #M4
+            foo=: #M3
       B: #M6
         interface: #M14(new)
           map
             bar=: #M12(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M12(new)
-            foo=: #M4
+            foo=: #M3
           superImplemented
             [0]
               bar=: #M12(new)
-              foo=: #M4
+              foo=: #M3
           inherited
             bar=: #M12(new)
-            foo=: #M4
+            foo=: #M3
     exportMapId: #M8
     exportMap
       A: #M0
@@ -20802,18 +20802,18 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -20841,7 +20841,7 @@ import 'a.dart';
         instances
           A
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
 [status] idle
 ''',
       updatedA: r'''
@@ -20858,18 +20858,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M10(new)
-          foo=: #M4
         interface: #M11(new)
           map
             bar=: #M10(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M10(new)
-            foo=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -21344,18 +21344,18 @@ void f(A a) {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -21400,11 +21400,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
         interfaces
           A
             methods
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -21426,18 +21426,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M11(new)
-          foo=: #M4
         interface: #M12(new)
           map
             bar=: #M11(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M11(new)
-            foo=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -22404,11 +22404,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -24127,8 +24127,8 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
-          new: #M2
+          new: #M1
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -24163,7 +24163,7 @@ import 'a.dart';
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M2 #M1
+            allDeclaredConstructors: #M1 #M2
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T1
@@ -24188,8 +24188,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
+          new: #M1
           named: #M7(new)
-          new: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -24203,8 +24203,8 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     childrenPropertyName: declaredConstructors
-    expectedIds: #M2 #M1
-    actualIds: #M2 #M7(new)
+    expectedIds: #M1 #M2
+    actualIds: #M1 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -24229,7 +24229,7 @@ class A {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M2 #M7(new)
+            allDeclaredConstructors: #M1 #M7(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -24407,8 +24407,8 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -24444,7 +24444,7 @@ import 'a.dart';
         interfaces
           A
             requestedConstructors
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -24468,8 +24468,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
+          foo: #M1
           bar: #M7(new)
-          foo: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -24520,8 +24520,8 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
-          new: #M2
+          new: #M1
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -24557,7 +24557,7 @@ import 'a.dart';
         interfaces
           A
             requestedConstructors
-              new: #M2
+              new: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -24581,8 +24581,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
+          new: #M1
           named: #M7(new)
-          new: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -25550,11 +25550,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -25779,11 +25779,11 @@ void f() {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -25821,9 +25821,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
         interfaces
           A
             requestedConstructors
@@ -25849,11 +25849,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M11(new)
-          foo: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -26042,8 +26042,8 @@ void f() {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26083,7 +26083,7 @@ void f() {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
         interfaces
           A
             requestedConstructors
@@ -26109,8 +26109,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M8(new)
-          foo: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26295,11 +26295,11 @@ void f() {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -26337,9 +26337,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -26361,11 +26361,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M11(new)
-          foo=: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -26414,8 +26414,8 @@ import 'a.dart';
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
-          new: #M2
+          new: #M1
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26450,7 +26450,7 @@ import 'a.dart';
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M2 #M1
+            allDeclaredConstructors: #M1 #M2
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T1
@@ -26475,8 +26475,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
           new: #M7(new)
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26490,8 +26490,8 @@ class A {
     libraryUri: package:test/a.dart
     interfaceName: A
     childrenPropertyName: declaredConstructors
-    expectedIds: #M2 #M1
-    actualIds: #M7(new) #M1
+    expectedIds: #M1 #M2
+    actualIds: #M7(new) #M2
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -26516,7 +26516,7 @@ class A {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M7(new) #M1
+            allDeclaredConstructors: #M7(new) #M2
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -26781,8 +26781,8 @@ void f() {
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
-          new: #M2
+          new: #M1
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -26815,7 +26815,7 @@ void f() {
         interfaces
           A
             requestedConstructors
-              named: #M1
+              named: #M2
 [status] idle
 [future] getErrors T1
   ErrorsResult #0
@@ -26837,8 +26837,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          named: #M1
           new: #M8(new)
+          named: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -27048,14 +27048,14 @@ const b = B();
   package:test/b.dart
     hashForRequirements: #H1
     declaredClasses
-      B: #M5
+      C: #M5
         interface: #M6
-      C: #M7
+      B: #M7
         interface: #M8
     exportMapId: #M9
     exportMap
-      B: #M5
-      C: #M7
+      B: #M7
+      C: #M5
   requirements
     libraries
       package:test/a.dart
@@ -27095,7 +27095,7 @@ const b = B();
       package:test/b.dart
         exportMapId: #M9
         exportMap
-          B: #M5
+          B: #M7
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27131,7 +27131,7 @@ const b = B();
         libraryMetadataId: #M14
         exportMapId: #M9
         exportMap
-          B: #M5
+          B: #M7
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27194,14 +27194,14 @@ mixin M {
   package:test/b.dart
     hashForRequirements: #H4(new)
     declaredClasses
-      B: #M17(new)
+      C: #M17(new)
         interface: #M18(new)
-      C: #M19(new)
+      B: #M19(new)
         interface: #M20(new)
     exportMapId: #M21(new)
     exportMap
-      B: #M17(new)
-      C: #M19(new)
+      B: #M19(new)
+      C: #M17(new)
   requirements
     libraries
       package:test/a.dart
@@ -27231,8 +27231,8 @@ mixin M {
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: B
-    expectedId: #M5
-    actualId: #M17(new)
+    expectedId: #M7
+    actualId: #M19(new)
 [operation] linkLibraryCycle
   package:test/test.dart
     hashForRequirements: #H5(new)
@@ -27248,7 +27248,7 @@ mixin M {
       package:test/b.dart
         exportMapId: #M21(new)
         exportMap
-          B: #M17(new)
+          B: #M19(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27261,8 +27261,8 @@ mixin M {
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: B
-    expectedId: #M5
-    actualId: #M17(new)
+    expectedId: #M7
+    actualId: #M19(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27282,7 +27282,7 @@ mixin M {
         libraryMetadataId: #M14
         exportMapId: #M21(new)
         exportMap
-          B: #M17(new)
+          B: #M19(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27353,14 +27353,14 @@ const b = B();
   package:test/b.dart
     hashForRequirements: #H1
     declaredClasses
-      B: #M7
+      C: #M7
         interface: #M8
-      C: #M9
+      B: #M9
         interface: #M10
     exportMapId: #M11
     exportMap
-      B: #M7
-      C: #M9
+      B: #M9
+      C: #M7
   requirements
     libraries
       package:test/a.dart
@@ -27400,7 +27400,7 @@ const b = B();
       package:test/b.dart
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27427,7 +27427,7 @@ const b = B();
         libraryMetadataId: #M16
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27482,14 +27482,14 @@ mixin M {}
   package:test/b.dart
     hashForRequirements: #H4(new)
     declaredClasses
-      B: #M17(new)
+      C: #M17(new)
         interface: #M18(new)
-      C: #M19(new)
+      B: #M19(new)
         interface: #M20(new)
     exportMapId: #M21(new)
     exportMap
-      B: #M17(new)
-      C: #M19(new)
+      B: #M19(new)
+      C: #M17(new)
   requirements
     libraries
       package:test/a.dart
@@ -27519,8 +27519,8 @@ mixin M {}
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: B
-    expectedId: #M7
-    actualId: #M17(new)
+    expectedId: #M9
+    actualId: #M19(new)
 [operation] linkLibraryCycle
   package:test/test.dart
     hashForRequirements: #H5(new)
@@ -27536,7 +27536,7 @@ mixin M {}
       package:test/b.dart
         exportMapId: #M21(new)
         exportMap
-          B: #M17(new)
+          B: #M19(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27549,8 +27549,8 @@ mixin M {}
   topLevelIdMismatch
     libraryUri: package:test/b.dart
     name: B
-    expectedId: #M7
-    actualId: #M17(new)
+    expectedId: #M9
+    actualId: #M19(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -27579,7 +27579,7 @@ mixin M {}
         libraryMetadataId: #M16
         exportMapId: #M21(new)
         exportMap
-          B: #M17(new)
+          B: #M19(new)
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27650,14 +27650,14 @@ var b = B();
   package:test/b.dart
     hashForRequirements: #H1
     declaredClasses
-      B: #M7
+      C: #M7
         interface: #M8
-      C: #M9
+      B: #M9
         interface: #M10
     exportMapId: #M11
     exportMap
-      B: #M7
-      C: #M9
+      B: #M9
+      C: #M7
   requirements
     libraries
       package:test/a.dart
@@ -27697,7 +27697,7 @@ var b = B();
       package:test/b.dart
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27723,7 +27723,7 @@ var b = B();
         libraryMetadataId: #M16
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27782,14 +27782,14 @@ mixin M {}
   package:test/b.dart
     hashForRequirements: #H4(new)
     declaredClasses
-      B: #M7
+      C: #M7
         interface: #M8
-      C: #M9
+      B: #M9
         interface: #M10
     exportMapId: #M11
     exportMap
-      B: #M7
-      C: #M9
+      B: #M9
+      C: #M7
   requirements
     libraries
       package:test/a.dart
@@ -27837,7 +27837,7 @@ mixin M {}
       package:test/b.dart
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27869,7 +27869,7 @@ mixin M {}
         libraryMetadataId: #M16
         exportMapId: #M11
         exportMap
-          B: #M7
+          B: #M9
           B=: <null>
         reExportDeprecatedOnly
           B: false
@@ -27975,13 +27975,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -28120,13 +28120,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -28266,13 +28266,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -28388,13 +28388,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -28510,13 +28510,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -28632,13 +28632,13 @@ mixin M {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M10(new)
           foo: #M1
+          bar: #M10(new)
         interface: #M4
     declaredMixins
       M: #M5
@@ -29037,12 +29037,12 @@ part 'b.dart';
   package:test/test.dart
     hashForRequirements: #H0
     declaredFunctions
-      f: #M0
-      g: #M1
+      g: #M0
+      f: #M1
     exportMapId: #M2
     exportMap
-      f: #M0
-      g: #M1
+      f: #M1
+      g: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/a.dart
@@ -29360,19 +29360,19 @@ void f(A a) {
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M1
-          v: #M2
-          values: #M3
+          v: #M1
+          values: #M2
+          foo: #M3
         declaredGetters
-          foo: #M4
-          v: #M5
-          values: #M6
+          v: #M4
+          values: #M5
+          foo: #M6
         interface: #M7
           map
-            foo: #M4
+            foo: #M6
             index: #M8
           implemented
-            foo: #M4
+            foo: #M6
             index: #M8
           superImplemented
             [0]
@@ -29423,11 +29423,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M3
         interfaces
           A
             methods
-              foo: #M4
+              foo: #M6
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -29449,13 +29449,13 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
           foo: #M13(new)
-          v: #M2
-          values: #M3
         declaredGetters
+          v: #M4
+          values: #M5
           foo: #M14(new)
-          v: #M5
-          values: #M6
         interface: #M15(new)
           map
             foo: #M14(new)
@@ -29480,7 +29480,7 @@ enum A {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M3
     actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -29545,23 +29545,23 @@ void f(A a) {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
-          bar: #M5
-          foo: #M6
-          v: #M7
-          values: #M8
+          v: #M5
+          values: #M6
+          foo: #M7
+          bar: #M8
         interface: #M9
           map
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           implemented
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -29612,11 +29612,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M3
         interfaces
           A
             methods
-              foo: #M6
+              foo: #M7
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -29639,23 +29639,23 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M15(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
+          v: #M5
+          values: #M6
+          foo: #M7
           bar: #M16(new)
-          foo: #M6
-          v: #M7
-          values: #M8
         interface: #M17(new)
           map
             bar: #M16(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           implemented
             bar: #M16(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -29888,16 +29888,16 @@ void f(A a) {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M5
-          foo: #M6
+          foo: #M5
+          bar: #M6
         interface: #M7
           map
-            bar: #M5
-            foo: #M6
+            bar: #M6
+            foo: #M5
             index: #M8
           implemented
-            bar: #M5
-            foo: #M6
+            bar: #M6
+            foo: #M5
             index: #M8
           superImplemented
             [0]
@@ -29948,7 +29948,7 @@ void f(A a) {
         interfaces
           A
             methods
-              foo: #M6
+              foo: #M5
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -29977,16 +29977,16 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
+          foo: #M5
           bar: #M13(new)
-          foo: #M6
         interface: #M14(new)
           map
             bar: #M13(new)
-            foo: #M6
+            foo: #M5
             index: #M8
           implemented
             bar: #M13(new)
-            foo: #M6
+            foo: #M5
             index: #M8
           superImplemented
             [0]
@@ -30036,9 +30036,9 @@ void f(A a) {
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M1
-          v: #M2
-          values: #M3
+          v: #M1
+          values: #M2
+          foo: #M3
         declaredGetters
           v: #M4
           values: #M5
@@ -30100,7 +30100,7 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M3
         interfaces
           A
             methods
@@ -30126,9 +30126,9 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
           foo: #M13(new)
-          v: #M2
-          values: #M3
         declaredGetters
           v: #M4
           values: #M5
@@ -30158,7 +30158,7 @@ enum A {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M3
     actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -30223,24 +30223,24 @@ void f(A a) {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
-          bar=: #M7
-          foo=: #M8
+          foo=: #M7
+          bar=: #M8
         interface: #M9
           map
-            bar=: #M7
-            foo=: #M8
+            bar=: #M8
+            foo=: #M7
             index: #M10
           implemented
-            bar=: #M7
-            foo=: #M8
+            bar=: #M8
+            foo=: #M7
             index: #M10
           superImplemented
             [0]
@@ -30291,11 +30291,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M3
         interfaces
           A
             methods
-              foo=: #M8
+              foo=: #M7
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -30318,24 +30318,24 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M15(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
+          foo=: #M7
           bar=: #M16(new)
-          foo=: #M8
         interface: #M17(new)
           map
             bar=: #M16(new)
-            foo=: #M8
+            foo=: #M7
             index: #M10
           implemented
             bar=: #M16(new)
-            foo=: #M8
+            foo=: #M7
             index: #M10
           superImplemented
             [0]
@@ -30385,13 +30385,13 @@ void f() {
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M1
-          v: #M2
-          values: #M3
+          v: #M1
+          values: #M2
+          foo: #M3
         declaredGetters
-          foo: #M4
-          v: #M5
-          values: #M6
+          v: #M4
+          values: #M5
+          foo: #M6
         interface: #M7
           map
             index: #M8
@@ -30438,9 +30438,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M3
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M6
         interfaces
           A
             requestedConstructors
@@ -30466,13 +30466,13 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
           foo: #M13(new)
-          v: #M2
-          values: #M3
         declaredGetters
+          v: #M4
+          values: #M5
           foo: #M14(new)
-          v: #M5
-          values: #M6
         interface: #M7
           map
             index: #M8
@@ -30495,7 +30495,7 @@ enum A {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M3
     actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -30562,15 +30562,15 @@ void f() {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
-          bar: #M5
-          foo: #M6
-          v: #M7
-          values: #M8
+          v: #M5
+          values: #M6
+          foo: #M7
+          bar: #M8
         interface: #M9
           map
             index: #M10
@@ -30617,9 +30617,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M3
             requestedDeclaredGetters
-              foo: #M6
+              foo: #M7
         interfaces
           A
             requestedConstructors
@@ -30646,15 +30646,15 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M15(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
+          v: #M5
+          values: #M6
+          foo: #M7
           bar: #M16(new)
-          foo: #M6
-          v: #M7
-          values: #M8
         interface: #M9
           map
             index: #M10
@@ -30891,8 +30891,8 @@ void f() {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M5
-          foo: #M6
+          foo: #M5
+          bar: #M6
         interface: #M7
           map
             index: #M8
@@ -30941,7 +30941,7 @@ void f() {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M6
+              foo: #M5
         interfaces
           A
             requestedConstructors
@@ -30974,8 +30974,8 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
+          foo: #M5
           bar: #M13(new)
-          foo: #M6
         interface: #M7
           map
             index: #M8
@@ -31029,9 +31029,9 @@ void f() {
     declaredEnums
       A: #M0
         declaredFields
-          foo: #M1
-          v: #M2
-          values: #M3
+          v: #M1
+          values: #M2
+          foo: #M3
         declaredGetters
           v: #M4
           values: #M5
@@ -31083,7 +31083,7 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M3
             requestedDeclaredSetters
               foo=: #M6
 [status] idle
@@ -31107,9 +31107,9 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
           foo: #M13(new)
-          v: #M2
-          values: #M3
         declaredGetters
           v: #M4
           values: #M5
@@ -31137,7 +31137,7 @@ enum A {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M3
     actualId: #M13(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -31200,16 +31200,16 @@ void f() {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
-          bar=: #M7
-          foo=: #M8
+          foo=: #M7
+          bar=: #M8
         interface: #M9
           map
             index: #M10
@@ -31256,9 +31256,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M3
             requestedDeclaredSetters
-              foo=: #M8
+              foo=: #M7
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -31281,16 +31281,16 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M15(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
+          foo=: #M7
           bar=: #M16(new)
-          foo=: #M8
         interface: #M9
           map
             index: #M10
@@ -32624,17 +32624,17 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M5(new)
-            flags: isOriginGetterSetter
-            type: int @ dart:core
           foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
+          bar: #M5(new)
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredGetters
-          bar: #M6(new)
+          foo: #M2
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          foo: #M2
+          bar: #M6(new)
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
     exportMapId: #M3
@@ -32682,17 +32682,17 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M1
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo: #M2
+          bar: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
-          bar: #M3
+          foo: #M3
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          foo: #M4
+          bar: #M4
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
     exportMapId: #M5
@@ -32742,19 +32742,19 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
+          foo: #M1
+            flags: isOriginGetterSetter
+            type: int @ dart:core
           bar: #M7(new)
             flags: isOriginGetterSetter
             type: double @ dart:core
-          foo: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
         declaredGetters
+          foo: #M3
+            flags: isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
           bar: #M8(new)
             flags: isOriginDeclaration isSimplyBounded
             returnType: double @ dart:core
-          foo: #M4
-            flags: isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
     exportMapId: #M5
     exportMap
       E: #M0
@@ -32800,17 +32800,17 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M1
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo: #M2
+          bar: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
-          bar: #M3
+          foo: #M3
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          foo: #M4
+          bar: #M4
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
     exportMapId: #M5
@@ -32859,11 +32859,11 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          foo: #M2
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
-          foo: #M4
+          foo: #M3
             flags: isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
     exportMapId: #M5
@@ -33190,11 +33190,11 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          bar: #M4(new)
+          foo: #M1
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
-          foo: #M1
+          bar: #M4(new)
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
@@ -33243,11 +33243,11 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          bar: #M1
+          foo: #M1
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
-          foo: #M2
+          bar: #M2
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
@@ -33298,15 +33298,15 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
+          foo: #M1
+            flags: isOriginDeclaration isSimplyBounded
+            functionType: FunctionType
+              returnType: void
           bar: #M5(new)
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
                 required int @ dart:core
-              returnType: void
-          foo: #M2
-            flags: isOriginDeclaration isSimplyBounded
-            functionType: FunctionType
               returnType: void
     exportMapId: #M3
     exportMap
@@ -33353,11 +33353,11 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          bar: #M1
+          foo: #M1
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
-          foo: #M2
+          bar: #M2
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
@@ -33407,7 +33407,7 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredMethods
-          foo: #M2
+          foo: #M1
             flags: isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: void
@@ -33512,20 +33512,20 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M5(new)
-            flags: isOriginGetterSetter
-            type: int @ dart:core
           foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
+          bar: #M5(new)
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredSetters
-          bar=: #M6(new)
+          foo=: #M2
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
                 required int @ dart:core
               returnType: void
-          foo=: #M2
+          bar=: #M6(new)
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -33576,20 +33576,20 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M1
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo: #M2
+          bar: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredSetters
-          bar=: #M3
+          foo=: #M3
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
                 required int @ dart:core
               returnType: void
-          foo=: #M4
+          bar=: #M4
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -33642,24 +33642,24 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
+          foo: #M1
+            flags: isOriginGetterSetter
+            type: int @ dart:core
           bar: #M7(new)
             flags: isOriginGetterSetter
             type: double @ dart:core
-          foo: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
         declaredSetters
+          foo=: #M3
+            flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
+            functionType: FunctionType
+              positional
+                required int @ dart:core
+              returnType: void
           bar=: #M8(new)
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
                 required double @ dart:core
-              returnType: void
-          foo=: #M4
-            flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
-            functionType: FunctionType
-              positional
-                required int @ dart:core
               returnType: void
     exportMapId: #M5
     exportMap
@@ -33706,20 +33706,20 @@ export 'a.dart';
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          bar: #M1
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo: #M2
+          bar: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredSetters
-          bar=: #M3
+          foo=: #M3
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
                 required int @ dart:core
               returnType: void
-          foo=: #M4
+          bar=: #M4
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -33771,11 +33771,11 @@ extension E on int {
       E: #M0
         extendedType: int @ dart:core
         declaredFields
-          foo: #M2
+          foo: #M1
             flags: isOriginGetterSetter
             type: int @ dart:core
         declaredSetters
-          foo=: #M4
+          foo=: #M3
             flags: hasImplicitReturnType isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               positional
@@ -34781,11 +34781,11 @@ final _b = 0;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
-      _b: #M4(new)
       a: #M0
+      _b: #M4(new)
     declaredVariables
-      _b: #M5(new)
       a: #M1
+      _b: #M5(new)
     exportMapId: #M6(new)
     exportMap
       _b: #M4(new)
@@ -35711,11 +35711,11 @@ void f() {
     declaredExtensions
       E: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         declaredSetters
           foo=: #M5
     exportMapId: #M6
@@ -35750,9 +35750,9 @@ void f() {
         instances
           E
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
             requestedDeclaredSetters
               foo=: #M5
             requestedDeclaredMethods
@@ -35780,11 +35780,11 @@ extension E on Object {
     declaredExtensions
       E: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M11(new)
-          foo: #M4
         declaredSetters
           foo=: #M5
     exportMapId: #M6
@@ -36850,8 +36850,8 @@ extension E1 on Object {
     declaredExtensions
       E1: #M0
         declaredMethods
-          _bar: #M6(new)
           foo: #M1
+          _bar: #M6(new)
     exportMapId: #M2
     exportMap
       E1: #M0
@@ -38235,11 +38235,11 @@ void f() {
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -38277,9 +38277,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38301,11 +38301,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -38486,8 +38486,8 @@ void f() {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -38527,7 +38527,7 @@ void f() {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38549,8 +38549,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M7(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -38735,11 +38735,11 @@ void f() {
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -38777,9 +38777,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38801,11 +38801,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M10(new)
-          foo=: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -38849,18 +38849,18 @@ void f(A a) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M1
-          it: #M2
+          it: #M1
+          foo: #M2
         declaredGetters
-          foo: #M3
-          it: #M4
+          it: #M3
+          foo: #M4
         interface: #M5
           map
-            foo: #M3
-            it: #M4
+            foo: #M4
+            it: #M3
           implemented
-            foo: #M3
-            it: #M4
+            foo: #M4
+            it: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -38905,11 +38905,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M2
         interfaces
           A
             methods
-              foo: #M3
+              foo: #M4
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38930,18 +38930,18 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
+          it: #M1
           foo: #M10(new)
-          it: #M2
         declaredGetters
+          it: #M3
           foo: #M11(new)
-          it: #M4
         interface: #M12(new)
           map
             foo: #M11(new)
-            it: #M4
+            it: #M3
           implemented
             foo: #M11(new)
-            it: #M4
+            it: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -38954,7 +38954,7 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M2
     actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -39018,22 +39018,22 @@ void f(A a) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
-          bar: #M4
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M6
         interface: #M7
           map
-            bar: #M4
+            bar: #M6
             foo: #M5
-            it: #M6
+            it: #M4
           implemented
-            bar: #M4
+            bar: #M6
             foo: #M5
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -39104,22 +39104,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M12(new)
         declaredGetters
-          bar: #M13(new)
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M13(new)
         interface: #M14(new)
           map
             bar: #M13(new)
             foo: #M5
-            it: #M6
+            it: #M4
           implemented
             bar: #M13(new)
             foo: #M5
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -39438,16 +39438,16 @@ void f(A a) {
         declaredGetters
           it: #M2
         declaredMethods
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
             it: #M2
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
             it: #M2
     exportMapId: #M6
     exportMap
@@ -39493,7 +39493,7 @@ void f(A a) {
         interfaces
           A
             methods
-              foo: #M4
+              foo: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -39519,16 +39519,16 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
         interface: #M11(new)
           map
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
             it: #M2
           implemented
             bar: #M10(new)
-            foo: #M4
+            foo: #M3
             it: #M2
     exportMapId: #M6
     exportMap
@@ -39572,8 +39572,8 @@ void f(A a) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M1
-          it: #M2
+          it: #M1
+          foo: #M2
         declaredGetters
           it: #M3
         declaredSetters
@@ -39629,7 +39629,7 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M2
         interfaces
           A
             methods
@@ -39654,8 +39654,8 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
+          it: #M1
           foo: #M10(new)
-          it: #M2
         declaredGetters
           it: #M3
         declaredSetters
@@ -39679,7 +39679,7 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M2
     actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -39743,22 +39743,22 @@ void f(A a) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
           it: #M4
         declaredSetters
-          bar=: #M5
-          foo=: #M6
+          foo=: #M5
+          bar=: #M6
         interface: #M7
           map
-            bar=: #M5
-            foo=: #M6
+            bar=: #M6
+            foo=: #M5
             it: #M4
           implemented
-            bar=: #M5
-            foo=: #M6
+            bar=: #M6
+            foo=: #M5
             it: #M4
     exportMapId: #M8
     exportMap
@@ -39808,7 +39808,7 @@ void f(A a) {
         interfaces
           A
             methods
-              foo=: #M6
+              foo=: #M5
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -39830,22 +39830,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M12(new)
         declaredGetters
           it: #M4
         declaredSetters
+          foo=: #M5
           bar=: #M13(new)
-          foo=: #M6
         interface: #M14(new)
           map
             bar=: #M13(new)
-            foo=: #M6
+            foo=: #M5
             it: #M4
           implemented
             bar=: #M13(new)
-            foo=: #M6
+            foo=: #M5
             it: #M4
     exportMapId: #M8
     exportMap
@@ -39897,8 +39897,8 @@ import 'a.dart';
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M3
-          new: #M4
+          new: #M3
+          named: #M4
         interface: #M5
           map
             it: #M2
@@ -39937,7 +39937,7 @@ import 'a.dart';
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M4 #M3
+            allDeclaredConstructors: #M3 #M4
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T1
@@ -39965,8 +39965,8 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
+          new: #M3
           named: #M9(new)
-          new: #M4
         interface: #M5
           map
             it: #M2
@@ -39984,8 +39984,8 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     childrenPropertyName: declaredConstructors
-    expectedIds: #M4 #M3
-    actualIds: #M4 #M9(new)
+    expectedIds: #M3 #M4
+    actualIds: #M3 #M9(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -40010,7 +40010,7 @@ extension type A(int it) {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M4 #M9(new)
+            allDeclaredConstructors: #M3 #M9(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -40052,8 +40052,8 @@ void f() {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M3
-          new: #M4
+          new: #M3
+          named: #M4
         interface: #M5
           map
             it: #M2
@@ -40095,7 +40095,7 @@ void f() {
         interfaces
           A
             requestedConstructors
-              named: #M3
+              named: #M4
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -40120,8 +40120,8 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
+          new: #M3
           named: #M10(new)
-          new: #M4
         interface: #M5
           map
             it: #M2
@@ -40139,7 +40139,7 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     constructorName: named
-    expectedId: #M3
+    expectedId: #M4
     actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -40203,8 +40203,8 @@ void f() {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M3
-          new: #M4
+          new: #M3
+          named: #M4
         interface: #M5
           map
             it: #M2
@@ -40246,7 +40246,7 @@ void f() {
         interfaces
           A
             requestedConstructors
-              new: #M4
+              new: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -40271,8 +40271,8 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredConstructors
+          new: #M3
           named: #M10(new)
-          new: #M4
         interface: #M5
           map
             it: #M2
@@ -40320,16 +40320,16 @@ void f() {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M1
-          it: #M2
+          it: #M1
+          foo: #M2
         declaredGetters
-          foo: #M3
-          it: #M4
+          it: #M3
+          foo: #M4
         interface: #M5
           map
-            it: #M4
+            it: #M3
           implemented
-            it: #M4
+            it: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -40366,9 +40366,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M2
             requestedDeclaredGetters
-              foo: #M3
+              foo: #M4
         interfaces
           A
             requestedConstructors
@@ -40393,16 +40393,16 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
+          it: #M1
           foo: #M10(new)
-          it: #M2
         declaredGetters
+          it: #M3
           foo: #M11(new)
-          it: #M4
         interface: #M5
           map
-            it: #M4
+            it: #M3
           implemented
-            it: #M4
+            it: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -40415,7 +40415,7 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M2
     actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -40481,18 +40481,18 @@ void f() {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
-          bar: #M4
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M6
         interface: #M7
           map
-            it: #M6
+            it: #M4
           implemented
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -40557,18 +40557,18 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M12(new)
         declaredGetters
-          bar: #M13(new)
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M13(new)
         interface: #M7
           map
-            it: #M6
+            it: #M4
           implemented
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -40776,8 +40776,8 @@ void f() {
         declaredGetters
           it: #M2
         declaredMethods
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
             it: #M2
@@ -40821,7 +40821,7 @@ void f() {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M4
+              foo: #M3
         interfaces
           A
             requestedConstructors
@@ -40851,8 +40851,8 @@ extension type A(int it) {
         declaredGetters
           it: #M2
         declaredMethods
+          foo: #M3
           bar: #M10(new)
-          foo: #M4
         interface: #M5
           map
             it: #M2
@@ -40900,8 +40900,8 @@ void f() {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          foo: #M1
-          it: #M2
+          it: #M1
+          foo: #M2
         declaredGetters
           it: #M3
         declaredSetters
@@ -40947,7 +40947,7 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M1
+              foo: #M2
             requestedDeclaredSetters
               foo=: #M4
 [status] idle
@@ -40970,8 +40970,8 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
+          it: #M1
           foo: #M10(new)
-          it: #M2
         declaredGetters
           it: #M3
         declaredSetters
@@ -40993,7 +40993,7 @@ extension type A(int it) {
     libraryUri: package:test/a.dart
     interfaceName: A
     fieldName: foo
-    expectedId: #M1
+    expectedId: #M2
     actualId: #M10(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
@@ -41055,14 +41055,14 @@ void f() {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
           it: #M4
         declaredSetters
-          bar=: #M5
-          foo=: #M6
+          foo=: #M5
+          bar=: #M6
         interface: #M7
           map
             it: #M4
@@ -41106,7 +41106,7 @@ void f() {
             requestedDeclaredFields
               foo: #M2
             requestedDeclaredSetters
-              foo=: #M6
+              foo=: #M5
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -41128,14 +41128,14 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M12(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M12(new)
         declaredGetters
           it: #M4
         declaredSetters
+          foo=: #M5
           bar=: #M13(new)
-          foo=: #M6
         interface: #M7
           map
             it: #M4
@@ -41191,8 +41191,8 @@ import 'a.dart';
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M3
-          new: #M4
+          new: #M3
+          named: #M4
         interface: #M5
           map
             it: #M2
@@ -41231,7 +41231,7 @@ import 'a.dart';
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M4 #M3
+            allDeclaredConstructors: #M3 #M4
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T1
@@ -41259,8 +41259,8 @@ extension type A(double it) {
         declaredGetters
           it: #M11(new)
         declaredConstructors
-          named: #M12(new)
-          new: #M13(new)
+          new: #M12(new)
+          named: #M13(new)
         interface: #M14(new)
           map
             it: #M11(new)
@@ -41303,7 +41303,7 @@ extension type A(double it) {
           A: false
         interfaces
           A
-            allDeclaredConstructors: #M13(new) #M12(new)
+            allDeclaredConstructors: #M12(new) #M13(new)
             allInheritedConstructors: []
 [status] idle
 [future] getErrors T2
@@ -41489,8 +41489,8 @@ void f() {
         declaredGetters
           it: #M2
         declaredConstructors
-          named: #M3
-          new: #M4
+          new: #M3
+          named: #M4
         interface: #M5
           map
             it: #M2
@@ -41532,7 +41532,7 @@ void f() {
         interfaces
           A
             requestedConstructors
-              named: #M3
+              named: #M4
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -41557,8 +41557,8 @@ extension type A(double it) {
         declaredGetters
           it: #M12(new)
         declaredConstructors
-          named: #M13(new)
-          new: #M14(new)
+          new: #M13(new)
+          named: #M14(new)
         interface: #M15(new)
           map
             it: #M12(new)
@@ -41600,7 +41600,7 @@ extension type A(double it) {
         interfaces
           A
             requestedConstructors
-              named: #M13(new)
+              named: #M14(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -42861,15 +42861,15 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredGetters
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     declaredVariables
-      bar: #M2
-      foo: #M3
+      foo: #M2
+      bar: #M3
     exportMapId: #M4
     exportMap
-      bar: #M0
-      foo: #M1
+      bar: #M1
+      foo: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -42886,7 +42886,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M6
         exportMapId: #M4
-        allDeclaredGetters: #M1 #M0
+        allDeclaredGetters: #M0 #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -42899,15 +42899,15 @@ int get baz => 1;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
+      foo: #M0
       baz: #M7(new)
-      foo: #M1
     declaredVariables
+      foo: #M2
       baz: #M8(new)
-      foo: #M3
     exportMapId: #M9(new)
     exportMap
       baz: #M7(new)
-      foo: #M1
+      foo: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -42916,8 +42916,8 @@ int get baz => 1;
   libraryChildrenIdsMismatch
     libraryUri: package:test/a.dart
     childrenPropertyName: getters
-    expectedIds: #M1 #M0
-    actualIds: #M1 #M7(new)
+    expectedIds: #M0 #M1
+    actualIds: #M0 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -42928,7 +42928,7 @@ int get baz => 1;
       package:test/a.dart
         libraryMetadataId: #M6
         exportMapId: #M9(new)
-        allDeclaredGetters: #M1 #M7(new)
+        allDeclaredGetters: #M0 #M7(new)
 [status] idle
 ''',
     );
@@ -43057,15 +43057,15 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredSetters
-      bar=: #M0
-      foo=: #M1
+      foo=: #M0
+      bar=: #M1
     declaredVariables
-      bar: #M2
-      foo: #M3
+      foo: #M2
+      bar: #M3
     exportMapId: #M4
     exportMap
-      bar=: #M0
-      foo=: #M1
+      bar=: #M1
+      foo=: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -43082,7 +43082,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M6
         exportMapId: #M4
-        allDeclaredSetters: #M1 #M0
+        allDeclaredSetters: #M0 #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -43095,15 +43095,15 @@ set baz(int _) {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredSetters
+      foo=: #M0
       baz=: #M7(new)
-      foo=: #M1
     declaredVariables
+      foo: #M2
       baz: #M8(new)
-      foo: #M3
     exportMapId: #M9(new)
     exportMap
       baz=: #M7(new)
-      foo=: #M1
+      foo=: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43112,8 +43112,8 @@ set baz(int _) {}
   libraryChildrenIdsMismatch
     libraryUri: package:test/a.dart
     childrenPropertyName: setters
-    expectedIds: #M1 #M0
-    actualIds: #M1 #M7(new)
+    expectedIds: #M0 #M1
+    actualIds: #M0 #M7(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -43124,7 +43124,7 @@ set baz(int _) {}
       package:test/a.dart
         libraryMetadataId: #M6
         exportMapId: #M9(new)
-        allDeclaredSetters: #M1 #M7(new)
+        allDeclaredSetters: #M0 #M7(new)
 [status] idle
 ''',
     );
@@ -43156,12 +43156,12 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredFunctions
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     exportMapId: #M2
     exportMap
-      bar: #M0
-      foo: #M1
+      bar: #M1
+      foo: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -43178,7 +43178,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M4
         exportMapId: #M2
-        allDeclaredFunctions: #M1 #M0
+        allDeclaredFunctions: #M0 #M1
 [status] idle
 ''',
       updatedA: r'''
@@ -43191,12 +43191,12 @@ void baz() {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredFunctions
+      foo: #M0
       baz: #M5(new)
-      foo: #M1
     exportMapId: #M6(new)
     exportMap
       baz: #M5(new)
-      foo: #M1
+      foo: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43205,8 +43205,8 @@ void baz() {}
   libraryChildrenIdsMismatch
     libraryUri: package:test/a.dart
     childrenPropertyName: topLevelFunctions
-    expectedIds: #M1 #M0
-    actualIds: #M1 #M5(new)
+    expectedIds: #M0 #M1
+    actualIds: #M0 #M5(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -43217,7 +43217,7 @@ void baz() {}
       package:test/a.dart
         libraryMetadataId: #M4
         exportMapId: #M6(new)
-        allDeclaredFunctions: #M1 #M5(new)
+        allDeclaredFunctions: #M0 #M5(new)
 [status] idle
 ''',
     );
@@ -43249,20 +43249,20 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredGetters
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     declaredSetters
-      bar=: #M2
-      foo=: #M3
+      foo=: #M2
+      bar=: #M3
     declaredVariables
-      bar: #M4
-      foo: #M5
+      foo: #M4
+      bar: #M5
     exportMapId: #M6
     exportMap
-      bar: #M0
-      bar=: #M2
-      foo: #M1
-      foo=: #M3
+      bar: #M1
+      bar=: #M3
+      foo: #M0
+      foo=: #M2
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -43279,7 +43279,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M8
         exportMapId: #M6
-        allDeclaredVariables: #M5 #M4
+        allDeclaredVariables: #M4 #M5
 [status] idle
 ''',
       updatedA: r'''
@@ -43292,20 +43292,20 @@ var baz = 1;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
+      foo: #M0
       baz: #M9(new)
-      foo: #M1
     declaredSetters
+      foo=: #M2
       baz=: #M10(new)
-      foo=: #M3
     declaredVariables
+      foo: #M4
       baz: #M11(new)
-      foo: #M5
     exportMapId: #M12(new)
     exportMap
       baz: #M9(new)
       baz=: #M10(new)
-      foo: #M1
-      foo=: #M3
+      foo: #M0
+      foo=: #M2
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -43314,8 +43314,8 @@ var baz = 1;
   libraryChildrenIdsMismatch
     libraryUri: package:test/a.dart
     childrenPropertyName: topLevelVariables
-    expectedIds: #M5 #M4
-    actualIds: #M5 #M11(new)
+    expectedIds: #M4 #M5
+    actualIds: #M4 #M11(new)
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -43326,7 +43326,7 @@ var baz = 1;
       package:test/a.dart
         libraryMetadataId: #M8
         exportMapId: #M12(new)
-        allDeclaredVariables: #M5 #M11(new)
+        allDeclaredVariables: #M4 #M11(new)
 [status] idle
 ''',
     );
@@ -44147,15 +44147,15 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredSetters
-      bar=: #M0
-      foo=: #M1
+      foo=: #M0
+      bar=: #M1
     declaredVariables
-      bar: #M2
-      foo: #M3
+      foo: #M2
+      bar: #M3
     exportMapId: #M4
     exportMap
-      bar=: #M0
-      foo=: #M1
+      bar=: #M1
+      foo=: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -44174,7 +44174,7 @@ import 'a.dart';
         exportMapId: #M4
         exportMap
           foo: <null>
-          foo=: #M1
+          foo=: #M0
         reExportDeprecatedOnly
           foo=: false
 [status] idle
@@ -44188,12 +44188,12 @@ void set foo(int _) {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredSetters
-      foo=: #M1
+      foo=: #M0
     declaredVariables
-      foo: #M3
+      foo: #M2
     exportMapId: #M7(new)
     exportMap
-      foo=: #M1
+      foo=: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -45243,15 +45243,15 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredGetters
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     declaredVariables
-      bar: #M2
-      foo: #M3
+      foo: #M2
+      bar: #M3
     exportMapId: #M4
     exportMap
-      bar: #M0
-      foo: #M1
+      bar: #M1
+      foo: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -45269,7 +45269,7 @@ import 'a.dart';
         libraryMetadataId: #M6
         exportMapId: #M4
         requestedDeclaredGetters
-          foo: #M1
+          foo: #M0
 [status] idle
 ''',
       updatedA: r'''
@@ -45282,15 +45282,15 @@ int get baz => 1;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
+      foo: #M0
       baz: #M7(new)
-      foo: #M1
     declaredVariables
+      foo: #M2
       baz: #M8(new)
-      foo: #M3
     exportMapId: #M9(new)
     exportMap
       baz: #M7(new)
-      foo: #M1
+      foo: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -45765,15 +45765,15 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredSetters
-      bar=: #M0
-      foo=: #M1
+      foo=: #M0
+      bar=: #M1
     declaredVariables
-      bar: #M2
-      foo: #M3
+      foo: #M2
+      bar: #M3
     exportMapId: #M4
     exportMap
-      bar=: #M0
-      foo=: #M1
+      bar=: #M1
+      foo=: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -45791,7 +45791,7 @@ import 'a.dart';
         libraryMetadataId: #M6
         exportMapId: #M4
         requestedDeclaredSetters
-          foo=: #M1
+          foo=: #M0
 [status] idle
 ''',
       updatedA: r'''
@@ -45804,15 +45804,15 @@ set baz(int _) {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredSetters
+      foo=: #M0
       baz=: #M7(new)
-      foo=: #M1
     declaredVariables
+      foo: #M2
       baz: #M8(new)
-      foo: #M3
     exportMapId: #M9(new)
     exportMap
       baz=: #M7(new)
-      foo=: #M1
+      foo=: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -45939,12 +45939,12 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredFunctions
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     exportMapId: #M2
     exportMap
-      bar: #M0
-      foo: #M1
+      bar: #M1
+      foo: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -45962,7 +45962,7 @@ import 'a.dart';
         libraryMetadataId: #M4
         exportMapId: #M2
         requestedDeclaredFunctions
-          foo: #M1
+          foo: #M0
 [status] idle
 ''',
       updatedA: r'''
@@ -45975,12 +45975,12 @@ void baz() {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredFunctions
+      foo: #M0
       baz: #M5(new)
-      foo: #M1
     exportMapId: #M6(new)
     exportMap
       baz: #M5(new)
-      foo: #M1
+      foo: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -46117,20 +46117,20 @@ import 'a.dart';
   package:test/a.dart
     hashForRequirements: #H0
     declaredGetters
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     declaredSetters
-      bar=: #M2
-      foo=: #M3
+      foo=: #M2
+      bar=: #M3
     declaredVariables
-      bar: #M4
-      foo: #M5
+      foo: #M4
+      bar: #M5
     exportMapId: #M6
     exportMap
-      bar: #M0
-      bar=: #M2
-      foo: #M1
-      foo=: #M3
+      bar: #M1
+      bar=: #M3
+      foo: #M0
+      foo=: #M2
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -46148,7 +46148,7 @@ import 'a.dart';
         libraryMetadataId: #M8
         exportMapId: #M6
         requestedDeclaredVariables
-          foo: #M5
+          foo: #M4
 [status] idle
 ''',
       updatedA: r'''
@@ -46161,20 +46161,20 @@ var baz = 1;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
+      foo: #M0
       baz: #M9(new)
-      foo: #M1
     declaredSetters
+      foo=: #M2
       baz=: #M10(new)
-      foo=: #M3
     declaredVariables
+      foo: #M4
       baz: #M11(new)
-      foo: #M5
     exportMapId: #M12(new)
     exportMap
       baz: #M9(new)
       baz=: #M10(new)
-      foo: #M1
-      foo=: #M3
+      foo: #M0
+      foo=: #M2
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -46958,18 +46958,18 @@ void f(A a) {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -47014,11 +47014,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
         interfaces
           A
             methods
-              foo: #M4
+              foo: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -47039,14 +47039,14 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          foo: #M2
+          foo: #M1
         declaredGetters
-          foo: #M4
+          foo: #M3
         interface: #M10(new)
           map
-            foo: #M4
+            foo: #M3
           implemented
-            foo: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -47854,15 +47854,15 @@ void f(A a) {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -47907,7 +47907,7 @@ void f(A a) {
         interfaces
           A
             methods
-              foo: #M2
+              foo: #M1
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -47929,15 +47929,15 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M8(new)
-          foo: #M2
         interface: #M9(new)
           map
             bar: #M8(new)
-            foo: #M2
+            foo: #M1
           implemented
             bar: #M8(new)
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -48800,18 +48800,18 @@ void f(A a) {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -48856,11 +48856,11 @@ void f(A a) {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
         interfaces
           A
             methods
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -48882,18 +48882,18 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M11(new)
-          foo=: #M4
         interface: #M12(new)
           map
             bar=: #M11(new)
-            foo=: #M4
+            foo=: #M3
           implemented
             bar=: #M11(new)
-            foo=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -50199,11 +50199,11 @@ void f() {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -50241,9 +50241,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredGetters
-              foo: #M4
+              foo: #M3
         interfaces
           A
             requestedConstructors
@@ -50269,11 +50269,11 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M11(new)
-          foo: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -50462,8 +50462,8 @@ void f() {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -50503,7 +50503,7 @@ void f() {
             requestedDeclaredGetters
               foo: <null>
             requestedDeclaredMethods
-              foo: #M2
+              foo: #M1
         interfaces
           A
             requestedConstructors
@@ -50529,8 +50529,8 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M8(new)
-          foo: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -50715,11 +50715,11 @@ void f() {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -50757,9 +50757,9 @@ void f() {
         instances
           A
             requestedDeclaredFields
-              foo: #M2
+              foo: #M1
             requestedDeclaredSetters
-              foo=: #M4
+              foo=: #M3
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -50781,11 +50781,11 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M10(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M11(new)
-          foo=: #M4
         interface: #M5
     exportMapId: #M6
     exportMap
@@ -51164,12 +51164,12 @@ final x = foo();
   package:test/a.dart
     hashForRequirements: #H0
     declaredFunctions
-      bar: #M0
-      foo: #M1
+      foo: #M0
+      bar: #M1
     exportMapId: #M2
     exportMap
-      bar: #M0
-      foo: #M1
+      bar: #M1
+      foo: #M0
   requirements
 [operation] linkLibraryCycle
   package:test/test.dart
@@ -51186,7 +51186,7 @@ final x = foo();
       package:test/a.dart
         exportMapId: #M2
         exportMap
-          foo: #M1
+          foo: #M0
           foo=: <null>
         reExportDeprecatedOnly
           foo: false
@@ -51207,12 +51207,12 @@ double bar() {}
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredFunctions
+      foo: #M0
       bar: #M6(new)
-      foo: #M1
     exportMapId: #M7(new)
     exportMap
       bar: #M6(new)
-      foo: #M1
+      foo: #M0
   requirements
 [operation] reuseLinkedBundle
   package:test/test.dart
@@ -51669,12 +51669,12 @@ part 'b.dart';
   package:test/test.dart
     hashForRequirements: #H1
     declaredFunctions
-      f: #M3
-      g: #M4
+      g: #M3
+      f: #M4
     exportMapId: #M5
     exportMap
-      f: #M3
-      g: #M4
+      f: #M4
+      g: #M3
   requirements
     libraries
       package:test/a.dart
@@ -52214,11 +52214,11 @@ final _foo = 0;
   package:test/a.dart
     hashForRequirements: #H2(new)
     declaredGetters
-      _foo: #M6(new)
       a: #M0
+      _foo: #M6(new)
     declaredVariables
-      _foo: #M7(new)
       a: #M1
+      _foo: #M7(new)
     exportMapId: #M8(new)
     exportMap
       _foo: #M6(new)
@@ -60254,15 +60254,15 @@ class B extends A {
         interface: #M1
       B: #M2
         declaredMethods
-          []: #M3
-          []=: #M4
+          []=: #M3
+          []: #M4
         interface: #M5
           map
-            []: #M3
-            []=: #M4
+            []: #M4
+            []=: #M3
           implemented
-            []: #M3
-            []=: #M4
+            []: #M4
+            []=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -60287,17 +60287,17 @@ class B extends A {
         interface: #M1
       B: #M2
         declaredMethods
-          []: #M3
-          []=: #M4
+          []=: #M3
+          []: #M4
           zzz: #M7(new)
         interface: #M8(new)
           map
-            []: #M3
-            []=: #M4
+            []: #M4
+            []=: #M3
             zzz: #M7(new)
           implemented
-            []: #M3
-            []=: #M4
+            []: #M4
+            []=: #M3
             zzz: #M7(new)
     exportMapId: #M6
     exportMap
@@ -66794,30 +66794,30 @@ class B extends A {
     declaredClasses
       A: #M0
         declaredMethods
-          []: #M1
-          []=: #M2
+          []=: #M1
+          []: #M2
         interface: #M3
           map
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
           implemented
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
       B: #M4
         interface: #M5
           map
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
           implemented
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
           superImplemented
             [0]
-              []: #M1
-              []=: #M2
+              []: #M2
+              []=: #M1
           inherited
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
     exportMapId: #M6
     exportMap
       A: #M0
@@ -66840,34 +66840,34 @@ class B extends A {
     declaredClasses
       A: #M0
         declaredMethods
-          []: #M1
-          []=: #M2
+          []=: #M1
+          []: #M2
         interface: #M3
           map
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
           implemented
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
       B: #M4
         declaredMethods
           zzz: #M7(new)
         interface: #M8(new)
           map
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
             zzz: #M7(new)
           implemented
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
             zzz: #M7(new)
           superImplemented
             [0]
-              []: #M1
-              []=: #M2
+              []: #M2
+              []=: #M1
           inherited
-            []: #M1
-            []=: #M2
+            []: #M2
+            []=: #M1
     exportMapId: #M6
     exportMap
       A: #M0
@@ -67695,8 +67695,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -67739,8 +67739,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -67783,8 +67783,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
-          foo: #M5(new)
+          foo: #M4(new)
+          bar: #M5(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -67827,8 +67827,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -67871,8 +67871,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
-          foo: #M5(new)
+          foo: #M4(new)
+          bar: #M5(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -68056,8 +68056,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M2
     exportMapId: #M3
     exportMap
@@ -69485,8 +69485,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -69507,8 +69507,8 @@ class A {
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M1
           foo: #M5(new)
+          bar: #M2
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -73893,11 +73893,11 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -73984,11 +73984,11 @@ class B extends A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -74070,11 +74070,11 @@ class B implements A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -74149,11 +74149,11 @@ class B implements A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -74233,11 +74233,11 @@ class B with A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -74324,11 +74324,11 @@ class B with A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -74739,18 +74739,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -74770,17 +74770,17 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
           foo: #M7(new)
+          bar: #M4
         interface: #M8(new)
           map
-            bar: #M3
+            bar: #M4
             foo: #M7(new)
           implemented
-            bar: #M3
+            bar: #M4
             foo: #M7(new)
     exportMapId: #M6
     exportMap
@@ -75806,11 +75806,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M5(new)
           foo: #M1
+          bar: #M5(new)
         declaredGetters
-          bar: #M6(new)
           foo: #M2
+          bar: #M6(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -76444,8 +76444,8 @@ abstract class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -76753,8 +76753,8 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -76843,8 +76843,8 @@ class B extends A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         interface: #M8(new)
           map
             bar: #M7(new)
@@ -76916,8 +76916,8 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          _bar: #M6(new)
           _foo: #M1
+          _bar: #M6(new)
         interface: #M2
       B: #M3
         interface: #M4
@@ -77195,8 +77195,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -77265,8 +77265,8 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -77351,8 +77351,8 @@ class B extends A<int> {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -77453,8 +77453,8 @@ class C extends B {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M8(new)
           foo: #M1
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -77550,8 +77550,8 @@ class B implements A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -77624,8 +77624,8 @@ class B implements A<int> {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -77703,8 +77703,8 @@ class B with A {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -77789,8 +77789,8 @@ class B with A<int> {}
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -78651,8 +78651,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -78755,8 +78755,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -78882,8 +78882,8 @@ class B<U> {
         interface: #M1
       B: #M2
         declaredMethods
-          bar: #M6(new)
           foo: #M3
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -78937,8 +78937,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -79156,8 +79156,8 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -79958,15 +79958,15 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -79986,14 +79986,14 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
           foo: #M5(new)
+          bar: #M2
         interface: #M6(new)
           map
-            bar: #M1
+            bar: #M2
             foo: #M5(new)
           implemented
-            bar: #M1
+            bar: #M2
             foo: #M5(new)
     exportMapId: #M4
     exportMap
@@ -81204,15 +81204,15 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -81229,12 +81229,12 @@ class A {
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M2
+          foo: #M1
         interface: #M5(new)
           map
-            foo: #M2
+            foo: #M1
           implemented
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -81956,10 +81956,6 @@ class A<T> {
             bound: <null>
         supertype: Object @ dart:core
         declaredMethods
-          bar: #M4(new)
-            flags: isOriginDeclaration isSimplyBounded
-            functionType: FunctionType
-              returnType: void
           foo: #M1
             flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
             functionType: FunctionType
@@ -81969,6 +81965,10 @@ class A<T> {
               returnType: Map @ dart:core
                 typeParameter#1
                 typeParameter#0
+          bar: #M4(new)
+            flags: isOriginDeclaration isSimplyBounded
+            functionType: FunctionType
+              returnType: void
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -82681,10 +82681,10 @@ class B {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredClasses
-      B: #M3(new)
-        interface: #M4(new)
       _A: #M0
         interface: #M1
+      B: #M3(new)
+        interface: #M4(new)
     exportMapId: #M5(new)
     exportMap
       B: #M3(new)
@@ -82776,11 +82776,11 @@ class B extends A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -82867,11 +82867,11 @@ class B extends A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -82953,11 +82953,11 @@ class B implements A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -83032,11 +83032,11 @@ class B implements A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -83116,11 +83116,11 @@ class B with A {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -83207,11 +83207,11 @@ class B with A<int> {}
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -83789,18 +83789,18 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -83820,17 +83820,17 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
           foo=: #M7(new)
+          bar=: #M4
         interface: #M8(new)
           map
-            bar=: #M3
+            bar=: #M4
             foo=: #M7(new)
           implemented
-            bar=: #M3
+            bar=: #M4
             foo=: #M7(new)
     exportMapId: #M6
     exportMap
@@ -84830,11 +84830,11 @@ class A {
     declaredClasses
       A: #M0
         declaredFields
-          bar: #M5(new)
           foo: #M1
+          bar: #M5(new)
         declaredSetters
-          bar=: #M6(new)
           foo=: #M2
+          bar=: #M6(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -85561,8 +85561,8 @@ class A<T> {
     declaredClasses
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -86075,13 +86075,13 @@ mixin M1 {}
     declaredClasses
       A: #M0
         declaredConstructors
-          bar: #M13(new)
           foo: #M1
+          bar: #M13(new)
         interface: #M2
       B: #M3
         inheritedConstructors
-          bar: #M13(new)
           foo: #M1
+          bar: #M13(new)
         interface: #M4
     declaredMixins
       M1: #M5
@@ -86105,8 +86105,8 @@ mixin M1 {}
     declaredClasses
       C: #M8
         inheritedConstructors
-          bar: #M13(new)
           foo: #M1
+          bar: #M13(new)
         interface: #M9
     declaredMixins
       M2: #M10
@@ -90653,8 +90653,8 @@ const b = -a;
     declaredClasses
       A: #M0
         declaredMethods
-          foo: #M8(new)
           unary-: #M1
+          foo: #M8(new)
         interface: #M9(new)
           map
             foo: #M8(new)
@@ -91135,12 +91135,12 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
-          c1: #M1
           c2: #M2
+          c1: #M1
           values: #M10(new)
         declaredGetters
-          c1: #M4
           c2: #M5
+          c1: #M4
           values: #M6
         interface: #M7
           map
@@ -91496,23 +91496,23 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
-          bar: #M5
-          foo: #M6
-          v: #M7
-          values: #M8
+          v: #M5
+          values: #M6
+          foo: #M7
+          bar: #M8
         interface: #M9
           map
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           implemented
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -91537,23 +91537,23 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M12(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
+          v: #M5
+          values: #M6
+          foo: #M7
           bar: #M13(new)
-          foo: #M6
-          v: #M7
-          values: #M8
         interface: #M14(new)
           map
             bar: #M13(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           implemented
             bar: #M13(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -91584,23 +91584,23 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
-          bar: #M5
-          foo: #M6
-          v: #M7
-          values: #M8
+          v: #M5
+          values: #M6
+          foo: #M7
+          bar: #M8
         interface: #M9
           map
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           implemented
-            bar: #M5
-            foo: #M6
+            bar: #M8
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -91625,23 +91625,23 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M12(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
+          v: #M5
+          values: #M6
+          foo: #M7
           bar: #M13(new)
-          foo: #M6
-          v: #M7
-          values: #M8
         interface: #M14(new)
           map
             bar: #M13(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           implemented
             bar: #M13(new)
-            foo: #M6
+            foo: #M7
             index: #M10
           superImplemented
             [0]
@@ -91992,16 +91992,16 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M5
-          foo: #M6
+          foo: #M5
+          bar: #M6
         interface: #M7
           map
-            bar: #M5
-            foo: #M6
+            bar: #M6
+            foo: #M5
             index: #M8
           implemented
-            bar: #M5
-            foo: #M6
+            bar: #M6
+            foo: #M5
             index: #M8
           superImplemented
             [0]
@@ -92032,16 +92032,16 @@ enum A {
           v: #M3
           values: #M4
         declaredMethods
+          foo: #M5
           bar: #M10(new)
-          foo: #M6
         interface: #M11(new)
           map
             bar: #M10(new)
-            foo: #M6
+            foo: #M5
             index: #M8
           implemented
             bar: #M10(new)
-            foo: #M6
+            foo: #M5
             index: #M8
           superImplemented
             [0]
@@ -92072,24 +92072,24 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
-          v: #M3
-          values: #M4
+          v: #M1
+          values: #M2
+          foo: #M3
+          bar: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
-          bar=: #M7
-          foo=: #M8
+          foo=: #M7
+          bar=: #M8
         interface: #M9
           map
-            bar=: #M7
-            foo=: #M8
+            bar=: #M8
+            foo=: #M7
             index: #M10
           implemented
-            bar=: #M7
-            foo=: #M8
+            bar=: #M8
+            foo=: #M7
             index: #M10
           superImplemented
             [0]
@@ -92114,24 +92114,24 @@ enum A {
     declaredEnums
       A: #M0
         declaredFields
+          v: #M1
+          values: #M2
+          foo: #M3
           bar: #M12(new)
-          foo: #M2
-          v: #M3
-          values: #M4
         declaredGetters
           v: #M5
           values: #M6
         declaredSetters
+          foo=: #M7
           bar=: #M13(new)
-          foo=: #M8
         interface: #M14(new)
           map
             bar=: #M13(new)
-            foo=: #M8
+            foo=: #M7
             index: #M10
           implemented
             bar=: #M13(new)
-            foo=: #M8
+            foo=: #M7
             index: #M10
           superImplemented
             [0]
@@ -92204,8 +92204,8 @@ enum A<T> {
           v: #M3
           values: #M4
         declaredMethods
-          bar: #M9(new)
           foo: #M5
+          bar: #M9(new)
         interface: #M10(new)
           map
             bar: #M9(new)
@@ -92508,12 +92508,12 @@ extension B on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
       B: #M3
         declaredMethods
-          baz: #M4
-          foo: #M5
+          foo: #M4
+          baz: #M5
     exportMapId: #M6
     exportMap
       A: #M0
@@ -92538,12 +92538,12 @@ extension B on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M7(new)
-          foo: #M2
       B: #M3
         declaredMethods
-          baz: #M4
-          foo: #M5
+          foo: #M4
+          baz: #M5
     exportMapId: #M6
     exportMap
       A: #M0
@@ -92578,8 +92578,8 @@ extension B on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -92590,8 +92590,8 @@ extension B on int {
     declaredExtensions
       B: #M4
         declaredMethods
-          baz: #M5
-          foo: #M6
+          foo: #M5
+          baz: #M6
     exportMapId: #M7
     exportMap
       A: #M0
@@ -92615,8 +92615,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M8(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -92802,8 +92802,8 @@ extension B on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -92824,8 +92824,8 @@ extension B on int {
     declaredExtensions
       B: #M5
         declaredMethods
-          baz: #M6
-          foo: #M7
+          foo: #M6
+          baz: #M7
     exportMapId: #M8
     exportMap
       A: #M0
@@ -92849,8 +92849,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M9(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -92960,8 +92960,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          _bar: #M1
-          foo: #M2
+          foo: #M1
+          _bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -92980,8 +92980,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           _bar: #M4(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -93031,12 +93031,12 @@ extension A on int {
   package:test/test.dart
     hashForRequirements: #H0
     declaredExtensions
-      A: #M0
-        declaredMethods
-          foo: #M1
       B: #M2
         declaredMethods
           foo: #M3
+      A: #M0
+        declaredMethods
+          foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -93062,8 +93062,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -93082,8 +93082,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M4(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -93211,11 +93211,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -93234,11 +93234,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M6(new)
-          foo: #M2
         declaredGetters
+          foo: #M3
           bar: #M7(new)
-          foo: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -93761,8 +93761,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -93781,8 +93781,8 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredMethods
+          foo: #M1
           bar: #M4(new)
-          foo: #M2
     exportMapId: #M3
     exportMap
       A: #M0
@@ -94216,11 +94216,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -94239,11 +94239,11 @@ extension A on int {
     declaredExtensions
       A: #M0
         declaredFields
+          foo: #M1
           bar: #M6(new)
-          foo: #M2
         declaredSetters
+          foo=: #M3
           bar=: #M7(new)
-          foo=: #M4
     exportMapId: #M5
     exportMap
       A: #M0
@@ -94725,8 +94725,8 @@ extension A<T> on int {
     declaredExtensions
       A: #M0
         declaredMethods
-          bar: #M3(new)
           foo: #M1
+          bar: #M3(new)
     exportMapId: #M2
     exportMap
       A: #M0
@@ -94785,18 +94785,18 @@ extension type E(List<int> it) {
     declaredExtensionTypes
       E: #M0
         declaredFields
-          foo: #M1
-          it: #M2
+          it: #M1
+          foo: #M2
         declaredGetters
-          foo: #M3
-          it: #M4
+          it: #M3
+          foo: #M4
         interface: #M5
           map
-            foo: #M3
-            it: #M4
+            foo: #M4
+            it: #M3
           implemented
-            foo: #M3
-            it: #M4
+            foo: #M4
+            it: #M3
     exportMapId: #M6
     exportMap
       E: #M0
@@ -95494,22 +95494,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
-          bar: #M4
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M6
         interface: #M7
           map
-            bar: #M4
+            bar: #M6
             foo: #M5
-            it: #M6
+            it: #M4
           implemented
-            bar: #M4
+            bar: #M6
             foo: #M5
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -95527,22 +95527,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M9(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M9(new)
         declaredGetters
-          bar: #M10(new)
+          it: #M4
           foo: #M5
-          it: #M6
+          bar: #M10(new)
         interface: #M11(new)
           map
             bar: #M10(new)
             foo: #M5
-            it: #M6
+            it: #M4
           implemented
             bar: #M10(new)
             foo: #M5
-            it: #M6
+            it: #M4
     exportMapId: #M8
     exportMap
       A: #M0
@@ -95572,18 +95572,18 @@ extension type ET(B it) {
     declaredExtensionTypes
       ET: #M4
         declaredFields
-          foo: #M5
-          it: #M6
+          it: #M5
+          foo: #M6
         declaredGetters
-          foo: #M7
-          it: #M8
+          it: #M7
+          foo: #M8
         interface: #M9
           map
-            foo: #M7
-            it: #M8
+            foo: #M8
+            it: #M7
           implemented
-            foo: #M7
-            it: #M8
+            foo: #M8
+            it: #M7
     exportMapId: #M10
     exportMap
       A: #M0
@@ -95609,18 +95609,18 @@ extension type ET(B it) {
     declaredExtensionTypes
       ET: #M13(new)
         declaredFields
-          foo: #M14(new)
-          it: #M15(new)
+          it: #M14(new)
+          foo: #M15(new)
         declaredGetters
-          foo: #M16(new)
-          it: #M17(new)
+          it: #M16(new)
+          foo: #M17(new)
         interface: #M18(new)
           map
-            foo: #M16(new)
-            it: #M17(new)
+            foo: #M17(new)
+            it: #M16(new)
           implemented
-            foo: #M16(new)
-            it: #M17(new)
+            foo: #M17(new)
+            it: #M16(new)
     exportMapId: #M19(new)
     exportMap
       A: #M0
@@ -95655,50 +95655,50 @@ extension type E<T>(T it) {
         representationType: typeParameter#0
         typeErasure: typeParameter#0
         declaredFields
-          foo1: #M1
-            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
-            type: typeParameter#0
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
-            type: typeParameter#0
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
             type: typeParameter#0
+          foo1: #M2
+            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
+            type: typeParameter#0
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
+            type: typeParameter#0
+          foo4: #M5
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredGetters
-          foo1: #M6
-            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: typeParameter#0
-          foo2: #M7
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo3: #M8
-            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: typeParameter#0
-          foo4: #M9
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          it: #M10
+          it: #M6
             flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginVariable isSimplyBounded
             returnType: typeParameter#0
+          foo1: #M7
+            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: typeParameter#0
+          foo2: #M8
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo3: #M9
+            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: typeParameter#0
+          foo4: #M10
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
         interface: #M11
           map
-            foo1: #M6
-            foo2: #M7
-            foo3: #M8
-            foo4: #M9
-            it: #M10
+            foo1: #M7
+            foo2: #M8
+            foo3: #M9
+            foo4: #M10
+            it: #M6
           implemented
-            foo1: #M6
-            foo2: #M7
-            foo3: #M8
-            foo4: #M9
-            it: #M10
+            foo1: #M7
+            foo2: #M8
+            foo3: #M9
+            foo4: #M10
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -95724,10 +95724,13 @@ extension type E<T>(T it) {
         representationType: typeParameter#0
         typeErasure: typeParameter#0
         declaredFields
-          foo1: #M1
+          it: #M1
+            flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
+            type: typeParameter#0
+          foo1: #M2
             flags: hasEnclosingTypeParameterReference isOriginGetterSetter
             type: typeParameter#0
-          foo2: #M2
+          foo2: #M3
             flags: isOriginGetterSetter
             type: int @ dart:core
           foo3: #M13(new)
@@ -95736,14 +95739,14 @@ extension type E<T>(T it) {
           foo4: #M14(new)
             flags: hasEnclosingTypeParameterReference isOriginGetterSetter
             type: typeParameter#0
-          it: #M5
-            flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
-            type: typeParameter#0
         declaredGetters
-          foo1: #M6
+          it: #M6
+            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: typeParameter#0
+          foo1: #M7
             flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: typeParameter#0
-          foo2: #M7
+          foo2: #M8
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
           foo3: #M15(new)
@@ -95752,22 +95755,19 @@ extension type E<T>(T it) {
           foo4: #M16(new)
             flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: typeParameter#0
-          it: #M10
-            flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginVariable isSimplyBounded
-            returnType: typeParameter#0
         interface: #M17(new)
           map
-            foo1: #M6
-            foo2: #M7
+            foo1: #M7
+            foo2: #M8
             foo3: #M15(new)
             foo4: #M16(new)
-            it: #M10
+            it: #M6
           implemented
-            foo1: #M6
-            foo2: #M7
+            foo1: #M7
+            foo2: #M8
             foo3: #M15(new)
             foo4: #M16(new)
-            it: #M10
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -95796,42 +95796,42 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: dynamic
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: dynamic
-          it: #M4
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
             type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: dynamic
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: dynamic
         declaredGetters
-          foo1: #M5
-            flags: hasImplicitReturnType isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: dynamic
-          foo2: #M6
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo3: #M7
-            flags: hasImplicitReturnType isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: dynamic
-          it: #M8
+          it: #M5
             flags: isExtensionTypeMember isOriginVariable isSimplyBounded
             returnType: int @ dart:core
+          foo1: #M6
+            flags: hasImplicitReturnType isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: dynamic
+          foo2: #M7
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo3: #M8
+            flags: hasImplicitReturnType isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: dynamic
         interface: #M9
           map
-            foo1: #M5
-            foo2: #M6
-            foo3: #M7
-            it: #M8
+            foo1: #M6
+            foo2: #M7
+            foo3: #M8
+            it: #M5
           implemented
-            foo1: #M5
-            foo2: #M6
-            foo3: #M7
-            it: #M8
+            foo1: #M6
+            foo2: #M7
+            foo3: #M8
+            it: #M5
     exportMapId: #M10
     exportMap
       E: #M0
@@ -95853,7 +95853,10 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
+          it: #M1
+            flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
             flags: isOriginGetterSetter
             type: dynamic
           foo2: #M11(new)
@@ -95862,11 +95865,11 @@ extension type E(int it) {
           foo3: #M12(new)
             flags: isOriginGetterSetter
             type: int @ dart:core
-          it: #M4
-            flags: isFinal isOriginDeclaringFormalParameter
-            type: int @ dart:core
         declaredGetters
-          foo1: #M5
+          it: #M5
+            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+          foo1: #M6
             flags: hasImplicitReturnType isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: dynamic
           foo2: #M13(new)
@@ -95875,20 +95878,17 @@ extension type E(int it) {
           foo3: #M14(new)
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          it: #M8
-            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
-            returnType: int @ dart:core
         interface: #M15(new)
           map
-            foo1: #M5
+            foo1: #M6
             foo2: #M13(new)
             foo3: #M14(new)
-            it: #M8
+            it: #M5
           implemented
-            foo1: #M5
+            foo1: #M6
             foo2: #M13(new)
             foo3: #M14(new)
-            it: #M8
+            it: #M5
     exportMapId: #M10
     exportMap
       E: #M0
@@ -95918,50 +95918,50 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
             type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredGetters
-          foo1: #M6
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo2: #M7
-            flags: isExtensionTypeMember isExternal isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo3: #M8
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo4: #M9
-            flags: isExtensionTypeMember isExternal isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          it: #M10
+          it: #M6
             flags: isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+          foo1: #M7
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo2: #M8
+            flags: isExtensionTypeMember isExternal isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo3: #M9
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo4: #M10
+            flags: isExtensionTypeMember isExternal isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
         interface: #M11
           map
-            foo1: #M6
-            foo2: #M7
-            foo3: #M8
-            foo4: #M9
-            it: #M10
+            foo1: #M7
+            foo2: #M8
+            foo3: #M9
+            foo4: #M10
+            it: #M6
           implemented
-            foo1: #M6
-            foo2: #M7
-            foo3: #M8
-            foo4: #M9
-            it: #M10
+            foo1: #M7
+            foo2: #M8
+            foo3: #M9
+            foo4: #M10
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -95984,26 +95984,29 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
             type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredGetters
-          foo1: #M6
+          it: #M6
+            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+          foo1: #M7
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          foo2: #M7
+          foo2: #M8
             flags: isExtensionTypeMember isExternal isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
           foo3: #M13(new)
@@ -96012,22 +96015,19 @@ extension type E(int it) {
           foo4: #M14(new)
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          it: #M10
-            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
-            returnType: int @ dart:core
         interface: #M15(new)
           map
-            foo1: #M6
-            foo2: #M7
+            foo1: #M7
+            foo2: #M8
             foo3: #M13(new)
             foo4: #M14(new)
-            it: #M10
+            it: #M6
           implemented
-            foo1: #M6
-            foo2: #M7
+            foo1: #M7
+            foo2: #M8
             foo3: #M13(new)
             foo4: #M14(new)
-            it: #M10
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -96057,46 +96057,46 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter isStatic
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter isStatic
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
             type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter isStatic
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter isStatic
+            type: int @ dart:core
         declaredGetters
-          foo1: #M6
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo2: #M7
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded isStatic
-            returnType: int @ dart:core
-          foo3: #M8
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            returnType: int @ dart:core
-          foo4: #M9
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded isStatic
-            returnType: int @ dart:core
-          it: #M10
+          it: #M6
             flags: isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+          foo1: #M7
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo2: #M8
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded isStatic
+            returnType: int @ dart:core
+          foo3: #M9
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            returnType: int @ dart:core
+          foo4: #M10
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded isStatic
             returnType: int @ dart:core
         interface: #M11
           map
-            foo1: #M6
-            foo3: #M8
-            it: #M10
+            foo1: #M7
+            foo3: #M9
+            it: #M6
           implemented
-            foo1: #M6
-            foo3: #M8
-            it: #M10
+            foo1: #M7
+            foo3: #M9
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -96119,10 +96119,13 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
+          it: #M1
+            flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo2: #M2
+          foo2: #M3
             flags: isOriginGetterSetter isStatic
             type: int @ dart:core
           foo3: #M13(new)
@@ -96131,14 +96134,14 @@ extension type E(int it) {
           foo4: #M14(new)
             flags: isOriginGetterSetter
             type: int @ dart:core
-          it: #M5
-            flags: isFinal isOriginDeclaringFormalParameter
-            type: int @ dart:core
         declaredGetters
-          foo1: #M6
+          it: #M6
+            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
+            returnType: int @ dart:core
+          foo1: #M7
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          foo2: #M7
+          foo2: #M8
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded isStatic
             returnType: int @ dart:core
           foo3: #M15(new)
@@ -96147,18 +96150,15 @@ extension type E(int it) {
           foo4: #M16(new)
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             returnType: int @ dart:core
-          it: #M10
-            flags: isExtensionTypeMember isOriginVariable isSimplyBounded
-            returnType: int @ dart:core
         interface: #M17(new)
           map
-            foo1: #M6
+            foo1: #M7
             foo4: #M16(new)
-            it: #M10
+            it: #M6
           implemented
-            foo1: #M6
+            foo1: #M7
             foo4: #M16(new)
-            it: #M10
+            it: #M6
     exportMapId: #M12
     exportMap
       E: #M0
@@ -96474,22 +96474,22 @@ extension type A(int it) {
             flags: isExtensionTypeMember isOriginVariable isSimplyBounded
             returnType: int @ dart:core
         declaredMethods
-          bar: #M3
+          foo: #M3
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: int @ dart:core
-          foo: #M4
+          bar: #M4
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: int @ dart:core
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
             it: #M2
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
             it: #M2
     exportMapId: #M6
     exportMap
@@ -96519,22 +96519,22 @@ extension type A(int it) {
             flags: isExtensionTypeMember isOriginVariable isSimplyBounded
             returnType: int @ dart:core
         declaredMethods
+          foo: #M3
+            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
+            functionType: FunctionType
+              returnType: int @ dart:core
           bar: #M7(new)
             flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
             functionType: FunctionType
               returnType: double @ dart:core
-          foo: #M4
-            flags: isExtensionTypeMember isOriginDeclaration isSimplyBounded
-            functionType: FunctionType
-              returnType: int @ dart:core
         interface: #M8(new)
           map
             bar: #M7(new)
-            foo: #M4
+            foo: #M3
             it: #M2
           implemented
             bar: #M7(new)
-            foo: #M4
+            foo: #M3
             it: #M2
     exportMapId: #M6
     exportMap
@@ -97311,22 +97311,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M1
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M3
         declaredGetters
           it: #M4
         declaredSetters
-          bar=: #M5
-          foo=: #M6
+          foo=: #M5
+          bar=: #M6
         interface: #M7
           map
-            bar=: #M5
-            foo=: #M6
+            bar=: #M6
+            foo=: #M5
             it: #M4
           implemented
-            bar=: #M5
-            foo=: #M6
+            bar=: #M6
+            foo=: #M5
             it: #M4
     exportMapId: #M8
     exportMap
@@ -97345,22 +97345,22 @@ extension type A(int it) {
     declaredExtensionTypes
       A: #M0
         declaredFields
-          bar: #M9(new)
+          it: #M1
           foo: #M2
-          it: #M3
+          bar: #M9(new)
         declaredGetters
           it: #M4
         declaredSetters
+          foo=: #M5
           bar=: #M10(new)
-          foo=: #M6
         interface: #M11(new)
           map
             bar=: #M10(new)
-            foo=: #M6
+            foo=: #M5
             it: #M4
           implemented
             bar=: #M10(new)
-            foo=: #M6
+            foo=: #M5
             it: #M4
     exportMapId: #M8
     exportMap
@@ -97391,8 +97391,8 @@ extension type ET(B it) {
     declaredExtensionTypes
       ET: #M4
         declaredFields
-          foo: #M5
-          it: #M6
+          it: #M5
+          foo: #M6
         declaredGetters
           it: #M7
         declaredSetters
@@ -97429,8 +97429,8 @@ extension type ET(B it) {
     declaredExtensionTypes
       ET: #M13(new)
         declaredFields
-          foo: #M14(new)
-          it: #M15(new)
+          it: #M14(new)
+          foo: #M15(new)
         declaredGetters
           it: #M16(new)
         declaredSetters
@@ -97476,21 +97476,21 @@ extension type E<T>(T it) {
         representationType: typeParameter#0
         typeErasure: typeParameter#0
         declaredFields
-          foo1: #M1
-            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
-            type: typeParameter#0
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
-            type: typeParameter#0
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
             type: typeParameter#0
+          foo1: #M2
+            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
+            type: typeParameter#0
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: hasEnclosingTypeParameterReference isOriginGetterSetter
+            type: typeParameter#0
+          foo4: #M5
+            flags: isOriginGetterSetter
+            type: int @ dart:core
         declaredGetters
           it: #M6
             flags: hasEnclosingTypeParameterReference isExtensionTypeMember isOriginVariable isSimplyBounded
@@ -97558,10 +97558,13 @@ extension type E<T>(T it) {
         representationType: typeParameter#0
         typeErasure: typeParameter#0
         declaredFields
-          foo1: #M1
+          it: #M1
+            flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
+            type: typeParameter#0
+          foo1: #M2
             flags: hasEnclosingTypeParameterReference isOriginGetterSetter
             type: typeParameter#0
-          foo2: #M2
+          foo2: #M3
             flags: isOriginGetterSetter
             type: int @ dart:core
           foo3: #M13(new)
@@ -97569,9 +97572,6 @@ extension type E<T>(T it) {
             type: int @ dart:core
           foo4: #M14(new)
             flags: hasEnclosingTypeParameterReference isOriginGetterSetter
-            type: typeParameter#0
-          it: #M5
-            flags: hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter
             type: typeParameter#0
         declaredGetters
           it: #M6
@@ -97644,20 +97644,20 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
           it: #M6
@@ -97723,20 +97723,20 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter
             type: int @ dart:core
         declaredGetters
           it: #M6
@@ -97809,20 +97809,20 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo2: #M2
-            flags: isOriginGetterSetter isStatic
-            type: int @ dart:core
-          foo3: #M3
-            flags: isOriginGetterSetter
-            type: int @ dart:core
-          foo4: #M4
-            flags: isOriginGetterSetter isStatic
-            type: int @ dart:core
-          it: #M5
+          it: #M1
             flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo2: #M3
+            flags: isOriginGetterSetter isStatic
+            type: int @ dart:core
+          foo3: #M4
+            flags: isOriginGetterSetter
+            type: int @ dart:core
+          foo4: #M5
+            flags: isOriginGetterSetter isStatic
             type: int @ dart:core
         declaredGetters
           it: #M6
@@ -97884,10 +97884,13 @@ extension type E(int it) {
         representationType: int @ dart:core
         typeErasure: int @ dart:core
         declaredFields
-          foo1: #M1
+          it: #M1
+            flags: isFinal isOriginDeclaringFormalParameter
+            type: int @ dart:core
+          foo1: #M2
             flags: isOriginGetterSetter
             type: int @ dart:core
-          foo2: #M2
+          foo2: #M3
             flags: isOriginGetterSetter isStatic
             type: int @ dart:core
           foo3: #M13(new)
@@ -97895,9 +97898,6 @@ extension type E(int it) {
             type: int @ dart:core
           foo4: #M14(new)
             flags: isOriginGetterSetter
-            type: int @ dart:core
-          it: #M5
-            flags: isFinal isOriginDeclaringFormalParameter
             type: int @ dart:core
         declaredGetters
           it: #M6
@@ -98042,8 +98042,8 @@ extension type A<T>(int it) {
         declaredGetters
           it: #M2
         declaredMethods
-          bar: #M6(new)
           foo: #M3
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -99789,11 +99789,11 @@ mixin B implements A {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -99868,11 +99868,11 @@ mixin B implements A<int> {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -99950,11 +99950,11 @@ mixin B on A {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -100036,11 +100036,11 @@ mixin B on A<int> {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredGetters
-          bar: #M8(new)
           foo: #M2
+          bar: #M8(new)
         interface: #M9(new)
           map
             bar: #M8(new)
@@ -100156,18 +100156,18 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
-          foo: #M4
+          foo: #M3
+          bar: #M4
         interface: #M5
           map
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
           implemented
-            bar: #M3
-            foo: #M4
+            bar: #M4
+            foo: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -100187,17 +100187,17 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredGetters
-          bar: #M3
           foo: #M7(new)
+          bar: #M4
         interface: #M8(new)
           map
-            bar: #M3
+            bar: #M4
             foo: #M7(new)
           implemented
-            bar: #M3
+            bar: #M4
             foo: #M7(new)
     exportMapId: #M6
     exportMap
@@ -101239,11 +101239,11 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M5(new)
           foo: #M1
+          bar: #M5(new)
         declaredGetters
-          bar: #M6(new)
           foo: #M2
+          bar: #M6(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -101616,8 +101616,8 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -101681,8 +101681,8 @@ mixin B implements A {}
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -101755,8 +101755,8 @@ mixin B implements A<int> {}
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -101832,8 +101832,8 @@ mixin B extends A {}
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -101913,8 +101913,8 @@ mixin B extends A<int> {}
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M6(new)
           foo: #M1
+          bar: #M6(new)
         interface: #M7(new)
           map
             bar: #M6(new)
@@ -102026,15 +102026,15 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -102054,14 +102054,14 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M1
           foo: #M5(new)
+          bar: #M2
         interface: #M6(new)
           map
-            bar: #M1
+            bar: #M2
             foo: #M5(new)
           implemented
-            bar: #M1
+            bar: #M2
             foo: #M5(new)
     exportMapId: #M4
     exportMap
@@ -102882,15 +102882,15 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         interface: #M3
           map
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
           implemented
-            bar: #M1
-            foo: #M2
+            bar: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -102907,12 +102907,12 @@ mixin A {
     declaredMixins
       A: #M0
         declaredMethods
-          foo: #M2
+          foo: #M1
         interface: #M5(new)
           map
-            foo: #M2
+            foo: #M1
           implemented
-            foo: #M2
+            foo: #M1
     exportMapId: #M4
     exportMap
       A: #M0
@@ -103176,10 +103176,6 @@ mixin A<T> {
         superclassConstraints
           Object @ dart:core
         declaredMethods
-          bar: #M4(new)
-            flags: isOriginDeclaration isSimplyBounded
-            functionType: FunctionType
-              returnType: void
           foo: #M1
             flags: hasEnclosingTypeParameterReference isOriginDeclaration isSimplyBounded
             functionType: FunctionType
@@ -103189,6 +103185,10 @@ mixin A<T> {
               returnType: Map @ dart:core
                 typeParameter#1
                 typeParameter#0
+          bar: #M4(new)
+            flags: isOriginDeclaration isSimplyBounded
+            functionType: FunctionType
+              returnType: void
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -103555,10 +103555,10 @@ mixin B {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredMixins
-      B: #M3(new)
-        interface: #M4(new)
       _A: #M0
         interface: #M1
+      B: #M3(new)
+        interface: #M4(new)
     exportMapId: #M5(new)
     exportMap
       B: #M3(new)
@@ -103656,11 +103656,11 @@ mixin B implements A {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -103735,11 +103735,11 @@ mixin B implements A<int> {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -103817,11 +103817,11 @@ mixin B on A {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -103903,11 +103903,11 @@ mixin B on A<int> {}
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M7(new)
           foo: #M1
+          bar: #M7(new)
         declaredSetters
-          bar=: #M8(new)
           foo=: #M2
+          bar=: #M8(new)
         interface: #M9(new)
           map
             bar=: #M8(new)
@@ -104023,18 +104023,18 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
-          foo=: #M4
+          foo=: #M3
+          bar=: #M4
         interface: #M5
           map
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
           implemented
-            bar=: #M3
-            foo=: #M4
+            bar=: #M4
+            foo=: #M3
     exportMapId: #M6
     exportMap
       A: #M0
@@ -104054,17 +104054,17 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M1
-          foo: #M2
+          foo: #M1
+          bar: #M2
         declaredSetters
-          bar=: #M3
           foo=: #M7(new)
+          bar=: #M4
         interface: #M8(new)
           map
-            bar=: #M3
+            bar=: #M4
             foo=: #M7(new)
           implemented
-            bar=: #M3
+            bar=: #M4
             foo=: #M7(new)
     exportMapId: #M6
     exportMap
@@ -105076,11 +105076,11 @@ mixin A {
     declaredMixins
       A: #M0
         declaredFields
-          bar: #M5(new)
           foo: #M1
+          bar: #M5(new)
         declaredSetters
-          bar=: #M6(new)
           foo=: #M2
+          bar=: #M6(new)
         interface: #M3
     exportMapId: #M4
     exportMap
@@ -105979,8 +105979,8 @@ mixin A<T> {
     declaredMixins
       A: #M0
         declaredMethods
-          bar: #M4(new)
           foo: #M1
+          bar: #M4(new)
         interface: #M5(new)
           map
             bar: #M4(new)
@@ -106340,12 +106340,12 @@ class B = A with M;
         declaredConstructors
           named: #M2
         interface: #M3
+      M: #M4
+        interface: #M5
       B: #M7(new)
         inheritedConstructors
           named: #M2
         interface: #M8(new)
-      M: #M4
-        interface: #M5
     exportMapId: #M9(new)
     exportMap
       A: #M1
@@ -107271,8 +107271,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107306,8 +107306,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107341,8 +107341,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107376,12 +107376,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -107635,12 +107635,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -107670,12 +107670,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -107705,8 +107705,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107740,8 +107740,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107775,12 +107775,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -107823,8 +107823,8 @@ void bar() {}
       A: #M0
         interface: #M1
     declaredFunctions
-      bar: #M4(new)
       foo: #M2
+      bar: #M4(new)
     exportMapId: #M5(new)
     exportMap
       A: #M0
@@ -107923,8 +107923,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -107958,12 +107958,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -108011,8 +108011,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -108045,8 +108045,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -108080,12 +108080,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -108147,12 +108147,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -108182,8 +108182,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -108402,8 +108402,8 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
       foo: #M0
+      bar: #M2(new)
     exportMapId: #M3(new)
     exportMap
       bar: #M2(new)
@@ -108469,12 +108469,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
@@ -108797,12 +108797,12 @@ void bar() {}
   package:test/test.dart
     hashForRequirements: #H1(new)
     declaredFunctions
-      bar: #M2(new)
-      foo: #M3(new)
+      foo: #M2(new)
+      bar: #M3(new)
     exportMapId: #M4(new)
     exportMap
-      bar: #M2(new)
-      foo: #M3(new)
+      bar: #M3(new)
+      foo: #M2(new)
 ''',
     );
   }
