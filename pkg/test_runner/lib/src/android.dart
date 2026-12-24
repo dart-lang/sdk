@@ -94,8 +94,53 @@ Future<AdbCommandResult> _executeCommand(
 
 /// Used for communicating with an emulator or with a real device.
 class AdbDevice {
+  static const exitCodeMarker = 'AdbShellExitCode: ';
   static const _adbServerStartupTime = Duration(seconds: 3);
   static int _count = 0;
+
+  static const _compilerRT = {
+    'HWASANX64': 'libclang_rt.hwasan-x86_64-android.so',
+    'ASANX64': 'libclang_rt.asan-x86_64-android.so',
+    'TSANX64': 'libclang_rt.tsan-x86_64-android.so',
+    'LSANX64': 'libclang_rt.lsan-x86_64-android.so',
+    'UBSANX64': 'libclang_rt.ubsan_standalone-x86_64-android.so',
+    'HWASANARM64': 'libclang_rt.hwasan-aarch64-android.so',
+    'ASANARM64': 'libclang_rt.asan-aarch64-android.so',
+    'TSANARM64': 'libclang_rt.tsan-aarch64-android.so',
+    'LSANARM64': 'libclang_rt.lsan-aarch64-android.so',
+    'UBSANARM64': 'libclang_rt.ubsan_standalone-aarch64-android.so',
+    'HWASANRISCV64': 'libclang_rt.hwasan-riscv64-android.so',
+    'ASANRISCV64': 'libclang_rt.asan-riscv64-android.so',
+    'TSANRISCV64': 'libclang_rt.tsan-riscv64-android.so',
+    'LSANRISCV64': 'libclang_rt.lsan-riscv64-android.so',
+    'UBSANRISCV64': 'libclang_rt.ubsan_standalone-riscv64-android.so',
+  };
+
+  /// Returns `(localPath, remotePath)` pairs for any sanitizer runtime
+  /// libraries required by [buildPath].
+  static Iterable<(String, String)> compilerRTFiles(
+    String buildPath,
+    String deviceDir,
+  ) sync* {
+    for (final entry in _compilerRT.entries) {
+      if (buildPath.contains(entry.key)) {
+        yield (
+          './third_party/android_tools/ndk/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/lib/linux/${entry.value}',
+          '$deviceDir/${entry.value}',
+        );
+        return;
+      }
+    }
+  }
+
+  /// Resolves the host path to `run_vm_tests`, preferring the stripped binary
+  /// when present.
+  static String resolveVMTestRunner(String buildDir) {
+    final strippedRunner = '$buildDir/exe.stripped/run_vm_tests';
+    return File(strippedRunner).existsSync()
+        ? strippedRunner
+        : '$buildDir/run_vm_tests';
+  }
 
   final String deviceId;
   final String deviceDir;
@@ -225,7 +270,7 @@ class AdbDevice {
     List<String> shellArgs, {
     Duration? timeout,
   }) async {
-    const marker = 'AdbShellExitCode: ';
+    const marker = exitCodeMarker;
 
     // The exitcode of 'adb shell ...' can be 0 even though the command failed
     // with a non-zero exit code. We therefore explicitly print it to stdout and

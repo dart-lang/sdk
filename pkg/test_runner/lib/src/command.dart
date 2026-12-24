@@ -998,23 +998,21 @@ class RRCommand extends Command {
 
 sealed class AdbCommand extends Command {
   final String buildPath; // Path to the output directory of the build.
-  final String processTestFilename;
-  final String abstractSocketTestFilename;
+  final List<String> extraBinaries;
   final List<String> arguments;
   final List<String> extraLibraries;
 
   AdbCommand._(
     super.displayName,
     this.buildPath,
-    this.processTestFilename,
-    this.abstractSocketTestFilename,
+    this.extraBinaries,
     this.arguments,
     this.extraLibraries, {
     super.index = 0,
   }) : super._();
 
   @override
-  VMCommandOutput createOutput(
+  CommandOutput createOutput(
     int exitCode,
     bool timedOut,
     List<int> stdout,
@@ -1028,8 +1026,7 @@ sealed class AdbCommand extends Command {
   void _buildHashCode(HashCodeBuilder builder) {
     super._buildHashCode(builder);
     builder.add(buildPath);
-    builder.add(processTestFilename);
-    builder.add(abstractSocketTestFilename);
+    builder.addJson(extraBinaries);
     builder.addJson(arguments);
     builder.addJson(extraLibraries);
   }
@@ -1038,8 +1035,7 @@ sealed class AdbCommand extends Command {
   bool _equal(covariant AdbCommand other) =>
       super._equal(other) &&
       buildPath == other.buildPath &&
-      processTestFilename == other.processTestFilename &&
-      abstractSocketTestFilename == other.abstractSocketTestFilename &&
+      deepJsonCompare(extraBinaries, other.extraBinaries) &&
       deepJsonCompare(arguments, other.arguments) &&
       deepJsonCompare(extraLibraries, other.extraLibraries);
 
@@ -1053,8 +1049,7 @@ class AdbPrecompilationCommand extends AdbCommand {
 
   AdbPrecompilationCommand(
     String buildPath,
-    String processTestFilename,
-    String abstractSocketTestFilename,
+    List<String> extraBinaries,
     this.precompiledTestDirectory,
     List<String> arguments,
     this.useElf,
@@ -1063,8 +1058,7 @@ class AdbPrecompilationCommand extends AdbCommand {
   }) : super._(
          "adb_precompilation",
          buildPath,
-         processTestFilename,
-         abstractSocketTestFilename,
+         extraBinaries,
          arguments,
          extraLibraries,
        );
@@ -1072,8 +1066,7 @@ class AdbPrecompilationCommand extends AdbCommand {
   @override
   AdbPrecompilationCommand indexedCopy(int index) => AdbPrecompilationCommand(
     buildPath,
-    processTestFilename,
-    abstractSocketTestFilename,
+    extraBinaries,
     precompiledTestDirectory,
     arguments,
     useElf,
@@ -1105,8 +1098,7 @@ class AdbDartkCommand extends AdbCommand {
 
   AdbDartkCommand(
     String buildPath,
-    String processTestFilename,
-    String abstractSocketTestFilename,
+    List<String> extraBinaries,
     this.kernelFile,
     List<String> arguments,
     List<String> extraLibraries, {
@@ -1114,8 +1106,7 @@ class AdbDartkCommand extends AdbCommand {
   }) : super._(
          "adb_dartk",
          buildPath,
-         processTestFilename,
-         abstractSocketTestFilename,
+         extraBinaries,
          arguments,
          extraLibraries,
        );
@@ -1123,8 +1114,7 @@ class AdbDartkCommand extends AdbCommand {
   @override
   AdbDartkCommand indexedCopy(int index) => AdbDartkCommand(
     buildPath,
-    processTestFilename,
-    abstractSocketTestFilename,
+    extraBinaries,
     kernelFile,
     arguments,
     extraLibraries,
@@ -1145,6 +1135,45 @@ class AdbDartkCommand extends AdbCommand {
   String toString() =>
       'Steps to push Dart VM and Dill file '
       'to an attached device. Uses (and requires) adb.';
+}
+
+class AdbVMUnitTestCommand extends AdbCommand {
+  AdbVMUnitTestCommand(
+    String buildPath,
+    List<String> arguments, {
+    super.index = 0,
+  }) : super._("adb_vm_unittest", buildPath, const [], arguments, const []);
+
+  @override
+  AdbVMUnitTestCommand indexedCopy(int index) =>
+      AdbVMUnitTestCommand(buildPath, arguments, index: index);
+
+  @override
+  CommandOutput createOutput(
+    int exitCode,
+    bool timedOut,
+    List<int> stdout,
+    List<int> stderr,
+    Duration time,
+    bool compilationSkipped, [
+    int pid = 0,
+  ]) => AdbVMUnitTestCommandOutput(
+    this,
+    exitCode,
+    timedOut,
+    stdout,
+    stderr,
+    time,
+    pid,
+  );
+
+  @override
+  String toString() =>
+      'Steps to push run_vm_tests to an attached device and run '
+      '${arguments.join(' ')}. Uses (and requires) adb.';
+
+  @override
+  String get reproductionCommand => toString();
 }
 
 class JSCommandLineCommand extends ProcessCommand {

@@ -233,6 +233,18 @@ dart/v8_snapshot_profile_writer_test: SkipSlow
 dart/tsan/*: SkipByDesign
 
 [ $system == android ]
+cc/CanDetectMachOFiles: SkipByDesign # Reads source files not pushed to Android device.
+cc/DartAPI_InvokeVMServiceMethod_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot on device.
+cc/DartAPI_InvokeVMServiceMethod_Loop_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot on device.
+cc/DartAPI_VmService_NotifyServerState_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot on device.
+cc/FileLength: SkipByDesign # Reads data files not pushed to Android device.
+cc/FilePosition: SkipByDesign # Reads data files not pushed to Android device.
+cc/KernelServiceCompileAll: SkipByDesign # Reads gen/kernel_service.dill not pushed to Android device.
+cc/OpenUri_AbsoluteFilename: SkipByDesign # Reads source files not pushed to Android device.
+cc/OpenUri_RelativeFilename: SkipByDesign # Reads source files not pushed to Android device.
+cc/OpenUri_UriWithSpaces: SkipByDesign # Reads source files not pushed to Android device.
+cc/OpenUri_ValidUri: SkipByDesign # Reads source files not pushed to Android device.
+cc/Read: SkipByDesign # Reads source files not pushed to Android device.
 dart/isolates/dart_api_create_lightweight_isolate_test: SkipByDesign # On android this test does not work due to not being able to identify library uri.
 dart/sdk_hash_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
 
