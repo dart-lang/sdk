@@ -53,6 +53,23 @@ void f() {}
 ''');
   }
 
+  test_hasOverride_multiple_first_deprecated() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// @dart = 2.19
+// [diag.deprecatedLanguageVersionOverride][column 1][length 15] The language version 2.19 is deprecated.
+// @dart = 3.0
+void f() {}
+''');
+  }
+
+  test_hasOverride_multiple_first_notDeprecated() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// @dart = 3.0
+// @dart = 2.19
+void f() {}
+''');
+  }
+
   test_hasOverride_notDeprecated() async {
     await resolveTestCodeWithDiagnostics(r'''
 // @dart = 3.0

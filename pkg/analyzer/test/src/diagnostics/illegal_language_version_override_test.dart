@@ -40,6 +40,23 @@ int a = 0;
 ''');
   }
 
+  test_hasOverride_multiple_first_less() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// @dart = 2.9
+// [diag.illegalLanguageVersionOverride][column 1][length 14] The language version must be >=2.12.0.
+// @dart = 3.0
+void f() {}
+''');
+  }
+
+  test_hasOverride_multiple_first_notLess() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// @dart = 3.0
+// @dart = 2.9
+void f() {}
+''');
+  }
+
   test_hasPackageLanguage_less_hasOverride_greater() async {
     await resolveTestCodeWithDiagnostics(r'''
 // @dart = 2.14

@@ -118,6 +118,20 @@ class A {}
     );
   }
 
+  /// The first override is invalid, but it still counts as the first one, so
+  /// the second one is ignored, and the library has the language version of its
+  /// package.
+  test_multiple_first_greaterThanLatest() async {
+    var latestVersion = ExperimentStatus.currentVersion;
+    var result = await resolveTestCodeWithDiagnostics('''
+// @dart = ${latestVersion.major}.${latestVersion.minor + 1}
+// [diag.invalidLanguageVersionOverrideGreater][column 1][length 15] The language version override can't specify a version greater than the latest known language version: ${latestVersion.major}.${latestVersion.minor}.
+// @dart = 2.19
+class A {}
+''');
+    _assertUnitLanguageVersion(result, package: latestVersion, override: null);
+  }
+
   void _assertUnitLanguageVersion(
     TestResolvedUnitResult result, {
     required Version package,
