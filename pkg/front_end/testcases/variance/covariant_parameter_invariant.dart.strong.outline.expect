@@ -1,0 +1,262 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:18:47: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void directInvariant(covariant Invariant<T> invariantArg) {}
+//                                               ^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:19:53: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void nestedInvariant(covariant List<Invariant<T>> nestedInvariantArg) {}
+//                                                     ^^^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:20:59: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void futureOrInvariant(covariant FutureOr<Invariant<T>> futureOrArg) {}
+//                                                           ^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:21:51: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void invariantAlias(covariant InvariantAlias<T> aliasArg) {}
+//                                                   ^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:22:59: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void boundDirect(covariant void Function<X extends T>() boundArg) {}
+//                                                           ^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:23:65: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void boundNested(covariant void Function<X extends List<T>>() boundArg) {}
+//                                                                 ^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:24:65: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void functionPositional(covariant void Function(Invariant<T>) funcArg) {}
+//                                                                 ^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:26:60: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//     covariant void Function({required Invariant<T> value}) funcArg,
+//                                                            ^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:28:57: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void functionReturn(covariant Invariant<T> Function() funcArg) {}
+//                                                         ^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:29:51: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void recordPositional(covariant (Invariant<T>,) recordArg) {}
+//                                                   ^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:30:53: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void recordNamed(covariant ({Invariant<T> value}) recordArg) {}
+//                                                     ^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:17:18: Context: This is the type variable which is referenced from an invalid position.
+// class InClass<in T> {
+//                  ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:39:47: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void directInvariant(covariant Invariant<T> invariantArg) {}
+//                                               ^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:41:41: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//     covariant InvariantExtensionType<T> extensionTypeArg,
+//                                         ^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:43:59: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void boundDirect(covariant void Function<X extends T>() boundArg) {}
+//                                                           ^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:44:46: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   set invariantSetter(covariant Invariant<T> value) {}
+//                                              ^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:45:51: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void pairSecondInvariant(covariant Pair<int, T> pairArg) {}
+//                                                   ^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:46:59: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void mapValueInvariant(covariant Map<int, Invariant<T>> mapArg) {}
+//                                                           ^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:38:20: Context: This is the type variable which is referenced from an invalid position.
+// class OutClass<out T, inout U> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:65:47: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void directInvariant(covariant Invariant<T> invariantArg) {}
+//                                               ^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:64:20: Context: This is the type variable which is referenced from an invalid position.
+// mixin OutMixin<out T> {
+//                    ^
+//
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:71:47: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void directInvariant(covariant Invariant<T> invariantArg) {}
+//                                               ^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/covariant_parameter_invariant.dart:68:18: Context: This is the type variable which is referenced from an invalid position.
+// enum OutEnum<out T> {
+//                  ^
+//
+import self as self;
+import "dart:core" as core;
+
+import "dart:async";
+
+typedef InvariantAlias<invariant T extends core::Object? = dynamic> = self::Invariant<T%>;
+typedef MixedAlias<invariant T extends core::Object? = dynamic> = (T%) → T%;
+class Invariant<invariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Invariant<self::Invariant::T%>
+    ;
+}
+class Pair<A extends core::Object? = dynamic, invariant B extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Pair<self::Pair::A%, self::Pair::B%>
+    ;
+}
+class InClass<contravariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::InClass<self::InClass::T%>
+    ;
+  method directInvariant(covariant-by-declaration covariant-by-class self::Invariant<self::InClass::T%> invariantArg) → void
+    ;
+  method nestedInvariant(covariant-by-declaration covariant-by-class core::List<self::Invariant<self::InClass::T%>> nestedInvariantArg) → void
+    ;
+  method futureOrInvariant(covariant-by-declaration covariant-by-class FutureOr<self::Invariant<self::InClass::T%>>futureOrArg) → void
+    ;
+  method invariantAlias(covariant-by-declaration covariant-by-class self::Invariant<self::InClass::T%> aliasArg) → void
+    ;
+  method boundDirect(covariant-by-declaration covariant-by-class <X extends self::InClass::T% = dynamic>() → void boundArg) → void
+    ;
+  method boundNested(covariant-by-declaration covariant-by-class <X extends core::List<self::InClass::T%> = dynamic>() → void boundArg) → void
+    ;
+  method functionPositional(covariant-by-declaration covariant-by-class (self::Invariant<self::InClass::T%>) → void funcArg) → void
+    ;
+  method functionNamed(covariant-by-declaration covariant-by-class ({required value: self::Invariant<self::InClass::T%>}) → void funcArg) → void
+    ;
+  method functionReturn(covariant-by-declaration covariant-by-class () → self::Invariant<self::InClass::T%> funcArg) → void
+    ;
+  method recordPositional(covariant-by-declaration covariant-by-class(self::Invariant<self::InClass::T%>) recordArg) → void
+    ;
+  method recordNamed(covariant-by-declaration covariant-by-class({required value: self::Invariant<self::InClass::T%>}) recordArg) → void
+    ;
+  method mixedFunction(covariant-by-declaration covariant-by-class (self::InClass::T%) → self::InClass::T% funcArg) → void
+    ;
+  method mixedRecord(covariant-by-declaration covariant-by-class(self::InClass::T%, (self::InClass::T%) → void) recordArg) → void
+    ;
+  method nestedMixedFunction(covariant-by-declaration covariant-by-class core::List<(self::InClass::T%) → self::InClass::T%> listArg) → void
+    ;
+  method mixedAlias(covariant-by-declaration covariant-by-class (self::InClass::T%) → self::InClass::T% aliasArg) → void
+    ;
+}
+class OutClass<T extends core::Object? = dynamic, invariant U extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::OutClass<self::OutClass::T%, self::OutClass::U%>
+    ;
+  method directInvariant(covariant-by-declaration covariant-by-class self::Invariant<self::OutClass::T%> invariantArg) → void
+    ;
+  method extensionTypeInvariant(covariant-by-declaration self::InvariantExtensionType<self::OutClass::T%>% /* erasure=self::OutClass::T%, declared=! */ extensionTypeArg) → void
+    ;
+  method boundDirect(covariant-by-declaration covariant-by-class <X extends self::OutClass::T% = dynamic>() → void boundArg) → void
+    ;
+  set invariantSetter(covariant-by-declaration covariant-by-class self::Invariant<self::OutClass::T%> value) → void
+    ;
+  method pairSecondInvariant(covariant-by-declaration covariant-by-class self::Pair<core::int, self::OutClass::T%> pairArg) → void
+    ;
+  method mapValueInvariant(covariant-by-declaration covariant-by-class core::Map<core::int, self::Invariant<self::OutClass::T%>> mapArg) → void
+    ;
+  method pairFirstCovariant(covariant-by-declaration covariant-by-class self::Pair<self::OutClass::T%, core::int> pairArg) → void
+    ;
+  method structuralParameter(covariant-by-declaration <X extends core::Object? = dynamic>(self::Invariant<X%>) → X% funcArg) → void
+    ;
+  method unrelatedInt(covariant-by-declaration self::Invariant<core::int> intArg) → void
+    ;
+  method unrelatedInout(covariant-by-declaration self::Invariant<self::OutClass::U%> inoutArg) → void
+    ;
+  method unbounded(covariant-by-declaration <X extends core::Object? = dynamic>() → void funcArg) → void
+    ;
+  method unrelatedBound(covariant-by-declaration <X extends core::num = dynamic>() → void funcArg) → void
+    ;
+  method mixedFunction(covariant-by-declaration covariant-by-class (self::OutClass::T%) → self::OutClass::T% funcArg) → void
+    ;
+  method mixedRecord(covariant-by-declaration covariant-by-class(self::OutClass::T%, (self::OutClass::T%) → void) recordArg) → void
+    ;
+  method nestedMixedFunction(covariant-by-declaration covariant-by-class core::List<(self::OutClass::T%) → self::OutClass::T%> listArg) → void
+    ;
+}
+class InoutClass<invariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::InoutClass<self::InoutClass::T%>
+    ;
+  method directInvariant(covariant-by-declaration self::Invariant<self::InoutClass::T%> invariantArg) → void
+    ;
+}
+abstract class OutMixin<T extends core::Object? = dynamic> extends core::Object /*isMixinDeclaration*/  {
+  method directInvariant(covariant-by-declaration covariant-by-class self::Invariant<self::OutMixin::T%> invariantArg) → void
+    ;
+}
+class OutEnum<T extends core::Object? = dynamic> extends core::_Enum /*isEnum*/  {
+  enum-element static const field self::OutEnum<dynamic> value = const self::OutEnum::•<dynamic>(0, "value");
+  static const field core::List<self::OutEnum<dynamic>> values = const <self::OutEnum<dynamic>>[self::OutEnum::value];
+  const synthetic constructor •(core::int #index, core::String #name) → self::OutEnum<self::OutEnum::T%>
+    : super core::_Enum::•(#index, #name)
+    ;
+  method core::_enumToString() → core::String
+    return "OutEnum.${this.{core::_Enum::_name}{core::String}}";
+  method directInvariant(covariant-by-declaration covariant-by-class self::Invariant<self::OutEnum::T%> invariantArg) → void
+    ;
+}
+class LegacyClass<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::LegacyClass<self::LegacyClass::T%>
+    ;
+  method directInvariant(covariant-by-declaration covariant-by-class self::Invariant<self::LegacyClass::T%> invariantArg) → void
+    ;
+}
+extension type InvariantExtensionType<invariant T extends core::Object? = dynamic>(T% it) {
+  abstract extension-type-member representation-field get it() → T%;
+  constructor • = self::InvariantExtensionType|constructor#;
+  constructor tearoff • = self::InvariantExtensionType|constructor#_#new#tearOff;
+}
+static extension-type-member method InvariantExtensionType|constructor#<invariant T extends core::Object? = dynamic>(initializing-formal self::InvariantExtensionType|constructor#::T% it) → self::InvariantExtensionType<self::InvariantExtensionType|constructor#::T%>% /* erasure=self::InvariantExtensionType|constructor#::T%, declared=! */
+  ;
+static extension-type-member synthetic method InvariantExtensionType|constructor#_#new#tearOff<invariant T extends core::Object? = dynamic>(self::InvariantExtensionType|constructor#_#new#tearOff::T% it) → self::InvariantExtensionType<self::InvariantExtensionType|constructor#_#new#tearOff::T%>% /* erasure=self::InvariantExtensionType|constructor#_#new#tearOff::T%, declared=! */
+  return self::InvariantExtensionType|constructor#<self::InvariantExtensionType|constructor#_#new#tearOff::T%>(it);
+
+
+Extra constant evaluation status:
+Evaluated: ConstructorInvocation @ org-dartlang-testcase:///covariant_parameter_invariant.dart:69:3 -> InstanceConstant(const OutEnum<dynamic>{_Enum.index: 0, _Enum._name: "value"})
+Evaluated: ListLiteral @ org-dartlang-testcase:///covariant_parameter_invariant.dart:68:6 -> ListConstant(const <OutEnum<dynamic>>[const OutEnum<dynamic>{_Enum.index: 0, _Enum._name: "value"}])
+Extra constant evaluation: evaluated: 9, effectively constant: 2

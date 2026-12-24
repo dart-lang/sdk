@@ -741,8 +741,23 @@ template("bin_to_linkable") {
     target_type = "bin_to_coff"
   }
 
-  target(target_type, target_name) {
+  action_target_name = "${target_name}_action"
+
+  target(target_type, action_target_name) {
     forward_variables_from(invoker, "*")
+  }
+
+  source_set(target_name) {
+    visibility = [ ":*" ]
+    deps = [ ":$action_target_name" ] + invoker.deps
+    sources = get_target_outputs(":$action_target_name")
+    if (!is_win) {
+      # bin_to_assembly uses .incbin, which clang's -MMD depfile does not
+      # track. Declare the binary as an explicit input so ninja/siso
+      # re-assembles when the binary changes even though the .S file content
+      # is unchanged (e.g. under Siso's restat_content).
+      inputs = [ invoker.input ]
+    }
   }
 }
 
@@ -787,33 +802,28 @@ bin_to_linkable("icudtl_linkable") {
   executable = false
 }
 
-source_set("core_snapshot_cc") {
+group("core_snapshot_cc") {
   visibility = [ ":*" ]
-  deps = [
+  public_deps = [
     ":core_snapshot_data_linkable",
     ":core_snapshot_text_linkable",
   ]
-  sources = get_target_outputs(":core_snapshot_data_linkable") +
-            get_target_outputs(":core_snapshot_text_linkable")
 }
 
-source_set("dart_kernel_platform_cc") {
+group("dart_kernel_platform_cc") {
   visibility = [
     ":*",
     "../engine:*",
   ]
-  deps = [
+  public_deps = [
     ":kernel_service_dill_linkable",
     ":platform_dill_linkable",
   ]
-  sources = get_target_outputs(":kernel_service_dill_linkable") +
-            get_target_outputs(":platform_dill_linkable")
 }
 
-source_set("icudtl_cc") {
+group("icudtl_cc") {
   visibility = [ ":*" ]
-  deps = [ ":icudtl_linkable" ]
-  sources = get_target_outputs(":icudtl_linkable")
+  public_deps = [ ":icudtl_linkable" ]
 }
 
 template("dart_executable") {

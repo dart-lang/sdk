@@ -1272,8 +1272,113 @@ class SourceClassBuilder extends ClassBuilderImpl
               formal.uriOffset,
             );
           }
+        } else {
+          // Covariant and contravariant occurrences are each allowed by the
+          // `covariant` exception or by the ordinary rule, so only invariant
+          // occurrences remain errors.
+          for (TypeParameter typeParameter in classTypeParameters) {
+            if (!typeParameter.isLegacyCovariant &&
+                typeParameter.variance != Variance.invariant &&
+                _occursInInvariantPosition(
+                  typeParameter,
+                  formal.variable.type,
+                )) {
+              reportVariancePositionIfInvalid(
+                Variance.invariant,
+                typeParameter,
+                formal.uriOffset,
+              );
+            }
+          }
         }
       }
+    }
+  }
+
+  /// Returns whether [typeParameter] occurs in an invariant position in [type].
+  ///
+  /// Unlike [computeVariance], separate covariant and contravariant occurrences
+  /// do not count as an invariant position. Any [TypedefType] in [type] is
+  /// assumed to be acyclic.
+  static bool _occursInInvariantPosition(
+    TypeParameter typeParameter,
+    DartType type,
+  ) {
+    switch (type) {
+      case TypeDeclarationType(:var typeDeclaration, :var typeArguments):
+        List<TypeParameter> typeParameters = typeDeclaration.typeParameters;
+        for (int i = 0; i < typeArguments.length; i++) {
+          DartType argument = typeArguments[i];
+          if (typeParameters[i].variance == Variance.invariant) {
+            if (computeVariance(typeParameter, argument) !=
+                Variance.unrelated) {
+              return true;
+            }
+          } else if (_occursInInvariantPosition(typeParameter, argument)) {
+            return true;
+          }
+        }
+        return false;
+      case FunctionType():
+        for (StructuralParameter parameter in type.typeParameters) {
+          // Any occurrence in a type parameter bound is invariant.
+          if (computeVariance(typeParameter, parameter.bound) !=
+              Variance.unrelated) {
+            return true;
+          }
+        }
+        if (_occursInInvariantPosition(typeParameter, type.returnType)) {
+          return true;
+        }
+        for (DartType positional in type.positionalParameters) {
+          if (_occursInInvariantPosition(typeParameter, positional)) {
+            return true;
+          }
+        }
+        for (NamedType named in type.namedParameters) {
+          if (_occursInInvariantPosition(typeParameter, named.type)) {
+            return true;
+          }
+        }
+        return false;
+      case FutureOrType():
+        return _occursInInvariantPosition(typeParameter, type.typeArgument);
+      case RecordType():
+        for (DartType positional in type.positional) {
+          if (_occursInInvariantPosition(typeParameter, positional)) {
+            return true;
+          }
+        }
+        for (NamedType named in type.named) {
+          if (_occursInInvariantPosition(typeParameter, named.type)) {
+            return true;
+          }
+        }
+        return false;
+      case TypedefType():
+        // Coverage-ignore(suite): Not run.
+        return _occursInInvariantPosition(typeParameter, type.unalias);
+      case IntersectionType():
+        // Coverage-ignore(suite): Not run.
+        return _occursInInvariantPosition(typeParameter, type.right);
+      case AuxiliaryType():
+        // Coverage-ignore(suite): Not run.
+        throw new StateError(
+          "Unhandled ${type.runtimeType} "
+          "when checking invariant position of a type parameter.",
+        );
+      case DynamicType():
+      case VoidType():
+      case NeverType():
+      case NullType():
+      case InvalidType():
+      case TypeParameterType():
+      case StructuralParameterType():
+      // Coverage-ignore(suite): Not run.
+      case FunctionTypeParameterType():
+      // Coverage-ignore(suite): Not run.
+      case ClassTypeParameterType():
+        return false;
     }
   }
 
