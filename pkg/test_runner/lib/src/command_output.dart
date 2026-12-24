@@ -914,6 +914,42 @@ class VMCommandOutput extends CommandOutput with _UnittestSuiteMessagesMixin {
   }
 }
 
+class AdbVMUnitTestCommandOutput extends CommandOutput {
+  AdbVMUnitTestCommandOutput(
+    Command command,
+    int exitCode,
+    bool timedOut,
+    List<int> stdout,
+    List<int> stderr,
+    Duration time,
+    int pid,
+  ) : super(command, exitCode, timedOut, stdout, stderr, time, false, pid);
+
+  @override
+  bool get hasCrashed {
+    // Exit codes come from the Android (POSIX) device, where AdbDevice maps
+    // signals 1..31 to negative exit codes, regardless of the host OS.
+    if (exitCode == unhandledCompilerExceptionExitCode) return true;
+    if (exitCode == parseFailExitCode) return false;
+    if (hasTimedOut) return false;
+    return exitCode < 0;
+  }
+
+  @override
+  Expectation result(TestCase testCase) {
+    if (!hasCrashed &&
+        !hasTimedOut &&
+        VMCommandOutput._adbInfraFailureCodes.contains(exitCode)) {
+      print('Android device failed to run test');
+      print(command);
+      print(decodeUtf8(stdout));
+      print(decodeUtf8(stderr));
+      io.exit(VMCommandOutput._adbFailureExitCode);
+    }
+    return super.result(testCase);
+  }
+}
+
 class CompilationCommandOutput extends CommandOutput {
   static const _crashExitCode = 253;
 

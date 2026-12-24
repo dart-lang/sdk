@@ -18,6 +18,7 @@ import 'dart:math';
 import "package:status_file/expectation.dart";
 import 'package:test_runner/src/compiler_configuration.dart';
 
+import 'android.dart';
 import 'browser.dart';
 import 'command.dart';
 import 'configuration.dart';
@@ -298,30 +299,44 @@ class VMTestSuite extends TestSuite {
   final initialHostArguments = <String>[];
   final initialTargetArguments = <String>[];
   final String dartDir;
+  List<VMUnitTest>? _androidTests;
 
   VMTestSuite(TestConfiguration configuration)
     : dartDir = Repository.dir.toNativePath(),
       super(configuration, "vm", ["runtime/tests/vm/vm.status"]) {
-    var binarySuffix = Platform.operatingSystem == 'windows' ? '.exe' : '';
-
-    // For running the tests we use the given '$runnerName' binary
-    targetRunnerPath = '$buildDir/run_vm_tests$binarySuffix';
-
-    // For listing the tests we use the '$runnerName.host' binary if it exists
-    // and use '$runnerName' if it doesn't.
-    var hostBinary = '$targetRunnerPath.host$binarySuffix';
-    if (File(hostBinary).existsSync()) {
-      hostRunnerPath = hostBinary;
+    if (configuration.system == System.android) {
+      final androidRunnerPath = AdbDevice.resolveVMTestRunner(buildDir);
+      targetRunnerPath = androidRunnerPath;
+      hostRunnerPath = androidRunnerPath;
+      if (!File(androidRunnerPath).existsSync()) {
+        throw Exception(
+          "Failed to find VM test runner binary at '$androidRunnerPath'.\n"
+          "Did you include the 'runtime' or 'most' targets in "
+          'the corresponding build?',
+        );
+      }
     } else {
-      hostRunnerPath = targetRunnerPath;
-    }
+      final binarySuffix = Platform.operatingSystem == 'windows' ? '.exe' : '';
 
-    if (!File(hostRunnerPath).existsSync()) {
-      throw Exception(
-        "Failed to find VM test runner binary at '$hostRunnerPath'.\n"
-        "Did you include the 'runtime' or 'most' targets in "
-        'the corresponding build?',
-      );
+      // For running the tests we use the given '$runnerName' binary
+      targetRunnerPath = '$buildDir/run_vm_tests$binarySuffix';
+
+      // For listing the tests we use the '$runnerName.host' binary if it exists
+      // and use '$runnerName' if it doesn't.
+      final hostBinary = '$targetRunnerPath.host$binarySuffix';
+      if (File(hostBinary).existsSync()) {
+        hostRunnerPath = hostBinary;
+      } else {
+        hostRunnerPath = targetRunnerPath;
+      }
+
+      if (!File(hostRunnerPath).existsSync()) {
+        throw Exception(
+          "Failed to find VM test runner binary at '$hostRunnerPath'.\n"
+          "Did you include the 'runtime' or 'most' targets in "
+          'the corresponding build?',
+        );
+      }
     }
 
     if (configuration.useQemu) {
@@ -343,6 +358,12 @@ class VMTestSuite extends TestSuite {
       hostRunnerPath = config.executable;
       targetRunnerPath = config.executable;
     }
+  }
+
+  /// Discovers VM unit tests on an attached Android device so [findTestCases]
+  /// can enqueue them synchronously before test execution starts.
+  Future<void> loadAndroidTests(AdbDevicePool pool) async {
+    _androidTests = await _listTestsAndroid(pool);
   }
 
   @override
@@ -397,9 +418,14 @@ class VMTestSuite extends TestSuite {
     final experiments = [...configuration.experiments];
     var args = [
       ...initialTargetArguments,
-      // '--dfe' must be the first VM argument for run_vm_test to pick it up.
+      // '--dfe' and '--suppress-core-dump' must precede VM flags for
+      // run_vm_tests to pick them up. On Android the host path does not exist
+      // on-device, but passing '--dfe=...' is still required so run_vm_tests
+      // sets start_kernel_isolate and falls back to its embedded
+      // kernel_service.dill.
       '--dfe=$dfePath',
       if (expectations.contains(Expectation.crash)) '--suppress-core-dump',
+      if (configuration.system == System.android) '--android-log-to-stderr',
       if (experiments.isNotEmpty)
         '--enable-experiment=${experiments.join(",")}',
       if (configuration.compiler == Compiler.dart2bytecode) '--interpreter',
@@ -408,43 +434,157 @@ class VMTestSuite extends TestSuite {
       test.name,
     ];
 
-    Command command = ProcessCommand(
-      'run_vm_unittest',
-      targetRunnerPath,
-      args,
-      environmentOverrides,
-    );
-    var isCrashExpected = expectations.contains(Expectation.crash);
-    if (configuration.rr && !isCrashExpected) {
-      command = RRCommand(command as ProcessCommand);
+    Command command;
+    if (configuration.system == System.android) {
+      command = AdbVMUnitTestCommand(buildDir, args);
+    } else {
+      command = ProcessCommand(
+        'run_vm_unittest',
+        targetRunnerPath,
+        args,
+        environmentOverrides,
+      );
+      final isCrashExpected = expectations.contains(Expectation.crash);
+      if (configuration.rr && !isCrashExpected) {
+        command = RRCommand(command as ProcessCommand);
+      }
     }
     _addTestCase(testFile, fullName, [command], expectations, onTest);
   }
 
   Iterable<VMUnitTest> _listTests() {
-    var args = [...initialHostArguments, "--list"];
-    var result = Process.runSync(
+    if (configuration.system == System.android) {
+      final tests = _androidTests;
+      if (tests == null) {
+        throw StateError(
+          'loadAndroidTests() must be called before findTestCases() on '
+          'Android.',
+        );
+      }
+      return tests;
+    }
+    final args = [...initialHostArguments, "--list"];
+    final result = Process.runSync(
       hostRunnerPath,
       args,
       environment: sanitizerEnvironmentVariables,
     );
-    if (result.exitCode != 0) {
+    return _parseTestListOutput(
+      stdout: result.stdout as String,
+      stderr: result.stderr as String,
+      exitCode: result.exitCode,
+      description: "from '$hostRunnerPath ${args.join(' ')}'",
+    );
+  }
+
+  Future<List<VMUnitTest>> _listTestsAndroid(AdbDevicePool pool) async {
+    final device = await pool.acquireDevice();
+    try {
+      await device.waitForBootCompleted();
+      await device.waitForDevice();
+
+      final deviceDir = device.deviceDir;
+      final hostRunner = AdbDevice.resolveVMTestRunner(buildDir);
+
+      (await device.runAdbShellCommand([
+        'mkdir',
+        '-p',
+        deviceDir,
+      ])).throwIfFailed();
+      for (final (local, remote) in AdbDevice.compilerRTFiles(
+        buildDir,
+        deviceDir,
+      )) {
+        await device.pushCachedData(local, remote);
+      }
+      await device.pushCachedData(hostRunner, '$deviceDir/run_vm_tests');
+      await device.pushCachedData(
+        '$buildDir/run_vm_tests.sym',
+        '$deviceDir/run_vm_tests.sym',
+      );
+      (await device.runAdbShellCommand([
+        'chmod',
+        '777',
+        '$deviceDir/run_vm_tests',
+      ])).throwIfFailed();
+
+      final result = await device.runAdbShellCommand([
+        'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceDir;'
+            '$deviceDir/run_vm_tests',
+        '--list',
+      ], timeout: Duration(seconds: configuration.timeout('vm/cc')));
+      return _parseTestListOutput(
+        stdout: result.stdout,
+        stderr: result.stderr,
+        exitCode: result.exitCode,
+        timedOut: result.timedOut,
+        description:
+            "on Android device ${device.deviceId}: "
+            "'$deviceDir/run_vm_tests --list'",
+        stripAdbMarker: true,
+      );
+    } finally {
+      pool.releaseDevice(device);
+    }
+  }
+
+  static List<VMUnitTest> _parseTestListOutput({
+    required String stdout,
+    required String stderr,
+    required int exitCode,
+    required String description,
+    bool timedOut = false,
+    bool stripAdbMarker = false,
+  }) {
+    void dumpOutput() {
       print("stdout:");
-      print(result.stdout);
+      print(stdout);
       print("stderr:");
-      print(result.stderr);
-      throw "Failed to list tests: '$hostRunnerPath ${args.join(' ')}'. "
-          "Process exited with ${result.exitCode}";
+      print(stderr);
     }
 
-    return (result.stdout as String)
+    if (timedOut) {
+      dumpOutput();
+      throw "Timed out listing tests $description.";
+    }
+    if (exitCode != 0) {
+      dumpOutput();
+      throw "Failed to list tests $description. Process exited with $exitCode";
+    }
+    final List<VMUnitTest> tests;
+    try {
+      tests = parseTestList(stdout, stripAdbMarker: stripAdbMarker);
+    } on FormatException {
+      dumpOutput();
+      rethrow;
+    }
+    if (tests.isEmpty) {
+      dumpOutput();
+      throw "No tests listed $description.";
+    }
+    return tests;
+  }
+
+  static List<VMUnitTest> parseTestList(
+    String output, {
+    bool stripAdbMarker = false,
+  }) {
+    var lines = output
         .split('\n')
         .map((line) => line.trim())
-        .where((name) => name.isNotEmpty)
-        .map((String line) {
-          final parts = line.split(' ');
-          return VMUnitTest(parts[0].trim(), parts.skip(1).single);
-        });
+        .where((line) => line.isNotEmpty);
+    if (stripAdbMarker) {
+      lines = lines.where((line) => !line.startsWith(AdbDevice.exitCodeMarker));
+    }
+    return lines.map((String line) {
+      final parts = line.split(' ');
+      if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) {
+        throw FormatException(
+          "Unexpected line in run_vm_tests --list output: '$line'",
+        );
+      }
+      return VMUnitTest(parts[0], parts[1]);
+    }).toList();
   }
 }
 

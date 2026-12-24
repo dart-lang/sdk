@@ -175,13 +175,12 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
         } else if ((configuration.compiler == Compiler.dartk ||
                 configuration.compiler == Compiler.dart2bytecode) &&
             configuration.runtime == Runtime.vm &&
-            configuration.system != System.android &&
             configuration.system != System.fuchsia &&
             key == 'vm') {
           // vm tests contain both cc tests (added here) and dart tests (added
           // in [TEST_SUITE_DIRECTORIES]).
           // TODO(https://github.com/dart-lang/sdk/issues/63723): Support
-          // Android and Fuchsia.
+          // Fuchsia.
           testSuites.add(VMTestSuite(configuration));
         } else if (key == 'ffi_unit') {
           // 'ffi_unit' contains cc non-DartVM unit tests.
@@ -315,20 +314,27 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
   var needsAdbDevicePool = configurations.any((conf) {
     return conf.system == System.android;
   });
-  if (needsAdbDevicePool) {
-    adbDevicePool = await AdbDevicePool.create();
-  }
-
-  // Start all the HTTP and compilation servers required before starting the process queue.
-  if (serverFutures.isNotEmpty) {
-    try {
-      await Future.wait(serverFutures);
-    } catch (_) {
-      for (var configuration in configurations) {
-        configuration.stopServers();
+  try {
+    if (needsAdbDevicePool) {
+      adbDevicePool = await AdbDevicePool.create();
+      for (final suite in testSuites) {
+        if (suite is VMTestSuite &&
+            suite.configuration.system == System.android) {
+          await suite.loadAndroidTests(adbDevicePool);
+        }
       }
-      rethrow;
     }
+
+    // Start all the HTTP and compilation servers required before starting the process queue.
+    if (serverFutures.isNotEmpty) {
+      await Future.wait(serverFutures);
+    }
+  } catch (_) {
+    for (final listener in eventListeners.whereType<WebDriverService>()) {
+      listener.allDone();
+    }
+    allTestsFinished();
+    rethrow;
   }
 
   // [firstConf] is needed here, because the ProcessQueue uses some settings.

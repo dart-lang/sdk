@@ -631,6 +631,14 @@ class CommandExecutorImpl implements CommandExecutor {
               testdir: io.File(command.kernelFile).parent.path,
               timeout: timeout,
             ),
+            AdbVMUnitTestCommand() => await _runAdbCommand(
+              device,
+              command,
+              hostRunner: AdbDevice.resolveVMTestRunner(command.buildPath),
+              runnerName: 'run_vm_tests',
+              timeout: timeout,
+              prependAndroidLogFlag: false,
+            ),
           };
         } finally {
           adbDevicePool!.releaseDevice(device);
@@ -669,65 +677,43 @@ class CommandExecutorImpl implements CommandExecutor {
     return steps;
   }
 
-  static final _compilerRT = {
-    'ASANX64': 'libclang_rt.asan-x86_64-android.so',
-    'HWASANX64': 'libclang_rt.hwasan-x86_64-android.so',
-    'TSANX64': 'libclang_rt.tsan-x86_64-android.so',
-    'LSANX64': 'libclang_rt.lsan-x86_64-android.so',
-    'UBSANX64': 'libclang_rt.ubsan_standalone-x86_64-android.so',
-
-    'ASANARM64': 'libclang_rt.asan-aarch64-android.so',
-    'HWASANARM64': 'libclang_rt.hwasan-aarch64-android.so',
-    'TSANARM64': 'libclang_rt.tsan-aarch64-android.so',
-    'LSANARM64': 'libclang_rt.lsan-aarch64-android.so',
-    'UBSANARM64': 'libclang_rt.ubsan_standalone-aarch64-android.so',
-
-    'ASANRISCV64': 'libclang_rt.asan-riscv64-android.so',
-    'HWASANRISCV64': 'libclang_rt.hwasan-riscv64-android.so',
-    'TSANRISCV64': 'libclang_rt.tsan-riscv64-android.so',
-    'LSANRISCV64': 'libclang_rt.lsan-riscv64-android.so',
-    'UBSANRISCV64': 'libclang_rt.ubsan_standalone-riscv64-android.so',
-  };
-
   Future<CommandOutput> _runAdbCommand(
     AdbDevice device,
     AdbCommand command, {
     required String hostRunner,
     required String runnerName,
-    required String testdir,
+    String? testdir,
     required int timeout,
+    bool prependAndroidLogFlag = true,
   }) async {
     var buildPath = command.buildPath;
-    var processTest = command.processTestFilename;
-    var abstractSocketTest = command.abstractSocketTestFilename;
     var deviceDir = device.deviceDir;
     var deviceTestDir = "$deviceDir/test";
     var arguments = command.arguments.map(
       (argument) => argument.replaceAll("<deviceTestDir>", deviceTestDir),
     );
 
-    // Copy all files (compiled artifacts and OtherResources) from the test
-    // directory.
-    var files = io.Directory(
-      testdir,
-    ).listSync().map((file) => p.basename(file.path)).toList();
+    final timeoutDuration = Duration(seconds: timeout);
 
-    var timeoutDuration = Duration(seconds: timeout);
+    final steps = <_StepFunction>[];
 
-    var steps = <_StepFunction>[];
-
-    steps.add(() => device.runAdbShellCommand(['rm', '-Rf', deviceTestDir]));
-    steps.add(() => device.runAdbShellCommand(['mkdir', '-p', deviceTestDir]));
-    _compilerRT.forEach((k, v) {
-      if (buildPath.contains(k)) {
-        steps.add(
-          () => device.pushCachedData(
-            './third_party/android_tools/ndk/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/lib/linux/$v',
-            '$deviceDir/$v',
-          ),
-        );
-      }
-    });
+    steps.add(
+      () => device.runAdbShellCommand([
+        'rm',
+        '-Rf',
+        deviceTestDir,
+        '&&',
+        'mkdir',
+        '-p',
+        deviceTestDir,
+      ]),
+    );
+    for (final (local, remote) in AdbDevice.compilerRTFiles(
+      buildPath,
+      deviceDir,
+    )) {
+      steps.add(() => device.pushCachedData(local, remote));
+    }
     steps.add(
       () => device.pushCachedData(hostRunner, '$deviceDir/$runnerName'),
     );
@@ -737,41 +723,46 @@ class CommandExecutorImpl implements CommandExecutor {
         '$deviceDir/$runnerName.sym',
       ),
     );
+    final chmodTargets = ['$deviceDir/$runnerName'];
+    for (final binary in command.extraBinaries) {
+      final deviceBinary = '$deviceDir/${p.basename(binary)}';
+      steps.add(() => device.pushCachedData(binary, deviceBinary));
+      chmodTargets.add(deviceBinary);
+    }
     steps.add(
-      () => device.pushCachedData(processTest, '$deviceDir/process_test'),
-    );
-    steps.add(
-      () => device.pushCachedData(
-        abstractSocketTest,
-        '$deviceDir/abstract_socket_test',
-      ),
-    );
-    steps.add(
-      () => device.runAdbShellCommand([
-        'chmod',
-        '777',
-        '$deviceDir/$runnerName $deviceDir/process_test $deviceDir/abstract_socket_test',
-      ]),
+      () => device.runAdbShellCommand(['chmod', '777', chmodTargets.join(' ')]),
     );
 
-    steps.addAll(_pushLibraries(command, device, deviceDir, deviceTestDir));
+    // Copy compiled artifacts, extra libraries, and OtherResources from the
+    // host test directory when one is provided (omitted for run_vm_tests,
+    // which has no per-test host output directory).
+    if (testdir != null) {
+      steps.addAll(_pushLibraries(command, device, deviceDir, deviceTestDir));
 
-    for (var file in files) {
-      steps.add(
-        () => device.runAdbCommand([
-          'push',
-          '$testdir/$file',
-          '$deviceTestDir/$file',
-        ]),
-      );
+      final files = io.Directory(
+        testdir,
+      ).listSync().map((file) => p.basename(file.path)).toList();
+      for (final file in files) {
+        steps.add(
+          () => device.runAdbCommand([
+            'push',
+            '$testdir/$file',
+            '$deviceTestDir/$file',
+          ]),
+        );
+      }
     }
 
+    final envPrefix = testdir != null
+        ? 'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceTestDir:$deviceDir;'
+              'export TEST_COMPILATION_DIR=$deviceTestDir;'
+        : 'cd $deviceTestDir;'
+              'export TMPDIR=$deviceTestDir;'
+              'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceDir;';
     steps.add(
       () => device.runAdbShellCommand([
-        'export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:$deviceTestDir:$deviceDir;'
-            'export TEST_COMPILATION_DIR=$deviceTestDir;'
-            '$deviceDir/$runnerName',
-        '--android-log-to-stderr',
+        '$envPrefix$deviceDir/$runnerName',
+        if (prependAndroidLogFlag) '--android-log-to-stderr',
         ...arguments,
       ], timeout: timeoutDuration),
     );

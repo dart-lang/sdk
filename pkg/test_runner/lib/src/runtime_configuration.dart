@@ -522,18 +522,13 @@ class DartkAdbRuntimeConfiguration extends DartVmRuntimeConfiguration {
       throw "dart cannot run files of type '$type'.";
     }
 
-    var buildPath = buildDir;
-    var processTest = processTestBinaryFileName;
-    var abstractSocketTest = abstractSocketTestBinaryFileName;
+    final buildPath = buildDir;
+    final extraBinaries = [
+      processTestBinaryFileName,
+      abstractSocketTestBinaryFileName,
+    ];
     return [
-      AdbDartkCommand(
-        buildPath,
-        processTest,
-        abstractSocketTest,
-        script!,
-        arguments,
-        extraLibs,
-      ),
+      AdbDartkCommand(buildPath, extraBinaries, script!, arguments, extraLibs),
     ];
   }
 }
@@ -557,13 +552,14 @@ class DartPrecompiledAdbRuntimeConfiguration
       throw "dartaotruntime cannot run files of type '$type'.";
     }
 
-    var processTest = processTestBinaryFileName;
-    var abstractSocketTest = abstractSocketTestBinaryFileName;
+    final extraBinaries = [
+      processTestBinaryFileName,
+      abstractSocketTestBinaryFileName,
+    ];
     return [
       AdbPrecompilationCommand(
         buildDir,
-        processTest,
-        abstractSocketTest,
+        extraBinaries,
         script!,
         arguments,
         useElf,
