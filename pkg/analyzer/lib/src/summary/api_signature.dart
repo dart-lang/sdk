@@ -112,16 +112,6 @@ class ApiSignature {
     map.forEach(addEntry);
   }
 
-  void addMapEntryList<K, V>(
-    List<MapEntry<K, V>> entries,
-    void Function(K, V) addEntry,
-  ) {
-    addInt(entries.length);
-    for (var entry in entries) {
-      addEntry(entry.key, entry.value);
-    }
-  }
-
   /// Collect a string.
   void addString(String s) {
     bool isAscii = true;
@@ -314,16 +304,6 @@ final class Blake3ApiSignature {
   void addMap<K, V>(Map<K, V> map, void Function(K, V) addEntry) {
     addInt(map.length);
     map.forEach(addEntry);
-  }
-
-  void addMapEntryList<K, V>(
-    List<MapEntry<K, V>> entries,
-    void Function(K, V) addEntry,
-  ) {
-    addInt(entries.length);
-    for (var entry in entries) {
-      addEntry(entry.key, entry.value);
-    }
   }
 
   /// Collects the UTF-8 byte length followed by the UTF-8 bytes of [value].

@@ -241,7 +241,6 @@ class Blake3ApiSignatureTest {
     var features = FeatureSet.latestLanguageVersion();
     var version = Version(3, 11, 2);
     var map = {'ø': -1, 'a': 1};
-    var entries = [MapEntry('a', 1), MapEntry('ø', -1)];
     signature
       ..addFeatureSet(features)
       ..addLanguageVersion(version)
@@ -249,10 +248,6 @@ class Blake3ApiSignatureTest {
       ..addList<int>([], signature.addInt)
       ..addStringList(['', 'abc', 'ø'])
       ..addMap(map, (key, value) {
-        signature.addString(key);
-        signature.addInt(value);
-      })
-      ..addMapEntryList(entries, (key, value) {
         signature.addString(key);
         signature.addInt(value);
       });
@@ -263,10 +258,6 @@ class Blake3ApiSignatureTest {
       ..addList<int>([], encoding.addInt)
       ..addStringList(['', 'abc', 'ø'])
       ..addMap(map, (key, value) {
-        encoding.addString(key);
-        encoding.addInt(value);
-      })
-      ..addMapEntryList(entries, (key, value) {
         encoding.addString(key);
         encoding.addInt(value);
       });
