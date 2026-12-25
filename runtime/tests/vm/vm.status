@@ -249,8 +249,21 @@ dart/isolates/dart_api_create_lightweight_isolate_test: SkipByDesign # On androi
 dart/sdk_hash_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
 
 [ $system == fuchsia ]
+cc/CanDetectMachOFiles: SkipByDesign # Reads source files not packaged into Fuchsia test package.
 cc/CorelibIsolateStartup: Skip # OOM crash can bring down the OS.
-cc/Read: Fail # TODO(zra): Investigate, ../../dart/runtime/bin/file_test.cc: 34: error: expected: !file->WriteByte(1)
+cc/DartAPI_InvokeVMServiceMethod_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot in package.
+cc/DartAPI_InvokeVMServiceMethod_Loop_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot in package.
+cc/DartAPI_VmService_NotifyServerState_Exp: SkipByDesign # Requires dart_runtime_service_vm.dart.snapshot in package.
+cc/FileLength: SkipByDesign # Reads data files not packaged into Fuchsia test package.
+cc/FilePosition: SkipByDesign # Reads data files not packaged into Fuchsia test package.
+cc/KernelServiceCompileAll: SkipByDesign # Reads gen/kernel_service.dill not packaged into Fuchsia test package.
+cc/OpenUri_AbsoluteFilename: SkipByDesign # Reads source files not packaged into Fuchsia test package.
+cc/OpenUri_RelativeFilename: SkipByDesign # Reads source files not packaged into Fuchsia test package.
+cc/OpenUri_UriWithSpaces: SkipByDesign # Reads source files not packaged into Fuchsia test package.
+cc/OpenUri_ValidUri: SkipByDesign # Reads source files not packaged into Fuchsia test package.
+cc/Read: SkipByDesign # Reads source files not packaged into Fuchsia test package.
+cc/Service_ReadNativeMemory_LargeRead: Skip # OS::SafeReadMemory is not implemented on Fuchsia.
+cc/Service_ReadNativeMemory_ValidAddress: Skip # OS::SafeReadMemory is not implemented on Fuchsia.
 dart/data_uri_spawn_test: Skip # TODO(zra): package:unittest is not in the image.
 dart/spawn_shutdown_test: Skip # OOM crash can bring down the OS.
 

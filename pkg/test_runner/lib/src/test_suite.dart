@@ -21,8 +21,10 @@ import 'package:test_runner/src/compiler_configuration.dart';
 import 'android.dart';
 import 'browser.dart';
 import 'command.dart';
+import 'command_output.dart';
 import 'configuration.dart';
 import 'expectation_set.dart';
+import 'fuchsia.dart';
 import 'multitest.dart';
 import 'options.dart';
 import 'path.dart';
@@ -300,6 +302,7 @@ class VMTestSuite extends TestSuite {
   final initialTargetArguments = <String>[];
   final String dartDir;
   List<VMUnitTest>? _androidTests;
+  List<VMUnitTest>? _fuchsiaTests;
 
   VMTestSuite(TestConfiguration configuration)
     : dartDir = Repository.dir.toNativePath(),
@@ -330,7 +333,8 @@ class VMTestSuite extends TestSuite {
         hostRunnerPath = targetRunnerPath;
       }
 
-      if (!File(hostRunnerPath).existsSync()) {
+      if (configuration.system != System.fuchsia &&
+          !File(hostRunnerPath).existsSync()) {
         throw Exception(
           "Failed to find VM test runner binary at '$hostRunnerPath'.\n"
           "Did you include the 'runtime' or 'most' targets in "
@@ -364,6 +368,14 @@ class VMTestSuite extends TestSuite {
   /// can enqueue them synchronously before test execution starts.
   Future<void> loadAndroidTests(AdbDevicePool pool) async {
     _androidTests = await _listTestsAndroid(pool);
+  }
+
+  /// Discovers VM unit tests on the running Fuchsia emulator so [findTestCases]
+  /// can enqueue them synchronously before test execution starts.
+  Future<void> loadFuchsiaTests({
+    Future<CommandOutput> Function(VMCommand command)? runCommand,
+  }) async {
+    _fuchsiaTests = await _listTestsFuchsia(runCommand: runCommand);
   }
 
   @override
@@ -402,6 +414,12 @@ class VMTestSuite extends TestSuite {
       expectations.removeWhere((e) => e == Expectation.pass);
     }
 
+    // `ffx test` does not distinguish Crash from Fail (TODO(38752)).
+    if (configuration.system == System.fuchsia &&
+        testExpectation == Expectation.crash) {
+      expectations = Set<Expectation>.from(expectations)..add(Expectation.skip);
+    }
+
     // Update the new workflow based expectations to include [testExpectation].
     var testFile = TestFile.vmUnitTest(
       test.name,
@@ -419,9 +437,9 @@ class VMTestSuite extends TestSuite {
     var args = [
       ...initialTargetArguments,
       // '--dfe' and '--suppress-core-dump' must precede VM flags for
-      // run_vm_tests to pick them up. On Android the host path does not exist
-      // on-device, but passing '--dfe=...' is still required so run_vm_tests
-      // sets start_kernel_isolate and falls back to its embedded
+      // run_vm_tests to pick them up. On Android and Fuchsia the host path does
+      // not exist on-device, but passing '--dfe=...' is still required so
+      // run_vm_tests sets start_kernel_isolate and falls back to its embedded
       // kernel_service.dill.
       '--dfe=$dfePath',
       if (expectations.contains(Expectation.crash)) '--suppress-core-dump',
@@ -437,6 +455,17 @@ class VMTestSuite extends TestSuite {
     Command command;
     if (configuration.system == System.android) {
       command = AdbVMUnitTestCommand(buildDir, args);
+    } else if (configuration.system == System.fuchsia) {
+      command = FuchsiaEmulator.instance().getTestCommand(
+        configuration.buildDirectory,
+        configuration.mode.name,
+        configuration.architecture.name,
+        'run_vm_tests_test_component.cm',
+        // Terminate run_vm_tests arguments so flags appended by Fuchsia's
+        // run_executable_test.py (e.g., --use-vulkan=native) are ignored.
+        [...args, '--'],
+        environmentOverrides,
+      );
     } else {
       command = ProcessCommand(
         'run_vm_unittest',
@@ -463,6 +492,16 @@ class VMTestSuite extends TestSuite {
       }
       return tests;
     }
+    if (configuration.system == System.fuchsia) {
+      final tests = _fuchsiaTests;
+      if (tests == null) {
+        throw StateError(
+          'loadFuchsiaTests() must be called before findTestCases() on '
+          'Fuchsia.',
+        );
+      }
+      return tests;
+    }
     final args = [...initialHostArguments, "--list"];
     final result = Process.runSync(
       hostRunnerPath,
@@ -474,6 +513,34 @@ class VMTestSuite extends TestSuite {
       stderr: result.stderr as String,
       exitCode: result.exitCode,
       description: "from '$hostRunnerPath ${args.join(' ')}'",
+    );
+  }
+
+  Future<List<VMUnitTest>> _listTestsFuchsia({
+    Future<CommandOutput> Function(VMCommand command)? runCommand,
+  }) async {
+    final command = FuchsiaEmulator.instance().getTestCommand(
+      configuration.buildDirectory,
+      configuration.mode.name,
+      configuration.architecture.name,
+      'run_vm_tests_test_component.cm',
+      ['--list', '--'],
+      environmentOverrides,
+    );
+    final result = runCommand != null
+        ? await runCommand(command)
+        : await RunningProcess(
+            command,
+            configuration.timeout('vm/cc'),
+            configuration: configuration,
+          ).run();
+    return _parseTestListOutput(
+      stdout: decodeUtf8(result.stdout),
+      stderr: decodeUtf8(result.stderr),
+      exitCode: result.exitCode,
+      timedOut: result.hasTimedOut,
+      description: "on Fuchsia: '${command.reproductionCommand}'",
+      isFuchsia: true,
     );
   }
 
@@ -535,6 +602,7 @@ class VMTestSuite extends TestSuite {
     required String description,
     bool timedOut = false,
     bool stripAdbMarker = false,
+    bool isFuchsia = false,
   }) {
     void dumpOutput() {
       print("stdout:");
@@ -553,7 +621,11 @@ class VMTestSuite extends TestSuite {
     }
     final List<VMUnitTest> tests;
     try {
-      tests = parseTestList(stdout, stripAdbMarker: stripAdbMarker);
+      tests = parseTestList(
+        stdout,
+        stripAdbMarker: stripAdbMarker,
+        isFuchsia: isFuchsia,
+      );
     } on FormatException {
       dumpOutput();
       rethrow;
@@ -565,14 +637,29 @@ class VMTestSuite extends TestSuite {
     return tests;
   }
 
+  static final _fuchsiaTestLineRegExp = RegExp(
+    r'^(?:\[stdout - main\]:\s*)?([A-Za-z_][A-Za-z0-9_]*)\s+(Pass|Crash|Fail|RuntimeError|CompileTimeError)$',
+  );
+
   static List<VMUnitTest> parseTestList(
     String output, {
     bool stripAdbMarker = false,
+    bool isFuchsia = false,
   }) {
     var lines = output
         .split('\n')
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty);
+    if (isFuchsia) {
+      final tests = <VMUnitTest>[];
+      for (final line in lines) {
+        final match = _fuchsiaTestLineRegExp.firstMatch(line);
+        if (match != null) {
+          tests.add(VMUnitTest(match[1]!, match[2]!));
+        }
+      }
+      return tests;
+    }
     if (stripAdbMarker) {
       lines = lines.where((line) => !line.startsWith(AdbDevice.exitCodeMarker));
     }
