@@ -1248,75 +1248,55 @@ class LibraryManifestPrinter extends ManifestPrinter {
       _writelnIdLookupName(entry.key, entry.value);
     });
 
-    var classEntries = manifest.declaredClasses.sorted;
-    sink.writeElements('declaredClasses', classEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeClassItem(item);
-    });
+    void writeDeclared<T extends ManifestItem>(
+      String name,
+      Map<LookupName, T> items,
+      void Function(T) writeItem,
+    ) {
+      sink.writeElements(name, items.entries.toList(), (entry) {
+        _writelnIdLookupName(entry.key, entry.value.id);
+        writeItem(entry.value);
+      });
+    }
 
-    var enumEntries = manifest.declaredEnums.sorted;
-    sink.writeElements('declaredEnums', enumEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeEnumItem(item);
-    });
-
-    var extensionEntries = manifest.declaredExtensions.sorted;
-    sink.writeElements('declaredExtensions', extensionEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeExtensionItem(item);
-    });
-
-    var extensionTypeEntries = manifest.declaredExtensionTypes.sorted;
-    sink.writeElements('declaredExtensionTypes', extensionTypeEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeExtensionTypeItem(item);
-    });
-
-    var mixinEntries = manifest.declaredMixins.sorted;
-    sink.writeElements('declaredMixins', mixinEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeMixinItem(item);
-    });
-
-    var typeAliasEntries = manifest.declaredTypeAliases.sorted;
-    sink.writeElements('declaredTypeAliases', typeAliasEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeTypeAliasItem(item);
-    });
-
-    var getterEntries = manifest.declaredGetters.sorted;
-    sink.writeElements('declaredGetters', getterEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeGetterItem(item);
-    });
-
-    var setterEntries = manifest.declaredSetters.sorted;
-    sink.writeElements('declaredSetters', setterEntries, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeSetterItem(item);
-    });
-
-    var functionEntries = manifest.declaredFunctions;
-    sink.writeElements('declaredFunctions', functionEntries.sorted, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeTopLevelFunctionItem(item);
-    });
-
-    var variableEntries = manifest.declaredVariables;
-    sink.writeElements('declaredVariables', variableEntries.sorted, (entry) {
-      var item = entry.value;
-      _writelnIdLookupName(entry.key, item.id);
-      _writeTopLevelVariableItem(item);
-    });
+    writeDeclared('declaredClasses', manifest.declaredClasses, _writeClassItem);
+    writeDeclared('declaredEnums', manifest.declaredEnums, _writeEnumItem);
+    writeDeclared(
+      'declaredExtensions',
+      manifest.declaredExtensions,
+      _writeExtensionItem,
+    );
+    writeDeclared(
+      'declaredExtensionTypes',
+      manifest.declaredExtensionTypes,
+      _writeExtensionTypeItem,
+    );
+    writeDeclared('declaredMixins', manifest.declaredMixins, _writeMixinItem);
+    writeDeclared(
+      'declaredTypeAliases',
+      manifest.declaredTypeAliases,
+      _writeTypeAliasItem,
+    );
+    writeDeclared(
+      'declaredGetters',
+      manifest.declaredGetters,
+      _writeGetterItem,
+    );
+    writeDeclared(
+      'declaredSetters',
+      manifest.declaredSetters,
+      _writeSetterItem,
+    );
+    writeDeclared(
+      'declaredFunctions',
+      manifest.declaredFunctions,
+      _writeTopLevelFunctionItem,
+    );
+    writeDeclared(
+      'declaredVariables',
+      manifest.declaredVariables,
+      _writeTopLevelVariableItem,
+    );
 
     _writelnIdField('exportMapId', manifest.exportMapId);
     sink.writeElements(
@@ -1510,7 +1490,7 @@ class LibraryManifestPrinter extends ManifestPrinter {
       Map<LookupName, T> declared,
       void Function(T) writeItem,
     ) {
-      var declaredEntries = declared.sorted.whereNot((entry) {
+      var declaredEntries = declared.entries.whereNot((entry) {
         return ignored.contains(entry.key.asString);
       }).toList();
 
@@ -1611,7 +1591,7 @@ class LibraryManifestPrinter extends ManifestPrinter {
       });
     });
 
-    var inheritedConstructors = item.inheritedConstructors.sorted.whereNot((
+    var inheritedConstructors = item.inheritedConstructors.entries.whereNot((
       entry,
     ) {
       return ignored.contains(entry.key.asString);

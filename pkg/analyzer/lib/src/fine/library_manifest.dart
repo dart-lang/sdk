@@ -79,13 +79,16 @@ class LibraryManifest {
   /// All exported (declared or re-exported) extensions.
   ManifestItemIdList exportedExtensions;
 
-  /// Stable, order-independent hash for the requirements.
+  /// Hash of the manifest data used by [RequirementsManifest.isSatisfied].
   ///
-  /// Derived from exactly the parts of the library manifest that
-  /// [RequirementsManifest.isSatisfied] reads. Used as a fast path: if
-  /// the current manifest hash matches a previously observed one, the
-  /// outcome of the requirements check is unchanged and the detailed check
-  /// can be skipped; if it differs, the check must be re-run.
+  /// Must distinguish everything [RequirementsManifest.isSatisfied]
+  /// distinguishes, including the order of top-level declarations, declared
+  /// members, inherited constructors, and [exportedLibraryUris], which are
+  /// compared in order.
+  ///
+  /// Used as a fast path: if the current manifest hash matches a previously
+  /// observed one, the outcome of the requirements check is unchanged and the
+  /// detailed check can be skipped; if it differs, the check must be re-run.
   Hash hashForRequirements;
 
   new({
@@ -1147,13 +1150,6 @@ class LibraryManifestBuilder {
       var manifest = libraryElement.manifest!.instance;
       var builder = ApiSignature();
 
-      List<MapEntry<LookupName, T>> sortedMapEntries<T>(
-        Map<LookupName, T> map,
-      ) {
-        return map.entries.toList()
-          ..sort((a, b) => LookupName.compare(a.key, b.key));
-      }
-
       void addLookupName(LookupName name) {
         builder.addString(name.asString);
       }
@@ -1187,16 +1183,14 @@ class LibraryManifestBuilder {
       }
 
       void addMapOfItems<T extends ManifestItem>(Map<LookupName, T> map) {
-        var entries = sortedMapEntries(map);
-        builder.addMapEntryList(entries, (lookupName, item) {
+        builder.addMap(map, (lookupName, item) {
           addLookupName(lookupName);
           addId(item.id);
         });
       }
 
       void addMapOfIds(Map<LookupName, ManifestItemId> map) {
-        var entries = sortedMapEntries(map);
-        builder.addMapEntryList(entries, (lookupName, id) {
+        builder.addMap(map, (lookupName, id) {
           addLookupName(lookupName);
           addId(id);
         });
@@ -1220,9 +1214,9 @@ class LibraryManifestBuilder {
       addVersion(manifest.languageVersion.overrideVersion);
       addId(manifest.libraryMetadata.id);
 
-      builder.addStringList(
-        manifest.exportedLibraryUris.map((uri) => '$uri').sorted(),
-      );
+      builder.addList(manifest.exportedLibraryUris, (uri) {
+        builder.addString(uri.toString());
+      });
 
       builder.addList(
         manifest.reExportDeprecatedOnly.sorted(LookupName.compare),
@@ -1232,8 +1226,7 @@ class LibraryManifestBuilder {
       addMapOfIds(manifest.declaredConflicts);
 
       void addDeclared(Map<LookupName, ManifestItem> map) {
-        var entries = sortedMapEntries(map);
-        builder.addMapEntryList(entries, (lookupName, item) {
+        builder.addMap(map, (lookupName, item) {
           addLookupName(lookupName);
           addId(item.id);
           if (item is InstanceItem) {
