@@ -175,12 +175,9 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
         } else if ((configuration.compiler == Compiler.dartk ||
                 configuration.compiler == Compiler.dart2bytecode) &&
             configuration.runtime == Runtime.vm &&
-            configuration.system != System.fuchsia &&
             key == 'vm') {
           // vm tests contain both cc tests (added here) and dart tests (added
           // in [TEST_SUITE_DIRECTORIES]).
-          // TODO(https://github.com/dart-lang/sdk/issues/63723): Support
-          // Fuchsia.
           testSuites.add(VMTestSuite(configuration));
         } else if (key == 'ffi_unit') {
           // 'ffi_unit' contains cc non-DartVM unit tests.
@@ -227,19 +224,19 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
     return;
   }
 
-  void allTestsFinished() {
+  Future<void> allTestsFinished() async {
     for (var configuration in configurations) {
       configuration.stopServers();
     }
     if (configurations.any((configuration) {
       return configuration.system == System.fuchsia;
     })) {
-      FuchsiaEmulator.instance().stop(firstConf.isVerbose);
+      await FuchsiaEmulator.instance().stop(firstConf.isVerbose);
     }
     if (configurations.any((configuration) {
       return configuration.system == System.android;
     })) {
-      AndroidEmulators.stop();
+      await AndroidEmulators.stop();
     }
 
     DebugLogger.close();
@@ -324,6 +321,12 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
         }
       }
     }
+    for (final suite in testSuites) {
+      if (suite is VMTestSuite &&
+          suite.configuration.system == System.fuchsia) {
+        await suite.loadFuchsiaTests();
+      }
+    }
 
     // Start all the HTTP and compilation servers required before starting the process queue.
     if (serverFutures.isNotEmpty) {
@@ -333,7 +336,7 @@ Future testConfigurations(List<TestConfiguration> configurations) async {
     for (final listener in eventListeners.whereType<WebDriverService>()) {
       listener.allDone();
     }
-    allTestsFinished();
+    await allTestsFinished();
     rethrow;
   }
 

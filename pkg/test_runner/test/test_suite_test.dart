@@ -4,11 +4,13 @@
 
 // ignore_for_file: unnecessary_string_escapes
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:expect/expect.dart';
 import 'package:status_file/expectation.dart';
 import 'package:test_runner/src/command.dart';
+import 'package:test_runner/src/fuchsia.dart';
 import 'package:test_runner/src/path.dart';
 import 'package:test_runner/src/repository.dart';
 import 'package:test_runner/src/test_case.dart';
@@ -17,11 +19,14 @@ import 'package:test_runner/src/test_suite.dart';
 
 import 'utils.dart';
 
-void main() {
+Future<void> main() async {
   testVmOptions();
   testVmOptionsStatusEntries();
   testParseVMUnitTestList();
   testAdbVMUnitTestCommand();
+  testFuchsiaVMCommandOutput();
+  await testFuchsiaEmulatorStopWithoutPublisher();
+  await testFuchsiaVMTestSuite();
 }
 
 void testVmOptions() {
@@ -137,6 +142,24 @@ void testParseVMUnitTestList() {
   Expect.throwsFormatException(
     () => VMTestSuite.parseTestList('WARNING: linker: stray stdout line\n'),
   );
+
+  final fuchsia = VMTestSuite.parseTestList(
+    "Running test 'fuchsia-pkg://fuchsia.com/dart_test#meta/run_vm_tests_test_component.cm'\n"
+    '[RUNNING]\tmain\n'
+    '[stdout - main]\n'
+    'GetRandomBytes Pass\n'
+    '[stdout - main]: Fatal Crash\n'
+    '[PASSED]\tmain\n'
+    '\n'
+    '1 out of 1 tests passed...\n'
+    'fuchsia-pkg://fuchsia.com/dart_test#meta/run_vm_tests_test_component.cm completed with result: PASSED\n',
+    isFuchsia: true,
+  );
+  Expect.equals(2, fuchsia.length);
+  Expect.equals('GetRandomBytes', fuchsia[0].name);
+  Expect.equals('Pass', fuchsia[0].expectation);
+  Expect.equals('Fatal', fuchsia[1].name);
+  Expect.equals('Crash', fuchsia[1].expectation);
 }
 
 void testAdbVMUnitTestCommand() {
@@ -195,4 +218,189 @@ void testAdbVMUnitTestCommand() {
     Expectation.timeout,
     cmd1.createOutput(10, true, [], [], Duration.zero, false).result(testCase),
   );
+}
+
+void testFuchsiaVMCommandOutput() {
+  final configuration = makeConfiguration(['--system=fuchsia'], 'vm');
+  final cmd = VMCommand('./build/fuchsia/with_envs.py', [
+    'run_executable_test.py',
+  ], {});
+  final testCase = TestCase(
+    'vm/cc/GetRandomBytes',
+    [cmd],
+    configuration,
+    {Expectation.pass},
+    TestFile.vmUnitTest(
+      'GetRandomBytes',
+      hasCompileError: false,
+      hasRuntimeError: false,
+      hasCrash: false,
+    ),
+  );
+
+  Expect.equals(
+    Expectation.pass,
+    cmd
+        .createOutput(
+          0,
+          false,
+          utf8.encode('completed with result: PASSED\n'),
+          [],
+          Duration.zero,
+          false,
+        )
+        .result(testCase),
+  );
+  Expect.equals(
+    Expectation.fail,
+    cmd
+        .createOutput(
+          1,
+          false,
+          utf8.encode('completed with result: FAILED\n'),
+          [],
+          Duration.zero,
+          false,
+        )
+        .result(testCase),
+  );
+  Expect.equals(
+    Expectation.timeout,
+    cmd.createOutput(1, true, [], [], Duration.zero, false).result(testCase),
+  );
+  // Malformed UTF-8 bytes in stdout must not throw FormatException.
+  Expect.equals(
+    Expectation.pass,
+    cmd
+        .createOutput(
+          0,
+          false,
+          [0xff, 0xfe, ...utf8.encode('completed with result: PASSED\n')],
+          [],
+          Duration.zero,
+          false,
+        )
+        .result(testCase),
+  );
+  Expect.equals(
+    Expectation.fail,
+    cmd
+        .createOutput(1, false, [0xff, 0xfe], [], Duration.zero, false)
+        .result(testCase),
+  );
+}
+
+Future<void> testFuchsiaEmulatorStopWithoutPublisher() async {
+  final emulator = FuchsiaEmulator();
+  final dir = Directory.systemTemp.createTempSync('fuchsia_stop_test');
+  emulator.daemonIsolateDir = dir;
+  Expect.isTrue(dir.existsSync());
+
+  await emulator.stop(false);
+  Expect.isFalse(dir.existsSync());
+  Expect.isNull(emulator.daemonIsolateDir);
+
+  // Calling stop() again after cleanup is a no-op.
+  await emulator.stop(false);
+}
+
+class _FakeProcess implements Process {
+  @override
+  final int pid;
+
+  _FakeProcess(this.pid);
+
+  @override
+  Future<int> get exitCode => throw UnimplementedError();
+
+  @override
+  bool kill([ProcessSignal signal = ProcessSignal.sigterm]) =>
+      throw UnimplementedError();
+
+  @override
+  Stream<List<int>> get stderr => throw UnimplementedError();
+
+  @override
+  IOSink get stdin => throw UnimplementedError();
+
+  @override
+  Stream<List<int>> get stdout => throw UnimplementedError();
+}
+
+Future<void> testFuchsiaVMTestSuite() async {
+  final emulator = FuchsiaEmulator.instance();
+  final previousPublisher = emulator.publisher;
+  emulator.publisher = _FakeProcess(4242);
+  try {
+    final configuration = makeConfiguration([
+      '--system=fuchsia',
+      '--arch=x64',
+      '--mode=release',
+    ], 'vm/cc/');
+    final suite = VMTestSuite(configuration);
+
+    VMCommand? listCommand;
+    await suite.loadFuchsiaTests(
+      runCommand: (command) async {
+        listCommand = command;
+        return command.createOutput(
+          0,
+          false,
+          utf8.encode(
+            '[RUNNING]\tmain\n'
+            '[stdout - main]\n'
+            'GetRandomBytes Pass\n'
+            'Fail0 Pass\n'
+            'Fatal Crash\n'
+            'FutureCrashTest Crash\n'
+            '[PASSED]\tmain\n'
+            'completed with result: PASSED\n',
+          ),
+          const [],
+          Duration.zero,
+          false,
+        );
+      },
+    );
+
+    Expect.isNotNull(listCommand);
+    Expect.listEquals([
+      '--list',
+      '--',
+    ], listCommand!.arguments.sublist(listCommand!.arguments.length - 2));
+
+    final testCases = <TestCase>[];
+    suite.findTestCases(testCases.add, {});
+    // Crash-expecting cc/ tests are skipped automatically on Fuchsia while
+    // Pass and Fail-in-status cc/ tests are enqueued with a trailing '--'.
+    Expect.listEquals([
+      'vm/cc/GetRandomBytes',
+      'vm/cc/Fail0',
+    ], testCases.map((tc) => tc.displayName).toList());
+    final firstCommand = testCases.first.commands.single as VMCommand;
+    Expect.listEquals([
+      'GetRandomBytes',
+      '--',
+    ], firstCommand.arguments.sublist(firstCommand.arguments.length - 2));
+
+    // Timeout during Fuchsia test listing throws.
+    var timedOut = false;
+    try {
+      await suite.loadFuchsiaTests(
+        runCommand: (command) async => command.createOutput(
+          1,
+          true,
+          const [],
+          const [],
+          Duration.zero,
+          false,
+        ),
+      );
+    } catch (e) {
+      timedOut = '$e'.contains('Timed out');
+    }
+    Expect.isTrue(timedOut);
+  } finally {
+    emulator.publisher = previousPublisher;
+  }
 }

@@ -874,7 +874,8 @@ class VMCommandOutput extends CommandOutput with _UnittestSuiteMessagesMixin {
     // `ffx test` isn't preserving exit codes.
     // TODO(38752): Plumb exit codes through something else?
     if (testCase.configuration.system == System.fuchsia) {
-      if (utf8.decode(stdout).contains("completed with result: PASSED")) {
+      if (hasTimedOut) return Expectation.timeout;
+      if (decodeUtf8(stdout).contains("completed with result: PASSED")) {
         return Expectation.pass;
       }
       return Expectation.fail;

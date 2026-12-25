@@ -398,6 +398,7 @@ if (is_fuchsia) {
   test_binaries = [
     "dartvm",
     "dartaotruntime",
+    "run_vm_tests",
   ]
 
   foreach(binary, test_binaries) {

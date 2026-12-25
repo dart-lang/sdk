@@ -66,7 +66,7 @@ class FuchsiaEmulator {
     List<String> arguments,
     Map<String, String> environmentOverrides,
   ) {
-    environmentOverrides.addAll(envs);
+    final env = Map<String, String>.from(environmentOverrides)..addAll(envs);
     return VMCommand(withEnv, [
       "./third_party/fuchsia/test_scripts/test/run_executable_test.py",
       "--mypid=${publisher!.pid}",
@@ -77,27 +77,38 @@ class FuchsiaEmulator {
       "--out-dir=$buildDir/gen/dart_test",
       "--package-deps=dart_test.far",
       ...arguments,
-    ], environmentOverrides);
+    ], env);
   }
 
   // Tears down the Fuchsia environment.
   Future<void> stop(bool verbose) async {
-    if (verbose) {
-      // Get the logs before they're deleted.
-      var logDump = await Process.start(
-        withEnv,
-        ["third_party/fuchsia/sdk/linux/tools/x64/ffx", "log", "dump"],
-        environment: {"FFX_ISOLATE_DIR": daemonIsolateDir!.path},
-        mode: ProcessStartMode.inheritStdio,
-      );
-      await logDump.exitCode;
+    try {
+      if (publisher != null) {
+        try {
+          if (verbose && daemonIsolateDir != null) {
+            // Get the logs before they're deleted.
+            final logDump = await Process.start(
+              withEnv,
+              ["third_party/fuchsia/sdk/linux/tools/x64/ffx", "log", "dump"],
+              environment: {"FFX_ISOLATE_DIR": daemonIsolateDir!.path},
+              mode: ProcessStartMode.inheritStdio,
+            );
+            await logDump.exitCode;
+          }
+        } finally {
+          publisher!.kill();
+          await publisher!.exitCode;
+          publisher = null;
+        }
+      }
+    } finally {
+      if (daemonIsolateDir != null) {
+        if (daemonIsolateDir!.existsSync()) {
+          daemonIsolateDir!.deleteSync(recursive: true);
+        }
+        daemonIsolateDir = null;
+      }
     }
-
-    publisher!.kill();
-    await publisher!.exitCode;
-    publisher = null;
-    daemonIsolateDir!.deleteSync(recursive: true);
-    daemonIsolateDir = null;
   }
 
   Future<bool> _isProcessRunning(Process proc, int waitMs) async {

@@ -413,6 +413,16 @@ static int Main(int argc, const char** argv) {
   // Store the executable name.
   dart::bin::Platform::SetExecutableName(argv[0]);
 
+  // Ignore '--' and any trailing arguments after it (e.g., flags appended by
+  // Fuchsia's run_executable_test.py such as --use-vulkan=native).
+  for (int i = 1; i < argc; i++) {
+    if (strcmp(argv[i], "--") == 0) {
+      argc = i;
+      argv[i] = nullptr;
+      break;
+    }
+  }
+
   if (argc < 2) {
     // Bad parameter count.
     PrintUsage();
