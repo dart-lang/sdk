@@ -99,27 +99,27 @@ class ConstructorInvocationResolver {
   }) {
     var whyNotPromotedArguments = <WhyNotPromotedGetter>[];
     var constructorReference = node.constructorReference;
-    var typeReference = constructorReference.typeReference;
+    var qualifier = constructorReference.qualifier;
     // `X<T>.name()`, where `X` aliases a type that is not an interface type,
     // has no constructor to call. An invalid type, such as of an alias that
     // expands to a type parameter, is already reported.
     if (constructorReference.selector case var selector?
-        when typeReference.type is! InvalidTypeImpl &&
-            StaticNamespace.of(typeReference.element) is EmptyStaticNamespace &&
+        when qualifier.type is! InvalidTypeImpl &&
+            StaticNamespace.of(qualifier.element) is EmptyStaticNamespace &&
             !selector.name2.isSynthetic) {
       _typeAnalyzer.diagnosticReporter.report(
         diag.newWithUndefinedConstructorNoConstructors
             .withArguments(
               name: selector.name2.lexeme,
-              aliasName: typeReference.qualifiedName,
-              typeLiteral: typeReference.toSource(),
+              aliasName: qualifier.qualifiedName,
+              typeLiteral: qualifier.toSource(),
             )
             .at(selector.name2),
       );
     }
     var elementToInfer = _typeAnalyzer.inferenceHelper
         .constructorElementToInfer(
-          typeElement: constructorReference.typeReference.element,
+          typeElement: constructorReference.qualifier.element,
           constructorName: constructorReference.selector?.name2,
           definingLibrary: _typeAnalyzer.definingLibrary,
         );
@@ -143,7 +143,7 @@ class ConstructorInvocationResolver {
     ).resolveInvocation();
     // Read after inference, which replaces the type with its inferred type
     // arguments.
-    var type = typeReference.type!;
+    var type = qualifier.type!;
     node.recordStaticType(
       type is InterfaceTypeImpl ? type : InvalidTypeImpl.instance,
       typeAnalyzer: _typeAnalyzer,

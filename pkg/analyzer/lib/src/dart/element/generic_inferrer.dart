@@ -457,6 +457,10 @@ class GenericInferrer {
       }
     }
 
+    // For `T & num` the type argument is `T`, which might not satisfy a bound
+    // that `T & num` does.
+    _demoteTypes(result);
+
     if (!hasErrorReported) {
       _checkArgumentsNotMatchingBounds(
         errorEntity: errorEntity,
@@ -465,7 +469,6 @@ class GenericInferrer {
       );
     }
 
-    _demoteTypes(result);
     inferenceLogWriter?.exitGenericInference(finalTypes: result);
     return result;
   }

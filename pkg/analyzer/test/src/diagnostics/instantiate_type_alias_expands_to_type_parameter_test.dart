@@ -112,7 +112,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
       element: <testLibrary>::@typeAlias::B
       type: InvalidType

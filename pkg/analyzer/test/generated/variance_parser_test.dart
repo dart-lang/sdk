@@ -290,7 +290,7 @@ ClassDeclaration2
               atSign: @
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Foo
                     typeArguments: TypeArgumentList
                       leftBracket: <

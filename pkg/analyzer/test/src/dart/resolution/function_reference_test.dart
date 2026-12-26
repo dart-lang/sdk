@@ -250,16 +250,14 @@ FunctionInstantiation
   operand: ParenthesizedExpression
     leftParenthesis: (
     expression2: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
       selector: ConstructorSelector
         period: .
         name2: foo
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -286,13 +284,9 @@ V1: FunctionReference
         period: .
         name: SimpleIdentifier
           token: foo
-          element: SubstitutedConstructorElementImpl
-            baseElement: <testLibrary>::@class::A::@constructor::foo
-            substitution: {T: T}
+          element: <testLibrary>::@class::A::@constructor::foo
           staticType: null
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::foo
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::foo
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -325,16 +319,14 @@ FunctionInstantiation
   operand: ParenthesizedExpression
     leftParenthesis: (
     expression2: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
       selector: ConstructorSelector
         period: .
         name2: new
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::new
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::new
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -361,13 +353,9 @@ V1: FunctionReference
         period: .
         name: SimpleIdentifier
           token: new
-          element: SubstitutedConstructorElementImpl
-            baseElement: <testLibrary>::@class::A::@constructor::new
-            substitution: {T: T}
+          element: <testLibrary>::@class::A::@constructor::new
           staticType: null
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::new
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::new
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -400,16 +388,14 @@ var x = A.foo<int>;
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<dynamic>
     selector: ConstructorSelector
       period: .
       name2: foo
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::foo
-      substitution: {T: T}
+    element: <testLibrary>::@class::A::@constructor::foo
     staticType: A<T> Function<T>()
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -430,13 +416,9 @@ V1: FunctionReference
       period: .
       name: SimpleIdentifier
         token: foo
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::foo
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::foo
         staticType: null
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
     staticType: A<T> Function<T>()
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -461,7 +443,7 @@ var x = a.Future.delayed<int>;
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: a
         period: .
@@ -472,9 +454,7 @@ FunctionInstantiation
     selector: ConstructorSelector
       period: .
       name2: delayed
-    element: SubstitutedConstructorElementImpl
-      baseElement: dart:async::@class::Future::@constructor::delayed
-      substitution: {T: T}
+    element: dart:async::@class::Future::@constructor::delayed
     staticType: Future<T> Function<T>(Duration, [FutureOr<T> Function()?])
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -499,13 +479,9 @@ V1: FunctionReference
       period: .
       name: SimpleIdentifier
         token: delayed
-        element: SubstitutedConstructorElementImpl
-          baseElement: dart:async::@class::Future::@constructor::delayed
-          substitution: {T: T}
+        element: dart:async::@class::Future::@constructor::delayed
         staticType: null
-      element: SubstitutedConstructorElementImpl
-        baseElement: dart:async::@class::Future::@constructor::delayed
-        substitution: {T: T}
+      element: dart:async::@class::Future::@constructor::delayed
     staticType: Future<T> Function<T>(Duration, [FutureOr<T> Function()?])
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -2005,7 +1981,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -2538,7 +2514,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -2608,7 +2584,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -7859,7 +7835,7 @@ var x = missing<int>.call();
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: missing
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -8040,7 +8016,7 @@ var x = p.missing<int>.call();
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -8678,16 +8654,14 @@ C<int> Function(int) foo() {
     assertResolvedNodeText(node, r'''
 ImplicitFunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       element: <testLibrary>::@class::C
       type: C<dynamic>
     selector: ConstructorSelector
       period: .
       name2: new
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::C::@constructor::new
-      substitution: {T: T}
+    element: <testLibrary>::@class::C::@constructor::new
     staticType: C<T> Function<T>(T)
   staticType: C<int> Function(int)
   typeArgumentTypes

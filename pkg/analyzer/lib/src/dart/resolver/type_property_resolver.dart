@@ -282,47 +282,6 @@ class TypePropertyResolver {
     }
   }
 
-  /// Resolve static invocations for [declaration].
-  ResolutionResult resolveStaticExtension({
-    required InterfaceElement declaration,
-    required String name,
-    required bool hasRead,
-    required bool hasWrite,
-    required SyntacticEntity propertyErrorEntity,
-    required SyntacticEntity nameErrorEntity,
-    AstNode? parentNode,
-  }) {
-    _name = name;
-    _hasRead = hasRead;
-    _hasWrite = hasWrite;
-    _nameErrorEntity = nameErrorEntity;
-    _resetResult();
-
-    var memberName = Name(_definingLibrary.uri, _name);
-    var result = _extensionResolver.findStaticExtension(
-      declaration,
-      _nameErrorEntity,
-      memberName,
-    );
-
-    if (result == const AmbiguousStaticExtensionResolutionError()) {
-      _reportedOutcome = LookupOutcome.ambiguousExtensions;
-    }
-
-    _getterOutcome = LookupOutcome.of(result.getter2);
-    _setterOutcome = LookupOutcome.of(result.setter2);
-
-    if (result.getter2 != null && hasRead) {
-      _getterRequested = result.getter2;
-    }
-
-    if (result.setter2 != null && hasWrite) {
-      _setterRequested = result.setter2;
-    }
-
-    return _toResult();
-  }
-
   /// Returns a member of [receiverType], or of an extension that applies to
   /// it, that is declared in another library and spelled like the private
   /// [name], or `null` if there is none, or [name] is public.

@@ -10,6 +10,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 
 /// An entity in the program being analyzed that might have ordinary arguments
@@ -23,10 +24,27 @@ sealed class InvocationTarget extends TypeInstantiationTarget {
 /// Invocation target representing a constructor.
 class InvocationTargetConstructorElement
     extends InvocationTargetExecutableElement {
+  /// The type of [element] before type arguments are applied.
+  ///
+  /// Its type parameters, if any, are the ones that [element] is expressed in
+  /// terms of. These are not always the type parameters of the enclosing class:
+  /// with `typedef X<U> = A<U>`, they are the type parameters of `X`.
   @override
   final FunctionTypeImpl rawType;
 
-  new(super.element, this.rawType);
+  new(InternalConstructorElement super.element, this.rawType);
+
+  @override
+  InternalConstructorElement get element =>
+      super.element as InternalConstructorElement;
+
+  /// Returns the [element] as invoked with the [typeArguments], which
+  /// correspond to the type parameters of [rawType].
+  InternalConstructorElement instantiate(List<DartType> typeArguments) {
+    return element.substitute(
+      Substitution.fromPairs2(rawType.typeParameters, typeArguments),
+    );
+  }
 
   @override
   diag.LocatableDiagnostic wrongNumberOfTypeArgumentsError({
@@ -36,7 +54,7 @@ class InvocationTargetConstructorElement
     // The element being invoked is a constructor, so report that the enclosing
     // class has the wrong number of type parameters, because that's where the
     // type parameters are declared.
-    var enclosingElement = element.enclosingElement2!;
+    var enclosingElement = element.enclosingElement2;
     return diag.wrongNumberOfTypeArgumentsElement.withArguments(
       kind: enclosingElement.kind.displayName,
       element: enclosingElement.displayName,

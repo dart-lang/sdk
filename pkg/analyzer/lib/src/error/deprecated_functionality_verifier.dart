@@ -70,13 +70,13 @@ class DeprecatedFunctionalityVerifier {
   }
 
   void constructorReference2(ConstructorReference2 node) {
-    var interfaceElement = node.typeReference.element;
+    var interfaceElement = node.qualifier.element;
     if (interfaceElement is! InterfaceElement) return;
     _checkForDeprecatedInstantiate(element: interfaceElement, errorNode: node);
   }
 
   void constructorTearOff(ConstructorTearOff node) {
-    var interfaceElement = node.typeReference.element;
+    var interfaceElement = node.qualifier.element;
     if (interfaceElement is! InterfaceElement) return;
     _checkForDeprecatedInstantiate(element: interfaceElement, errorNode: node);
   }

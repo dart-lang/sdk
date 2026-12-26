@@ -373,8 +373,16 @@ class ToSourceVisitor implements AstVisitor2<void> {
 
   @override
   @experimental
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    _visitNode(node.importPrefix);
+    _visitToken(node.name);
+    _visitNode(node.typeArguments);
+  }
+
+  @override
+  @experimental
   void visitConstructorReference2(ConstructorReference2 node) {
-    _visitNode(node.typeReference);
+    _visitNode(node.qualifier);
     _visitNode(node.selector);
   }
 
@@ -387,16 +395,8 @@ class ToSourceVisitor implements AstVisitor2<void> {
   @override
   @experimental
   void visitConstructorTearOff(ConstructorTearOff node) {
-    _visitNode(node.typeReference);
+    _visitNode(node.qualifier);
     _visitNode(node.selector);
-  }
-
-  @override
-  @experimental
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    _visitNode(node.importPrefix);
-    _visitToken(node.name);
-    _visitNode(node.typeArguments);
   }
 
   @override

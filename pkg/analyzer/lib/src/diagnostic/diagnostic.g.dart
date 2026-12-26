@@ -442,6 +442,27 @@ ambiguousSetOrMapLiteralEither = DiagnosticWithoutArgumentsImpl(
   expectedTypes: [],
 );
 
+/// Parameters:
+/// String name: the name that is declared
+/// String extensions: the descriptions of the declaring extensions
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String name,
+    required String extensions,
+  })
+>
+ambiguousStaticExtensionMember = DiagnosticWithArguments(
+  name: 'ambiguous_static_extension_member',
+  problemMessage: "The name '{0}' is declared by more than one extension: {1}.",
+  correctionMessage:
+      "Try using the name of the extension instead of the name of the "
+      "extended type.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'ambiguous_static_extension_member',
+  withArguments: _withArgumentsAmbiguousStaticExtensionMember,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// An error code indicating that the given option is deprecated.
 ///
 /// Parameters:
@@ -3360,6 +3381,46 @@ constWithUndefinedConstructorDefault = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// Parameters:
+/// String extensionName: the name of the extension
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String extensionName})
+>
+constWithUndefinedConstructorDefaultInExtension = DiagnosticWithArguments(
+  name: 'const_with_undefined_constructor_default',
+  problemMessage:
+      "The extension '{0}' doesn't have an unnamed constant constructor.",
+  correctionMessage:
+      "Try calling a different constructor, or defining an unnamed constant "
+      "constructor.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'const_with_undefined_constructor_default_in_extension',
+  withArguments: _withArgumentsConstWithUndefinedConstructorDefaultInExtension,
+  expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String extensionName: the name of the extension
+/// String constructorName: the name of the requested constant constructor
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String extensionName,
+    required String constructorName,
+  })
+>
+constWithUndefinedConstructorInExtension = DiagnosticWithArguments(
+  name: 'const_with_undefined_constructor',
+  problemMessage:
+      "The extension '{0}' doesn't have a constant constructor '{1}'.",
+  correctionMessage:
+      "Try calling a different constructor, or defining a constant "
+      "constructor named '{1}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'const_with_undefined_constructor_in_extension',
+  withArguments: _withArgumentsConstWithUndefinedConstructorInExtension,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// No parameters.
 const DiagnosticWithoutArguments continueLabelInvalid =
     DiagnosticWithoutArgumentsImpl(
@@ -5722,6 +5783,75 @@ const DiagnosticWithoutArguments extensionDeclaresMemberOfObject =
       uniqueName: 'extension_declares_member_of_object',
       expectedTypes: [],
     );
+
+/// No parameters.
+const DiagnosticWithoutArguments
+extensionFactoryInvalidNameExtension = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_invalid_name',
+  problemMessage:
+      "Factory constructors in extensions can't have the same name as the "
+      "extension.",
+  correctionMessage:
+      "Try removing the name to declare the unnamed constructor, or using a "
+      "different name.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_invalid_name_extension',
+  expectedTypes: [],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
+extensionFactoryInvalidNameOnDeclaration = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_invalid_name',
+  problemMessage:
+      "Factory constructors in extensions can't have the same name as the "
+      "extended type.",
+  correctionMessage:
+      "Try removing the name to declare the unnamed constructor, or using a "
+      "different name.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_invalid_name_on_declaration',
+  expectedTypes: [],
+);
+
+/// Parameters:
+/// Type extendedType: the extended type
+/// String typeParameterName: the name of the type parameter whose bound is
+///                           not satisfied
+/// Type bound: the declared bound of this type parameter
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required DartType extendedType,
+    required String typeParameterName,
+    required DartType bound,
+  })
+>
+extensionFactoryNotRegularBounded = DiagnosticWithArguments(
+  name: 'extension_factory_not_regular_bounded',
+  problemMessage:
+      "Extensions of the super-bounded type '{0}' can't declare constructors.",
+  correctionMessage:
+      "Try removing the constructor, or using a type argument that conforms "
+      "to the bound in '{1} extends {2}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_not_regular_bounded',
+  withArguments: _withArgumentsExtensionFactoryNotRegularBounded,
+  expectedTypes: [ExpectedType.type, ExpectedType.string, ExpectedType.type],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
+extensionFactoryWithoutOnDeclaration = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_without_on_declaration',
+  problemMessage:
+      "Extensions can declare constructors only if they extend a class, enum, "
+      "extension type, or mixin.",
+  correctionMessage:
+      "Try removing the constructor, or changing the extended type.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_without_on_declaration',
+  expectedTypes: [],
+);
 
 /// No parameters.
 const DiagnosticWithoutArguments
@@ -12345,6 +12475,45 @@ newWithUndefinedConstructorDefault = DiagnosticWithArguments(
   uniqueName: 'new_with_undefined_constructor_default',
   withArguments: _withArgumentsNewWithUndefinedConstructorDefault,
   expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String extensionName: the name of the extension
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String extensionName})
+>
+newWithUndefinedConstructorDefaultInExtension = DiagnosticWithArguments(
+  name: 'new_with_undefined_constructor_default',
+  problemMessage: "The extension '{0}' doesn't have an unnamed constructor.",
+  correctionMessage:
+      "Try using a different constructor, or defining an unnamed "
+      "constructor.",
+  hasPublishedDocs: true,
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'new_with_undefined_constructor_default_in_extension',
+  withArguments: _withArgumentsNewWithUndefinedConstructorDefaultInExtension,
+  expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String extensionName: the name of the extension
+/// String constructorName: the name of the constructor
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String extensionName,
+    required String constructorName,
+  })
+>
+newWithUndefinedConstructorInExtension = DiagnosticWithArguments(
+  name: 'new_with_undefined_constructor',
+  problemMessage: "The extension '{0}' doesn't have a constructor named '{1}'.",
+  correctionMessage:
+      "Try invoking a different constructor, or define a constructor named "
+      "'{1}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'new_with_undefined_constructor_in_extension',
+  withArguments: _withArgumentsNewWithUndefinedConstructorInExtension,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
 );
 
 /// Parameters:
@@ -20005,6 +20174,16 @@ LocatableDiagnostic _withArgumentsAmbiguousImport({
   return LocatableDiagnosticImpl(diag.ambiguousImport, [kind, name, libraries]);
 }
 
+LocatableDiagnostic _withArgumentsAmbiguousStaticExtensionMember({
+  required String name,
+  required String extensions,
+}) {
+  return LocatableDiagnosticImpl(diag.ambiguousStaticExtensionMember, [
+    name,
+    extensions,
+  ]);
+}
+
 LocatableDiagnostic _withArgumentsAnalysisOptionDeprecated({
   required String optionName,
 }) {
@@ -20751,6 +20930,26 @@ LocatableDiagnostic _withArgumentsConstWithUndefinedConstructorDefault({
   ]);
 }
 
+LocatableDiagnostic
+_withArgumentsConstWithUndefinedConstructorDefaultInExtension({
+  required String extensionName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.constWithUndefinedConstructorDefaultInExtension,
+    [extensionName],
+  );
+}
+
+LocatableDiagnostic _withArgumentsConstWithUndefinedConstructorInExtension({
+  required String extensionName,
+  required String constructorName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.constWithUndefinedConstructorInExtension,
+    [extensionName, constructorName],
+  );
+}
+
 LocatableDiagnostic _withArgumentsCouldNotInfer({
   required String typeParameterName,
   required String detailText,
@@ -21203,6 +21402,18 @@ LocatableDiagnostic _withArgumentsExtensionConflictingStaticAndInstance({
 }) {
   return LocatableDiagnosticImpl(diag.extensionConflictingStaticAndInstance, [
     name,
+  ]);
+}
+
+LocatableDiagnostic _withArgumentsExtensionFactoryNotRegularBounded({
+  required DartType extendedType,
+  required String typeParameterName,
+  required DartType bound,
+}) {
+  return LocatableDiagnosticImpl(diag.extensionFactoryNotRegularBounded, [
+    extendedType,
+    typeParameterName,
+    bound,
   ]);
 }
 
@@ -22523,6 +22734,26 @@ LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorDefault({
 }) {
   return LocatableDiagnosticImpl(diag.newWithUndefinedConstructorDefault, [
     className,
+  ]);
+}
+
+LocatableDiagnostic
+_withArgumentsNewWithUndefinedConstructorDefaultInExtension({
+  required String extensionName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.newWithUndefinedConstructorDefaultInExtension,
+    [extensionName],
+  );
+}
+
+LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorInExtension({
+  required String extensionName,
+  required String constructorName,
+}) {
+  return LocatableDiagnosticImpl(diag.newWithUndefinedConstructorInExtension, [
+    extensionName,
+    constructorName,
   ]);
 }
 

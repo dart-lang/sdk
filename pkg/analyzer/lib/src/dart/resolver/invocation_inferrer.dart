@@ -16,7 +16,6 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/generic_inferrer.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
@@ -131,26 +130,25 @@ class ConstructorInvocationInferrer
   }
 
   @override
-  bool get _needsTypeArgumentBoundsCheck => true;
-
-  @override
   TypeArgumentListImpl? get _typeArguments {
     // For a constructor invocation the type arguments are on the constructor
     // reference.
-    return node.constructorReference.typeReference.typeArguments;
+    return node.constructorReference.qualifier.typeArguments;
   }
 
   @override
   void _reportInferenceFailure() {
     var constructorReference = node.constructorReference;
-    var typeReference = constructorReference.typeReference;
-    var type = typeReference.type;
-    if (type is InterfaceTypeImpl &&
-        !type.element.metadata.hasOptionalTypeArgs) {
+    var qualifier = constructorReference.qualifier;
+    var declaration = qualifier.element;
+    if (declaration is! ExtensionElementImpl) {
+      declaration = qualifier.type?.element;
+    }
+    if (declaration != null && !declaration.metadata.hasOptionalTypeArgs) {
       var constructorName = [
-        if (typeReference.importPrefix case var importPrefix?)
+        if (qualifier.importPrefix case var importPrefix?)
           '${importPrefix.name.lexeme}.',
-        typeReference.name.lexeme,
+        qualifier.name.lexeme,
         if (constructorReference.selector case var selector?)
           '.${selector.name2.lexeme}',
       ].join();
@@ -175,14 +173,11 @@ class ConstructorInvocationInferrer
     List<DartType>? typeArgumentTypes,
     FunctionTypeImpl? invokeType,
   ) {
-    if (invokeType != null) {
-      var constructedType = invokeType.returnType;
-      node.constructorReference.typeReference.type = constructedType;
-      var constructorElement = SubstitutedConstructorElementImpl.from2(
-        node.constructorReference.element!.baseElement,
-        constructedType as InterfaceType,
-      );
-      node.constructorReference.element = constructorElement;
+    if (target case InvocationTargetConstructorElement target) {
+      var constructorElement = target.instantiate(typeArgumentTypes!);
+      node.constructorReference
+        ..qualifier.type = invokeType!.returnType
+        ..element = constructorElement;
       return constructorElement.formalParameters;
     }
     return null;
@@ -209,9 +204,6 @@ class DotShorthandConstructorInvocationInferrer
   bool get _isConst => node.isConst;
 
   @override
-  bool get _needsTypeArgumentBoundsCheck => true;
-
-  @override
   TypeArgumentListImpl? get _typeArguments => node.typeArguments;
 
   @override
@@ -228,12 +220,8 @@ class DotShorthandConstructorInvocationInferrer
     List<DartType>? typeArgumentTypes,
     FunctionTypeImpl? invokeType,
   ) {
-    if (invokeType != null) {
-      var constructedType = invokeType.returnType;
-      var constructorElement = SubstitutedConstructorElementImpl.from2(
-        node.element!.baseElement,
-        constructedType as InterfaceType,
-      );
+    if (target case InvocationTargetConstructorElement target) {
+      var constructorElement = target.instantiate(typeArgumentTypes!);
       node.element = constructorElement;
       return constructorElement.formalParameters;
     }
@@ -259,8 +247,6 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
   bool get _isConst => false;
 
   bool get _isGenericInferenceDisabled => false;
-
-  bool get _needsTypeArgumentBoundsCheck => false;
 
   TypeArgumentListImpl? get _typeArguments;
 
@@ -299,32 +285,6 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
         typeArgumentTypes = typeArgumentList.arguments
             .map((typeArgument) => typeArgument.typeOrThrow)
             .toList();
-        if (rawType != null && _needsTypeArgumentBoundsCheck) {
-          var typeParameters = rawType.typeParameters;
-          var substitution = Substitution.fromPairs2(
-            typeParameters,
-            typeArgumentTypes,
-          );
-          for (var i = 0; i < typeParameters.length; i++) {
-            var typeParameter = typeParameters[i];
-            var bound = typeParameter.bound;
-            if (bound != null) {
-              bound = substitution.substituteType(bound);
-              var typeArgument = typeArgumentTypes[i];
-              if (!typeAnalyzer.typeSystem.isSubtypeOf(typeArgument, bound)) {
-                typeAnalyzer.diagnosticReporter.report(
-                  diag.typeArgumentNotMatchingBounds
-                      .withArguments(
-                        nonConformingType: typeArgument,
-                        typeParameterName: typeParameter.name!,
-                        bound: bound,
-                      )
-                      .at(typeArgumentList.arguments[i]),
-                );
-              }
-            }
-          }
-        }
       }
 
       if (rawType != null) {

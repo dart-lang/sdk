@@ -399,7 +399,7 @@ SwitchExpressionCase
       constKeyword: const
       expression2: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
             element: <testLibrary>::@class::A
             type: A

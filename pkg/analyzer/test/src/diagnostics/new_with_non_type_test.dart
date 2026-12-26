@@ -30,9 +30,9 @@ void foo() {
     var node = result.findNode
         .constructorInvocation('F()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: F
   element: <testLibrary>::@typeAlias::F
   type: InvalidType
@@ -67,9 +67,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('A()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <testLibrary>::@getter::A
   type: InvalidType
@@ -89,9 +89,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('A<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   typeArguments: TypeArgumentList
     leftBracket: <

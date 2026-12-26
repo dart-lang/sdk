@@ -2310,7 +2310,7 @@ CompilationUnit
                     initializer: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: Map
                           typeArguments: TypeArgumentList
                             leftBracket: <
@@ -2363,7 +2363,7 @@ CompilationUnit
                                   index: TypeQualifiedConstructorInvocation
                                     keyword: new
                                     constructorReference: ConstructorReference2
-                                      typeReference: ConstructorTypeReference
+                                      qualifier: ConstructorQualifier
                                         name: Symbol
                                     argumentList: ArgumentList
                                       leftParenthesis: (

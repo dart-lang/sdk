@@ -146,6 +146,72 @@ f(C c) {
 ''');
   }
 
+  test_constructor_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+
+var v = A?.named();
+//       ^^
+// [diag.invalidNullAwareOperator] The receiver can't be null, so the null-aware operator '?.' is unnecessary.
+''');
+  }
+
+  test_constructor_invocation_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+var v = E?.named();
+//       ^^
+// [diag.invalidNullAwareOperator] The receiver can't be null, so the null-aware operator '?.' is unnecessary.
+''');
+  }
+
+  test_constructor_superConstructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.named();
+}
+
+class B extends A {
+  B() : super?.named();
+//           ^^
+// [diag.invalidOperatorQuestionmarkPeriodForSuper] The operator '?.' cannot be used with 'super' because 'super' cannot be null.
+}
+''');
+  }
+
+  test_constructor_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+
+var v = A?.named;
+//       ^^
+// [diag.invalidNullAwareOperator] The receiver can't be null, so the null-aware operator '?.' is unnecessary.
+''');
+  }
+
+  test_constructor_tearOff_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+var v = E?.named;
+//       ^^
+// [diag.invalidNullAwareOperator] The receiver can't be null, so the null-aware operator '?.' is unnecessary.
+''');
+  }
+
   test_extensionOverride_assignmentExpression_indexExpression() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E on int {

@@ -30,6 +30,74 @@ var x = TA<int>.i;
 ''');
   }
 
+  test_extension_instanceMember() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<T> on A {
+  void foo() {}
+}
+
+void f() {
+  E<int>.foo;
+//^^^^^^^^^^
+// [diag.classInstantiationAccessToInstanceMember] The instance member 'foo' can't be accessed on a class instantiation.
+}
+''');
+  }
+
+  test_extension_private() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+extension E on A {
+  factory _named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  E._named;
+//^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'E' doesn't have a constructor named '_named'.
+}
+''');
+  }
+
+  test_extension_staticMember() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<T> on A {
+  static void foo() {}
+}
+
+void f() {
+  E<int>.foo;
+//^^^^^^^^^^
+// [diag.classInstantiationAccessToStaticMember] The static member 'foo' can't be accessed on a class instantiation.
+}
+''');
+  }
+
+  test_extension_undefined() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+void f() {
+  E<int>.foo;
+//^^^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
   test_extensionMember() async {
     await resolveTestCodeWithDiagnostics('''
 class A<T> {}
@@ -86,7 +154,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -166,7 +234,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -246,7 +314,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -322,7 +390,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -399,7 +467,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -476,7 +544,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -552,7 +620,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -629,7 +697,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -706,7 +774,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -779,7 +847,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -853,7 +921,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -908,7 +976,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -963,7 +1031,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1026,7 +1094,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1119,7 +1187,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1212,7 +1280,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1305,7 +1373,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1398,7 +1466,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1491,7 +1559,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1584,7 +1652,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1677,7 +1745,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1760,7 +1828,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1843,7 +1911,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1930,7 +1998,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2015,7 +2083,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2100,7 +2168,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2182,7 +2250,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: p
           period: .
@@ -2275,7 +2343,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2360,7 +2428,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2446,7 +2514,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2531,7 +2599,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2616,7 +2684,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2701,7 +2769,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2786,7 +2854,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2865,7 +2933,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2944,7 +3012,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -3023,7 +3091,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -3104,7 +3172,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3190,7 +3258,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3276,7 +3344,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3362,7 +3430,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3448,7 +3516,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: F
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3534,7 +3602,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3620,7 +3688,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3706,7 +3774,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3786,7 +3854,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -3871,7 +3939,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -3961,7 +4029,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4051,7 +4119,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4141,7 +4209,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4231,7 +4299,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4321,7 +4389,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4411,7 +4479,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4501,7 +4569,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4581,7 +4649,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4661,7 +4729,7 @@ void f() {
 IfNullAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4747,7 +4815,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4833,7 +4901,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4919,7 +4987,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5005,7 +5073,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5091,7 +5159,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5177,7 +5245,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5263,7 +5331,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5349,7 +5417,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5425,7 +5493,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5501,7 +5569,7 @@ void f() {
 IncrementOrDecrementExpression
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5579,7 +5647,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5643,7 +5711,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5707,7 +5775,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5765,7 +5833,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5823,7 +5891,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5882,7 +5950,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5940,7 +6008,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -5998,7 +6066,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6056,7 +6124,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6114,7 +6182,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6169,7 +6237,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6230,7 +6298,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: p
       period: .
@@ -6299,7 +6367,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: p
       period: .
@@ -6369,7 +6437,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6433,7 +6501,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6497,7 +6565,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6555,7 +6623,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6613,7 +6681,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6672,7 +6740,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6730,7 +6798,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6788,7 +6856,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6846,7 +6914,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6904,7 +6972,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -6968,7 +7036,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7032,7 +7100,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7096,7 +7164,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7160,7 +7228,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7224,7 +7292,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7288,7 +7356,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7352,7 +7420,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7416,7 +7484,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7480,7 +7548,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7544,7 +7612,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -7602,7 +7670,7 @@ void f() {
     var node = result.findNode.singleConstructorTearOff;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <

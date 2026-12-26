@@ -1038,6 +1038,21 @@ class ConstructorElementImpl extends ExecutableElementImpl
     _superConstructor = superConstructor;
   }
 
+  /// The type of this constructor when it is torn off without type arguments.
+  ///
+  /// The [type] of a constructor of `class C<T>` is `C<T> Function(T)`, where
+  /// `T` is declared by the class. The tear-off `C.new` is a generic function,
+  /// so its type declares `T` itself: `C<T> Function<T>(T)`.
+  @trackedIndirectly
+  FunctionTypeImpl get tearOffType {
+    return FunctionTypeImpl(
+      typeParameters: enclosingElement2.typeParameters,
+      formalParameters: formalParameters,
+      returnType: returnType2,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+  }
+
   @override
   List<ConstructorFragmentImpl> get _fragments {
     return [
@@ -1103,6 +1118,9 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @trackedIndirectly
   InternalConstructorElement substitute(MapSubstitution substitution) {
     if (substitution.map.isEmpty) {
+      return this;
+    }
+    if (enclosingElement2.typeParameters.isEmpty) {
       return this;
     }
     return SubstitutedConstructorElementImpl(
@@ -3340,6 +3358,16 @@ class ExtensionElementImpl extends InstanceElementImpl
     for (var fragment in _fragments) {
       fragment.ensureReadMembers();
     }
+  }
+
+  // TODO(scheglov): Move to [InstanceElementImpl], when requirements are
+  // recorded for constructors of extensions, see [constructors].
+  @trackedIndirectly
+  ConstructorElementImpl? getNamedConstructor(String name) {
+    for (var constructor in constructors) {
+      if (constructor.name == name) return constructor;
+    }
+    return null;
   }
 
   @trackedInternal
@@ -11542,35 +11570,56 @@ class TypeAliasElementImpl extends ElementImpl
   }
 
   /// Whether this alias is a "proper rename" of [aliasedType], as defined in
-  /// the constructor-tearoffs specification.
+  /// the constructor-tearoffs specification. Then `A.name` tears off the same
+  /// constructor as `C.name`.
   @trackedIndirectly
   bool get isProperRename {
+    // The alias denotes a class, which `FutureOr` is not. A nullable `C<T>?` is
+    // still a rename, because constructors create instances of `C<T>`.
     var aliasedType_ = aliasedType;
-    if (aliasedType_ is! InterfaceTypeImpl) {
+    if (aliasedType_ is! InterfaceTypeImpl ||
+        aliasedType_.isDartAsyncFutureOr) {
       return false;
     }
+
+    // The same number of type parameters.
     var typeParameters = this.typeParameters;
     var aliasedClass = aliasedType_.element;
-    var typeArguments = aliasedType_.typeArguments;
     var typeParameterCount = typeParameters.length;
     if (typeParameterCount != aliasedClass.typeParameters.length) {
       return false;
     }
+
+    // The type parameters are passed directly, in order. So `C<X, Y>` for
+    // `typedef A<X, Y>` is a rename, but `C<Y, X>`, `C<X, int>`, and `C<X?, Y>`
+    // are not.
+    var typeArguments = aliasedType_.typeArguments;
+    for (var i = 0; i < typeParameterCount; i++) {
+      var typeArgument = typeArguments[i];
+      if (typeArgument is! TypeParameterTypeImpl ||
+          typeArgument.element != typeParameters[i] ||
+          typeArgument.nullabilitySuffix != NullabilitySuffix.none) {
+        return false;
+      }
+    }
+
+    // The bounds are mutual subtypes. A bound of the class can reference its
+    // own type parameters, so they are replaced with those of the alias.
+    var substitution = Substitution.fromPairs2(aliasedClass.typeParameters, [
+      for (var typeParameter in typeParameters)
+        typeParameter.instantiate(nullabilitySuffix: NullabilitySuffix.none),
+    ]);
     for (var i = 0; i < typeParameterCount; i++) {
       var bound = typeParameters[i].bound ?? DynamicTypeImpl.instance;
-      var aliasedBound =
-          aliasedClass.typeParameters[i].bound ??
-          library.typeProvider.dynamicType;
+      var aliasedBound = substitution.substituteType(
+        aliasedClass.typeParameters[i].bound ?? DynamicTypeImpl.instance,
+      );
       if (!library.typeSystem.isSubtypeOf(bound, aliasedBound) ||
           !library.typeSystem.isSubtypeOf(aliasedBound, bound)) {
         return false;
       }
-      var typeArgument = typeArguments[i];
-      if (typeArgument is TypeParameterType &&
-          typeParameters[i] != typeArgument.element) {
-        return false;
-      }
     }
+
     return true;
   }
 

@@ -144,7 +144,7 @@ library
                   atSign: @ @35
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Deprecated @36
                         element: dart:core::@class::Deprecated
                         type: Deprecated

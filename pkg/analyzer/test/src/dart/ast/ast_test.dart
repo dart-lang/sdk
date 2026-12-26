@@ -307,7 +307,7 @@ class C<E> {
     ) as TypeQualifiedConstructorInvocationImpl;
 
     expect(node, isA<TypeArgumentListImpl>());
-    expect(invocation.constructorReference.typeReference.typeArguments, null);
+    expect(invocation.constructorReference.qualifier.typeArguments, null);
     expect(invocation.typeArguments, same(node));
     expect(node?.parent, isA<InstanceCreationExpressionImpl>());
   }
@@ -348,7 +348,7 @@ class C<T> {
 
     reference.selector = selector;
     expect(v1.constructorName.name!.token, selector!.name2);
-    reference.typeReference.typeArguments = null;
+    reference.qualifier.typeArguments = null;
     expect(v1.constructorName.type.typeArguments, isNull);
   }
 }
@@ -2052,7 +2052,7 @@ void f() { ^ }
     var node = await coveringNode('''
 class C { void call() {} }  Function f = C^();
 ''');
-    node as ConstructorTypeReference;
+    node as ConstructorQualifier;
   }
 
   Future<(TestResolvedUnitResult, SourceRange)> _range(

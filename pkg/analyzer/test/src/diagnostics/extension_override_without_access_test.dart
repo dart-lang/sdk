@@ -90,6 +90,24 @@ V1: ExtensionOverride
 ''');
   }
 
+  test_expressionStatement_hasUnnamedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory () => throw 0;
+}
+
+void f() {
+  E();
+//^^^
+// [diag.extensionOverrideWithoutAccess] An extension override can only be used to access instance members.
+// ^^
+// [diag.invalidExtensionArgumentCount] Extension overrides must have exactly one argument: the value of 'this' in the extension method.
+}
+''');
+  }
+
   test_getter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {}

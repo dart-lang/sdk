@@ -38,7 +38,7 @@ main() {
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       element: <testLibrary>::@class::C
       type: C<dynamic>

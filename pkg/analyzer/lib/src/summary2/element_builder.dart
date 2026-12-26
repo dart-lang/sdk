@@ -1459,7 +1459,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
         var initializer = TypeQualifiedConstructorInvocationImpl(
           keyword: null,
           constructorReference: ConstructorReference2Impl(
-            typeReference: ConstructorTypeReferenceImpl(
+            qualifier: ConstructorQualifierImpl(
               importPrefix: null,
               name: StringToken(TokenType.IDENTIFIER, fragment.name ?? '', -1),
               typeArguments: constantArguments?.typeArguments,

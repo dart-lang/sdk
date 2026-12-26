@@ -23,7 +23,7 @@ class OptionalConstResolutionTest extends PubPackageResolutionTest {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
       element: package:test/a.dart::@class::B
       type: B<num>
@@ -65,7 +65,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
       element: package:test/a.dart::@class::B
       type: B<num>
@@ -97,7 +97,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -147,7 +147,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -187,7 +187,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: package:test/a.dart::@class::A
       type: A
@@ -223,7 +223,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: package:test/a.dart::@class::A
       type: A
@@ -251,7 +251,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -295,7 +295,7 @@ V1: InstanceCreationExpression
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -343,7 +343,7 @@ const x = p.C<int>();
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .

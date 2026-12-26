@@ -1710,6 +1710,17 @@ class ResolutionReader {
     _reader.offset = offset;
   }
 
+  /// Runs the [operation] with the [typeParameters] available to [readElement]
+  /// and [readType], see `ResolutionSink.withTypeParameters`.
+  void withTypeParameters(
+    List<TypeParameterElementImpl> typeParameters,
+    void Function() operation,
+  ) {
+    _addTypeParameterElements(typeParameters);
+    operation();
+    _localElements.length -= typeParameters.length;
+  }
+
   void _addTypeParameterElements(
     List<TypeParameterElementImpl> typeParameters,
   ) {

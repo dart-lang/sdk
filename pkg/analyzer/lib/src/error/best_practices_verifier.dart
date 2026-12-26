@@ -2110,7 +2110,7 @@ class _InvalidAccessVerifier {
 
     _checkForInvalidInternalAccess(
       parent: node,
-      nameToken: node.typeReference.name,
+      nameToken: node.qualifier.name,
       element: element,
     );
     _checkForOtherInvalidAccess(node, element);

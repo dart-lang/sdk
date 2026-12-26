@@ -5,10 +5,12 @@
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(CreationWithNonTypeTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -597,6 +599,22 @@ f() {
   new nonPrefix.Class();
 //    ^^^^^^^^^
 // [diag.prefixShadowedByLocalDeclaration] The prefix 'nonPrefix' can't be used here because it's shadowed by a local declaration.
+}
+''');
+  }
+
+  test_new_nonType_extension_hasUnnamedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory () => throw 0;
+}
+
+void f() {
+  new E();
+//    ^
+// [diag.newWithNonType] The name 'E' isn't a class.
 }
 ''');
   }

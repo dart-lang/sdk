@@ -517,6 +517,37 @@ bool true
 ''');
   }
 
+  test_equalEqual_constructorTearOff_typeAlias_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<int>;
+
+const a = X.new;
+const b = (X.new)<int>;
+const x = a == b;
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_equalEqual_double_object() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 const v = 1.2 == Object();
@@ -2176,6 +2207,59 @@ const x = C<int>.();
 ''');
   }
 
+  test_visitConstructorTearOff_extension_generic_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+const x = E.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<T>> Function<T>(T)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_extension_generic_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+const x = E<int>.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>> Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_extension_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+const x = E.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_generic_named() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {
@@ -2189,6 +2273,21 @@ C<int> Function()
   element: <testLibrary>::@class::C::@constructor::foo
   typeArguments
     int
+  variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
+  test_visitConstructorTearOff_generic_named_uninstantiated() async {
+    var unitResult = await resolveTestCodeWithDiagnostics('''
+class C<T> {
+  C.foo();
+}
+const c = C.foo;
+''');
+    var result = _topLevelVar(unitResult, 'c');
+    assertDartObjectText(result, r'''
+C<T> Function<T>()
+  element: <testLibrary>::@class::C::@constructor::foo
   variable: <testLibrary>::@topLevelVariable::c
 ''');
   }
@@ -2275,6 +2374,39 @@ bool false
 ''');
   }
 
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_inferTypeFromContext() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<List<T>>;
+
+const X<int> Function() f = X.new;
+const b = A<List<int>>.new;
+const x = identical(f, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'f'), r'''
+A<List<int>> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    List<int>
+  variable: <testLibrary>::@topLevelVariable::f
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<List<int>> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    List<int>
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_identical_aliasIsNotProperRename_instantiated() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {}
@@ -2301,6 +2433,159 @@ bool false
 ''');
   }
 
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_mixedInstantiations_nullable() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<T?>;
+
+const a = X<int?>.new;
+const b = (X.new)<int?>;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int?> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int?
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int?> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int?
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_notTypeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<int>;
+
+typedef Y<T> = A<int>;
+
+const a = X.new;
+const b = Y.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_notTypeParameter_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<int>;
+
+const a = X.new;
+const b = A<int>.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsProperRename_class() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<T>;
+
+const a = X.new;
+const b = A.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<T> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<T> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsProperRename_class_bound() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T extends Comparable<T>> {}
+
+typedef X<T extends Comparable<T>> = A<T>;
+
+const a = X.new;
+const b = A.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<T> Function<T extends Comparable<T>>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<T> Function<T extends Comparable<T>>()
+  element: <testLibrary>::@class::A::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_identical_aliasIsProperRename_instantiated() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {}
@@ -2324,6 +2609,39 @@ const a = identical(MyC<int>.new, (MyC.new)<int>);
     assertDartObjectText(result, r'''
 bool true
   variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsProperRename_mixedInstantiations_fBounded() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T extends Comparable<T>> {}
+
+typedef X<T extends Comparable<T>> = A<T>;
+
+const a = X<num>.new;
+const b = (X.new)<num>;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<num> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    num
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<num> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    num
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 
@@ -2473,6 +2791,30 @@ bool true
 ''');
   }
 
+  test_visitConstructorTearOff_identical_notInstantiated_sameElement_fromSummary() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+
+const a = A.new;
+const b = A.new;
+''');
+    await resolveFile(a);
+
+    // Read `a.dart` from its summary, so that each constant has its own `T`.
+    await disposeAnalysisContextCollection();
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_identical_onlyOneHasTypeArgs() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {}
@@ -2516,6 +2858,29 @@ C<int> Function()
   typeArguments
     int
   variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
+  test_visitConstructorTearOff_typeParameterOfEnclosingClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  final A<T> Function() f;
+  const A() : f = A<T>.new;
+}
+
+const x = A<int>();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<int>
+  f: A<int> Function()
+    element: <testLibrary>::@class::A::@constructor::new
+    typeArguments
+      int
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 
@@ -2946,7 +3311,87 @@ C<int, String> Function(int)
   element: <testLibrary>::@class::C::@constructor::new
   typeArguments
     int
+    String
   variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
+  test_visitImplicitFunctionInstantiation_constructor_typeParameterOfEnclosingClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  const A();
+}
+
+class C<T> {
+  final A<T> Function() f;
+  const C() : f = A.new;
+}
+
+const x = C<int>();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+C<int>
+  f: A<int> Function()
+    element: <testLibrary>::@class::A::@constructor::new
+    typeArguments
+      int
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::C::@constructor::new
+      substitution: {T: int}
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitImplicitFunctionInstantiation_constructor_typeParameterOfEnclosingClass_nested() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  const A();
+}
+
+class C<T> {
+  final A<List<T>> Function() f;
+  const C() : f = A.new;
+}
+
+const x = C<int>();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+C<int>
+  f: A<List<int>> Function()
+    element: <testLibrary>::@class::A::@constructor::new
+    typeArguments
+      List<int>
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::C::@constructor::new
+      substitution: {T: int}
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitImplicitFunctionInstantiation_function_typeParameterOfEnclosingClass_nested() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void g<T>(T _) {}
+
+class C<T> {
+  final void Function(List<T>) f;
+  const C() : f = g;
+}
+
+const x = C<int>();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+C<int>
+  f: void Function(List<int>)
+    element: <testLibrary>::@function::g
+    typeArguments
+      List<int>
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::C::@constructor::new
+      substitution: {T: int}
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 
@@ -7936,7 +8381,7 @@ A<int>
   f: void Function(int)
     element: <testLibrary>::@function::g
     typeArguments
-      T
+      int
   constructorInvocation
     constructor: SubstitutedConstructorElementImpl
       baseElement: <testLibrary>::@class::A::@constructor::new
@@ -8190,6 +8635,56 @@ C<int>
   f: int 0
   constructorInvocation
     constructor: <testLibrary>::@class::A::@constructor::foo
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_extension_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {
+  final Object? f;
+  const A(this.f);
+}
+
+extension E<T> on A<List<T>> {
+  const factory named(T t) = A<List<T>>;
+}
+
+const x = E.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_extension_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int f;
+  const A(this.f);
+}
+
+extension E on A {
+  const factory named(int a) = A;
+}
+
+const x = E.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A
+  f: int 0
+  constructorInvocation
+    constructor: <testLibrary>::@extension::E::@constructor::named
     positionalArguments
       0: int 0
   variable: <testLibrary>::@topLevelVariable::x

@@ -12,6 +12,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
@@ -53,6 +54,14 @@ class ConstructorElementToInfer {
             nullabilitySuffix: NullabilitySuffix.none,
           );
   }
+
+  /// Returns the [element] with the [typeArguments] applied, which correspond
+  /// to the [typeParameters].
+  InternalConstructorElement instantiate(List<DartType> typeArguments) {
+    return element.substitute(
+      Substitution.fromPairs2(typeParameters, typeArguments),
+    );
+  }
 }
 
 class InvocationInferenceHelper {
@@ -82,33 +91,38 @@ class InvocationInferenceHelper {
     List<TypeParameterElementImpl> typeParameters;
     InternalConstructorElement? rawElement;
 
-    if (typeElement is InterfaceElementImpl) {
-      typeParameters = typeElement.typeParameters;
-      if (constructorName == null) {
-        rawElement = typeElement.unnamedConstructor;
-      } else {
-        var name = constructorName.lexeme;
-        rawElement = typeElement.getNamedConstructor(name);
-        if (rawElement != null && !rawElement.isAccessibleIn(definingLibrary)) {
-          rawElement = null;
+    switch (typeElement) {
+      case InterfaceElementImpl():
+        typeParameters = typeElement.typeParameters;
+        if (constructorName == null) {
+          rawElement = typeElement.unnamedConstructor;
+        } else {
+          rawElement = typeElement.getNamedConstructor(constructorName.lexeme);
         }
-      }
-    } else if (typeElement is TypeAliasElementImpl) {
-      typeParameters = typeElement.typeParameters;
-      var aliasedType = typeElement.aliasedType;
-      if (aliasedType is InterfaceTypeImpl) {
-        rawElement = aliasedType.lookUpConstructor(
-          constructorName?.lexeme,
-          definingLibrary,
-        );
-      }
-    } else {
-      return null;
+      case ExtensionElementImpl():
+        if (!definingLibrary.featureSet.isEnabled(Feature.static_extensions)) {
+          return null;
+        }
+        // `E()` is not a constructor invocation.
+        if (constructorName == null) return null;
+        typeParameters = typeElement.typeParameters;
+        rawElement = typeElement.getNamedConstructor(constructorName.lexeme);
+      case TypeAliasElementImpl():
+        typeParameters = typeElement.typeParameters;
+        var aliasedType = typeElement.aliasedType;
+        if (aliasedType is InterfaceTypeImpl) {
+          rawElement = aliasedType.lookUpConstructor(
+            constructorName?.lexeme,
+            definingLibrary,
+          );
+        }
+      default:
+        return null;
     }
 
-    if (rawElement == null) {
-      return null;
-    }
+    if (rawElement == null) return null;
+    if (!rawElement.isAccessibleIn(definingLibrary)) return null;
+
     return ConstructorElementToInfer(typeParameters, rawElement);
   }
 

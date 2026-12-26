@@ -1382,6 +1382,15 @@ CompileTimeErrorCode:
         return x;
       }
       ```
+  ambiguousStaticExtensionMember:
+    type: compileTimeError
+    parameters:
+      String name: the name that is declared
+      String extensions: the descriptions of the declaring extensions
+    experiments: static-extensions
+    problemMessage: "The name '#name' is declared by more than one extension: #extensions."
+    correctionMessage: Try using the name of the extension instead of the name of the extended type.
+    hasPublishedDocs: false
   anonymousMethodWrongParameterType:
     type: compileTimeError
     parameters:
@@ -4512,6 +4521,23 @@ CompileTimeErrorCode:
     comment: |-
       16.12.2 Const: It is a compile-time error if <i>T.id</i> is not the name of
       a constant constructor declared by the type <i>T</i>.
+  constWithUndefinedConstructorDefaultInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+    sharedName: constWithUndefinedConstructorDefault
+    problemMessage: "The extension '#extensionName' doesn't have an unnamed constant constructor."
+    correctionMessage: Try calling a different constructor, or defining an unnamed constant constructor.
+    hasPublishedDocs: false
+  constWithUndefinedConstructorInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+      String constructorName: the name of the requested constant constructor
+    sharedName: constWithUndefinedConstructor
+    problemMessage: "The extension '#extensionName' doesn't have a constant constructor '#constructorName'."
+    correctionMessage: "Try calling a different constructor, or defining a constant constructor named '#constructorName'."
+    hasPublishedDocs: false
   constantPatternWithNonConstantExpression:
     type: compileTimeError
     parameters: none
@@ -6507,6 +6533,39 @@ CompileTimeErrorCode:
         String displayString() => this;
       }
       ```
+  extensionFactoryInvalidNameExtension:
+    type: compileTimeError
+    parameters: none
+    sharedName: extensionFactoryInvalidName
+    experiments: static-extensions
+    problemMessage: "Factory constructors in extensions can't have the same name as the extension."
+    correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
+    hasPublishedDocs: false
+  extensionFactoryInvalidNameOnDeclaration:
+    type: compileTimeError
+    parameters: none
+    sharedName: extensionFactoryInvalidName
+    experiments: static-extensions
+    problemMessage: "Factory constructors in extensions can't have the same name as the extended type."
+    correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
+    hasPublishedDocs: false
+  extensionFactoryNotRegularBounded:
+    type: compileTimeError
+    parameters:
+      Type extendedType: the extended type
+      String typeParameterName: the name of the type parameter whose bound is not satisfied
+      Type bound: the declared bound of this type parameter
+    experiments: static-extensions
+    problemMessage: "Extensions of the super-bounded type '#extendedType' can't declare constructors."
+    correctionMessage: "Try removing the constructor, or using a type argument that conforms to the bound in '#typeParameterName extends #bound'."
+    hasPublishedDocs: false
+  extensionFactoryWithoutOnDeclaration:
+    type: compileTimeError
+    parameters: none
+    experiments: static-extensions
+    problemMessage: Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+    correctionMessage: Try removing the constructor, or changing the extended type.
+    hasPublishedDocs: false
   extensionFactoryWithTypeName:
     type: compileTimeError
     parameters: none
@@ -12537,6 +12596,23 @@ CompileTimeErrorCode:
 
       A f() => A();
       ```
+  newWithUndefinedConstructorDefaultInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+    sharedName: newWithUndefinedConstructorDefault
+    problemMessage: "The extension '#extensionName' doesn't have an unnamed constructor."
+    correctionMessage: Try using a different constructor, or defining an unnamed constructor.
+    hasPublishedDocs: true
+  newWithUndefinedConstructorInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+      String constructorName: the name of the constructor
+    sharedName: newWithUndefinedConstructor
+    problemMessage: "The extension '#extensionName' doesn't have a constructor named '#constructorName'."
+    correctionMessage: "Try invoking a different constructor, or define a constructor named '#constructorName'."
+    hasPublishedDocs: false
   newWithUndefinedConstructorNoConstructors:
     type: compileTimeError
     parameters:

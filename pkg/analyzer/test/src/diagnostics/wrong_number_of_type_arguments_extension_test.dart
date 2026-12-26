@@ -16,6 +16,72 @@ main() {
 
 @reflectiveTest
 class WrongNumberOfTypeArgumentsExtensionTest extends PubPackageResolutionTest {
+  test_constructorInvocation_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<int>.named();
+// ^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_constructorInvocation_tooMany() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+void f() {
+  E<int, int>.named(0);
+// ^^^^^^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+  }
+
+  test_constructorInvocation_tooMany_undefinedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+void f() {
+  E<int, int>.foo();
+// ^^^^^^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 1 type parameters, but 2 type arguments were given.
+//            ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_constructorTearOff_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E<int>.named;
+// ^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
   test_notGeneric() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E on int {

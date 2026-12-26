@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/summary2/ast_binary_flags.dart';
 import 'package:analyzer/src/summary2/ast_binary_tag.dart';
@@ -196,9 +197,19 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   }
 
   @override
+  void visitConstructorQualifier(covariant ConstructorQualifierImpl node) {
+    _sink.writeEnum(AstNodeTag.ConstructorQualifier);
+    _writeOptionalNode(node.importPrefix);
+    _writeNameToken(node.name);
+    _writeOptionalNode(node.typeArguments);
+    _sink.writeElement(node.element);
+    _sink.writeType(node.type);
+  }
+
+  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _sink.writeEnum(AstNodeTag.ConstructorReference2);
-    _writeNode(node.typeReference);
+    _writeNode(node.qualifier);
     _writeOptionalNode(node.selector);
     _sink.writeElement(node.element);
   }
@@ -212,26 +223,12 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   @override
   void visitConstructorTearOff(ConstructorTearOff node) {
     _sink.writeEnum(AstNodeTag.ConstructorTearOff);
-    _writeNode(node.typeReference);
+    _writeNode(node.qualifier);
     _writeNode(node.selector);
-    // A substituted element can refer to type parameters declared by the
-    // tear-off's function type. Those parameters aren't in scope while the
-    // element is written, so store the declaration and recreate the
-    // substitution from the function type when reading.
-    _sink.writeElement(node.element?.baseElement);
+    _withTypeParametersOf(node.qualifier, () {
+      _sink.writeElement(node.element);
+    });
     _storeExpression(node);
-  }
-
-  @override
-  void visitConstructorTypeReference(
-    covariant ConstructorTypeReferenceImpl node,
-  ) {
-    _sink.writeEnum(AstNodeTag.ConstructorTypeReference);
-    _writeOptionalNode(node.importPrefix);
-    _writeNameToken(node.name);
-    _writeOptionalNode(node.typeArguments);
-    _sink.writeElement(node.element);
-    _sink.writeType(node.type);
   }
 
   @override
@@ -1146,6 +1143,20 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
       _sink.localElements.withElements(typeParameterElements, () {
         f();
       });
+    }
+  }
+
+  /// Runs the [operation] with the type parameters of the type alias that the
+  /// [qualifier] names. With `typedef X<V> = A<List<V>>`, the element of `X.new`
+  /// uses `V`.
+  void _withTypeParametersOf(
+    ConstructorQualifier qualifier,
+    void Function() operation,
+  ) {
+    if (qualifier.element case TypeAliasElementImpl alias) {
+      _sink.withTypeParameters(alias.typeParameters, operation);
+    } else {
+      operation();
     }
   }
 

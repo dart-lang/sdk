@@ -133,6 +133,360 @@ int 42
 ''');
   }
 
+  test_extension_constructor_generic_named_inferTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  final T f;
+  const A(this.f);
+}
+
+extension E<T> on A<T> {
+  const factory named(T f) = A<T>;
+}
+
+@E.named(0)
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        name: E
+        element: <testLibrary>::@extension::E
+        type: A<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {T: int}
+    argumentList: ArgumentList
+      leftParenthesis: (
+      arguments2
+        IntegerLiteral
+          literal: 0
+          correspondingParameter: SubstitutedFormalParameterElementImpl
+            baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::f
+            substitution: {T: int}
+          staticType: int
+      rightParenthesis: )
+    staticType: A<int>
+  name: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {T: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::f
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {T: int}
+''');
+    _assertAnnotationValueText(node, r'''
+A<int>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    positionalArguments
+      0: int 0
+''');
+  }
+
+  test_extension_constructor_generic_named_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  final T f;
+  const A(this.f);
+}
+
+extension E<T> on A<T> {
+  const factory named(T f) = A<T>;
+}
+
+@E<num>.named(0)
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        name: E
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: num
+              element: dart:core::@class::num
+              type: num
+          rightBracket: >
+        element: <testLibrary>::@extension::E
+        type: A<num>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {T: num}
+    argumentList: ArgumentList
+      leftParenthesis: (
+      arguments2
+        IntegerLiteral
+          literal: 0
+          correspondingParameter: SubstitutedFormalParameterElementImpl
+            baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::f
+            substitution: {T: num}
+          staticType: int
+      rightParenthesis: )
+    staticType: A<num>
+  name: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: num
+        element: dart:core::@class::num
+        type: num
+    rightBracket: >
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: num}
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::f
+          substitution: {T: num}
+        staticType: int
+    rightParenthesis: )
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {T: num}
+''');
+    _assertAnnotationValueText(node, r'''
+A<num>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: num}
+    positionalArguments
+      0: int 0
+''');
+  }
+
+  test_extension_constructor_named() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+@E.named()
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        name: E
+        element: <testLibrary>::@extension::E
+        type: A
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: <testLibrary>::@extension::E::@constructor::named
+    argumentList: ArgumentList
+      leftParenthesis: (
+      rightParenthesis: )
+    staticType: A
+  name: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  element: <testLibrary>::@extension::E::@constructor::named
+''');
+  }
+
+  test_extension_constructor_named_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as prefix;
+
+@prefix.E.named()
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        importPrefix: ImportPrefixReference
+          name: prefix
+          period: .
+          element: <testLibraryFragment>::@prefix::prefix
+        name: E
+        element: package:test/a.dart::@extension::E
+        type: A
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: package:test/a.dart::@extension::E::@constructor::named
+    argumentList: ArgumentList
+      leftParenthesis: (
+      rightParenthesis: )
+    staticType: A
+  name: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: prefix
+      element: <testLibraryFragment>::@prefix::prefix
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: E
+      element: package:test/a.dart::@extension::E
+      staticType: null
+    element: package:test/a.dart::@extension::E
+    staticType: null
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: package:test/a.dart::@extension::E::@constructor::named
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  element: package:test/a.dart::@extension::E::@constructor::named
+''');
+    _assertAnnotationValueText(node, r'''
+A
+  constructorInvocation
+    constructor: package:test/a.dart::@extension::E::@constructor::named
+''');
+  }
+
+  test_extension_constructor_unnamedViaNew() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory () = A;
+}
+
+@E.new()
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        name: E
+        element: <testLibrary>::@extension::E
+        type: A
+      selector: ConstructorSelector
+        period: .
+        name2: new
+      element: <testLibrary>::@extension::E::@constructor::new
+    argumentList: ArgumentList
+      leftParenthesis: (
+      rightParenthesis: )
+    staticType: A
+  name: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@extension::E::@constructor::new
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::new
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  element: <testLibrary>::@extension::E::@constructor::new
+''');
+    _assertAnnotationValueText(node, r'''
+A
+  constructorInvocation
+    constructor: <testLibrary>::@extension::E::@constructor::new
+''');
+  }
+
   test_location_class_classDeclaration() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 const foo = 42;
@@ -245,7 +599,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -255,7 +609,7 @@ Annotation
       arguments2
         TypeQualifiedConstructorInvocation
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
               element: <testLibrary>::@class::A
               type: A
@@ -418,7 +772,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -543,7 +897,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -596,7 +950,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -673,7 +1027,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -739,7 +1093,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -811,7 +1165,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -913,7 +1267,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -972,7 +1326,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1042,7 +1396,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1132,7 +1486,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1227,7 +1581,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: D
         element: <testLibrary>::@class::D
         type: D
@@ -1238,7 +1592,7 @@ Annotation
         TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: C
               element: <testLibrary>::@class::C
               type: C
@@ -1316,7 +1670,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@extensionType::A
         type: A
@@ -1376,7 +1730,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@extensionType::A
         type: A
@@ -1428,7 +1782,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<Object?>
@@ -1510,7 +1864,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<Object?>
@@ -1577,7 +1931,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<int>
@@ -1657,7 +2011,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<int>
@@ -1765,7 +2119,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -1891,7 +2245,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1982,7 +2336,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2064,7 +2418,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -2133,7 +2487,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2212,7 +2566,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2289,7 +2643,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2365,7 +2719,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2441,7 +2795,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2519,7 +2873,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2595,7 +2949,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2867,7 +3221,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -3010,7 +3364,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -3206,7 +3560,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3343,7 +3697,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3521,7 +3875,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3613,7 +3967,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3695,7 +4049,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3803,7 +4157,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3956,7 +4310,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4064,7 +4418,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4161,7 +4515,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4243,7 +4597,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4310,7 +4664,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4403,7 +4757,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4486,7 +4840,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4568,7 +4922,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4635,7 +4989,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A
@@ -4703,7 +5057,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A

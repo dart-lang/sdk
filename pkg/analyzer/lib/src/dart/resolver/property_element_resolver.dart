@@ -4,7 +4,6 @@
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/scope.dart';
@@ -13,7 +12,6 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
@@ -21,6 +19,7 @@ import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/lexical_lookup.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/this_lookup.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
@@ -296,28 +295,6 @@ class PropertyElementResolver with ScopeHelpers {
               diag.tearoffOfGenerativeConstructorOfAbstractClass.at(node),
             );
           }
-        }
-
-        // Infer type parameters.
-        var elementToInfer = _typeAnalyzer.inferenceHelper
-            .constructorElementToInfer(
-              typeElement: declaration,
-              constructorName: node.name,
-              definingLibrary: _typeAnalyzer.definingLibrary,
-            );
-        if (elementToInfer != null &&
-            elementToInfer.typeParameters.isNotEmpty) {
-          var inferred = _typeAnalyzer.inferenceHelper.inferTearOff(
-            node,
-            elementToInfer.asType,
-            contextType: contextType,
-          ) as FunctionType;
-          var inferredType = inferred.returnType;
-          var constructorElement = SubstitutedConstructorElementImpl.from2(
-            elementToInfer.element.baseElement,
-            inferredType as InterfaceType,
-          );
-          return ExecutableTearOffResolutionImpl(element: constructorElement);
         }
 
         return ExecutableTearOffResolutionImpl(element: element);
@@ -1869,23 +1846,27 @@ class PropertyElementResolver with ScopeHelpers {
           _ifAccessible(typeReference.getGetter(memberName)) ??
           _ifAccessible(typeReference.getMethod(memberName));
 
-      if (element == null &&
-          _definingLibrary.featureSet.isEnabled(Feature.static_extensions)) {
-        // When direct lookups fail, try static extension resolution.
-        var result = _typeAnalyzer.typePropertyResolver.resolveStaticExtension(
-          declaration: typeReference,
-          name: memberName,
-          hasRead: hasRead,
-          hasWrite: hasWrite,
-          propertyErrorEntity: propertyName,
-          nameErrorEntity: propertyName,
+      // If `C` doesn't declare the static member `foo`, an extension on `C`
+      // can. An instance member of `C` doesn't hide it; a static member or
+      // constructor with the same base name does, which
+      // [StaticExtensionResolver] checks.
+      StaticExtensionResult? extensionResult;
+      if (element == null || !element.isStatic) {
+        extensionResult = _typeAnalyzer.staticExtensionResolver.lookupRead(
+          typeReference,
+          memberName,
         );
-        element = result.getter2;
+        if (extensionResult is FoundStaticExtensionResult) {
+          element = extensionResult.element;
+        }
       }
 
       if (element != null && element.isStatic) {
         readElement = element;
         getType = element.returnType2;
+      } else if (extensionResult is AmbiguousStaticExtensionResult) {
+        isReadFailure = true;
+        diagnosticReporter.report(extensionResult.diagnostic.at(propertyName));
       } else {
         // An instance member is reported as found instead, also for a dot
         // shorthand, so that the diagnostic says why it can't be used.
@@ -1913,22 +1894,27 @@ class PropertyElementResolver with ScopeHelpers {
         typeReference.getSetter(memberName),
       );
 
-      if (element == null &&
-          _definingLibrary.featureSet.isEnabled(Feature.static_extensions)) {
-        // When direct lookups fail, try static extension resolution.
-        var result = _typeAnalyzer.typePropertyResolver.resolveStaticExtension(
-          declaration: typeReference,
-          name: memberName,
-          hasRead: hasRead,
-          hasWrite: hasWrite,
-          propertyErrorEntity: propertyName,
-          nameErrorEntity: propertyName,
+      // The same for the setter, which can be declared by another extension.
+      StaticExtensionResult? extensionResult;
+      if (element == null || !element.isStatic) {
+        extensionResult = _typeAnalyzer.staticExtensionResolver.lookupWrite(
+          typeReference,
+          memberName,
         );
-        element = result.setter2;
+        if (extensionResult is FoundStaticExtensionResult) {
+          element = extensionResult.element;
+        }
       }
 
       if (element != null && element.isStatic) {
         writeElement = element;
+      } else if (extensionResult is AmbiguousStaticExtensionResult) {
+        // The read is evaluated first, so a failed read takes precedence.
+        if (!isReadFailure) {
+          diagnosticReporter.report(
+            extensionResult.diagnostic.at(propertyName),
+          );
+        }
       } else {
         // Recovery, use the instance setter, or try to use getter.
         writeElementRecovery =

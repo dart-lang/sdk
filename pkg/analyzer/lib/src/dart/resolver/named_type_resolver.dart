@@ -14,6 +14,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
@@ -130,8 +131,8 @@ class NamedTypeResolver with ScopeHelpers {
   }
 
   /// Resolves the type-shaped portion of a V2 constructor reference.
-  TypeImpl resolveConstructorTypeReference(
-    ConstructorTypeReferenceImpl node, {
+  TypeImpl resolveConstructorQualifier(
+    ConstructorQualifierImpl node, {
     required TypeConstraintGenerationDataForTesting? dataForTesting,
   }) {
     Element? element;
@@ -141,10 +142,16 @@ class NamedTypeResolver with ScopeHelpers {
           .lookup(importPrefix.name.lexeme)
           .getter;
       importPrefix.element = prefixElement;
+
+      // In `new C.named()` the parser takes `C` for an import prefix.
+      var isConstructorQualifier =
+          prefixElement is InterfaceElement ||
+          prefixElement is TypeAliasElement ||
+          prefixElement is ExtensionElement && _canNameExtension(node);
+
       if (prefixElement is PrefixElement) {
         element = _lookupGetter(prefixElement.scope, node.name);
-      } else if ((prefixElement is InterfaceElement ||
-              prefixElement is TypeAliasElement) &&
+      } else if (isConstructorQualifier &&
           node.parent2 is ConstructorReference2Impl &&
           (node.parent2 as ConstructorReference2Impl).selector == null) {
         var reference = node.parent2 as ConstructorReference2Impl;
@@ -165,23 +172,22 @@ class NamedTypeResolver with ScopeHelpers {
           }
         }
 
-        var rewrittenTypeReference = ConstructorTypeReferenceImpl(
+        var rewrittenQualifier = ConstructorQualifierImpl(
           importPrefix: null,
           name: importPrefix.name,
           typeArguments: null,
         );
         reference
-          ..typeReference = rewrittenTypeReference
+          ..qualifier = rewrittenQualifier
           ..selector = ConstructorSelectorImpl.v2(
             period: importPrefix.period,
             name2: node.name,
           );
-        return resolveConstructorTypeReference(
-          rewrittenTypeReference,
+        return resolveConstructorQualifier(
+          rewrittenQualifier,
           dataForTesting: dataForTesting,
         );
-      } else if (prefixElement is InterfaceElement ||
-          prefixElement is TypeAliasElement) {
+      } else if (isConstructorQualifier) {
         element = null;
       } else if (prefixElement != null) {
         diagnosticReporter.report(
@@ -217,11 +223,15 @@ class NamedTypeResolver with ScopeHelpers {
         );
       }
       if (_factoryRedirectionDeclaration(node) case var declaration?) {
-        return node.type = _inferRedirectedConstructor(
-          element,
-          declaration: declaration,
-          dataForTesting: dataForTesting,
-          nodeForTesting: node,
+        return node.type = element.instantiateImpl(
+          typeArguments: _inferRedirectionTypeArguments(
+            typeParameters: element.typeParameters,
+            targetType: element.thisType,
+            declaration: declaration,
+            dataForTesting: dataForTesting,
+            node: node,
+          ),
+          nullabilitySuffix: NullabilitySuffix.none,
         );
       }
       return node.type = typeSystem.instantiateInterfaceToBounds(
@@ -231,6 +241,9 @@ class NamedTypeResolver with ScopeHelpers {
     }
 
     if (element is TypeAliasElementImpl) {
+      var aliasedType = element.aliasedType;
+      var redirection = _factoryRedirectionDeclaration(node);
+
       TypeImpl type;
       if (typeArguments case var typeArguments?) {
         var arguments = _buildTypeArguments(
@@ -243,14 +256,25 @@ class NamedTypeResolver with ScopeHelpers {
           typeArguments: arguments,
           nullabilitySuffix: NullabilitySuffix.none,
         );
+      } else if (redirection != null && aliasedType is InterfaceTypeImpl) {
+        type = element.instantiateImpl(
+          typeArguments: _inferRedirectionTypeArguments(
+            typeParameters: element.typeParameters,
+            targetType: aliasedType.withNullability(NullabilitySuffix.none),
+            declaration: redirection,
+            dataForTesting: dataForTesting,
+            node: node,
+          ),
+          nullabilitySuffix: NullabilitySuffix.none,
+        );
       } else {
         type = typeSystem.instantiateTypeAliasToBounds(
           element: element,
           nullabilitySuffix: NullabilitySuffix.none,
         );
       }
-      if (element.aliasedType is TypeParameterType) {
-        var errorRange = _constructorTypeReferenceErrorRange(node);
+      if (aliasedType is TypeParameterType) {
+        var errorRange = _constructorQualifierErrorRange(node);
         diagnosticReporter.report(
           (_isFactoryRedirectionTarget(node)
                   ? diag.redirectToTypeAliasExpandsToTypeParameter
@@ -300,6 +324,30 @@ class NamedTypeResolver with ScopeHelpers {
         type = InvalidTypeImpl.instance;
       }
       return node.type = type;
+    }
+
+    if (element is ExtensionElementImpl && _canNameExtension(node)) {
+      var reference = node.parent2;
+      // `new E()` is an error, even if `E` has the unnamed constructor, which
+      // is invoked as `E.new()`.
+      if (reference is! ConstructorReference2Impl ||
+          reference.selector != null) {
+        if (typeArguments != null &&
+            typeArguments.arguments.length != element.typeParameters.length) {
+          diagnosticReporter.report(
+            diag.wrongNumberOfTypeArgumentsExtension
+                .withArguments(
+                  extensionName: element.name!,
+                  typeParameterCount: element.typeParameters.length,
+                  typeArgumentCount: typeArguments.arguments.length,
+                )
+                .at(typeArguments),
+          );
+        }
+
+        // Set when the invocation or the tear-off is resolved.
+        return node.type = InvalidTypeImpl.instance;
+      }
     }
 
     if (_isFactoryRedirectionTarget(node)) {
@@ -381,6 +429,20 @@ class NamedTypeResolver with ScopeHelpers {
     );
   }
 
+  /// Whether [node] can name an extension, to invoke or tear off its
+  /// constructor.
+  // TODO(scheglov): Support redirection to constructors of extensions.
+  bool _canNameExtension(ConstructorQualifierImpl node) {
+    if (!_libraryFragment.element.featureSet.isEnabled(
+      Feature.static_extensions,
+    )) {
+      return false;
+    }
+    var parent = node.parent2;
+    return parent is ConstructorTearOffImpl ||
+        parent?.parent2 is TypeQualifiedConstructorInvocationImpl;
+  }
+
   void _checkTypeArgumentsOnNonGenericType(
     NamedTypeImpl node, {
     required TypeInstantiationTarget target,
@@ -407,43 +469,36 @@ class NamedTypeResolver with ScopeHelpers {
     }
   }
 
-  /// We are resolving the [NamedType] of the redirection target of the factory
-  /// constructor [declaration], infer the type arguments of [element].
+  /// Infers the type arguments for the [typeParameters] of the class or type
+  /// alias `B` in `factory A() = B;`, so that [targetType], which `B` denotes,
+  /// matches the return type of the redirecting constructor [declaration].
   ///
-  /// The context is the return type of the redirecting constructor. In a class
-  /// it is the type of the class, in an extension it is the on-type.
-  InterfaceTypeImpl _inferRedirectedConstructor(
-    InterfaceElementImpl element, {
+  /// In a class the return type is the type of the class, in an extension it is
+  /// the on-type.
+  List<TypeImpl> _inferRedirectionTypeArguments({
+    required List<TypeParameterElementImpl> typeParameters,
+    required InterfaceTypeImpl targetType,
     required InBodyConstructorDeclarationImpl declaration,
     required TypeConstraintGenerationDataForTesting? dataForTesting,
-    required AstNodeImpl? nodeForTesting,
+    required ConstructorQualifierImpl node,
   }) {
-    var redirecting = declaration.declaredFragment!.element;
-    if (element == redirecting.enclosingElement2) {
-      return element.thisType;
-    } else {
-      var typeParameters = element.typeParameters;
-      if (typeParameters.isEmpty) {
-        return element.thisType;
-      } else {
-        var inferrer = typeSystem.setupGenericTypeInference(
-          typeParameters: typeParameters,
-          declaredReturnType: element.thisType,
-          contextReturnType: redirecting.returnType2,
-          genericMetadataIsEnabled: _genericMetadataIsEnabled,
-          inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
-          strictCasts: strictCasts,
-          typeSystemOperations: typeSystemOperations,
-          dataForTesting: dataForTesting,
-          nodeForTesting: nodeForTesting,
-        );
-        var typeArguments = inferrer.chooseFinalTypes();
-        return element.instantiateImpl(
-          typeArguments: typeArguments,
-          nullabilitySuffix: NullabilitySuffix.none,
-        );
-      }
-    }
+    if (typeParameters.isEmpty) return const [];
+
+    var fresh = getFreshTypeParameters(typeParameters);
+    var inferrer = typeSystem.setupGenericTypeInference(
+      typeParameters: fresh.freshTypeParameters,
+      declaredReturnType: fresh.substitute(targetType),
+      contextReturnType: declaration.declaredFragment!.element.returnType2,
+      diagnosticReporter: diagnosticReporter,
+      errorEntity: node,
+      genericMetadataIsEnabled: _genericMetadataIsEnabled,
+      inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
+      strictCasts: strictCasts,
+      typeSystemOperations: typeSystemOperations,
+      dataForTesting: dataForTesting,
+      nodeForTesting: node,
+    );
+    return inferrer.chooseFinalTypes();
   }
 
   TypeImpl _instantiateElement(
@@ -595,8 +650,8 @@ class NamedTypeResolver with ScopeHelpers {
     );
   }
 
-  void _reportRedirectToNonClass(ConstructorTypeReferenceImpl node) {
-    var errorRange = _constructorTypeReferenceErrorRange(node);
+  void _reportRedirectToNonClass(ConstructorQualifierImpl node) {
+    var errorRange = _constructorQualifierErrorRange(node);
     diagnosticReporter.report(
       diag.redirectToNonClass
           .withArguments(name: node.name.lexeme)
@@ -693,8 +748,8 @@ class NamedTypeResolver with ScopeHelpers {
     return type;
   }
 
-  static SourceRange _constructorTypeReferenceErrorRange(
-    ConstructorTypeReference node,
+  static SourceRange _constructorQualifierErrorRange(
+    ConstructorQualifier node,
   ) {
     var firstToken = node.importPrefix?.name ?? node.name;
     return SourceRange(firstToken.offset, node.name.end - firstToken.offset);
@@ -702,7 +757,7 @@ class NamedTypeResolver with ScopeHelpers {
 
   /// Returns the factory constructor that redirects to [node], if any.
   static InBodyConstructorDeclarationImpl? _factoryRedirectionDeclaration(
-    ConstructorTypeReferenceImpl node,
+    ConstructorQualifierImpl node,
   ) {
     var reference = node.parent2;
     if (reference is! ConstructorReference2Impl) {
@@ -718,7 +773,7 @@ class NamedTypeResolver with ScopeHelpers {
     return declaration;
   }
 
-  static bool _isFactoryRedirectionTarget(ConstructorTypeReferenceImpl node) {
+  static bool _isFactoryRedirectionTarget(ConstructorQualifierImpl node) {
     return _factoryRedirectionDeclaration(node) != null;
   }
 }

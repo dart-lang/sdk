@@ -367,6 +367,12 @@ abstract interface class ConstructorInvocationHandler implements RuleHandler {
   void handleConstructorInvocation(ConstructorInvocation node);
 }
 
+/// The handler of [ConstructorQualifier] nodes.
+@experimental
+abstract interface class ConstructorQualifierHandler implements RuleHandler {
+  void handleConstructorQualifier(ConstructorQualifier node);
+}
+
 /// The handler of [ConstructorReference2] nodes.
 @experimental
 abstract interface class ConstructorReference2Handler implements RuleHandler {
@@ -383,13 +389,6 @@ abstract interface class ConstructorSelectorHandler implements RuleHandler {
 @experimental
 abstract interface class ConstructorTearOffHandler implements RuleHandler {
   void handleConstructorTearOff(ConstructorTearOff node);
-}
-
-/// The handler of [ConstructorTypeReference] nodes.
-@experimental
-abstract interface class ConstructorTypeReferenceHandler
-    implements RuleHandler {
-  void handleConstructorTypeReference(ConstructorTypeReference node);
 }
 
 /// The handler of [ContinueStatement] nodes.

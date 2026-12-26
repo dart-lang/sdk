@@ -567,7 +567,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -594,7 +594,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -668,7 +668,7 @@ library
               constantInitializer2: expression_5
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -695,7 +695,7 @@ library
               constantInitializer2: expression_7
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -722,7 +722,7 @@ library
               constantInitializer2: expression_9
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E

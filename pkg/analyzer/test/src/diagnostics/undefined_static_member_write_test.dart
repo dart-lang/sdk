@@ -252,6 +252,60 @@ V1: PostfixExpression
 ''');
   }
 
+  test_declaredInExtension_constructorInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.foo();
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteNotFound] The class 'C' doesn't have a static setter named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_getterInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static int get foo => 0;
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteGetterOnly] There's a static getter 'foo' in the class 'C', but no setter.
+}
+''');
+  }
+
+  test_declaredInExtension_methodInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static void foo() {}
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The method 'foo' in the class 'C' can't be assigned to.
+}
+''');
+  }
+
   test_final_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -3207,6 +3261,66 @@ V1: AssignmentExpression
   operator: =
   rightHandSide: IntegerLiteral
     literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_notFound_directAssignment_extension_constructorName() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.named = 0;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteNotFound] The extension 'E' doesn't have a static setter named 'named'.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: =
+  value: IntegerLiteral
+    literal: 0
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 0
     correspondingParameter: <null>
     staticType: int
   readElement: <null>

@@ -5938,7 +5938,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @46
                   element: <testLibrary>::@class::A
                   type: A<int>

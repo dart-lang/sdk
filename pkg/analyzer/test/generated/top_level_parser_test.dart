@@ -1051,7 +1051,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: B
             argumentList: ArgumentList
               leftParenthesis: (
@@ -1071,7 +1071,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: C
                   period: .
@@ -1098,7 +1098,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: d
                   period: .
@@ -1648,7 +1648,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: abstract
                   period: .
@@ -1793,7 +1793,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: export
                   period: .
@@ -1854,7 +1854,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: export
                   period: .
@@ -1918,7 +1918,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: operator
                   period: .
@@ -2103,7 +2103,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: typedef
                   period: .
@@ -2160,7 +2160,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 importPrefix: ImportPrefixReference
                   name: abstract
                   period: .
@@ -4972,7 +4972,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: B
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -5000,7 +5000,7 @@ CompilationUnit
                   atSign: @
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         importPrefix: ImportPrefixReference
                           name: C
                           period: .
@@ -5034,7 +5034,7 @@ CompilationUnit
                   atSign: @
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         importPrefix: ImportPrefixReference
                           name: d
                           period: .

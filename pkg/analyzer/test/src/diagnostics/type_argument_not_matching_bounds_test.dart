@@ -69,7 +69,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -122,6 +122,120 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_constructorInvocation_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X.named();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  const X();
+//      ^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_fBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+
+typedef Id<T> = T;
+typedef X = Id<A>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'A<dynamic>' doesn't conform to the bound 'A<A<dynamic>>' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_functionTypeWithNever() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends void Function(int)> {}
+
+typedef Id<T> = T;
+typedef X = Id<A<void Function(Never)>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'void Function(Never)' doesn't conform to the bound 'void Function(int)' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_generic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X<T> = Id<A<dynamic>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X<int>();
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X<int>.named();
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_undefinedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>.foo();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+//          ^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
   test_constructorTearOff_class_nested() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T extends num> {}
@@ -142,7 +256,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: C
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -221,7 +335,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: C
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -278,7 +392,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: L
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -338,7 +452,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: F
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -398,7 +512,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -460,7 +574,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -543,7 +657,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -603,6 +717,48 @@ V1: ConstructorReference
 ''');
   }
 
+  test_constructorTearOff_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>.named;
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorTearOff_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+typedef Y<T> = Id<A<dynamic>>;
+
+void f() {
+  X.new;
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X.named;
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  Y<int>.named;
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
   test_enum_inferred() async {
     await resolveTestCodeWithDiagnostics('''
 enum E<T extends int> {
@@ -651,6 +807,101 @@ class X<T extends Type> {}
 class Y<U> extends X<U> {}
 //                   ^
 // [diag.typeArgumentNotMatchingBounds] 'U' doesn't conform to the bound 'Type' of the type parameter 'T'.
+''');
+  }
+
+  test_extension_constructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.named();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_extension_constructorInvocation_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+extension E<T extends num> on int {
+  static void foo() {}
+}
+
+void f() {
+  E<String>.foo();
+//^
+// [diag.newWithNonType] The name 'E' isn't a class.
+}
+''');
+  }
+
+  test_extension_constructorInvocation_boundOfClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U extends List<num>> {}
+
+extension E<T extends num> on A<List<T>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<int>.named();
+}
+''');
+  }
+
+  test_extension_constructorInvocation_superBoundedOnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U extends A<U>> {}
+
+extension E on A<dynamic> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+
+void f() {
+  E.named();
+}
+''');
+  }
+
+  test_extension_constructorInvocation_undefinedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.foo();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+//          ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_extension_constructorTearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.named;
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
 ''');
   }
 
@@ -933,6 +1184,18 @@ var b = 1 is G<B>;
 ''');
   }
 
+  test_metadata_beforeGenericMetadata() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: generic-metadata
+class A<T extends int> {
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
   test_metadata_matching() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T extends num> {
@@ -968,6 +1231,22 @@ typedef B<T extends num> = A<T>;
 @B<String>()
 // ^^^^^^
 // [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+void f() {}
+''');
+  }
+
+  test_metadata_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+@X()
+// [diag.typeArgumentNotMatchingBounds][column 2][length 1] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
 void f() {}
 ''');
   }
@@ -1298,6 +1577,41 @@ class X<T extends A> {
 // [diag.redirectToInvalidReturnType] The return type 'X<B>' of the redirected constructor isn't a subtype of 'X<T>'.
 //                                 ^
 // [diag.typeArgumentNotMatchingBounds] 'B' doesn't conform to the bound 'A' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_redirectingFactory_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A();
+  factory A.named() = B<int>;
+}
+
+class B<T extends num> extends A {}
+
+class C {
+  C();
+  factory C.named() = D<String>;
+//                      ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+
+class D<T extends num> extends C {}
+''');
+  }
+
+  test_redirectingFactory_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> implements B {}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+class B {
+  factory B() = X;
+//              ^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
 }
 ''');
   }

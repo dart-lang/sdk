@@ -5,10 +5,12 @@
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ConstWithNonConstTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -48,6 +50,26 @@ class B {
 main() {
   const A(B());
 //        ^^^
+// [diag.constWithNonConst] The constructor being called isn't a const constructor.
+}
+''');
+  }
+
+  test_inConstContext_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B {
+  const B(Object? x);
+}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  const B(E.named());
+//        ^^^^^^^^^
 // [diag.constWithNonConst] The constructor being called isn't a const constructor.
 }
 ''');
@@ -123,7 +145,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A
@@ -157,6 +179,22 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_nonConst_factory_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  const E.named();
+//^^^^^
+// [diag.constWithNonConst] The constructor being called isn't a const constructor.
+}
+''');
+  }
+
   test_nonConst_generative() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -175,7 +213,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A

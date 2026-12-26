@@ -27,4 +27,19 @@ class B {
 // [diag.redirectToInvalidReturnType] The return type 'A' of the redirected constructor isn't a subtype of 'B'.
 }''');
   }
+
+  test_redirectToInvalidReturnType_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  factory A.redirected() = X;
+//                         ^
+// [diag.redirectToInvalidReturnType] The return type 'B<dynamic>' of the redirected constructor isn't a subtype of 'A<T>'.
+}
+
+class B<U> {}
+
+typedef X<V> = B<V>;
+''');
+  }
 }

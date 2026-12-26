@@ -262,7 +262,7 @@ class _Collector {
     }
 
     if (node is ConstructorTearOff) {
-      _typeArgumentList(node.typeReference.typeArguments);
+      _typeArgumentList(node.qualifier.typeArguments);
       return;
     }
 

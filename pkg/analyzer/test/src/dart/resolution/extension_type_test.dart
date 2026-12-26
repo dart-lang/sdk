@@ -102,7 +102,7 @@ InBodyConstructorDeclaration
     functionDefinition: =>
     expression2: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@extensionType::A
           type: A
@@ -179,7 +179,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@extensionType::A
       type: A
@@ -238,7 +238,7 @@ InBodyConstructorDeclaration
     functionDefinition: =>
     expression2: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@extensionType::A
           type: A
@@ -322,7 +322,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@extensionType::A
       type: A
@@ -631,7 +631,7 @@ InBodyConstructorDeclaration
     functionDefinition: =>
     expression2: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@extensionType::A
           type: A
@@ -704,7 +704,7 @@ InBodyConstructorDeclaration
     functionDefinition: =>
     expression2: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@extensionType::A
           type: A

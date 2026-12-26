@@ -57,6 +57,7 @@ import 'package:analyzer/src/dart/resolver/property_element_resolver.dart';
 import 'package:analyzer/src/dart/resolver/record_literal_resolver.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
 import 'package:analyzer/src/dart/resolver/shared_type_analyzer.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/type_property_resolver.dart';
 import 'package:analyzer/src/dart/resolver/typed_literal_resolver.dart';
 import 'package:analyzer/src/dart/resolver/unary_operator_invocation_resolver.dart';
@@ -292,6 +293,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   /// Helper for extension method resolution.
   late final ExtensionMemberResolver extensionResolver =
       ExtensionMemberResolver(this);
+
+  /// Looks up static members that extensions add to their on-declarations.
+  late final StaticExtensionResolver staticExtensionResolver =
+      StaticExtensionResolver(libraryFragment);
 
   /// Reports names and members that failed to resolve.
   late final LookupFailureReporter lookupFailureReporter =
@@ -2669,7 +2674,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     // Types are resolved in an earlier phase, but type arguments can contain
     // annotations (and invalid default-value expressions) that still need
     // expression resolution.
-    node.typeReference.typeArguments?.accept2(this);
+    node.qualifier.typeArguments?.accept2(this);
     elementResolver.visitConstructorReference2(node);
   }
 
@@ -2856,7 +2861,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           );
         }
       } else {
-        if (constructorReference.typeReference.element is EnumElementImpl) {
+        if (constructorReference.qualifier.element is EnumElementImpl) {
           var nameToken = node.arguments?.constructorSelector?.name2;
           if (nameToken != null) {
             diagnosticReporter.report(
@@ -4805,7 +4810,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     checkUnreachableNode(node);
     // Types are resolved in an earlier phase, but type arguments can contain
     // invalid default-value expressions that still need expression resolution.
-    node.constructorReference.typeReference.typeArguments?.accept2(this);
+    node.constructorReference.qualifier.typeArguments?.accept2(this);
     constructorInvocationResolver.resolve(node, contextType: contextType);
     _insertImplicitCallTearOff(node, contextType: contextType);
     inferenceLogWriter?.exitExpression(node);
@@ -6027,7 +6032,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       var constructorReference = nameNode.constructorReference;
       name =
           constructorReference.selector?.name2.lexeme ??
-          '${constructorReference.typeReference.name.lexeme}.new';
+          '${constructorReference.qualifier.name.lexeme}.new';
     } else if (nameNode is RedirectingConstructorInvocation) {
       name = nameNode.constructorSelector?.name2.lexeme;
       if (name == null) {

@@ -796,7 +796,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -1062,7 +1062,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -1740,7 +1740,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -2018,7 +2018,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -2482,7 +2482,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -2748,7 +2748,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -3210,7 +3210,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -3476,7 +3476,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -3929,7 +3929,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -4189,7 +4189,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -7204,7 +7204,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -7485,7 +7485,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -7972,7 +7972,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -8253,7 +8253,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -11488,7 +11488,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -11769,7 +11769,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -12256,7 +12256,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;
@@ -12537,7 +12537,7 @@ ExtensionDeclaration2
           rightParenthesis: )
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: B
         body: EmptyFunctionBody
           semicolon: ;

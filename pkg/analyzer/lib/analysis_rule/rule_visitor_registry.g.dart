@@ -639,18 +639,15 @@ abstract class RuleVisitorRegistry2 {
   );
 
   @experimental
+  void addConstructorQualifier(AbstractAnalysisRule rule, AstVisitor2 visitor);
+
+  @experimental
   void addConstructorReference2(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
   void addConstructorSelector(AbstractAnalysisRule rule, AstVisitor2 visitor);
 
   @experimental
   void addConstructorTearOff(AbstractAnalysisRule rule, AstVisitor2 visitor);
-
-  @experimental
-  void addConstructorTypeReference(
-    AbstractAnalysisRule rule,
-    AstVisitor2 visitor,
-  );
 
   void addContinueStatement(AbstractAnalysisRule rule, AstVisitor2 visitor);
 

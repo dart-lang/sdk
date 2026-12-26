@@ -16,6 +16,82 @@ main() {
 
 @reflectiveTest
 class UndefinedStaticMemberReadTest extends PubPackageResolutionTest {
+  test_declaredInExtension_ambiguousSetter_noGetter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  static set foo(int _) {}
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo += 1;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_constructorInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.foo();
+}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo += 1;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_private() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {}
+
+extension E on C {
+  static int get _foo => 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C._foo;
+//  ^^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named '_foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_setterInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static set foo(int _) {}
+}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadSetterOnly] There's a static setter 'foo' in the class 'C', but no getter.
+}
+''');
+  }
+
   test_found_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -9224,6 +9300,54 @@ V1: MethodInvocation
 ''');
   }
 
+  test_notFound_invocation_extension_hasOtherConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  E.foo();
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The extension 'E' doesn't have a static member named 'foo'.
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: E
+    element: <testLibrary>::@extension::E
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
   test_notFound_invocation_mixinApplicationFactory() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 mixin M {}
@@ -9393,6 +9517,88 @@ class C {}
 const x = C.foo.bar;
 //          ^^^
 // [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+''');
+  }
+
+  test_notFound_propertyExtraction_extension_hasOtherConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The extension 'E' doesn't have a static member named 'foo'.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: E
+    element: <testLibrary>::@extension::E
+  operator: .
+  name: foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_notFound_propertyExtraction_extension_new() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.new;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The extension 'E' doesn't have a static member named 'new'.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: E
+    element: <testLibrary>::@extension::E
+  operator: .
+  name: new
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: new
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
 ''');
   }
 

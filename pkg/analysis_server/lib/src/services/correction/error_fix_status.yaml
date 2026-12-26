@@ -207,6 +207,8 @@ ambiguous_set_or_map_literal_either:
   status: noFix
   notes: |-
     We don't have enough information to add type arguments for the user.
+ambiguous_static_extension_member:
+  status: needsEvaluation
 anonymous_method_wrong_parameter_list:
   status: noFix
   notes: |-
@@ -576,6 +578,10 @@ const_with_undefined_constructor:
   status: noFix
 const_with_undefined_constructor_default:
   status: noFix
+const_with_undefined_constructor_default_in_extension:
+  status: needsEvaluation
+const_with_undefined_constructor_in_extension:
+  status: needsEvaluation
 constant_pattern_with_non_constant_expression:
   status: hasFix
   notes: |-
@@ -751,7 +757,15 @@ extension_declares_instance_field:
     Remove the field, or add `static`.
 extension_declares_generative_constructor:
   status: needsEvaluation
+extension_factory_invalid_name_extension:
+  status: needsEvaluation
+extension_factory_invalid_name_on_declaration:
+  status: needsEvaluation
+extension_factory_not_regular_bounded:
+  status: needsEvaluation
 extension_factory_with_type_name:
+  status: hasFix
+extension_factory_without_on_declaration:
   status: needsEvaluation
 extension_override_access_to_static_member:
   status: hasFix
@@ -1248,6 +1262,10 @@ new_with_undefined_constructor:
   status: hasFix
 new_with_undefined_constructor_default:
   status: hasFix
+new_with_undefined_constructor_default_in_extension:
+  status: needsEvaluation
+new_with_undefined_constructor_in_extension:
+  status: needsEvaluation
 new_with_undefined_constructor_no_constructors:
   status: noFix
   notes: |-

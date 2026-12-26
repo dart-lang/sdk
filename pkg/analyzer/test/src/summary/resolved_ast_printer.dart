@@ -609,6 +609,16 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     });
   }
 
+  @override
+  void visitConstructorQualifier(covariant ConstructorQualifierImpl node) {
+    _sink.writeln('ConstructorQualifier');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+      _writeElement('element', node.element);
+      _writeType('type', node.type);
+    });
+  }
+
   @V1Ast('Prints a V1 node.')
   @override
   void visitConstructorReference(ConstructorReference node) {
@@ -646,18 +656,6 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
       _writeParameterElement(node);
       _writeElement('element', node.element);
       _writeType('staticType', node.staticType);
-    });
-  }
-
-  @override
-  void visitConstructorTypeReference(
-    covariant ConstructorTypeReferenceImpl node,
-  ) {
-    _sink.writeln('ConstructorTypeReference');
-    _sink.withIndent(() {
-      _writeNamedChildEntities(node);
-      _writeElement('element', node.element);
-      _writeType('type', node.type);
     });
   }
 

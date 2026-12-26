@@ -204,7 +204,7 @@ main() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
       element: <testLibrary>::@class::B
       type: B<num>

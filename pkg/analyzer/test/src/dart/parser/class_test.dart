@@ -479,7 +479,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
   body: EmptyFunctionBody
     semicolon: ;
@@ -580,7 +580,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
   body: EmptyFunctionBody
     semicolon: ;

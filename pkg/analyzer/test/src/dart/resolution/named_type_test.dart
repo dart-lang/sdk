@@ -102,9 +102,9 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   importPrefix: ImportPrefixReference
     name: math
     period: .
@@ -127,9 +127,9 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <testLibrary>::@class::A
   type: A
@@ -148,9 +148,9 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <null>
   type: InvalidType
@@ -617,9 +617,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('int.double.other()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   importPrefix: ImportPrefixReference
     name: int
     period: .
@@ -785,9 +785,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -816,9 +816,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   element: <testLibrary>::@typeAlias::X
   type: A<int>
@@ -839,9 +839,9 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   typeArguments: TypeArgumentList
     leftBracket: <

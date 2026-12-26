@@ -286,7 +286,7 @@ class ImportElementReferencesVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
+  void visitConstructorQualifier(ConstructorQualifier node) {
     if (importedElements.contains(node.element)) {
       var prefixFragment = import.prefix;
       var importPrefix = node.importPrefix;

@@ -552,7 +552,7 @@ void f() {
       source: parseResult.findNode
           .constructorInvocation('B.bar')
           .constructorReference,
-      childAccessors: [(node) => node.typeReference, (node) => node.selector!],
+      childAccessors: [(node) => node.qualifier, (node) => node.selector!],
     );
   }
 

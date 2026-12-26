@@ -6,6 +6,7 @@ import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer_utilities/testing/tree_string_sink.dart';
 import 'package:test/test.dart';
@@ -26,6 +27,7 @@ main() {
     defineReflectiveTests(InterfaceTypeImplTest);
     // TODO(scheglov): implement augmentation
     // defineReflectiveTests(MaybeAugmentedInstanceElementMixinTest);
+    defineReflectiveTests(TypeAliasElementImplTest);
     defineReflectiveTests(TypeParameterTypeImplTest);
     defineReflectiveTests(UpdateNodeTextExpectations);
   });
@@ -1272,6 +1274,81 @@ class B extends A {}
 ''');
     var classA = library.getClass('A')!;
     expect(classA.lookUpSetter(name: 's', library: library), isNull);
+  }
+}
+
+@reflectiveTest
+class TypeAliasElementImplTest extends PubPackageResolutionTest {
+  test_isProperRename_bound_different() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {}
+typedef X<T extends int> = A<T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_bound_fBounded() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T extends Comparable<T>> {}
+typedef X<T extends Comparable<T>> = A<T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isTrue);
+  }
+
+  test_isProperRename_differentCount() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef X<T, U> = A<T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_differentOrder() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+typedef X<T, U> = A<U, T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_futureOr() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'dart:async';
+typedef X<T> = FutureOr<T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_notTypeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef X<T> = A<int>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_nullableTypeArgument() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef X<T> = A<T?>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isFalse);
+  }
+
+  test_isProperRename_rename() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+typedef X<T> = A<T>;
+''');
+    var X = result.findElement.typeAlias('X') as TypeAliasElementImpl;
+    expect(X.isProperRename, isTrue);
   }
 }
 

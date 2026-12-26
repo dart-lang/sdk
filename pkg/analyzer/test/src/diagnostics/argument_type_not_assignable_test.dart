@@ -915,6 +915,22 @@ main() {
 class ArgumentTypeNotAssignableWithStrictCastsTest
     extends PubPackageResolutionTest
     with WithStrictCastsMixin {
+  test_extension_constructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+void f() {
+  E<int>.named('');
+//             ^^
+// [diag.argumentTypeNotAssignable] The argument type 'String' can't be assigned to the parameter type 'int'.
+}
+''');
+  }
+
   test_extensionTypePrimaryConstructor() async {
     await assertTestCodeWithStrictCastsDiagnostics('''
 extension type E(int i) {}

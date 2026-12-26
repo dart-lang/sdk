@@ -524,15 +524,15 @@ abstract class AstVisitor2<R> {
   R? visitConstructorFieldInitializer(ConstructorFieldInitializer node);
 
   @experimental
+  R? visitConstructorQualifier(ConstructorQualifier node);
+
+  @experimental
   R? visitConstructorReference2(ConstructorReference2 node);
 
   R? visitConstructorSelector(ConstructorSelector node);
 
   @experimental
   R? visitConstructorTearOff(ConstructorTearOff node);
-
-  @experimental
-  R? visitConstructorTypeReference(ConstructorTypeReference node);
 
   R? visitContinueStatement(ContinueStatement node);
 

@@ -300,7 +300,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @128
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @134
                   element: <testLibrary>::@class::C
                   type: C<int>
@@ -462,7 +462,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @108
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @114
                   element: <testLibrary>::@class::C
                   type: C
@@ -6140,7 +6140,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -6448,7 +6448,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -6668,7 +6668,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -6946,7 +6946,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -7215,7 +7215,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -7678,7 +7678,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E

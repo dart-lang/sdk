@@ -23,21 +23,6 @@ import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/generated/inference_log.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 
-/// The result of a failed attempt to resolve an identifier to the single
-/// element with the given name, where the result is expected to come from an
-/// extension. [AmbiguousStaticExtensionResolutionError] covers the case where
-/// multiple matching extensions were found, resulting in an ambiguity.
-class AmbiguousStaticExtensionResolutionError
-    extends StaticExtensionResolutionResult {
-  const new();
-
-  @override
-  InternalExecutableElement? get getter2 => null;
-
-  @override
-  InternalExecutableElement? get setter2 => null;
-}
-
 class ExtensionMemberResolver {
   final TypeAnalyzer _typeAnalyzer;
 
@@ -159,41 +144,6 @@ class ExtensionMemberResolver {
       );
     }
     return ExtensionResolutionError.ambiguous;
-  }
-
-  /// Finds extensions applicable to [declaration] for static member lookups.
-  StaticExtensionResolutionResult findStaticExtension(
-    InterfaceElement declaration,
-    SyntacticEntity nameEntity,
-    Name name,
-  ) {
-    var extensions = [
-      for (var extension
-          in _typeAnalyzer.libraryFragment.accessibleExtensions
-              .havingStaticMemberWithName(name))
-        if (extension.extension.onDeclaration == declaration) extension,
-    ];
-
-    if (extensions.isEmpty) {
-      return const NoneStaticExtensionResolutionError();
-    }
-
-    // When an extension is looked up for the declaration, only the exact match
-    // matters, since there is no inheritance of the static members. No attempts
-    // made to find the most precise match, and any ambiguity is treated as an
-    // error.
-    if (extensions.length == 1) {
-      var extension = extensions[0];
-      _typeAnalyzer.libraryFragment.scope.notifyExtensionUsed(
-        extension.extension,
-      );
-      return SingleStaticExtensionResolutionResult(
-        getter2: extension.getter2,
-        setter2: extension.setter2,
-      );
-    }
-
-    return const AmbiguousStaticExtensionResolutionError();
   }
 
   /// Resolve the [name] (without `=`) to the corresponding getter and setter
@@ -605,43 +555,10 @@ enum ExtensionResolutionError implements ExtensionResolutionResult {
 /// result (if any) is known to come from an extension.
 sealed class ExtensionResolutionResult implements SimpleResolutionResult {}
 
-/// The result of a failed attempt to resolve an identifier to the single
-/// element with the given name, where the result is expected to come from an
-/// extension. [NoneStaticExtensionResolutionError] covers the case where no
-/// matching extensions were found.
-class NoneStaticExtensionResolutionError
-    extends StaticExtensionResolutionResult {
-  const new();
-
-  @override
-  InternalExecutableElement? get getter2 => null;
-
-  @override
-  InternalExecutableElement? get setter2 => null;
-}
-
 /// The result of a successful attempt to resolve an identifier to elements,
 /// where the result (if any) is known to come from an extension.
 class SingleExtensionResolutionResult extends SimpleResolutionResult
     implements ExtensionResolutionResult {
   new({required super.getter2, required super.setter2})
     : assert(getter2 != null || setter2 != null);
-}
-
-/// The result of a successful attempt to resolve an identifier to the single
-/// element with the given name, where the result (if any) is known to come from
-/// an extension.
-class SingleStaticExtensionResolutionResult
-    extends SimpleStaticExtensionResolutionResult
-    implements StaticExtensionResolutionResult {
-  new({required super.getter2, required super.setter2})
-    : assert(getter2 != null || setter2 != null);
-}
-
-/// The result of attempting to resolve an identifier to the single element with
-/// the given name, where the result (if any) is known to come from an
-/// extension.
-sealed class StaticExtensionResolutionResult
-    extends SimpleStaticExtensionResolutionResult {
-  const new({super.getter2, super.setter2});
 }

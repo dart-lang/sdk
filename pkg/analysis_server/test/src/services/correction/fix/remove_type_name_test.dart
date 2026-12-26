@@ -13,6 +13,7 @@ void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(RemoveTypeNameBulkTest);
     defineReflectiveTests(RemoveTypeNameTest);
+    defineReflectiveTests(RemoveTypeNameTest_extension);
   });
 }
 
@@ -186,5 +187,25 @@ class C {
       filter: (diagnostic) =>
           diagnostic.diagnosticCode == diag.unnecessaryTypeNameInConstructor,
     );
+  }
+}
+
+@reflectiveTest
+class RemoveTypeNameTest_extension
+    extends FixProcessorForBuiltInDiagnosticTest {
+  @override
+  FixKind get kind => DartFixKind.removeTypeName;
+
+  Future<void> test_factory_named() async {
+    await resolveTestCode('''
+extension E on int {
+  factory E.named() => 0;
+}
+''');
+    await assertHasFix('''
+extension E on int {
+  factory named() => 0;
+}
+''');
   }
 }

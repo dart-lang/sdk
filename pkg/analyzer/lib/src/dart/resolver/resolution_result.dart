@@ -69,13 +69,3 @@ class SimpleResolutionResult {
 
   const new({this.getter2, this.setter2});
 }
-
-class SimpleStaticExtensionResolutionResult {
-  /// Return the element that is invoked for reading.
-  final InternalExecutableElement? getter2;
-
-  /// Return the element that is invoked for writing.
-  final InternalExecutableElement? setter2;
-
-  const new({this.getter2, this.setter2});
-}

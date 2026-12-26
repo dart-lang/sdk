@@ -1600,7 +1600,7 @@ library
               atSign: @ @32
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @33
                     element: dart:core::@class::Object
                     type: Object
@@ -1919,7 +1919,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A @-1
                       element: <testLibrary>::@enum::A
                       type: A

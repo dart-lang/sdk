@@ -37,7 +37,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: <empty> <synthetic>
           argumentList: ArgumentList
             leftParenthesis: ( <synthetic>
@@ -93,7 +93,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -170,7 +170,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
           argumentList: ArgumentList
             leftParenthesis: (
@@ -238,7 +238,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -302,7 +302,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -366,7 +366,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
           argumentList: ArgumentList
             leftParenthesis: ( <synthetic>
@@ -422,7 +422,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: <empty> <synthetic>
           argumentList: ArgumentList
             leftParenthesis: ( <synthetic>
@@ -478,7 +478,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -555,7 +555,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
           argumentList: ArgumentList
             leftParenthesis: (
@@ -623,7 +623,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -687,7 +687,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               importPrefix: ImportPrefixReference
                 name: A
                 period: .
@@ -751,7 +751,7 @@ CompilationUnit
         expression2: TypeQualifiedConstructorInvocation
           keyword: new
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
           argumentList: ArgumentList
             leftParenthesis: ( <synthetic>

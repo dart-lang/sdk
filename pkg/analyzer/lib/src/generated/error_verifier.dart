@@ -743,31 +743,30 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   @override
-  void visitConstructorReference2(covariant ConstructorReference2Impl node) {
-    var typeReference = node.typeReference;
-    _checkForAmbiguousImport(
-      element: typeReference.element,
-      name: typeReference.name,
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    _checkForTypeParameterReferencedByStatic(
+      element: node.element,
+      name: node.name,
     );
-    _typeArgumentsVerifier.checkConstructorTypeReference(typeReference);
+    super.visitConstructorQualifier(node);
+  }
+
+  @override
+  void visitConstructorReference2(covariant ConstructorReference2Impl node) {
+    var qualifier = node.qualifier;
+    _checkForAmbiguousImport(element: qualifier.element, name: qualifier.name);
+    _typeArgumentsVerifier.checkConstructorQualifier(qualifier);
+    _checkForNullAwareConstructorSelector(node.selector);
     super.visitConstructorReference2(node);
   }
 
   @override
   void visitConstructorTearOff(covariant ConstructorTearOffImpl node) {
     _constArgumentsVerifier.visitConstructorTearOff(node);
-    _typeArgumentsVerifier.checkConstructorTearOff(node);
+    _typeArgumentsVerifier.checkConstructorQualifier(node.qualifier);
     _checkForInvalidGenerativeConstructorReference(node, node.element);
+    _checkForNullAwareConstructorSelector(node.selector);
     super.visitConstructorTearOff(node);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    _checkForTypeParameterReferencedByStatic(
-      element: node.element,
-      name: node.name,
-    );
-    super.visitConstructorTypeReference(node);
   }
 
   @override
@@ -1432,20 +1431,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
-    var typeName = node.typeName;
 
-    if (node.factoryKeyword != null && typeName != null) {
-      if (element.enclosingElement2 is ExtensionElement) {
-        diagnosticReporter.report(
-          diag.extensionFactoryWithTypeName.at(typeName),
-        );
-      } else if (typeName.lexeme != element.enclosingElement2.name) {
-        diagnosticReporter.report(
-          diag.invalidFactoryNameNotAClass.at(typeName),
-        );
-      }
-    }
-
+    _checkForExtensionFactoryNotRegularBounded(node);
+    _checkForExtensionFactoryWithoutOnDeclaration(node);
+    _checkForFactoryName(node);
     _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
     _checkForConstructorAugmentationModifierMismatch(node, declaredFragment);
     _checkForAugmentationFormalParameters(
@@ -2518,16 +2507,18 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     TypeQualifiedConstructorInvocation node,
   ) {
     var constructorReference = node.constructorReference;
-    var typeReference =
-        constructorReference.typeReference as ConstructorTypeReferenceImpl;
-    var type = typeReference.type;
-    if (type case InterfaceType type) {
-      _checkForConstOrNewWithAbstractClass(type, node, typeReference);
+    var qualifier = constructorReference.qualifier as ConstructorQualifierImpl;
+    var type = qualifier.type;
+    var isExtensionConstructor = _isExtensionConstructor(constructorReference);
+    if (type is InterfaceTypeImpl && !isExtensionConstructor) {
+      _checkForConstOrNewWithAbstractClass(type, node, qualifier);
+      _checkForConstOrNewWithMixin(type, node, qualifier);
+    }
+    if (type is InterfaceTypeImpl || isExtensionConstructor) {
       _checkForInvalidGenerativeConstructorReference(
         constructorReference,
         constructorReference.element,
       );
-      _checkForConstOrNewWithMixin(type, node, typeReference);
       _requiredParametersVerifier.visitTypeQualifiedConstructorInvocation(node);
       _constArgumentsVerifier.visitTypeQualifiedConstructorInvocation(node);
       _checkUseVerifier.checkConstructorInvocation(node);
@@ -2540,15 +2531,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         _checkForConstWithUndefinedConstructor(
           node,
           constructorReference,
-          typeReference,
+          qualifier,
         );
-        _checkForConstDeferredClass(node, constructorReference, typeReference);
+        _checkForConstDeferredClass(node, constructorReference, qualifier);
       } else {
         _checkForNewWithUndefinedConstructor(
           node,
           constructorReference,
-          typeReference,
-          type,
+          qualifier,
         );
       }
     }
@@ -2971,8 +2961,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       // If the element is null, we check for the
       // REDIRECT_TO_MISSING_CONSTRUCTOR case
       var redirectedType =
-          factoryRedirectionTarget.typeReference.type ??
-          InvalidTypeImpl.instance;
+          factoryRedirectionTarget.qualifier.type ?? InvalidTypeImpl.instance;
       if (!(redirectedType is DynamicType || redirectedType is InvalidType)) {
         diagnosticReporter.report(
           diag.redirectToMissingConstructor
@@ -4544,15 +4533,15 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Verify that the given 'const' constructor invocation [expression] is not
   /// creating a deferred type. The [constructorReference] identifies the
-  /// constructor, and the [typeReference] identifies its declaring type.
+  /// constructor, and the [qualifier] identifies its declaring type.
   ///
   /// See [diag.constDeferredClass].
   void _checkForConstDeferredClass(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
+    ConstructorQualifier qualifier,
   ) {
-    var prefixElement = typeReference.importPrefix?.element;
+    var prefixElement = qualifier.importPrefix?.element;
     if (prefixElement is PrefixElementImpl && prefixElement.isDeferred) {
       diagnosticReporter.report(
         diag.constDeferredClass.at(constructorReference),
@@ -4695,17 +4684,18 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Verify that the given 'const' constructor invocation [expression] resolves
   /// to a constructor. The [constructorReference] identifies the constructor,
-  /// and the [typeReference] identifies its declaring type.
+  /// and the [qualifier] identifies its declaring type.
   ///
   /// This method assumes that the constructor invocation was tested to be 'const'
   /// before being called.
   ///
-  /// See [diag.constWithUndefinedConstructor], and
-  /// [diag.constWithUndefinedConstructorDefault].
+  /// See [diag.constWithUndefinedConstructor],
+  /// [diag.constWithUndefinedConstructorDefault], and
+  /// [diag.constWithUndefinedConstructorInExtension].
   void _checkForConstWithUndefinedConstructor(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
+    ConstructorQualifier qualifier,
   ) {
     // OK if resolved
     if (constructorReference.element != null) {
@@ -4718,10 +4708,28 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     var className = [
-      if (typeReference.importPrefix case var prefix?) prefix.name.lexeme,
-      typeReference.name.lexeme,
+      if (qualifier.importPrefix case var prefix?) prefix.name.lexeme,
+      qualifier.name.lexeme,
     ].join('.');
-    if (selector != null) {
+    if (selector != null && qualifier.element is ExtensionElement) {
+      var name = selector.name2;
+      if (name.lexeme == 'new') {
+        diagnosticReporter.report(
+          diag.constWithUndefinedConstructorDefaultInExtension
+              .withArguments(extensionName: className)
+              .at(name),
+        );
+      } else {
+        diagnosticReporter.report(
+          diag.constWithUndefinedConstructorInExtension
+              .withArguments(
+                extensionName: className,
+                constructorName: name.lexeme,
+              )
+              .at(name),
+        );
+      }
+    } else if (selector != null) {
       diagnosticReporter.report(
         diag.constWithUndefinedConstructor
             .withArguments(
@@ -5257,6 +5265,60 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
   }
 
+  void _checkForExtensionFactoryNotRegularBounded(
+    InBodyConstructorDeclarationImpl node,
+  ) {
+    var factoryKeyword = node.factoryKeyword;
+    if (factoryKeyword == null) return;
+
+    var extension = node.declaredFragment!.element.enclosingElement2;
+    if (extension is! ExtensionElementImpl) return;
+    if (extension.onDeclaration == null) return;
+
+    var extendedType = extension.extendedType;
+    var regularBoundedResult = typeSystem.isWellBounded(
+      extendedType,
+      allowSuperBounded: false,
+    );
+    if (regularBoundedResult is! NotWellBoundedTypeResult) return;
+
+    // If the type is not even super-bounded, this is reported on the type.
+    var superBoundedResult = typeSystem.isWellBounded(
+      extendedType,
+      allowSuperBounded: true,
+    );
+    if (superBoundedResult is! SuperBoundedTypeResult) return;
+
+    var typeParameter = regularBoundedResult.issues.first.parameter;
+    diagnosticReporter.report(
+      diag.extensionFactoryNotRegularBounded
+          .withArguments(
+            extendedType: extendedType,
+            typeParameterName: typeParameter.name!,
+            bound: typeParameter.bound!,
+          )
+          .at(factoryKeyword),
+    );
+  }
+
+  void _checkForExtensionFactoryWithoutOnDeclaration(
+    InBodyConstructorDeclarationImpl node,
+  ) {
+    var factoryKeyword = node.factoryKeyword;
+    if (factoryKeyword == null) return;
+
+    var extension = node.declaredFragment!.element.enclosingElement2;
+    if (extension is! ExtensionElementImpl) return;
+    if (extension.onDeclaration != null) return;
+
+    // Already reported on the type.
+    if (extension.extendedType is InvalidType) return;
+
+    diagnosticReporter.report(
+      diag.extensionFactoryWithoutOnDeclaration.at(factoryKeyword),
+    );
+  }
+
   void _checkForExtensionTypeConstructorWithSuperInvocation(
     SuperConstructorInvocation node,
   ) {
@@ -5568,6 +5630,43 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
             .withArguments(name: declaredFragment.name)
             .atSourceRange(node.errorRange),
       );
+    }
+  }
+
+  void _checkForFactoryName(InBodyConstructorDeclarationImpl node) {
+    if (node.factoryKeyword == null) return;
+
+    var enclosingElement = node.declaredFragment!.element.enclosingElement2;
+    var typeName = node.typeName;
+
+    switch (enclosingElement) {
+      case ExtensionElementImpl():
+        var name = node.name;
+        if (typeName != null) {
+          diagnosticReporter.report(
+            diag.extensionFactoryWithTypeName.at(typeName),
+          );
+        } else if (name != null) {
+          var onDeclaration = enclosingElement.onDeclaration;
+          if (name.lexeme == enclosingElement.name) {
+            diagnosticReporter.report(
+              diag.extensionFactoryInvalidNameExtension.at(name),
+            );
+          } else if (onDeclaration != null &&
+              // A private name of another library is a different name.
+              Name.forLibrary(enclosingElement.library, name.lexeme) ==
+                  Name.forElement(onDeclaration)) {
+            diagnosticReporter.report(
+              diag.extensionFactoryInvalidNameOnDeclaration.at(name),
+            );
+          }
+        }
+      case InterfaceElementImpl():
+        if (typeName != null && typeName.lexeme != enclosingElement.name) {
+          diagnosticReporter.report(
+            diag.invalidFactoryNameNotAClass.at(typeName),
+          );
+        }
     }
   }
 
@@ -6739,8 +6838,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
   }
 
-  /// Verify that [type], constructed by [expression], has the constructor
-  /// identified by [constructorReference]. The [typeReference] identifies the
+  /// Verify that the type, constructed by [expression], has the constructor
+  /// identified by [constructorReference]. The [qualifier] identifies the
   /// declaring type.
   ///
   /// This method assumes that the constructor invocation was tested to be 'new'
@@ -6750,14 +6849,13 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForNewWithUndefinedConstructor(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
-    InterfaceType type,
+    ConstructorQualifierImpl qualifier,
   ) {
     // OK if resolved
     if (constructorReference.element != null) {
       return;
     }
-    var element = type.element;
+    var element = qualifier.type?.element;
     if (element is EnumElement || element is MixinElement) {
       // We have already reported the error.
       return;
@@ -6769,15 +6867,31 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     var className = [
-      if (typeReference.importPrefix case var prefix?) prefix.name.lexeme,
-      typeReference.name.lexeme,
+      if (qualifier.importPrefix case var prefix?) prefix.name.lexeme,
+      qualifier.name.lexeme,
     ].join('.');
-    if (selector?.name2.lexeme == 'new' &&
+    var isExtension = qualifier.element is ExtensionElement;
+    if (selector?.name2.lexeme == 'new' && isExtension) {
+      diagnosticReporter.report(
+        diag.newWithUndefinedConstructorDefaultInExtension
+            .withArguments(extensionName: className)
+            .at(selector!.name2),
+      );
+    } else if (selector?.name2.lexeme == 'new' &&
         _featureSet.isEnabled(Feature.constructor_tearoffs)) {
       diagnosticReporter.report(
         diag.newWithUndefinedConstructorDefault
             .withArguments(className: className)
             .at(selector!.name2),
+      );
+    } else if (selector != null && isExtension) {
+      diagnosticReporter.report(
+        diag.newWithUndefinedConstructorInExtension
+            .withArguments(
+              extensionName: className,
+              constructorName: selector.name2.lexeme,
+            )
+            .at(selector.name2),
       );
     } else if (selector != null) {
       diagnosticReporter.report(
@@ -7136,6 +7250,18 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       _checkForNotInitializedFieldDeclaration(
         fieldDeclaration,
         hasGenerativeConstructor,
+      );
+    }
+  }
+
+  /// Reports `?.` in `C?.named`, where `C` can't be null. In `super?.named()`
+  /// it is a syntax error, already reported by the parser.
+  void _checkForNullAwareConstructorSelector(ConstructorSelector? selector) {
+    if (selector != null && selector.period.type == TokenType.QUESTION_PERIOD) {
+      diagnosticReporter.report(
+        diag.invalidNullAwareOperator
+            .withArguments(operator: '?.', replacement: '.')
+            .at(selector.period),
       );
     }
   }
@@ -8581,6 +8707,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return expression.name.lexeme;
     }
     return null;
+  }
+
+  /// Whether [reference] names a constructor through the name of an extension,
+  /// as in `E.named()`, even if the extension has no such constructor.
+  bool _isExtensionConstructor(ConstructorReference2 reference) {
+    return _featureSet.isEnabled(Feature.static_extensions) &&
+        reference.selector != null &&
+        reference.qualifier.element is ExtensionElement;
   }
 
   /// Return `true` if the [importElement] is the internal library `dart:_wasm`

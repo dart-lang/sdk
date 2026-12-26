@@ -16,6 +16,22 @@ main() {
 
 @reflectiveTest
 class NoAnnotationConstructorArgumentsTest extends PubPackageResolutionTest {
+  test_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+@E.named
+// [diag.noAnnotationConstructorArguments][column 1][length 8] Annotation creation must have arguments.
+void f() {}
+''');
+  }
+
   test_named_const() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {

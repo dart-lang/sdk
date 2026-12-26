@@ -38,8 +38,8 @@ import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/utilities.dart';
 import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/element.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/resolver/body_inference_context.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
@@ -12653,16 +12653,12 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
   InternalConstructorElement? get element {
     var origin = _v1ProjectionOrigin;
     var element = origin?.element;
-    if (origin is ConstructorTearOffImpl && element != null) {
+    if (origin is ConstructorTearOffImpl) {
       var parent = origin.parent2;
       if (parent is ImplicitFunctionInstantiationImpl) {
         // V1 folds implicit instantiation into the constructor reference,
         // while the V2 origin retains its generic element.
-        var type = parent.typeOrThrow as FunctionTypeImpl;
-        return SubstitutedConstructorElementImpl.from2(
-          element.baseElement,
-          type.returnType as InterfaceTypeImpl,
-        );
+        return origin.instantiateElement(parent.typeArgumentTypes);
       }
     }
     return element;
@@ -12713,7 +12709,7 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
   NamedTypeImpl get type {
-    var result = _v1ProjectionOrigin?.typeReference.namedType ?? _parsedType!;
+    var result = _v1ProjectionOrigin?.qualifier.namedType ?? _parsedType!;
     _becomeParentOf1(result);
     return result;
   }
@@ -12810,6 +12806,250 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
       throw StateError('ConstructorName is not in the V2 AST view.');
 }
 
+/// The type or extension written before the constructor name in a constructor
+/// reference.
+///
+/// For example, `p.C<int>` in `p.C<int>.named()`, and `C` in `C()`. With static
+/// extensions, also `E` in `E.named()`, where the extension `E` declares the
+/// constructor `named`.
+///
+/// This node has the syntax of a type, but isn't a [TypeAnnotation] and doesn't
+/// have a resolved [DartType].
+///
+///     constructorQualifier ::=
+///         [ImportPrefixReference]? name [TypeArgumentList]?
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+abstract final class ConstructorQualifier implements AstNode {
+  /// The element to which [name] resolves, considering [importPrefix].
+  ///
+  /// Resolution of this element doesn't use [typeArguments]. The type
+  /// arguments are interpreted when resolving the enclosing constructor
+  /// reference.
+  ///
+  /// In valid code this is an [InterfaceElement], [TypeAliasElement], or
+  /// [ExtensionElement]. It is the element named in source. For a type alias,
+  /// this is the alias element rather than the element of its aliased type.
+  ///
+  /// Returns `null` before resolution or if [name] doesn't resolve.
+  Element? get element;
+
+  /// The optional import prefix before [name].
+  ImportPrefixReference? get importPrefix;
+
+  /// The name of the type or extension defining the constructor.
+  Token get name;
+
+  /// The type arguments associated with the type or extension, or `null` if
+  /// there are no type arguments.
+  TypeArgumentList? get typeArguments;
+}
+
+@GenerateNodeImpl(
+  api: AstNodeApi.v2,
+  childEntitiesOrder: [
+    GenerateNodeProperty('importPrefix'),
+    GenerateNodeProperty('name'),
+    GenerateNodeProperty('typeArguments'),
+  ],
+)
+final class ConstructorQualifierImpl extends AstNodeImpl
+    implements ConstructorQualifier {
+  @generated
+  ImportPrefixReferenceImpl? _importPrefix;
+
+  @generated
+  @override
+  final Token name;
+
+  @generated
+  TypeArgumentListImpl? _typeArguments;
+
+  @override
+  Element? element;
+
+  /// The instantiated type used while resolving the enclosing constructor.
+  ///
+  /// For an extension, this is the type that the constructor creates.
+  TypeImpl? type;
+
+  /// The cached V1 compatibility projection for this qualifier.
+  @V1Ast()
+  late final NamedTypeImpl namedType = NamedTypeImpl.v1Projection(this);
+
+  @generated
+  new({
+    required ImportPrefixReferenceImpl? importPrefix,
+    required this.name,
+    required TypeArgumentListImpl? typeArguments,
+  }) : _importPrefix = importPrefix,
+       _typeArguments = typeArguments {
+    _becomeParentOf2(importPrefix);
+    _becomeParentOf2(typeArguments);
+  }
+
+  @generated
+  @override
+  Token get beginToken {
+    if (importPrefix case var importPrefix?) {
+      return importPrefix.beginToken;
+    }
+    return name;
+  }
+
+  @generated
+  @override
+  Token get endToken {
+    if (typeArguments case var typeArguments?) {
+      return typeArguments.endToken;
+    }
+    return name;
+  }
+
+  @generated
+  @override
+  ImportPrefixReferenceImpl? get importPrefix => _importPrefix;
+
+  @generated
+  set importPrefix(ImportPrefixReferenceImpl? importPrefix) {
+    _importPrefix = _becomeParentOf2(importPrefix);
+  }
+
+  @generated
+  @override
+  TypeArgumentListImpl? get typeArguments => _typeArguments;
+
+  @generated
+  set typeArguments(TypeArgumentListImpl? typeArguments) {
+    _typeArguments = _becomeParentOf2(typeArguments);
+  }
+
+  @generated
+  @override
+  AstNodeApi get _astNodeApi => AstNodeApi.v2;
+
+  @generated
+  @V1Ast('The V2 counterpart is _childEntities2.')
+  @override
+  ChildEntities get _childEntities {
+    throw StateError('ConstructorQualifier is not in the V1 AST view.');
+  }
+
+  @generated
+  @override
+  ChildEntities get _childEntities2 => ChildEntities()
+    ..addNode('importPrefix', importPrefix)
+    ..addToken('name', name)
+    ..addNode('typeArguments', typeArguments);
+
+  @generated
+  @V1Ast('The V2 counterpart is accept2.')
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    throw StateError('ConstructorQualifier is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  E? accept2<E>(AstVisitor2<E> visitor) =>
+      visitor.visitConstructorQualifier(this);
+
+  @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (identical(importPrefix, oldNode)) {
+      importPrefix = null;
+      return;
+    }
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = null;
+      return;
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (identical(importPrefix, oldNode)) {
+      importPrefix = newNode as ImportPrefixReferenceImpl?;
+      return;
+    }
+    if (identical(typeArguments, oldNode)) {
+      typeArguments = newNode as TypeArgumentListImpl?;
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is visitChildren2.')
+  @override
+  void visitChildren(AstVisitor visitor) {
+    throw StateError('ConstructorQualifier is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  void visitChildren2(AstVisitor2 visitor) {
+    importPrefix?.accept2(visitor);
+    typeArguments?.accept2(visitor);
+  }
+
+  /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
+  @generated
+  @experimental
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(ImportPrefixReferenceImpl)? visitImportPrefix,
+    void Function(TypeArgumentListImpl)? visitTypeArguments,
+  }) {
+    if (importPrefix case var importPrefix?) {
+      if (visitImportPrefix != null) {
+        visitImportPrefix(importPrefix);
+      } else {
+        importPrefix.accept2(visitor);
+      }
+    }
+    if (typeArguments case var typeArguments?) {
+      if (visitTypeArguments != null) {
+        visitTypeArguments(typeArguments);
+      } else {
+        typeArguments.accept2(visitor);
+      }
+    }
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is _childContainingRange2.')
+  @override
+  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
+    throw StateError('ConstructorQualifier is not in the V1 AST view.');
+  }
+
+  @generated
+  @override
+  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (importPrefix case var importPrefix?) {
+      if (importPrefix._containsOffset(rangeOffset, rangeEnd)) {
+        return importPrefix;
+      }
+    }
+    if (typeArguments case var typeArguments?) {
+      if (typeArguments._containsOffset(rangeOffset, rangeEnd)) {
+        return typeArguments;
+      }
+    }
+    return null;
+  }
+}
+
 /// An expression representing a reference to a constructor.
 ///
 /// For example, the expression `List.filled` in `var x = List.filled;`.
@@ -12828,7 +13068,7 @@ abstract final class ConstructorReference
 /// A source-level reference to a constructor.
 ///
 ///     constructorReference ::=
-///         [ConstructorTypeReference] [ConstructorSelector]?
+///         [ConstructorQualifier] [ConstructorSelector]?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorReference2 implements AstNode {
@@ -12843,25 +13083,25 @@ abstract final class ConstructorReference2 implements AstNode {
   /// constructor couldn't be resolved.
   ConstructorElement? get element;
 
+  /// The qualifier denoting the type or extension that defines the constructor.
+  ConstructorQualifier get qualifier;
+
   /// The constructor selector, or `null` if the unnamed constructor is
   /// referenced without an explicit `.new` selector.
   ConstructorSelector? get selector;
-
-  /// The reference to the type defining the constructor.
-  ConstructorTypeReference get typeReference;
 }
 
 @GenerateNodeImpl(
   api: AstNodeApi.v2,
   childEntitiesOrder: [
-    GenerateNodeProperty('typeReference'),
+    GenerateNodeProperty('qualifier'),
     GenerateNodeProperty('selector'),
   ],
 )
 final class ConstructorReference2Impl extends AstNodeImpl
     implements _ConstructorReferenceV2Origin, ConstructorReference2 {
   @generated
-  ConstructorTypeReferenceImpl _typeReference;
+  ConstructorQualifierImpl _qualifier;
 
   @generated
   ConstructorSelectorImpl? _selector;
@@ -12874,18 +13114,18 @@ final class ConstructorReference2Impl extends AstNodeImpl
 
   @generated
   new({
-    required ConstructorTypeReferenceImpl typeReference,
+    required ConstructorQualifierImpl qualifier,
     required ConstructorSelectorImpl? selector,
-  }) : _typeReference = typeReference,
+  }) : _qualifier = qualifier,
        _selector = selector {
-    _becomeParentOf2(typeReference);
+    _becomeParentOf2(qualifier);
     _becomeParentOf2(selector);
   }
 
   @generated
   @override
   Token get beginToken {
-    return typeReference.beginToken;
+    return qualifier.beginToken;
   }
 
   @override
@@ -12903,7 +13143,16 @@ final class ConstructorReference2Impl extends AstNodeImpl
     if (selector case var selector?) {
       return selector.endToken;
     }
-    return typeReference.endToken;
+    return qualifier.endToken;
+  }
+
+  @generated
+  @override
+  ConstructorQualifierImpl get qualifier => _qualifier;
+
+  @generated
+  set qualifier(ConstructorQualifierImpl qualifier) {
+    _qualifier = _becomeParentOf2(qualifier);
   }
 
   @generated
@@ -12913,15 +13162,6 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @generated
   set selector(ConstructorSelectorImpl? selector) {
     _selector = _becomeParentOf2(selector);
-  }
-
-  @generated
-  @override
-  ConstructorTypeReferenceImpl get typeReference => _typeReference;
-
-  @generated
-  set typeReference(ConstructorTypeReferenceImpl typeReference) {
-    _typeReference = _becomeParentOf2(typeReference);
   }
 
   @generated
@@ -12938,7 +13178,7 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @generated
   @override
   ChildEntities get _childEntities2 => ChildEntities()
-    ..addNode('typeReference', typeReference)
+    ..addNode('qualifier', qualifier)
     ..addNode('selector', selector);
 
   @generated
@@ -12957,8 +13197,8 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @generated
   @override
   void removeChild(AstNodeImpl oldNode) {
-    if (identical(typeReference, oldNode)) {
-      throw UnsupportedError("Cannot remove required child 'typeReference'.");
+    if (identical(qualifier, oldNode)) {
+      throw UnsupportedError("Cannot remove required child 'qualifier'.");
     }
     if (identical(selector, oldNode)) {
       selector = null;
@@ -12970,8 +13210,8 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @generated
   @override
   void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(typeReference, oldNode)) {
-      typeReference = newNode as ConstructorTypeReferenceImpl;
+    if (identical(qualifier, oldNode)) {
+      qualifier = newNode as ConstructorQualifierImpl;
       return;
     }
     if (identical(selector, oldNode)) {
@@ -12992,7 +13232,7 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @experimental
   @override
   void visitChildren2(AstVisitor2 visitor) {
-    typeReference.accept2(visitor);
+    qualifier.accept2(visitor);
     selector?.accept2(visitor);
   }
 
@@ -13005,13 +13245,13 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @experimental
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
-    void Function(ConstructorTypeReferenceImpl)? visitTypeReference,
+    void Function(ConstructorQualifierImpl)? visitQualifier,
     void Function(ConstructorSelectorImpl)? visitSelector,
   }) {
-    if (visitTypeReference != null) {
-      visitTypeReference(typeReference);
+    if (visitQualifier != null) {
+      visitQualifier(qualifier);
     } else {
-      typeReference.accept2(visitor);
+      qualifier.accept2(visitor);
     }
     if (selector case var selector?) {
       if (visitSelector != null) {
@@ -13032,8 +13272,8 @@ final class ConstructorReference2Impl extends AstNodeImpl
   @generated
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (typeReference._containsOffset(rangeOffset, rangeEnd)) {
-      return typeReference;
+    if (qualifier._containsOffset(rangeOffset, rangeEnd)) {
+      return qualifier;
     }
     if (selector case var selector?) {
       if (selector._containsOffset(rangeOffset, rangeEnd)) {
@@ -13330,10 +13570,11 @@ final class ConstructorSelectorImpl extends AstNodeImpl
 
 /// An expression representing a constructor tear-off.
 ///
-/// For example, `C.named` or `C.new`.
+/// For example, `C.named` or `C.new`. With static extensions, also `E.named`,
+/// where the extension `E` declares the constructor.
 ///
 ///     constructorTearOff ::=
-///         [ConstructorTypeReference] [ConstructorSelector]
+///         [ConstructorQualifier] [ConstructorSelector]
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorTearOff
@@ -13344,32 +13585,37 @@ abstract final class ConstructorTearOff
   /// The element associated with the referenced constructor based on static
   /// type information.
   ///
-  /// This is the constructor element after applying any explicit or inferred
-  /// type arguments. Use [ConstructorElement.baseElement] to access the
-  /// declaration element.
+  /// This is the constructor element after applying the type arguments written
+  /// in the [qualifier], and those of the type alias, if it names one. Use
+  /// [ConstructorElement.baseElement] to access the declaration element.
+  ///
+  /// Without any, as in `A.new` for a generic class `A`, this is the declaration
+  /// element, and the static type is a generic function type. If type arguments
+  /// are inferred from the context, they are in the enclosing
+  /// [ImplicitFunctionInstantiation].
   ///
   /// Returns `null` if the AST structure hasn't been resolved or if the
   /// constructor couldn't be resolved.
   ConstructorElement? get element;
 
+  /// The qualifier denoting the type or extension that defines the constructor.
+  ConstructorQualifier get qualifier;
+
   /// The constructor selector.
   ConstructorSelector get selector;
-
-  /// The reference to the type defining the constructor.
-  ConstructorTypeReference get typeReference;
 }
 
 @GenerateNodeImpl(
   api: AstNodeApi.v2,
   childEntitiesOrder: [
-    GenerateNodeProperty('typeReference'),
+    GenerateNodeProperty('qualifier'),
     GenerateNodeProperty('selector'),
   ],
 )
 final class ConstructorTearOffImpl extends ExpressionImpl
     implements _ConstructorReferenceV2Origin, ConstructorTearOff {
   @generated
-  ConstructorTypeReferenceImpl _typeReference;
+  ConstructorQualifierImpl _qualifier;
 
   @generated
   ConstructorSelectorImpl _selector;
@@ -13384,18 +13630,18 @@ final class ConstructorTearOffImpl extends ExpressionImpl
 
   @generated
   new({
-    required ConstructorTypeReferenceImpl typeReference,
+    required ConstructorQualifierImpl qualifier,
     required ConstructorSelectorImpl selector,
-  }) : _typeReference = typeReference,
+  }) : _qualifier = qualifier,
        _selector = selector {
-    _becomeParentOf2(typeReference);
+    _becomeParentOf2(qualifier);
     _becomeParentOf2(selector);
   }
 
   @generated
   @override
   Token get beginToken {
-    return typeReference.beginToken;
+    return qualifier.beginToken;
   }
 
   @V1Ast()
@@ -13423,20 +13669,20 @@ final class ConstructorTearOffImpl extends ExpressionImpl
 
   @generated
   @override
+  ConstructorQualifierImpl get qualifier => _qualifier;
+
+  @generated
+  set qualifier(ConstructorQualifierImpl qualifier) {
+    _qualifier = _becomeParentOf2(qualifier);
+  }
+
+  @generated
+  @override
   ConstructorSelectorImpl get selector => _selector;
 
   @generated
   set selector(ConstructorSelectorImpl selector) {
     _selector = _becomeParentOf2(selector);
-  }
-
-  @generated
-  @override
-  ConstructorTypeReferenceImpl get typeReference => _typeReference;
-
-  @generated
-  set typeReference(ConstructorTypeReferenceImpl typeReference) {
-    _typeReference = _becomeParentOf2(typeReference);
   }
 
   @generated
@@ -13453,7 +13699,7 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @generated
   @override
   ChildEntities get _childEntities2 => ChildEntities()
-    ..addNode('typeReference', typeReference)
+    ..addNode('qualifier', qualifier)
     ..addNode('selector', selector);
 
   @generated
@@ -13469,11 +13715,26 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   E? accept2<E>(AstVisitor2<E> visitor) =>
       visitor.visitConstructorTearOff(this);
 
+  /// Returns the [element] with the [typeArguments] of the implicit
+  /// instantiation, which are for the class or type alias that is named.
+  ///
+  /// With `typedef X<T> = C<List<T>>` and `int` for `T`, it is the constructor
+  /// of `C<List<int>>`.
+  InternalConstructorElement? instantiateElement(List<TypeImpl> typeArguments) {
+    var element = this.element;
+    if (element == null) return null;
+
+    var declaration = qualifier.element as TypeParameterizedElement;
+    return element.substitute(
+      Substitution.fromPairs2(declaration.typeParameters, typeArguments),
+    );
+  }
+
   @generated
   @override
   void removeChild(AstNodeImpl oldNode) {
-    if (identical(typeReference, oldNode)) {
-      throw UnsupportedError("Cannot remove required child 'typeReference'.");
+    if (identical(qualifier, oldNode)) {
+      throw UnsupportedError("Cannot remove required child 'qualifier'.");
     }
     if (identical(selector, oldNode)) {
       throw UnsupportedError("Cannot remove required child 'selector'.");
@@ -13484,8 +13745,8 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @generated
   @override
   void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(typeReference, oldNode)) {
-      typeReference = newNode as ConstructorTypeReferenceImpl;
+    if (identical(qualifier, oldNode)) {
+      qualifier = newNode as ConstructorQualifierImpl;
       return;
     }
     if (identical(selector, oldNode)) {
@@ -13514,7 +13775,7 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @experimental
   @override
   void visitChildren2(AstVisitor2 visitor) {
-    typeReference.accept2(visitor);
+    qualifier.accept2(visitor);
     selector.accept2(visitor);
   }
 
@@ -13527,13 +13788,13 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @experimental
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
-    void Function(ConstructorTypeReferenceImpl)? visitTypeReference,
+    void Function(ConstructorQualifierImpl)? visitQualifier,
     void Function(ConstructorSelectorImpl)? visitSelector,
   }) {
-    if (visitTypeReference != null) {
-      visitTypeReference(typeReference);
+    if (visitQualifier != null) {
+      visitQualifier(qualifier);
     } else {
-      typeReference.accept2(visitor);
+      qualifier.accept2(visitor);
     }
     if (visitSelector != null) {
       visitSelector(selector);
@@ -13552,249 +13813,11 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @generated
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (typeReference._containsOffset(rangeOffset, rangeEnd)) {
-      return typeReference;
+    if (qualifier._containsOffset(rangeOffset, rangeEnd)) {
+      return qualifier;
     }
     if (selector._containsOffset(rangeOffset, rangeEnd)) {
       return selector;
-    }
-    return null;
-  }
-}
-
-/// A reference to the type defining a constructor.
-///
-/// This node represents the type-shaped syntax at the start of a constructor
-/// reference, but isn't a [TypeAnnotation] and doesn't have a resolved
-/// [DartType].
-///
-///     constructorTypeReference ::=
-///         [ImportPrefixReference]? name [TypeArgumentList]?
-@experimental
-@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class ConstructorTypeReference implements AstNode {
-  /// The element to which [name] resolves, considering [importPrefix].
-  ///
-  /// Resolution of this element doesn't use [typeArguments]. The type
-  /// arguments are interpreted when resolving the enclosing constructor
-  /// reference.
-  ///
-  /// In valid code this is an [InterfaceElement] or [TypeAliasElement]. It is
-  /// the element named in source. For a type alias, this is the alias element
-  /// rather than the element of its aliased type.
-  ///
-  /// Returns `null` before resolution or if [name] doesn't resolve.
-  Element? get element;
-
-  /// The optional import prefix before [name].
-  ImportPrefixReference? get importPrefix;
-
-  /// The name of the type defining the constructor.
-  Token get name;
-
-  /// The type arguments associated with the type, or `null` if there are no
-  /// type arguments.
-  TypeArgumentList? get typeArguments;
-}
-
-@GenerateNodeImpl(
-  api: AstNodeApi.v2,
-  childEntitiesOrder: [
-    GenerateNodeProperty('importPrefix'),
-    GenerateNodeProperty('name'),
-    GenerateNodeProperty('typeArguments'),
-  ],
-)
-final class ConstructorTypeReferenceImpl extends AstNodeImpl
-    implements ConstructorTypeReference {
-  @generated
-  ImportPrefixReferenceImpl? _importPrefix;
-
-  @generated
-  @override
-  final Token name;
-
-  @generated
-  TypeArgumentListImpl? _typeArguments;
-
-  @override
-  Element? element;
-
-  /// The instantiated type used while resolving the enclosing constructor.
-  TypeImpl? type;
-
-  /// The cached V1 compatibility projection for this type reference.
-  @V1Ast()
-  late final NamedTypeImpl namedType = NamedTypeImpl.v1Projection(this);
-
-  @generated
-  new({
-    required ImportPrefixReferenceImpl? importPrefix,
-    required this.name,
-    required TypeArgumentListImpl? typeArguments,
-  }) : _importPrefix = importPrefix,
-       _typeArguments = typeArguments {
-    _becomeParentOf2(importPrefix);
-    _becomeParentOf2(typeArguments);
-  }
-
-  @generated
-  @override
-  Token get beginToken {
-    if (importPrefix case var importPrefix?) {
-      return importPrefix.beginToken;
-    }
-    return name;
-  }
-
-  @generated
-  @override
-  Token get endToken {
-    if (typeArguments case var typeArguments?) {
-      return typeArguments.endToken;
-    }
-    return name;
-  }
-
-  @generated
-  @override
-  ImportPrefixReferenceImpl? get importPrefix => _importPrefix;
-
-  @generated
-  set importPrefix(ImportPrefixReferenceImpl? importPrefix) {
-    _importPrefix = _becomeParentOf2(importPrefix);
-  }
-
-  @generated
-  @override
-  TypeArgumentListImpl? get typeArguments => _typeArguments;
-
-  @generated
-  set typeArguments(TypeArgumentListImpl? typeArguments) {
-    _typeArguments = _becomeParentOf2(typeArguments);
-  }
-
-  @generated
-  @override
-  AstNodeApi get _astNodeApi => AstNodeApi.v2;
-
-  @generated
-  @V1Ast('The V2 counterpart is _childEntities2.')
-  @override
-  ChildEntities get _childEntities {
-    throw StateError('ConstructorTypeReference is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  ChildEntities get _childEntities2 => ChildEntities()
-    ..addNode('importPrefix', importPrefix)
-    ..addToken('name', name)
-    ..addNode('typeArguments', typeArguments);
-
-  @generated
-  @V1Ast('The V2 counterpart is accept2.')
-  @override
-  E? accept<E>(AstVisitor<E> visitor) {
-    throw StateError('ConstructorTypeReference is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  E? accept2<E>(AstVisitor2<E> visitor) =>
-      visitor.visitConstructorTypeReference(this);
-
-  @generated
-  @override
-  void removeChild(AstNodeImpl oldNode) {
-    if (identical(importPrefix, oldNode)) {
-      importPrefix = null;
-      return;
-    }
-    if (identical(typeArguments, oldNode)) {
-      typeArguments = null;
-      return;
-    }
-    super.removeChild(oldNode);
-  }
-
-  @generated
-  @override
-  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(importPrefix, oldNode)) {
-      importPrefix = newNode as ImportPrefixReferenceImpl?;
-      return;
-    }
-    if (identical(typeArguments, oldNode)) {
-      typeArguments = newNode as TypeArgumentListImpl?;
-      return;
-    }
-    super.replaceChild(oldNode, newNode);
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is visitChildren2.')
-  @override
-  void visitChildren(AstVisitor visitor) {
-    throw StateError('ConstructorTypeReference is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  void visitChildren2(AstVisitor2 visitor) {
-    importPrefix?.accept2(visitor);
-    typeArguments?.accept2(visitor);
-  }
-
-  /// Visits the children of this node.
-  ///
-  /// If a specific hook is provided for a child, it is called instead of
-  /// dispatching the [visitor] to the child. It is the responsibility of the
-  /// hook to visit the child.
-  @generated
-  @experimental
-  void visitChildrenWithHooks(
-    AstVisitor2 visitor, {
-    void Function(ImportPrefixReferenceImpl)? visitImportPrefix,
-    void Function(TypeArgumentListImpl)? visitTypeArguments,
-  }) {
-    if (importPrefix case var importPrefix?) {
-      if (visitImportPrefix != null) {
-        visitImportPrefix(importPrefix);
-      } else {
-        importPrefix.accept2(visitor);
-      }
-    }
-    if (typeArguments case var typeArguments?) {
-      if (visitTypeArguments != null) {
-        visitTypeArguments(typeArguments);
-      } else {
-        typeArguments.accept2(visitor);
-      }
-    }
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is _childContainingRange2.')
-  @override
-  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
-    throw StateError('ConstructorTypeReference is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (importPrefix case var importPrefix?) {
-      if (importPrefix._containsOffset(rangeOffset, rangeEnd)) {
-        return importPrefix;
-      }
-    }
-    if (typeArguments case var typeArguments?) {
-      if (typeArguments._containsOffset(rangeOffset, rangeEnd)) {
-        return typeArguments;
-      }
     }
     return null;
   }
@@ -18494,7 +18517,11 @@ final class ExecutableTearOffResolutionImpl
   new({required this.element});
 
   @override
-  TypeImpl get type => element.type;
+  TypeImpl get type {
+    var element = this.element;
+    if (element is ConstructorElementImpl) return element.tearOffType;
+    return element.type;
+  }
 }
 
 /// An export directive.
@@ -42325,7 +42352,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   AstNodeApi? _astNodeApiOverride;
 
-  ConstructorTypeReferenceImpl? _constructorTypeReferenceOrigin;
+  ConstructorQualifierImpl? _constructorQualifierOrigin;
 
   Element? _element;
 
@@ -42344,12 +42371,12 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   }
 
   @V1Ast()
-  new v1Projection(ConstructorTypeReferenceImpl origin)
+  new v1Projection(ConstructorQualifierImpl origin)
     : _importPrefix = origin.importPrefix,
       name = origin.name,
       _typeArguments = origin.typeArguments,
       question = null,
-      _constructorTypeReferenceOrigin = origin,
+      _constructorQualifierOrigin = origin,
       _astNodeApiOverride = AstNodeApi.v1 {
     _becomeParentOf1(_importPrefix);
     _becomeParentOf1(_typeArguments);
@@ -42378,10 +42405,10 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   }
 
   @override
-  Element? get element => _constructorTypeReferenceOrigin?.element ?? _element;
+  Element? get element => _constructorQualifierOrigin?.element ?? _element;
 
   set element(Element? value) {
-    var origin = _constructorTypeReferenceOrigin;
+    var origin = _constructorQualifierOrigin;
     if (origin != null) {
       origin.element = value;
     } else {
@@ -42407,7 +42434,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
     if (_astNodeApi != AstNodeApi.v1) {
       return _importPrefix;
     }
-    var origin = _constructorTypeReferenceOrigin;
+    var origin = _constructorQualifierOrigin;
     var result = origin != null ? origin.importPrefix : _importPrefix;
     // ignore: analyzer_v1_ast_use
     return _becomeParentOf1(result);
@@ -42415,7 +42442,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   @DoNotGenerate(reason: 'V1 projection objects are read-only')
   set importPrefix(ImportPrefixReferenceImpl? importPrefix) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw UnsupportedError('A V1 projection cannot be mutated.');
     }
     _importPrefix = _becomeParentOf12(importPrefix);
@@ -42433,7 +42460,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   @override
   TypeImpl? get type {
-    var origin = _constructorTypeReferenceOrigin;
+    var origin = _constructorQualifierOrigin;
     if (origin != null) {
       if (origin.parent2 is ConstructorTearOffImpl) {
         return null;
@@ -42444,7 +42471,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   }
 
   set type(TypeImpl? value) {
-    var origin = _constructorTypeReferenceOrigin;
+    var origin = _constructorQualifierOrigin;
     if (origin != null) {
       origin.type = value;
     } else {
@@ -42458,7 +42485,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
     if (_astNodeApi != AstNodeApi.v1) {
       return _typeArguments;
     }
-    var origin = _constructorTypeReferenceOrigin;
+    var origin = _constructorQualifierOrigin;
     var result = origin != null ? origin.typeArguments : _typeArguments;
     // ignore: analyzer_v1_ast_use
     return _becomeParentOf1(result);
@@ -42466,7 +42493,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   @DoNotGenerate(reason: 'V1 projection objects are read-only')
   set typeArguments(TypeArgumentListImpl? typeArguments) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw UnsupportedError('A V1 projection cannot be mutated.');
     }
     _typeArguments = _becomeParentOf12(typeArguments);
@@ -42488,7 +42515,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   @DoNotGenerate(reason: 'V1 projection objects reject the V2 tree API')
   @override
   ChildEntities get _childEntities2 {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw StateError('NamedType is not in the V2 AST view.');
     }
     return ChildEntities()
@@ -42499,7 +42526,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   }
 
   @override
-  AstNodeImpl? get _v1ProjectionOrigin => _constructorTypeReferenceOrigin;
+  AstNodeImpl? get _v1ProjectionOrigin => _constructorQualifierOrigin;
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -42510,7 +42537,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   @experimental
   @override
   E? accept2<E>(AstVisitor2<E> visitor) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw StateError('NamedType is not in the V2 AST view.');
     }
     return visitor.visitNamedType(this);
@@ -42546,7 +42573,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
 
   @override
   String toSource() {
-    if (_constructorTypeReferenceOrigin case var origin?) {
+    if (_constructorQualifierOrigin case var origin?) {
       return origin.toSource();
     }
     if (_astNodeApi == AstNodeApi.v1) {
@@ -42569,7 +42596,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   @experimental
   @override
   void visitChildren2(AstVisitor2 visitor) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw StateError('NamedType is not in the V2 AST view.');
     }
     importPrefix?.accept2(visitor);
@@ -42588,7 +42615,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
     void Function(ImportPrefixReferenceImpl)? visitImportPrefix,
     void Function(TypeArgumentListImpl)? visitTypeArguments,
   }) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw StateError('NamedType is not in the V2 AST view.');
     }
     if (importPrefix case var importPrefix?) {
@@ -42627,7 +42654,7 @@ final class NamedTypeImpl extends TypeAnnotationImpl implements NamedType {
   @DoNotGenerate(reason: 'V1 projection objects reject the V2 tree API')
   @override
   AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (_constructorTypeReferenceOrigin != null) {
+    if (_constructorQualifierOrigin != null) {
       throw StateError('NamedType is not in the V2 AST view.');
     }
     if (importPrefix case var importPrefix?) {
@@ -61394,6 +61421,9 @@ final class TypeParameterListImpl extends AstNodeImpl
 /// For example, `C()`, `new C()`, and `const p.C<int>.named()`. It is also the
 /// [Annotation.expression] of an annotation with arguments, such as `@C()`.
 ///
+/// With static extensions, the qualifier can also be an extension that declares
+/// the constructor, as in `E.named()`.
+///
 ///     typeQualifiedConstructorInvocation ::=
 ///         ('new' | 'const')? [ConstructorReference2] [ArgumentList]
 @experimental
@@ -62655,7 +62685,7 @@ enum V1Projection {
       ExpressionImpl() => toV1Expression(root),
       CascadeSectionImpl() => toV1Expression(root.body),
       ConstructorReference2Impl() => root.constructorName,
-      ConstructorTypeReferenceImpl() => root.namedType,
+      ConstructorQualifierImpl() => root.namedType,
       LocalFunctionDeclarationImpl() => root.v1StatementProjection,
       LocalVariablesDeclarationImpl() => root.v1VariableList,
       LocalVariablesDeclarationStatementImpl() => root.v1StatementProjection,
@@ -64937,16 +64967,16 @@ final class _AnnotationV1Children {
   }
 
   static Element? _constructorTokenElement(
-    ConstructorTypeReferenceImpl typeReference,
+    ConstructorQualifierImpl qualifier,
     ConstructorSelectorImpl? selector,
     InternalConstructorElement? constructor,
     Token token,
   ) {
-    if (identical(typeReference.importPrefix?.name, token)) {
-      return typeReference.importPrefix?.element;
+    if (identical(qualifier.importPrefix?.name, token)) {
+      return qualifier.importPrefix?.element;
     }
-    if (identical(typeReference.name, token)) {
-      return typeReference.element;
+    if (identical(qualifier.name, token)) {
+      return qualifier.element;
     }
     if (identical(selector?.name2, token)) {
       return constructor;
@@ -65017,14 +65047,14 @@ final class _AnnotationV1Children {
         }
       case ConstructorTearOffImpl():
         return _constructorTokenElement(
-          expression.typeReference,
+          expression.qualifier,
           expression.selector,
           expression.element,
           token,
         );
       case TypeQualifiedConstructorInvocationImpl(:var constructorReference):
         return _constructorTokenElement(
-          constructorReference.typeReference,
+          constructorReference.qualifier,
           constructorReference.selector,
           constructorReference.element,
           token,
@@ -65043,9 +65073,9 @@ sealed class _ConstructorReferenceV2Origin implements AstNodeImpl {
 
   set element(InternalConstructorElement? value);
 
-  ConstructorSelectorImpl? get selector;
+  ConstructorQualifierImpl get qualifier;
 
-  ConstructorTypeReferenceImpl get typeReference;
+  ConstructorSelectorImpl? get selector;
 }
 
 final class _FormalParameterListV1NodeList

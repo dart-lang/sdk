@@ -36,7 +36,6 @@ import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/java_core.dart';
 import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/extensions/element.dart';
-import 'package:analyzer/src/utilities/extensions/object.dart';
 
 class ConstantEvaluationConfiguration {
   final Map<AstNode, AstNode> _errorNodes = {};
@@ -826,10 +825,9 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       );
     }
 
-    var typeArguments = classType.typeArguments;
     // The result is already instantiated during resolution;
     // [_dartObjectComputer.typeInstantiate] is unnecessary.
-    var typeElement = node.typeReference.element;
+    var typeElement = node.qualifier.element;
 
     TypeAliasElementImpl? viaTypeAlias;
     if (typeElement is TypeAliasElementImpl) {
@@ -842,21 +840,24 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       }
     }
 
-    var constructorElement = node.element?.baseElement
-        .tryCast<ConstructorElementImpl>();
-    if (constructorElement == null) {
+    var element = node.element as InternalConstructorElement?;
+    if (element == null) {
       return InvalidConstant.forEntity(
         entity: node,
         locatableDiagnostic: diag.invalidConstant,
       );
     }
 
+    if (constructorFunctionType.typeParameters.isEmpty) {
+      return _instantiatedConstructorTearOff(element, constructorFunctionType);
+    }
+
     return DartObjectImpl(
       typeSystem,
-      node.typeOrThrow,
+      constructorFunctionType,
       FunctionState(
-        constructorElement,
-        typeArguments: typeArguments,
+        element.baseElement,
+        typeArguments: const [],
         viaTypeAlias: viaTypeAlias,
       ),
     );
@@ -954,7 +955,35 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     if (value is! DartObjectImpl) {
       return value;
     }
-    return _instantiateFunctionType(node, node.typeArgumentTypes, value);
+
+    // Type arguments can reference type parameters of the class whose
+    // constructor is being evaluated.
+    var typeArguments = node.typeArgumentTypes;
+    if (_substitution case var substitution?) {
+      typeArguments = typeArguments.map(substitution.substituteType).toList();
+    }
+
+    // Written type arguments are checked at their syntax. Inferred arguments
+    // have no syntax, so report non-constant types on the instantiation.
+    if (typeArguments.any(hasTypeParameterReference)) {
+      return InvalidConstant.forEntity(
+        entity: node,
+        locatableDiagnostic: diag.constWithTypeParametersFunctionTearoff,
+      );
+    }
+
+    // `X.new` is instantiated before it is torn off, so it is the same constant
+    // as `X<int>.new`, which is the constructor of the class.
+    var operand = node.operand;
+    var type = node.typeOrThrow;
+    if (operand is ConstructorTearOffImpl && type is FunctionTypeImpl) {
+      var element = operand.instantiateElement(typeArguments);
+      if (element != null) {
+        return _instantiatedConstructorTearOff(element, type);
+      }
+    }
+
+    return _instantiateFunctionType(value, typeArguments);
   }
 
   @override
@@ -1777,6 +1806,15 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     return result;
   }
 
+  /// The type arguments of the class whose constructor [element] is torn off.
+  List<TypeImpl> _constructorTypeArguments(InternalConstructorElement element) {
+    if (element is! SubstitutedConstructorElementImpl) return const [];
+    return [
+      for (var typeParameter in element.enclosingElement2.typeParameters)
+        element.substitution.map[typeParameter] as TypeImpl,
+    ];
+  }
+
   Constant _evaluateFunctionInstantiation(
     ExpressionImpl operand,
     TypeArgumentListImpl typeArgumentList,
@@ -2142,48 +2180,45 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     );
   }
 
-  /// Instantiates the generic function [value] with [typeArgumentTypes].
-  Constant _instantiateFunctionType(
-    ExpressionImpl node,
-    List<TypeImpl>? typeArgumentTypes,
-    DartObjectImpl value,
+  /// Returns the constant for the tear-off of the constructor [element], where
+  /// the type arguments of the class are known.
+  DartObjectImpl _instantiatedConstructorTearOff(
+    InternalConstructorElement element,
+    FunctionTypeImpl type,
   ) {
-    // Written type arguments are checked at their syntax. Inferred arguments
-    // have no syntax, so report non-constant types on the instantiation.
-    if (typeArgumentTypes != null) {
-      var instantiatedTypeArgumentTypes = typeArgumentTypes.map((type) {
-        if (type is TypeParameterType) {
-          return _lexicalTypeEnvironment?[type.element] ?? type;
-        }
-        return type;
-      });
-      if (instantiatedTypeArgumentTypes.any(hasTypeParameterReference)) {
-        return InvalidConstant.forEntity(
-          entity: node,
-          locatableDiagnostic: diag.constWithTypeParametersFunctionTearoff,
-        );
-      }
+    var typeArguments = _constructorTypeArguments(element);
+
+    // They can reference type parameters of the class whose constructor is being
+    // evaluated.
+    if (_substitution case var substitution?) {
+      type = substitution.mapFunctionType(type);
+      typeArguments = typeArguments.map(substitution.substituteType).toList();
     }
-    var functionElement = value.toFunctionValue();
-    if (functionElement is! InternalExecutableElement) {
+
+    return DartObjectImpl(
+      typeSystem,
+      type,
+      FunctionState(element.baseElement, typeArguments: typeArguments),
+    );
+  }
+
+  /// Instantiates the generic function [value] with [typeArguments].
+  Constant _instantiateFunctionType(
+    DartObjectImpl value,
+    List<TypeImpl> typeArguments,
+  ) {
+    if (value.toFunctionValue() is! InternalExecutableElement) {
       return value;
     }
     var valueType = value.type;
-    if (valueType is FunctionTypeImpl && valueType.typeParameters.isNotEmpty) {
-      if (typeArgumentTypes != null && typeArgumentTypes.isNotEmpty) {
-        var instantiatedType = valueType.instantiate(typeArgumentTypes);
-        var substitution = _substitution;
-        if (substitution != null) {
-          instantiatedType = substitution.mapFunctionType(instantiatedType);
-        }
-        return value.typeInstantiate(
-          typeSystem,
-          instantiatedType,
-          typeArgumentTypes,
-        );
-      }
-    }
-    return value;
+    if (valueType is! FunctionTypeImpl) return value;
+    if (valueType.typeParameters.isEmpty) return value;
+    if (typeArguments.isEmpty) return value;
+    return value.typeInstantiate(
+      typeSystem,
+      valueType.instantiate(typeArguments),
+      typeArguments,
+    );
   }
 
   /// Applies tear-off type arguments stored on legacy identifiers.

@@ -36,7 +36,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: M
       element: <testLibrary>::@mixin::M
       type: M
@@ -86,7 +86,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: M
       element: <testLibrary>::@mixin::M
       type: M

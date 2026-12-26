@@ -3037,7 +3037,7 @@ Block
               operand: TypeQualifiedConstructorInvocation
                 keyword: const
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Foo
                 argumentList: ArgumentList
                   leftParenthesis: (
@@ -3089,7 +3089,7 @@ Block
               operand: TypeQualifiedConstructorInvocation
                 keyword: new
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Foo
                 argumentList: ArgumentList
                   leftParenthesis: (

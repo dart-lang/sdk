@@ -564,7 +564,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: a
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -683,7 +683,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: a
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -796,7 +796,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: a
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -887,7 +887,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: a
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -2532,7 +2532,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -2670,7 +2670,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -2780,7 +2780,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -2894,7 +2894,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3007,7 +3007,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3143,7 +3143,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3232,7 +3232,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3380,7 +3380,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3510,7 +3510,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3632,7 +3632,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3758,7 +3758,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3881,7 +3881,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -3987,7 +3987,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -4090,7 +4090,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -4217,7 +4217,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -4348,7 +4348,7 @@ CompilationUnit
                     atSign: @
                     expression: TypeQualifiedConstructorInvocation
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: a
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -5057,7 +5057,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: a
             argumentList: ArgumentList
               leftParenthesis: (
@@ -5229,7 +5229,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: a
             argumentList: ArgumentList
               leftParenthesis: (

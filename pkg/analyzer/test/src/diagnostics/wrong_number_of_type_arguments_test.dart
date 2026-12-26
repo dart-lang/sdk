@@ -222,6 +222,22 @@ main() {
 ''');
   }
 
+  test_messageText_constructorTearoff_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.named<int>;
+//       ^^^^^
+// [diag.wrongNumberOfTypeArgumentsConstructor] The constructor 'E.named' doesn't have type parameters.
+}
+''');
+  }
+
   test_messageText_constructorTearoff_noTypeParametersExpected() async {
     await resolveTestCodeWithDiagnostics('''
 class A<T> {

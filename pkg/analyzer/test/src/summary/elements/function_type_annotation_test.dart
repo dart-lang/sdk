@@ -342,7 +342,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @30
                     typeArguments: TypeArgumentList
                       leftBracket: < @31
@@ -499,7 +499,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @30
                     typeArguments: TypeArgumentList
                       leftBracket: < @31
@@ -678,7 +678,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @39
                   typeArguments: TypeArgumentList
                     leftBracket: < @40
@@ -837,7 +837,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @39
                   typeArguments: TypeArgumentList
                     leftBracket: < @40
@@ -996,7 +996,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @39
                   typeArguments: TypeArgumentList
                     leftBracket: < @40
@@ -1155,7 +1155,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @39
                   typeArguments: TypeArgumentList
                     leftBracket: < @40

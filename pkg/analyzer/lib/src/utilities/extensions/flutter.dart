@@ -209,7 +209,7 @@ extension AstNodeExtension2 on AstNode? {
     if (node is ConstructorSelector) {
       node = node.parent2;
     }
-    if (node is ConstructorTypeReference) {
+    if (node is ConstructorQualifier) {
       node = node.parent2;
     }
     if (node is ConstructorReference2) {
@@ -263,8 +263,8 @@ extension AstNodeExtension2 on AstNode? {
   bool get isWidgetExpression2 {
     return switch (this) {
       null => false,
-      AstNode(parent2: ConstructorTypeReference()) ||
-      AstNode(parent2: AstNode(parent2: ConstructorTypeReference())) => false,
+      AstNode(parent2: ConstructorQualifier()) ||
+      AstNode(parent2: AstNode(parent2: ConstructorQualifier())) => false,
       AstNode(parent2: ConstructorReference2()) => false,
       NamedArgument() => false,
       Expression(:var staticType) => staticType.isWidgetType,

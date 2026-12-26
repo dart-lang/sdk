@@ -155,7 +155,7 @@ class ElementUsageDetector<TagInfo extends Object> {
       errorEntity = node.name;
     } else if (node is NamedType) {
       errorEntity = node.name;
-    } else if (node is ConstructorTypeReference) {
+    } else if (node is ConstructorQualifier) {
       errorEntity = node.name;
     } else if (node is DotShorthandConstructorInvocation2 &&
         element is ConstructorElement) {
@@ -226,7 +226,7 @@ class ElementUsageDetector<TagInfo extends Object> {
   }
 
   void constructorTearOff(ConstructorTearOff node) {
-    checkUsage(node.typeReference.element, node.typeReference);
+    checkUsage(node.qualifier.element, node.qualifier);
     checkUsage(node.element, node);
   }
 
@@ -675,18 +675,18 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
 
   void constructorReference2(ConstructorReference2 node) {
     checkUsage(
-      node.typeReference.element,
-      node.typeReference,
-      usageRange: node.typeReference.name.sourceRange,
+      node.qualifier.element,
+      node.qualifier,
+      usageRange: node.qualifier.name.sourceRange,
     );
     checkUsage(node.element, node, usageRange: node.sourceRange);
   }
 
   void constructorTearOff(ConstructorTearOff node) {
     checkUsage(
-      node.typeReference.element,
-      node.typeReference,
-      usageRange: node.typeReference.name.sourceRange,
+      node.qualifier.element,
+      node.qualifier,
+      usageRange: node.qualifier.name.sourceRange,
     );
     checkUsage(node.element, node, usageRange: node.sourceRange);
   }

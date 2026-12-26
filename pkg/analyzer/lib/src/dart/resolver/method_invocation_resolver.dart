@@ -4,7 +4,6 @@
 
 import 'package:_fe_analyzer_shared/src/flow_analysis/flow_analysis.dart';
 import 'package:_fe_analyzer_shared/src/types/shared_type.dart';
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/token.dart' show Token, TokenType;
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/scope.dart';
@@ -19,6 +18,7 @@ import 'package:analyzer/src/dart/resolver/extension_member_resolver.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inferrer.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/type_instantiation_target.dart';
@@ -849,29 +849,33 @@ class MethodInvocationResolver with ScopeHelpers {
         (declaration?.getGetter(name.lexeme) ??
                 declaration?.getMethod(name.lexeme))
             as InternalExecutableElement?;
-    if (_definingLibrary.featureSet.isEnabled(Feature.static_extensions)) {
-      if (namespace case InterfaceStaticNamespace(:var interface)
-          when element == null) {
-        var interfaceSetter = interface.getSetter(name.lexeme);
-        if (interfaceSetter == null || !interfaceSetter.isStatic) {
-          var result = _typeAnalyzer.typePropertyResolver
-              .resolveStaticExtension(
-                declaration: interface,
-                name: name.lexeme,
-                hasRead: true,
-                hasWrite: false,
-                propertyErrorEntity: name,
-                nameErrorEntity: name,
-              );
-          if (result.getter2 != null) {
-            element = result.getter2;
-          }
-        }
-      }
-    }
     if (element != null && !element.isAccessibleIn(_definingLibrary)) {
       element = null;
     }
+
+    // If `C` doesn't declare the static member `foo`, an extension on `C` can.
+    // An instance member of `C` doesn't hide it; a static member or constructor
+    // with the same base name does, which [StaticExtensionResolver] checks.
+    var isAmbiguous = false;
+    if (namespace case InterfaceStaticNamespace(:var interface)) {
+      if (element == null || !element.isStatic) {
+        var result = _typeAnalyzer.staticExtensionResolver.lookupRead(
+          interface,
+          name.lexeme,
+        );
+        switch (result) {
+          case FoundStaticExtensionResult():
+            element = result.element;
+          case AmbiguousStaticExtensionResult():
+            element = null;
+            isAmbiguous = true;
+            diagnosticReporter.report(result.diagnostic.at(name));
+          case NotFoundStaticExtensionResult():
+            break;
+        }
+      }
+    }
+
     if (element != null && !element.isStatic) {
       // Preserve argument checking against the recovery declaration without
       // exposing its enclosing type parameters as a valid invocation result.
@@ -909,7 +913,7 @@ class MethodInvocationResolver with ScopeHelpers {
       );
       return;
     }
-    if (element == null) {
+    if (element == null && !isAmbiguous) {
       if (declaration != null) {
         _lookupFailureReporter.reportReadFailure(
           domain: StaticLookupDomain(declaration),
