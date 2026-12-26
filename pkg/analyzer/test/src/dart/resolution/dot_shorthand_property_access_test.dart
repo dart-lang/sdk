@@ -2451,9 +2451,7 @@ DotShorthandNameExpression
   shorthandContext: ValidDotShorthandContextResolution
     declaration: <testLibrary>::@class::C
   resolution: ExecutableTearOffResolution
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::C::@constructor::new
-      substitution: {T: T}
+    element: <testLibrary>::@class::C::@constructor::new
     type: C<T> Function(T)
   correspondingParameter: <null>
   staticType: C<T> Function(T)

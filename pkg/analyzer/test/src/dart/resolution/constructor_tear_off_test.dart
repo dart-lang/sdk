@@ -169,9 +169,7 @@ ConstructorTearOff
   selector: ConstructorSelector
     period: .
     name2: foo
-  element: SubstitutedConstructorElementImpl
-    baseElement: <testLibrary>::@class::A::@constructor::foo
-    substitution: {T: T}
+  element: <testLibrary>::@class::A::@constructor::foo
   staticType: A<T> Function<T extends num>()
 V1: ConstructorReference
   constructorName: ConstructorName
@@ -217,9 +215,7 @@ ImplicitFunctionInstantiation
     selector: ConstructorSelector
       period: .
       name2: foo
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::foo
-      substitution: {T: T}
+    element: <testLibrary>::@class::A::@constructor::foo
     staticType: A<T> Function<T>()
   staticType: A<int> Function()
   typeArgumentTypes
@@ -267,9 +263,7 @@ ConstructorTearOff
   selector: ConstructorSelector
     period: .
     name2: foo
-  element: SubstitutedConstructorElementImpl
-    baseElement: <testLibrary>::@class::A::@constructor::foo
-    substitution: {T: T}
+  element: <testLibrary>::@class::A::@constructor::foo
   staticType: A<T> Function<T>()
 V1: ConstructorReference
   constructorName: ConstructorName
@@ -280,13 +274,9 @@ V1: ConstructorReference
     period: .
     name: SimpleIdentifier
       token: foo
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
       staticType: null
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::foo
-      substitution: {T: T}
+    element: <testLibrary>::@class::A::@constructor::foo
   staticType: A<T> Function<T>()
 ''');
   }
@@ -312,9 +302,7 @@ ConstructorTearOff
   selector: ConstructorSelector
     period: .
     name2: foo
-  element: SubstitutedConstructorElementImpl
-    baseElement: <testLibrary>::@class::A::@constructor::foo
-    substitution: {T: T}
+  element: <testLibrary>::@class::A::@constructor::foo
   staticType: A<T> Function<T extends num>()
 V1: ConstructorReference
   constructorName: ConstructorName
@@ -325,13 +313,9 @@ V1: ConstructorReference
     period: .
     name: SimpleIdentifier
       token: foo
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
       staticType: null
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::foo
-      substitution: {T: T}
+    element: <testLibrary>::@class::A::@constructor::foo
   staticType: A<T> Function<T extends num>()
 ''');
   }

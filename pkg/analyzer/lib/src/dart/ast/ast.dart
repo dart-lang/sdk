@@ -13588,9 +13588,14 @@ abstract final class ConstructorTearOff
   /// The element associated with the referenced constructor based on static
   /// type information.
   ///
-  /// This is the constructor element after applying any explicit or inferred
-  /// type arguments. Use [ConstructorElement.baseElement] to access the
-  /// declaration element.
+  /// This is the constructor element after applying the type arguments written
+  /// in the [qualifier], and those of the type alias, if it names one. Use
+  /// [ConstructorElement.baseElement] to access the declaration element.
+  ///
+  /// Without any, as in `A.new` for a generic class `A`, this is the declaration
+  /// element, and the static type is a generic function type. If type arguments
+  /// are inferred from the context, they are in the enclosing
+  /// [ImplicitFunctionInstantiation].
   ///
   /// Returns `null` if the AST structure hasn't been resolved or if the
   /// constructor couldn't be resolved.

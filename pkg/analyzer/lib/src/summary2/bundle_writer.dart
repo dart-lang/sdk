@@ -1221,8 +1221,15 @@ class _LocalElementIndexer {
   }
 
   void withElements(List<ElementImpl> elements, void Function() f) {
+    // The elements can already be in scope. For example, the type parameters of
+    // `X`, when writing `X.new` in an annotation of one of them.
+    Map<ElementImpl, int>? outerIndex;
+
     for (int i = 0; i < elements.length; i++) {
       var element = elements[i];
+      if (_index[element] case var index?) {
+        (outerIndex ??= Map.identity())[element] = index;
+      }
       _index[element] = _stackHeight++;
     }
 
@@ -1232,6 +1239,9 @@ class _LocalElementIndexer {
     for (int i = 0; i < elements.length; i++) {
       var element = elements[i];
       _index.remove(element);
+    }
+    if (outerIndex != null) {
+      _index.addAll(outerIndex);
     }
   }
 }

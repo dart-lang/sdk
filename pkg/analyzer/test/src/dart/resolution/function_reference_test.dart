@@ -257,9 +257,7 @@ FunctionInstantiation
       selector: ConstructorSelector
         period: .
         name2: foo
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -286,13 +284,9 @@ V1: FunctionReference
         period: .
         name: SimpleIdentifier
           token: foo
-          element: SubstitutedConstructorElementImpl
-            baseElement: <testLibrary>::@class::A::@constructor::foo
-            substitution: {T: T}
+          element: <testLibrary>::@class::A::@constructor::foo
           staticType: null
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::foo
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::foo
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -332,9 +326,7 @@ FunctionInstantiation
       selector: ConstructorSelector
         period: .
         name2: new
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::new
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::new
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -361,13 +353,9 @@ V1: FunctionReference
         period: .
         name: SimpleIdentifier
           token: new
-          element: SubstitutedConstructorElementImpl
-            baseElement: <testLibrary>::@class::A::@constructor::new
-            substitution: {T: T}
+          element: <testLibrary>::@class::A::@constructor::new
           staticType: null
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::new
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::new
       staticType: A<T> Function<T>()
     rightParenthesis: )
     staticType: A<T> Function<T>()
@@ -407,9 +395,7 @@ FunctionInstantiation
     selector: ConstructorSelector
       period: .
       name2: foo
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::foo
-      substitution: {T: T}
+    element: <testLibrary>::@class::A::@constructor::foo
     staticType: A<T> Function<T>()
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -430,13 +416,9 @@ V1: FunctionReference
       period: .
       name: SimpleIdentifier
         token: foo
-        element: SubstitutedConstructorElementImpl
-          baseElement: <testLibrary>::@class::A::@constructor::foo
-          substitution: {T: T}
+        element: <testLibrary>::@class::A::@constructor::foo
         staticType: null
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::foo
-        substitution: {T: T}
+      element: <testLibrary>::@class::A::@constructor::foo
     staticType: A<T> Function<T>()
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -472,9 +454,7 @@ FunctionInstantiation
     selector: ConstructorSelector
       period: .
       name2: delayed
-    element: SubstitutedConstructorElementImpl
-      baseElement: dart:async::@class::Future::@constructor::delayed
-      substitution: {T: T}
+    element: dart:async::@class::Future::@constructor::delayed
     staticType: Future<T> Function<T>(Duration, [FutureOr<T> Function()?])
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -499,13 +479,9 @@ V1: FunctionReference
       period: .
       name: SimpleIdentifier
         token: delayed
-        element: SubstitutedConstructorElementImpl
-          baseElement: dart:async::@class::Future::@constructor::delayed
-          substitution: {T: T}
+        element: dart:async::@class::Future::@constructor::delayed
         staticType: null
-      element: SubstitutedConstructorElementImpl
-        baseElement: dart:async::@class::Future::@constructor::delayed
-        substitution: {T: T}
+      element: dart:async::@class::Future::@constructor::delayed
     staticType: Future<T> Function<T>(Duration, [FutureOr<T> Function()?])
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -8685,9 +8661,7 @@ ImplicitFunctionInstantiation
     selector: ConstructorSelector
       period: .
       name2: new
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::C::@constructor::new
-      substitution: {T: T}
+    element: <testLibrary>::@class::C::@constructor::new
     staticType: C<T> Function<T>(T)
   staticType: C<int> Function(int)
   typeArgumentTypes

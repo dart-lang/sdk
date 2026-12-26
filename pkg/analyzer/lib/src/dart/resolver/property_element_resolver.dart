@@ -13,7 +13,6 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/inheritance_manager3.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
@@ -296,28 +295,6 @@ class PropertyElementResolver with ScopeHelpers {
               diag.tearoffOfGenerativeConstructorOfAbstractClass.at(node),
             );
           }
-        }
-
-        // Infer type parameters.
-        var elementToInfer = _typeAnalyzer.inferenceHelper
-            .constructorElementToInfer(
-              typeElement: declaration,
-              constructorName: node.name,
-              definingLibrary: _typeAnalyzer.definingLibrary,
-            );
-        if (elementToInfer != null &&
-            elementToInfer.typeParameters.isNotEmpty) {
-          var inferred = _typeAnalyzer.inferenceHelper.inferTearOff(
-            node,
-            elementToInfer.asType,
-            contextType: contextType,
-          ) as FunctionType;
-          var inferredType = inferred.returnType;
-          var constructorElement = SubstitutedConstructorElementImpl.from2(
-            elementToInfer.element.baseElement,
-            inferredType as InterfaceType,
-          );
-          return ExecutableTearOffResolutionImpl(element: constructorElement);
         }
 
         return ExecutableTearOffResolutionImpl(element: element);

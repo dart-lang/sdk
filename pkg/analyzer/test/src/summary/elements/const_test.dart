@@ -1162,6 +1162,246 @@ library
 ''');
   }
 
+  test_const_constructorTearOff_generic_typeAlias_inOwnAnnotation() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A();
+}
+
+class B<T> {
+  const B([Object? x]);
+}
+
+typedef X<@B(X.new) V, @B<V>() W> = A<V>;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 21
+        #F4 class B (nameOffset:35) (firstTokenOffset:29) (offset:35)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F5 T (nameOffset:37) (firstTokenOffset:37) (offset:37)
+              element: #E1 T
+          constructors
+            #F6 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:44) (offset:50)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 50
+              formalParameters
+                #F7 optionalPositional isOriginDeclaration x (nameOffset:61) (firstTokenOffset:53) (offset:61)
+                  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::x
+      typeAliases
+        #F8 X (nameOffset:77) (firstTokenOffset:69) (offset:77)
+          element: <testLibrary>::@typeAlias::X
+          typeParameters
+            #F9 V (nameOffset:89) (firstTokenOffset:79) (offset:89)
+              element: #E2 V
+              metadata
+                annotation_0: Annotation
+                  atSign: @ @79
+                  expression: TypeQualifiedConstructorInvocation
+                    constructorReference: ConstructorReference2
+                      qualifier: ConstructorQualifier
+                        name: B @80
+                        element: <testLibrary>::@class::B
+                        type: B<dynamic>
+                      element: SubstitutedConstructorElementImpl
+                        baseElement: <testLibrary>::@class::B::@constructor::new
+                        substitution: {T: dynamic}
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @81
+                      arguments2
+                        ConstructorTearOff
+                          qualifier: ConstructorQualifier
+                            name: X @82
+                            element: <testLibrary>::@typeAlias::X
+                            type: A<dynamic>
+                              alias: <testLibrary>::@typeAlias::X
+                                typeArguments
+                                  dynamic
+                                  dynamic
+                          selector: ConstructorSelector
+                            period: . @83
+                            name2: new @84
+                          element: SubstitutedConstructorElementImpl
+                            baseElement: <testLibrary>::@class::A::@constructor::new
+                            substitution: {T: V}
+                          staticType: A<V> Function<V, W>()
+                      arguments(v1)
+                        ConstructorReference
+                          constructorName: ConstructorName
+                            type: NamedType
+                              name: X @82
+                              element: <testLibrary>::@typeAlias::X
+                              type: null
+                            period: . @83
+                            name: SimpleIdentifier
+                              token: new @84
+                              element: SubstitutedConstructorElementImpl
+                                baseElement: <testLibrary>::@class::A::@constructor::new
+                                substitution: {T: V}
+                              staticType: null
+                            element: SubstitutedConstructorElementImpl
+                              baseElement: <testLibrary>::@class::A::@constructor::new
+                              substitution: {T: V}
+                          staticType: A<V> Function<V, W>()
+                      rightParenthesis: ) @87
+                    staticType: B<dynamic>
+                  name: SimpleIdentifier
+                    token: B @80
+                    element: <testLibrary>::@class::B
+                    staticType: null
+                  arguments: ArgumentList
+                    leftParenthesis: ( @81
+                    arguments
+                      ConstructorReference
+                        constructorName: ConstructorName
+                          type: NamedType
+                            name: X @82
+                            element: <testLibrary>::@typeAlias::X
+                            type: null
+                          period: . @83
+                          name: SimpleIdentifier
+                            token: new @84
+                            element: SubstitutedConstructorElementImpl
+                              baseElement: <testLibrary>::@class::A::@constructor::new
+                              substitution: {T: V}
+                            staticType: null
+                          element: SubstitutedConstructorElementImpl
+                            baseElement: <testLibrary>::@class::A::@constructor::new
+                            substitution: {T: V}
+                        staticType: A<V> Function<V, W>()
+                    rightParenthesis: ) @87
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::B::@constructor::new
+                    substitution: {T: dynamic}
+            #F10 W (nameOffset:100) (firstTokenOffset:92) (offset:100)
+              element: #E3 W
+              metadata
+                annotation_1: Annotation
+                  atSign: @ @92
+                  expression: TypeQualifiedConstructorInvocation
+                    constructorReference: ConstructorReference2
+                      qualifier: ConstructorQualifier
+                        name: B @93
+                        typeArguments: TypeArgumentList
+                          leftBracket: < @94
+                          arguments
+                            NamedType
+                              name: V @95
+                              element: #E2 V
+                              type: V
+                          rightBracket: > @96
+                        element: <testLibrary>::@class::B
+                        type: B<V>
+                      element: SubstitutedConstructorElementImpl
+                        baseElement: <testLibrary>::@class::B::@constructor::new
+                        substitution: {T: V}
+                    argumentList: ArgumentList
+                      leftParenthesis: ( @97
+                      rightParenthesis: ) @98
+                    staticType: B<V>
+                  name: SimpleIdentifier
+                    token: B @93
+                    element: <testLibrary>::@class::B
+                    staticType: null
+                  typeArguments: TypeArgumentList
+                    leftBracket: < @94
+                    arguments
+                      NamedType
+                        name: V @95
+                        element: #E2 V
+                        type: V
+                    rightBracket: > @96
+                  arguments: ArgumentList
+                    leftParenthesis: ( @97
+                    rightParenthesis: ) @98
+                  element: SubstitutedConstructorElementImpl
+                    baseElement: <testLibrary>::@class::B::@constructor::new
+                    substitution: {T: V}
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F4
+      typeParameters
+        #E1 T
+          firstFragment: #F5
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F6
+          formalParameters
+            #E4 optionalPositional x
+              firstFragment: #F7
+              type: Object?
+  typeAliases
+    isSimplyBounded X
+      reference: <testLibrary>::@typeAlias::X
+      firstFragment: #F8
+      typeParameters
+        #E2 V
+          firstFragment: #F9
+          variance: covariant
+          metadata
+            annotation_0
+        #E3 W
+          firstFragment: #F10
+          variance: unrelated
+          metadata
+            annotation_1
+      aliasedType: A<V>
+''');
+  }
+
+  test_const_constructorTearOff_generic_typeAlias_typeParameters() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A();
+}
+
+typedef X<V> = A<List<V>>;
+typedef Y<W> = A<List<W>>;
+
+const x = [X.new, Y.new];
+''');
+
+    var initializer = library.topLevelVariables.single.constantInitializer2;
+    var elements = (initializer as ListLiteral).elements2;
+    for (var (index, typeAlias) in library.typeAliases.indexed) {
+      var tearOff = elements[index] as ConstructorTearOff;
+      var returnType = tearOff.element!.returnType2 as InterfaceType;
+      var listType = returnType.typeArguments.single as InterfaceType;
+      expect(
+        listType.typeArguments.single.element,
+        same(typeAlias.typeParameters.single),
+      );
+    }
+  }
+
   test_const_constructorTearOff_genericElementIsSubstituted() async {
     var library = await buildLibrary(r'''
 class A<T> {
@@ -3940,9 +4180,7 @@ library
                 selector: ConstructorSelector
                   period: . @61
                   name2: new @62
-                element: SubstitutedConstructorElementImpl
-                  baseElement: <testLibrary>::@class::C::@constructor::new
-                  substitution: {T: T}
+                element: <testLibrary>::@class::C::@constructor::new
                 staticType: C<T> Function<T>(T)
               staticType: C<int> Function(int)
               typeArgumentTypes

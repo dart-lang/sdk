@@ -6,7 +6,6 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
@@ -133,15 +132,9 @@ class ConstructorTearOffResolver {
       // in that case.
 
       // Get back to the uninstantiated generic constructor.
-      // TODO(jmesserly): should we store this earlier in resolution?
-      // Or look it up, instead of jumping backwards through the Member?
-      var rawElement = elementToInfer.element.baseElement;
-      var constructorType = elementToInfer.asType;
+      node.element = elementToInfer.element;
 
-      node.element = SubstitutedConstructorElementImpl.from2(
-        rawElement,
-        constructorType.returnType as InterfaceType,
-      );
+      var constructorType = elementToInfer.asType;
       node.recordStaticType(constructorType, typeAnalyzer: _typeAnalyzer);
       var typeArgumentTypes = <TypeImpl>[];
       _typeAnalyzer.inferenceHelper.inferTearOff(

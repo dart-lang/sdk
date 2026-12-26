@@ -8,7 +8,6 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/token.dart';
 import 'package:analyzer/src/dart/element/element.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/generated/testing/token_factory.dart';
@@ -341,20 +340,11 @@ class AstBinaryReader {
   ConstructorTearOffImpl _readConstructorTearOff() {
     var qualifier = _readNode() as ConstructorQualifierImpl;
     var selector = _readNode() as ConstructorSelectorImpl;
-    var element = _reader.readElement() as InternalConstructorElement?;
     var node = ConstructorTearOffImpl(qualifier: qualifier, selector: selector);
+    _withTypeParametersOf(qualifier, () {
+      node.element = _reader.readElement() as InternalConstructorElement?;
+    });
     _readExpressionResolution(node);
-    node.element = switch ((element, node.staticType)) {
-      (
-        InternalConstructorElement element,
-        FunctionTypeImpl(:InterfaceTypeImpl returnType),
-      ) =>
-        SubstitutedConstructorElementImpl.from2(
-          element.baseElement,
-          returnType,
-        ),
-      _ => element,
-    };
     return node;
   }
 
@@ -1987,5 +1977,19 @@ class AstBinaryReader {
       }
     }
     argumentList.correspondingStaticParameters = resolved;
+  }
+
+  /// Runs the [operation] with the type parameters of the type alias that the
+  /// [qualifier] names. With `typedef X<V> = A<List<V>>`, the element of `X.new`
+  /// uses `V`.
+  void _withTypeParametersOf(
+    ConstructorQualifierImpl qualifier,
+    void Function() operation,
+  ) {
+    if (qualifier.element case TypeAliasElementImpl alias) {
+      _reader.withTypeParameters(alias.typeParameters, operation);
+    } else {
+      operation();
+    }
   }
 }
