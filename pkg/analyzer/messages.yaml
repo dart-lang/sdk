@@ -6507,6 +6507,22 @@ CompileTimeErrorCode:
         String displayString() => this;
       }
       ```
+  extensionFactoryInvalidNameExtension:
+    type: compileTimeError
+    parameters: none
+    sharedName: extensionFactoryInvalidName
+    experiments: static-extensions
+    problemMessage: "Factory constructors in extensions can't have the same name as the extension."
+    correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
+    hasPublishedDocs: false
+  extensionFactoryInvalidNameOnDeclaration:
+    type: compileTimeError
+    parameters: none
+    sharedName: extensionFactoryInvalidName
+    experiments: static-extensions
+    problemMessage: "Factory constructors in extensions can't have the same name as the extended type."
+    correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
+    hasPublishedDocs: false
   extensionFactoryWithTypeName:
     type: compileTimeError
     parameters: none

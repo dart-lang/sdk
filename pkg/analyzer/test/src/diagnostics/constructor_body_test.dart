@@ -1177,6 +1177,183 @@ extension E on A {
 ''');
   }
 
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory A() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory A() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as prefix;
+
+extension E on prefix.A {
+  factory A() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_nullable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A? {
+  factory A() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_private() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class _A {}
+extension E on _A {
+  factory _A() => throw 0;
+//        ^^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+// [diag.unusedElement] The declaration 'E._A' isn't referenced.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_private_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class _A {}
+typedef X = _A;
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+extension E on X {
+  factory _A() => throw 0;
+//        ^^
+// [diag.unusedElement] The declaration 'E._A' isn't referenced.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_redirecting() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory A() = A;
+//        ^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_typedef() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+typedef X = A;
+extension E on X {
+  factory A() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended_unnamedExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension on A {
+  factory A() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
+// [diag.unusedElement] The declaration '<null>.A' isn't referenced.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory E() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameExtension] Factory constructors in extensions can't have the same name as the extension.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtension_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A {
+  factory E() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtension_noOnDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension E on int? {
+  factory E() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameExtension] Factory constructors in extensions can't have the same name as the extension.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsExtensionAndExtended() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as prefix;
+
+extension A on prefix.A {
+  factory A() => throw 0;
+//        ^
+// [diag.extensionFactoryInvalidNameExtension] Factory constructors in extensions can't have the same name as the extension.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_sameAsTypedef() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+typedef X = A;
+extension E on X {
+  factory X() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_unnamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory () => throw 0;
+}
+''');
+  }
+
   test_extension_inBodyConstructor_factory_typeName_extended_named() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
@@ -1223,6 +1400,17 @@ extension E on A {
 ''');
   }
 
+  test_extension_inBodyConstructor_factory_typeName_extended_sameAsExtended() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory A.A() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
+}
+''');
+  }
+
   test_extension_inBodyConstructor_factory_typeName_extension_named() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
@@ -1265,6 +1453,17 @@ extension E on A {
   factory E.new() => A();
 //^^^^^^^
 // [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_typeName_extension_sameAsExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A {
+  factory E.E() => A();
+//        ^
+// [diag.extensionFactoryWithTypeName] Factory constructors in extensions can't be declared with a type name.
 }
 ''');
   }

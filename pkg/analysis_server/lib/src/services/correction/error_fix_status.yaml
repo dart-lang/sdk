@@ -751,6 +751,10 @@ extension_declares_instance_field:
     Remove the field, or add `static`.
 extension_declares_generative_constructor:
   status: needsEvaluation
+extension_factory_invalid_name_extension:
+  status: needsEvaluation
+extension_factory_invalid_name_on_declaration:
+  status: needsEvaluation
 extension_factory_with_type_name:
   status: hasFix
 extension_override_access_to_static_member:

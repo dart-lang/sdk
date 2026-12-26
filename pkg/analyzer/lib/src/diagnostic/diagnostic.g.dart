@@ -5725,6 +5725,36 @@ const DiagnosticWithoutArguments extensionDeclaresMemberOfObject =
 
 /// No parameters.
 const DiagnosticWithoutArguments
+extensionFactoryInvalidNameExtension = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_invalid_name',
+  problemMessage:
+      "Factory constructors in extensions can't have the same name as the "
+      "extension.",
+  correctionMessage:
+      "Try removing the name to declare the unnamed constructor, or using a "
+      "different name.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_invalid_name_extension',
+  expectedTypes: [],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
+extensionFactoryInvalidNameOnDeclaration = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_invalid_name',
+  problemMessage:
+      "Factory constructors in extensions can't have the same name as the "
+      "extended type.",
+  correctionMessage:
+      "Try removing the name to declare the unnamed constructor, or using a "
+      "different name.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_invalid_name_on_declaration',
+  expectedTypes: [],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
 extensionFactoryWithTypeName = DiagnosticWithoutArgumentsImpl(
   name: 'extension_factory_with_type_name',
   problemMessage:

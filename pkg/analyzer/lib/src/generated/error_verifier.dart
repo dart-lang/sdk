@@ -1432,20 +1432,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   ) {
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
-    var typeName = node.typeName;
 
-    if (node.factoryKeyword != null && typeName != null) {
-      if (element.enclosingElement2 is ExtensionElement) {
-        diagnosticReporter.report(
-          diag.extensionFactoryWithTypeName.at(typeName),
-        );
-      } else if (typeName.lexeme != element.enclosingElement2.name) {
-        diagnosticReporter.report(
-          diag.invalidFactoryNameNotAClass.at(typeName),
-        );
-      }
-    }
-
+    _checkForFactoryName(node);
     _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
     _checkForConstructorAugmentationModifierMismatch(node, declaredFragment);
     _checkForAugmentationFormalParameters(
@@ -5568,6 +5556,43 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
             .withArguments(name: declaredFragment.name)
             .atSourceRange(node.errorRange),
       );
+    }
+  }
+
+  void _checkForFactoryName(InBodyConstructorDeclarationImpl node) {
+    if (node.factoryKeyword == null) return;
+
+    var enclosingElement = node.declaredFragment!.element.enclosingElement2;
+    var typeName = node.typeName;
+
+    switch (enclosingElement) {
+      case ExtensionElementImpl():
+        var name = node.name;
+        if (typeName != null) {
+          diagnosticReporter.report(
+            diag.extensionFactoryWithTypeName.at(typeName),
+          );
+        } else if (name != null) {
+          var onDeclaration = enclosingElement.onDeclaration;
+          if (name.lexeme == enclosingElement.name) {
+            diagnosticReporter.report(
+              diag.extensionFactoryInvalidNameExtension.at(name),
+            );
+          } else if (onDeclaration != null &&
+              // A private name of another library is a different name.
+              Name.forLibrary(enclosingElement.library, name.lexeme) ==
+                  Name.forElement(onDeclaration)) {
+            diagnosticReporter.report(
+              diag.extensionFactoryInvalidNameOnDeclaration.at(name),
+            );
+          }
+        }
+      case InterfaceElementImpl():
+        if (typeName != null && typeName.lexeme != enclosingElement.name) {
+          diagnosticReporter.report(
+            diag.invalidFactoryNameNotAClass.at(typeName),
+          );
+        }
     }
   }
 
