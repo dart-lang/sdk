@@ -2068,6 +2068,85 @@ library
 ''');
   }
 
+  test_const_dotShorthand_constructorTearOff_generic() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  const A();
+}
+
+const A<int> x = .new;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 21
+      topLevelVariables
+        #F4 hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:42) (firstTokenOffset:42) (offset:42)
+          element: <testLibrary>::@topLevelVariable::x
+          constantInitializer2: expression_0
+            DotShorthandNameExpression
+              period: . @46
+              name: new @47
+              shorthandContext: ValidDotShorthandContextResolution
+                declaration: <testLibrary>::@class::A
+              resolution: ExecutableTearOffResolution
+                element: <testLibrary>::@class::A::@constructor::new
+                type: A<T> Function<T>()
+              staticType: A<T> Function<T>()
+          constantInitializer: expression_1
+            DotShorthandPropertyAccess
+              period: . @46
+              propertyName: SimpleIdentifier
+                token: new @47
+                element: <testLibrary>::@class::A::@constructor::new
+                staticType: A<T> Function<T>()
+              staticType: A<T> Function<T>()
+          inducedGetter: #F5
+      getters
+        #F5 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)
+          element: <testLibrary>::@getter::x
+          inducingVariable: #F4
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+  topLevelVariables
+    hasInitializer isConst isOriginDeclaration isStatic x
+      reference: <testLibrary>::@topLevelVariable::x
+      firstFragment: #F4
+      type: A<int>
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::x
+  getters
+    isOriginVariable isStatic x
+      reference: <testLibrary>::@getter::x
+      firstFragment: #F5
+      returnType: A<int>
+      variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_const_dotShorthand_invalid_methodInvocation() async {
     var library = await buildLibrary(r'''
 class A {

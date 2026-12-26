@@ -18507,7 +18507,11 @@ final class ExecutableTearOffResolutionImpl
   new({required this.element});
 
   @override
-  TypeImpl get type => element.type;
+  TypeImpl get type {
+    var element = this.element;
+    if (element is ConstructorElementImpl) return element.tearOffType;
+    return element.type;
+  }
 }
 
 /// An export directive.

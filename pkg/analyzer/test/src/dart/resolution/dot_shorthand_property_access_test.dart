@@ -2452,17 +2452,179 @@ DotShorthandNameExpression
     declaration: <testLibrary>::@class::C
   resolution: ExecutableTearOffResolution
     element: <testLibrary>::@class::C::@constructor::new
-    type: C<T> Function(T)
+    type: C<T> Function<T>(T)
   correspondingParameter: <null>
-  staticType: C<T> Function(T)
+  staticType: C<T> Function<T>(T)
 V1: DotShorthandPropertyAccess
   period: .
   propertyName: SimpleIdentifier
     token: new
     element: <testLibrary>::@class::C::@constructor::new
-    staticType: C<T> Function(T)
+    staticType: C<T> Function<T>(T)
   correspondingParameter: <null>
-  staticType: C<T> Function(T)
+  staticType: C<T> Function<T>(T)
+''');
+  }
+
+  test_tearOff_constructor_generic_call() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C(T t);
+}
+
+void f() {
+  C<int> _ = .new.call(0);
+}
+''');
+
+    var node = result.findNode.singleDotShorthandNameExpression;
+    assertResolvedNodeText(node, r'''
+DotShorthandNameExpression
+  period: .
+  name: new
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::C
+  resolution: ExecutableTearOffResolution
+    element: <testLibrary>::@class::C::@constructor::new
+    type: C<T> Function<T>(T)
+  staticType: C<T> Function<T>(T)
+V1: DotShorthandPropertyAccess
+  period: .
+  propertyName: SimpleIdentifier
+    token: new
+    element: <testLibrary>::@class::C::@constructor::new
+    staticType: C<T> Function<T>(T)
+  staticType: C<T> Function<T>(T)
+''');
+  }
+
+  test_tearOff_constructor_generic_call_noArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+C<int> c = .new.call();
+''');
+
+    var node = result.findNode.singleDotShorthandNameExpression;
+    assertResolvedNodeText(node, r'''
+DotShorthandNameExpression
+  period: .
+  name: new
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::C
+  resolution: ExecutableTearOffResolution
+    element: <testLibrary>::@class::C::@constructor::new
+    type: C<T> Function<T>()
+  staticType: C<T> Function<T>()
+V1: DotShorthandPropertyAccess
+  period: .
+  propertyName: SimpleIdentifier
+    token: new
+    element: <testLibrary>::@class::C::@constructor::new
+    staticType: C<T> Function<T>()
+  staticType: C<T> Function<T>()
+''');
+  }
+
+  test_tearOff_constructor_generic_typeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+C<int> c = .new<int>;
+//             ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'C.new', and type parameters can't be applied to dot shorthand constructor invocations.
+''');
+
+    var node = result.findNode.singleFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+FunctionInstantiation
+  operand: DotShorthandNameExpression
+    period: .
+    name: new
+    shorthandContext: ValidDotShorthandContextResolution
+      declaration: <testLibrary>::@class::C
+    resolution: ExecutableTearOffResolution
+      element: <testLibrary>::@class::C::@constructor::new
+      type: C<T> Function<T>()
+    staticType: C<T> Function<T>()
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  staticType: InvalidType
+V1: FunctionReference
+  function: DotShorthandPropertyAccess
+    period: .
+    propertyName: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@class::C::@constructor::new
+      staticType: C<T> Function<T>()
+    staticType: C<T> Function<T>()
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  staticType: InvalidType
+''');
+  }
+
+  test_tearOff_constructor_named_typeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.named();
+}
+
+C c = .named<int>;
+//          ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'C.named', and type parameters can't be applied to dot shorthand constructor invocations.
+''');
+
+    var node = result.findNode.singleFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+FunctionInstantiation
+  operand: DotShorthandNameExpression
+    period: .
+    name: named
+    shorthandContext: ValidDotShorthandContextResolution
+      declaration: <testLibrary>::@class::C
+    resolution: ExecutableTearOffResolution
+      element: <testLibrary>::@class::C::@constructor::named
+      type: C Function()
+    staticType: C Function()
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  staticType: InvalidType
+V1: FunctionReference
+  function: DotShorthandPropertyAccess
+    period: .
+    propertyName: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@class::C::@constructor::named
+      staticType: C Function()
+    staticType: C Function()
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  staticType: InvalidType
 ''');
   }
 
@@ -2500,10 +2662,8 @@ V1: DotShorthandPropertyAccess
 class C {}
 
 C c = .new<int>;
-//    ^^^^^^^^^
-// [diag.invalidAssignment] A value of type 'C Function()' can't be assigned to a variable of type 'C'.
 //        ^^^^^
-// [diag.wrongNumberOfTypeArgumentsFunction] The type of this function is 'C Function()', which has 0 type parameters, but 1 type arguments were given.
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'C.new', and type parameters can't be applied to dot shorthand constructor invocations.
 ''');
     var node = result.findNode.singleFunctionInstantiation;
     assertResolvedNodeText(node, r'''
@@ -2525,7 +2685,7 @@ FunctionInstantiation
         element: dart:core::@class::int
         type: int
     rightBracket: >
-  staticType: C Function()
+  staticType: InvalidType
 V1: FunctionReference
   function: DotShorthandPropertyAccess
     period: .
@@ -2542,7 +2702,7 @@ V1: FunctionReference
         element: dart:core::@class::int
         type: int
     rightBracket: >
-  staticType: C Function()
+  staticType: InvalidType
 ''');
   }
 

@@ -1038,6 +1038,21 @@ class ConstructorElementImpl extends ExecutableElementImpl
     _superConstructor = superConstructor;
   }
 
+  /// The type of this constructor when it is torn off without type arguments.
+  ///
+  /// The [type] of a constructor of `class C<T>` is `C<T> Function(T)`, where
+  /// `T` is declared by the class. The tear-off `C.new` is a generic function,
+  /// so its type declares `T` itself: `C<T> Function<T>(T)`.
+  @trackedIndirectly
+  FunctionTypeImpl get tearOffType {
+    return FunctionTypeImpl(
+      typeParameters: enclosingElement2.typeParameters,
+      formalParameters: formalParameters,
+      returnType: returnType2,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+  }
+
   @override
   List<ConstructorFragmentImpl> get _fragments {
     return [
