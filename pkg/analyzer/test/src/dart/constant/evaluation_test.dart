@@ -2176,6 +2176,59 @@ const x = C<int>.();
 ''');
   }
 
+  test_visitConstructorTearOff_extension_generic_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+const x = E.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<T>> Function<T>(T)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_extension_generic_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+const x = E<int>.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>> Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_extension_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+const x = E.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_generic_named() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {

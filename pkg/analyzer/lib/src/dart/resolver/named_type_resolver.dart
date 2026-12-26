@@ -147,8 +147,7 @@ class NamedTypeResolver with ScopeHelpers {
       var isConstructorQualifier =
           prefixElement is InterfaceElement ||
           prefixElement is TypeAliasElement ||
-          prefixElement is ExtensionElement &&
-              _canInvokeExtensionConstructor(node);
+          prefixElement is ExtensionElement && _canNameExtension(node);
 
       if (prefixElement is PrefixElement) {
         element = _lookupGetter(prefixElement.scope, node.name);
@@ -327,13 +326,12 @@ class NamedTypeResolver with ScopeHelpers {
       return node.type = type;
     }
 
-    if (element is ExtensionElementImpl) {
+    if (element is ExtensionElementImpl && _canNameExtension(node)) {
       var reference = node.parent2;
       // `new E()` is an error, even if `E` has the unnamed constructor, which
       // is invoked as `E.new()`.
-      if (reference is ConstructorReference2Impl &&
-          reference.selector != null &&
-          _canInvokeExtensionConstructor(node)) {
+      if (reference is! ConstructorReference2Impl ||
+          reference.selector != null) {
         if (typeArguments != null &&
             typeArguments.arguments.length != element.typeParameters.length) {
           diagnosticReporter.report(
@@ -347,7 +345,7 @@ class NamedTypeResolver with ScopeHelpers {
           );
         }
 
-        // Set by the inference of the invocation.
+        // Set when the invocation or the tear-off is resolved.
         return node.type = InvalidTypeImpl.instance;
       }
     }
@@ -431,13 +429,18 @@ class NamedTypeResolver with ScopeHelpers {
     );
   }
 
-  /// Whether [node] can name an extension, to invoke its constructor.
+  /// Whether [node] can name an extension, to invoke or tear off its
+  /// constructor.
   // TODO(scheglov): Support redirection to constructors of extensions.
-  bool _canInvokeExtensionConstructor(ConstructorQualifierImpl node) {
-    return _libraryFragment.element.featureSet.isEnabled(
-          Feature.static_extensions,
-        ) &&
-        node.parent2?.parent2 is TypeQualifiedConstructorInvocationImpl;
+  bool _canNameExtension(ConstructorQualifierImpl node) {
+    if (!_libraryFragment.element.featureSet.isEnabled(
+      Feature.static_extensions,
+    )) {
+      return false;
+    }
+    var parent = node.parent2;
+    return parent is ConstructorTearOffImpl ||
+        parent?.parent2 is TypeQualifiedConstructorInvocationImpl;
   }
 
   void _checkTypeArgumentsOnNonGenericType(

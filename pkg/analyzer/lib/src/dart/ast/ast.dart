@@ -13576,7 +13576,8 @@ final class ConstructorSelectorImpl extends AstNodeImpl
 
 /// An expression representing a constructor tear-off.
 ///
-/// For example, `C.named` or `C.new`.
+/// For example, `C.named` or `C.new`. With static extensions, also `E.named`,
+/// where the extension `E` declares the constructor.
 ///
 ///     constructorTearOff ::=
 ///         [ConstructorQualifier] [ConstructorSelector]
@@ -13603,7 +13604,7 @@ abstract final class ConstructorTearOff
   /// constructor couldn't be resolved.
   ConstructorElement? get element;
 
-  /// The qualifier denoting the type that defines the constructor.
+  /// The qualifier denoting the type or extension that defines the constructor.
   ConstructorQualifier get qualifier;
 
   /// The constructor selector.

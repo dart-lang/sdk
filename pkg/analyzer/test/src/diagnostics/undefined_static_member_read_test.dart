@@ -9444,6 +9444,88 @@ const x = C.foo.bar;
 ''');
   }
 
+  test_notFound_propertyExtraction_extension_hasOtherConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The extension 'E' doesn't have a static member named 'foo'.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: E
+    element: <testLibrary>::@extension::E
+  operator: .
+  name: foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_notFound_propertyExtraction_extension_new() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E.new;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The extension 'E' doesn't have a static member named 'new'.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: E
+    element: <testLibrary>::@extension::E
+  operator: .
+  name: new
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: E
+    element: <testLibrary>::@extension::E
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: new
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
   test_notFound_propertyExtraction_inEnum() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 enum E {

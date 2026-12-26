@@ -2127,6 +2127,20 @@ void f() {
 ''');
   }
 
+  test_extension_inBodyConstructor_namedPrivate_isUsed_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory _named() => throw 0;
+}
+
+void f() {
+  E._named;
+}
+''');
+  }
+
   test_extension_unnamed_getter_isUsed_objectPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f(Object? x) {

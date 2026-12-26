@@ -164,6 +164,10 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
   Scope get nameScope => _scopeContext.nameScope;
 
+  bool get _staticExtensionsEnabled {
+    return _libraryElement.featureSet.isEnabled(Feature.static_extensions);
+  }
+
   /// Set information about enclosing declarations.
   void prepareEnclosingDeclarations({
     InstanceElementImpl? enclosingInstanceElement,
@@ -1187,10 +1191,11 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   }
 
   /// Returns the reference to the type `C<T>` or `p.C<T>` in `C<T>.name` or
-  /// `p.C<T>.name`, if `C` names a class, enum, mixin, or extension type, or
-  /// any type alias. Written type arguments make this constructor syntax even
-  /// if `C` has no constructor `name`, or cannot have constructors at all, as
-  /// an alias of a record type: `name` is never a member of the `Type` object.
+  /// `p.C<T>.name`, if `C` names a class, enum, mixin, or extension type, any
+  /// type alias, or, with static extensions, an extension. Written type
+  /// arguments make this constructor syntax even if `C` has no constructor
+  /// `name`, or cannot have constructors at all, as an alias of a record type:
+  /// `name` is never a member of the `Type` object.
   ///
   /// Otherwise returns `null`, and `C<T>` is a value, such as the generic
   /// function instantiation `f<int>`.
@@ -1202,7 +1207,9 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   ) {
     if (_lookupInstantiatedName(instantiation) case var typeName?) {
       var element = typeName.element;
-      if (element is InterfaceElement || element is TypeAliasElement) {
+      if (element is InterfaceElement ||
+          element is TypeAliasElement ||
+          element is ExtensionElement && _staticExtensionsEnabled) {
         return ConstructorQualifierImpl(
           importPrefix: typeName.importPrefix,
           name: typeName.name,
@@ -1267,18 +1274,14 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     }
   }
 
-  /// Whether [name] is the name of a constructor in [namespace], as `n` in
-  /// `C.n()`. The name `new` is always one, even if there is no such
-  /// constructor.
-  bool _isConstructorName(StaticNamespace namespace, String name) {
+  /// Whether [namespace] has the constructor [name], as `n` in `C.n`.
+  bool _hasConstructor(StaticNamespace namespace, String name) {
     switch (namespace) {
       case InterfaceStaticNamespace(:var interface):
-        return interface.getNamedConstructor(name) != null || name == 'new';
+        return interface.getNamedConstructor(name) != null;
       case ExtensionStaticNamespace(:var element):
-        if (!_libraryElement.featureSet.isEnabled(Feature.static_extensions)) {
-          return false;
-        }
-        return element.getNamedConstructor(name) != null || name == 'new';
+        return _staticExtensionsEnabled &&
+            element.getNamedConstructor(name) != null;
       case EmptyStaticNamespace():
       case InvalidStaticNamespace():
         return false;
@@ -1289,6 +1292,23 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   bool _isImportPrefixName(InstanceReceiverImpl node) {
     return node is ParsedUnqualifiedNameImpl &&
         _lookupParsedName(node).getter is PrefixElement;
+  }
+
+  /// Whether [name] is the name of a constructor in [namespace], as `n` in
+  /// `C.n()`. The name `new` is always one, even if there is no such
+  /// constructor.
+  bool _isInvokedConstructorName(StaticNamespace namespace, String name) {
+    if (name != 'new') return _hasConstructor(namespace, name);
+
+    switch (namespace) {
+      case InterfaceStaticNamespace():
+        return true;
+      case ExtensionStaticNamespace():
+        return _staticExtensionsEnabled;
+      case EmptyStaticNamespace():
+      case InvalidStaticNamespace():
+        return false;
+    }
   }
 
   AstNode? _lookupBreakOrContinueTarget(
@@ -1522,19 +1542,16 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // `C.n` is a constructor tear-off, if `C` has the constructor `n`.
     var receiver = _lowerReceiver(operand, hasSelector: true);
-    if (receiver case StaticQualifierImpl(
-      namespace: InterfaceStaticNamespace(:var interface),
-    )) {
-      if (interface.getNamedConstructor(name.lexeme) != null) {
-        return ConstructorTearOffImpl(
-          qualifier: ConstructorQualifierImpl(
-            importPrefix: receiver.importPrefix,
-            name: receiver.name,
-            typeArguments: null,
-          ),
-          selector: ConstructorSelectorImpl.v2(period: operator, name2: name),
-        );
-      }
+    if (receiver is StaticQualifierImpl &&
+        _hasConstructor(receiver.namespace, name.lexeme)) {
+      return ConstructorTearOffImpl(
+        qualifier: ConstructorQualifierImpl(
+          importPrefix: receiver.importPrefix,
+          name: receiver.name,
+          typeArguments: null,
+        ),
+        selector: ConstructorSelectorImpl.v2(period: operator, name2: name),
+      );
     }
 
     // Otherwise a read: a static member in `C.x`, or a property of a value in
@@ -1911,7 +1928,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     // `C.n()` and `C.new()` are constructor invocations, if `C` has the
     // constructor `n`, or `new` is written.
     if (receiver is StaticQualifierImpl) {
-      if (_isConstructorName(receiver.namespace, selector.name.lexeme)) {
+      if (_isInvokedConstructorName(receiver.namespace, selector.name.lexeme)) {
         // Type arguments after the constructor name are an error. They stay
         // on the invocation, where they are written, and do not apply to `C`.
         if (typeArguments != null) {

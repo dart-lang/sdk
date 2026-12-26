@@ -889,6 +889,22 @@ void f() {
 ''');
   }
 
+  test_extension_constructorTearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.named;
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
   test_extensionOverride_hasTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E<T extends num> on int {

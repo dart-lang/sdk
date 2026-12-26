@@ -198,6 +198,20 @@ var v = A?.named;
 ''');
   }
 
+  test_constructor_tearOff_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+var v = E?.named;
+//       ^^
+// [diag.invalidNullAwareOperator] The receiver can't be null, so the null-aware operator '?.' is unnecessary.
+''');
+  }
+
   test_extensionOverride_assignmentExpression_indexExpression() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E on int {

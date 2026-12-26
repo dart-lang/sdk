@@ -66,6 +66,22 @@ void f() {
 ''');
   }
 
+  test_constructorTearOff_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  E<int>.named;
+// ^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
   test_notGeneric() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E on int {

@@ -35,7 +35,12 @@ class ConstructorTearOffResolver {
       constructorName: node.selector.name2,
       definingLibrary: _typeAnalyzer.definingLibrary,
     );
-    node.element = target == null ? null : _instantiate(target, node.qualifier);
+    if (target != null) {
+      node.element = _instantiate(target, node.qualifier);
+      if (node.qualifier.element is ExtensionElementImpl) {
+        _setExtensionQualifierType(target, node);
+      }
+    }
     var element = node.element;
     if (element != null && !element.isFactory) {
       var enclosingElement = element.enclosingElement2;
@@ -57,27 +62,9 @@ class ConstructorTearOffResolver {
       var qualifier = node.qualifier;
       switch (StaticNamespace.of(qualifier.element)) {
         case InterfaceStaticNamespace(:var interface):
-          var method =
-              interface.getMethod(name.lexeme) ??
-              interface.getGetter(name.lexeme) ??
-              interface.getSetter(name.lexeme);
-          if (method != null) {
-            var error = method.isStatic
-                ? diag.classInstantiationAccessToStaticMember
-                : diag.classInstantiationAccessToInstanceMember;
-            _typeAnalyzer.diagnosticReporter.report(
-              error.withArguments(name: name.lexeme).at(node),
-            );
-          } else if (!name.isSynthetic) {
-            _typeAnalyzer.diagnosticReporter.report(
-              diag.classInstantiationAccessToUnknownMember
-                  .withArguments(
-                    className: interface.name!,
-                    memberName: name.lexeme,
-                  )
-                  .at(node),
-            );
-          }
+          _reportNotConstructor(node, interface);
+        case ExtensionStaticNamespace(:var element):
+          _reportNotConstructor(node, element);
         case EmptyStaticNamespace() when qualifier.type is InvalidType:
           // An alias that expands to a type parameter, already reported.
           break;
@@ -95,7 +82,6 @@ class ConstructorTearOffResolver {
           );
         case EmptyStaticNamespace():
           break;
-        case ExtensionStaticNamespace():
         case InvalidStaticNamespace():
         case null:
           break;
@@ -124,6 +110,36 @@ class ConstructorTearOffResolver {
     return target.instantiate([
       for (var typeArgument in typeArguments) typeArgument.typeOrThrow,
     ]);
+  }
+
+  /// Reports that the [declaration] has no constructor with the name that is
+  /// selected in [node], and whether it is the name of another member.
+  void _reportNotConstructor(
+    ConstructorTearOffImpl node,
+    InstanceElementImpl declaration,
+  ) {
+    var name = node.selector.name2;
+    var method =
+        declaration.getMethod(name.lexeme) ??
+        declaration.getGetter(name.lexeme) ??
+        declaration.getSetter(name.lexeme);
+    if (method != null) {
+      var error = method.isStatic
+          ? diag.classInstantiationAccessToStaticMember
+          : diag.classInstantiationAccessToInstanceMember;
+      _typeAnalyzer.diagnosticReporter.report(
+        error.withArguments(name: name.lexeme).at(node),
+      );
+    } else if (!name.isSynthetic) {
+      _typeAnalyzer.diagnosticReporter.report(
+        diag.classInstantiationAccessToUnknownMember
+            .withArguments(
+              className: declaration.name!,
+              memberName: name.lexeme,
+            )
+            .at(node),
+      );
+    }
   }
 
   void _resolveType(
@@ -156,5 +172,24 @@ class ConstructorTearOffResolver {
     if (typeArgumentTypes.isNotEmpty) {
       _typeAnalyzer.wrapFunctionInstantiation(node, typeArgumentTypes);
     }
+  }
+
+  /// Sets the type that the constructor of the extension creates. Like for a
+  /// class, type arguments that are not written are instantiated to bounds.
+  void _setExtensionQualifierType(
+    ConstructorElementToInfer target,
+    ConstructorTearOffImpl node,
+  ) {
+    var qualifier = node.qualifier;
+    if (qualifier.typeArguments != null) {
+      qualifier.type = node.element!.returnType2;
+      return;
+    }
+
+    var constructor = target.instantiate([
+      for (var typeParameter in target.typeParameters)
+        typeParameter.defaultType!,
+    ]);
+    qualifier.type = constructor.returnType2;
   }
 }
