@@ -14,6 +14,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
@@ -217,11 +218,15 @@ class NamedTypeResolver with ScopeHelpers {
         );
       }
       if (_factoryRedirectionDeclaration(node) case var declaration?) {
-        return node.type = _inferRedirectedConstructor(
-          element,
-          declaration: declaration,
-          dataForTesting: dataForTesting,
-          nodeForTesting: node,
+        return node.type = element.instantiateImpl(
+          typeArguments: _inferRedirectionTypeArguments(
+            typeParameters: element.typeParameters,
+            targetType: element.thisType,
+            declaration: declaration,
+            dataForTesting: dataForTesting,
+            nodeForTesting: node,
+          ),
+          nullabilitySuffix: NullabilitySuffix.none,
         );
       }
       return node.type = typeSystem.instantiateInterfaceToBounds(
@@ -231,6 +236,9 @@ class NamedTypeResolver with ScopeHelpers {
     }
 
     if (element is TypeAliasElementImpl) {
+      var aliasedType = element.aliasedType;
+      var redirection = _factoryRedirectionDeclaration(node);
+
       TypeImpl type;
       if (typeArguments case var typeArguments?) {
         var arguments = _buildTypeArguments(
@@ -243,13 +251,24 @@ class NamedTypeResolver with ScopeHelpers {
           typeArguments: arguments,
           nullabilitySuffix: NullabilitySuffix.none,
         );
+      } else if (redirection != null && aliasedType is InterfaceTypeImpl) {
+        type = element.instantiateImpl(
+          typeArguments: _inferRedirectionTypeArguments(
+            typeParameters: element.typeParameters,
+            targetType: aliasedType.withNullability(NullabilitySuffix.none),
+            declaration: redirection,
+            dataForTesting: dataForTesting,
+            nodeForTesting: node,
+          ),
+          nullabilitySuffix: NullabilitySuffix.none,
+        );
       } else {
         type = typeSystem.instantiateTypeAliasToBounds(
           element: element,
           nullabilitySuffix: NullabilitySuffix.none,
         );
       }
-      if (element.aliasedType is TypeParameterType) {
+      if (aliasedType is TypeParameterType) {
         var errorRange = _constructorQualifierErrorRange(node);
         diagnosticReporter.report(
           (_isFactoryRedirectionTarget(node)
@@ -407,43 +426,34 @@ class NamedTypeResolver with ScopeHelpers {
     }
   }
 
-  /// We are resolving the [NamedType] of the redirection target of the factory
-  /// constructor [declaration], infer the type arguments of [element].
+  /// Infers the type arguments for the [typeParameters] of the class or type
+  /// alias `B` in `factory A() = B;`, so that [targetType], which `B` denotes,
+  /// matches the return type of the redirecting constructor [declaration].
   ///
-  /// The context is the return type of the redirecting constructor. In a class
-  /// it is the type of the class, in an extension it is the on-type.
-  InterfaceTypeImpl _inferRedirectedConstructor(
-    InterfaceElementImpl element, {
+  /// In a class the return type is the type of the class, in an extension it is
+  /// the on-type.
+  List<TypeImpl> _inferRedirectionTypeArguments({
+    required List<TypeParameterElementImpl> typeParameters,
+    required InterfaceTypeImpl targetType,
     required InBodyConstructorDeclarationImpl declaration,
     required TypeConstraintGenerationDataForTesting? dataForTesting,
     required AstNodeImpl? nodeForTesting,
   }) {
-    var redirecting = declaration.declaredFragment!.element;
-    if (element == redirecting.enclosingElement2) {
-      return element.thisType;
-    } else {
-      var typeParameters = element.typeParameters;
-      if (typeParameters.isEmpty) {
-        return element.thisType;
-      } else {
-        var inferrer = typeSystem.setupGenericTypeInference(
-          typeParameters: typeParameters,
-          declaredReturnType: element.thisType,
-          contextReturnType: redirecting.returnType2,
-          genericMetadataIsEnabled: _genericMetadataIsEnabled,
-          inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
-          strictCasts: strictCasts,
-          typeSystemOperations: typeSystemOperations,
-          dataForTesting: dataForTesting,
-          nodeForTesting: nodeForTesting,
-        );
-        var typeArguments = inferrer.chooseFinalTypes();
-        return element.instantiateImpl(
-          typeArguments: typeArguments,
-          nullabilitySuffix: NullabilitySuffix.none,
-        );
-      }
-    }
+    if (typeParameters.isEmpty) return const [];
+
+    var fresh = getFreshTypeParameters(typeParameters);
+    var inferrer = typeSystem.setupGenericTypeInference(
+      typeParameters: fresh.freshTypeParameters,
+      declaredReturnType: fresh.substitute(targetType),
+      contextReturnType: declaration.declaredFragment!.element.returnType2,
+      genericMetadataIsEnabled: _genericMetadataIsEnabled,
+      inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
+      strictCasts: strictCasts,
+      typeSystemOperations: typeSystemOperations,
+      dataForTesting: dataForTesting,
+      nodeForTesting: nodeForTesting,
+    );
+    return inferrer.chooseFinalTypes();
   }
 
   TypeImpl _instantiateElement(

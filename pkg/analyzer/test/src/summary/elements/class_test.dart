@@ -27032,6 +27032,101 @@ library
 ''');
   }
 
+  test_constructor_secondary_redirected_factory_unnamed_generic_inference_viaTypeAlias() async {
+    var library = await buildLibrary(r'''
+class A<T> {
+  factory A() = X;
+  A._();
+}
+
+class B<U> extends A<U> {
+  B() : super._();
+}
+
+typedef X<V> = B<V>;
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+          constructors
+            #F3 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:15) (offset:23)
+              element: <testLibrary>::@class::A::@constructor::new
+              factoryKeywordOffset: 15
+              typeName: A
+              typeNameOffset: 23
+            #F4 isOriginDeclaration _ (nameOffset:36) (firstTokenOffset:34) (offset:36)
+              element: <testLibrary>::@class::A::@constructor::_
+              typeName: A
+              typeNameOffset: 34
+              periodOffset: 35
+        #F5 hasExtendsClause class B (nameOffset:50) (firstTokenOffset:44) (offset:50)
+          element: <testLibrary>::@class::B
+          typeParameters
+            #F6 U (nameOffset:52) (firstTokenOffset:52) (offset:52)
+              element: #E1 U
+          constructors
+            #F7 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:72) (offset:72)
+              element: <testLibrary>::@class::B::@constructor::new
+              typeName: B
+              typeNameOffset: 72
+      typeAliases
+        #F8 X (nameOffset:100) (firstTokenOffset:92) (offset:100)
+          element: <testLibrary>::@typeAlias::X
+          typeParameters
+            #F9 V (nameOffset:102) (firstTokenOffset:102) (offset:102)
+              element: #E2 V
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+      constructors
+        hasEnclosingTypeParameterReference isFactory isOriginDeclaration isRedirecting new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F3
+          redirectedConstructor: SubstitutedConstructorElementImpl
+            baseElement: <testLibrary>::@class::B::@constructor::new
+            substitution: {U: T}
+        hasEnclosingTypeParameterReference isOriginDeclaration _
+          reference: <testLibrary>::@class::A::@constructor::_
+          firstFragment: #F4
+    isSimplyBounded class B
+      reference: <testLibrary>::@class::B
+      firstFragment: #F5
+      typeParameters
+        #E1 U
+          firstFragment: #F6
+      supertype: A<U>
+      constructors
+        hasEnclosingTypeParameterReference isOriginDeclaration new
+          reference: <testLibrary>::@class::B::@constructor::new
+          firstFragment: #F7
+          superConstructor: SubstitutedConstructorElementImpl
+            baseElement: <testLibrary>::@class::A::@constructor::_
+            substitution: {T: U}
+  typeAliases
+    isSimplyBounded X
+      reference: <testLibrary>::@typeAlias::X
+      firstFragment: #F8
+      typeParameters
+        #E2 V
+          firstFragment: #F9
+          variance: covariant
+      aliasedType: B<V>
+''');
+  }
+
   test_constructor_secondary_redirected_factory_unnamed_generic_viaTypeAlias() async {
     var library = await buildLibrary(r'''
 typedef A<T, U> = C<T, U>;
