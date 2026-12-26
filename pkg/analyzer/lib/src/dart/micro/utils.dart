@@ -391,6 +391,17 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    if (node.element == element) {
+      references.add(
+        MatchInfo(node.name.offset, node.name.length, MatchKind.REFERENCE),
+      );
+    }
+
+    node.typeArguments?.accept2(this);
+  }
+
+  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     var e = node.element?.baseElement;
     e = _getActualConstructorElement(e);
@@ -403,14 +414,14 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
         );
       } else {
         references.add(
-          MatchInfo(node.typeReference.end, 0, _constructorReferenceKind(node)),
+          MatchInfo(node.qualifier.end, 0, _constructorReferenceKind(node)),
         );
       }
     } else if (e != null && e.enclosingElement2 == element) {
-      var name = node.typeReference.name;
+      var name = node.qualifier.name;
       references.add(MatchInfo(name.offset, name.length, MatchKind.REFERENCE));
     }
-    node.typeReference.typeArguments?.accept2(this);
+    node.qualifier.typeArguments?.accept2(this);
   }
 
   @override
@@ -427,17 +438,6 @@ class ReferencesCollector extends RecursiveAstVisitor2<void> {
       );
     }
     node.visitChildren2(this);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    if (node.element == element) {
-      references.add(
-        MatchInfo(node.name.offset, node.name.length, MatchKind.REFERENCE),
-      );
-    }
-
-    node.typeArguments?.accept2(this);
   }
 
   @override

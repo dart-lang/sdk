@@ -22,15 +22,15 @@ class ConstructorTearOffResolver {
 
   void resolve(ConstructorTearOffImpl node, {required DartType contextType}) {
     if (!_typeAnalyzer.isConstructorTearoffsEnabled &&
-        node.typeReference.typeArguments == null) {
+        node.qualifier.typeArguments == null) {
       // Only report this if [node] has no explicit type arguments; otherwise
       // the parser has already reported an error.
       _typeAnalyzer.diagnosticReporter.report(
         diag.sdkVersionConstructorTearoffs.at(node),
       );
     }
-    node.typeReference.typeArguments?.accept2(_typeAnalyzer);
-    var type = node.typeReference.type;
+    node.qualifier.typeArguments?.accept2(_typeAnalyzer);
+    var type = node.qualifier.type;
     node.element = type is InterfaceTypeImpl
         ? type.lookUpConstructor(
             node.selector.name2.lexeme,
@@ -55,8 +55,8 @@ class ConstructorTearOffResolver {
       //
       // Only report errors when the constructor tearoff feature is enabled,
       // to avoid reporting redundant errors.
-      var typeReference = node.typeReference;
-      switch (StaticNamespace.of(typeReference.element)) {
+      var qualifier = node.qualifier;
+      switch (StaticNamespace.of(qualifier.element)) {
         case InterfaceStaticNamespace(:var interface):
           var method =
               interface.getMethod(name.lexeme) ??
@@ -79,7 +79,7 @@ class ConstructorTearOffResolver {
                   .at(node),
             );
           }
-        case EmptyStaticNamespace() when typeReference.type is InvalidType:
+        case EmptyStaticNamespace() when qualifier.type is InvalidType:
           // An alias that expands to a type parameter, already reported.
           break;
         case EmptyStaticNamespace() when !name.isSynthetic:
@@ -89,8 +89,8 @@ class ConstructorTearOffResolver {
             diag.classInstantiationAccessToMemberNoConstructors
                 .withArguments(
                   name: name.lexeme,
-                  aliasName: typeReference.qualifiedName,
-                  typeLiteral: typeReference.toSource(),
+                  aliasName: qualifier.qualifiedName,
+                  typeLiteral: qualifier.toSource(),
                 )
                 .at(name),
           );
@@ -111,7 +111,7 @@ class ConstructorTearOffResolver {
   }) {
     var elementToInfer = _typeAnalyzer.inferenceHelper
         .constructorElementToInfer(
-          typeElement: node.typeReference.element,
+          typeElement: node.qualifier.element,
           constructorName: node.selector.name2,
           definingLibrary: _typeAnalyzer.definingLibrary,
         );
@@ -124,7 +124,7 @@ class ConstructorTearOffResolver {
     // because there's nothing to infer in a non-generic type.
     if (elementToInfer != null &&
         elementToInfer.typeParameters.isNotEmpty &&
-        node.typeReference.typeArguments == null) {
+        node.qualifier.typeArguments == null) {
       // TODO(leafp): Currently, we may re-infer types here, since we
       // sometimes resolve multiple times.  We should really check that we
       // have not already inferred something.  However, the obvious ways to

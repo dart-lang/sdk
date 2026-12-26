@@ -342,24 +342,22 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   }
 
   @override
+  void visitConstructorQualifier(covariant ConstructorQualifierImpl node) {
+    node.typeArguments?.accept2(this);
+    _namedTypeResolver.resolveConstructorQualifier(
+      node,
+      dataForTesting: dataForTesting,
+    );
+  }
+
+  @override
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
-    node.typeReference.accept2(this);
+    node.qualifier.accept2(this);
   }
 
   @override
   void visitConstructorTearOff(covariant ConstructorTearOffImpl node) {
-    node.typeReference.accept2(this);
-  }
-
-  @override
-  void visitConstructorTypeReference(
-    covariant ConstructorTypeReferenceImpl node,
-  ) {
-    node.typeArguments?.accept2(this);
-    _namedTypeResolver.resolveConstructorTypeReference(
-      node,
-      dataForTesting: dataForTesting,
-    );
+    node.qualifier.accept2(this);
   }
 
   @override
@@ -789,7 +787,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // `C<T>.n()` is a constructor invocation, unless `C` names a function,
     // method, or variable, as `f` in `f<int>.call()`. An unknown `C` is taken
-    // for a misspelled class, see [_buildCalledConstructorTypeReference].
+    // for a misspelled class, see [_buildCalledConstructorQualifier].
     if (node.namedInvocationParts case (
       selector: ParsedNameAccessImpl(
         operand: ParsedTypeArgumentsImpl instantiation,
@@ -798,15 +796,15 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
       ),
       :var typeArguments,
     )) {
-      if (_buildCalledConstructorTypeReference(instantiation, node)
-          case var typeReference?) {
+      if (_buildCalledConstructorQualifier(instantiation, node)
+          case var qualifier?) {
         // Type arguments after the constructor name, as in `C<T>.n<U>()`, are
         // an error. As for `C.n<U>()`, they stay on the invocation, where
         // they are not used.
         if (typeArguments != null) {
-          var className = switch (typeReference.importPrefix) {
-            var prefix? => '${prefix.name.lexeme}.${typeReference.name.lexeme}',
-            null => typeReference.name.lexeme,
+          var className = switch (qualifier.importPrefix) {
+            var prefix? => '${prefix.name.lexeme}.${qualifier.name.lexeme}',
+            null => qualifier.name.lexeme,
           };
           _diagnosticReporter.report(
             diag.wrongNumberOfTypeArgumentsConstructor
@@ -820,7 +818,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
         var expression = TypeQualifiedConstructorInvocationImpl(
           keyword: null,
           constructorReference: ConstructorReference2Impl(
-            typeReference: typeReference,
+            qualifier: qualifier,
             selector: ConstructorSelectorImpl.v2(period: operator, name2: name),
           ),
           argumentList: node.argumentList,
@@ -1118,10 +1116,10 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   /// `C<T>.name()` or `p.C<T>.name()`, or `null` if it calls a member of a
   /// value.
   ///
-  /// Unlike [_buildConstructorTypeReference], an unknown name is taken for a
+  /// Unlike [_buildConstructorQualifier], an unknown name is taken for a
   /// misspelled class, so that the call is reported as a constructor call.
   /// Language versions without constructor tear-offs have their own rules.
-  ConstructorTypeReferenceImpl? _buildCalledConstructorTypeReference(
+  ConstructorQualifierImpl? _buildCalledConstructorQualifier(
     ParsedTypeArgumentsImpl instantiation,
     ParsedValueArgumentsImpl invocation,
   ) {
@@ -1181,7 +1179,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // Otherwise `C<T>` is a constructor's type: a type, an unknown name taken
     // for a misspelled class, or another name reported later as not a class.
-    return ConstructorTypeReferenceImpl(
+    return ConstructorQualifierImpl(
       importPrefix: typeName.importPrefix,
       name: typeName.name,
       typeArguments: instantiation.typeArguments,
@@ -1199,13 +1197,13 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   ///
   /// [instantiation] is always followed by `.name`; `C<T>` alone is lowered
   /// by [_lowerTypeArguments].
-  ConstructorTypeReferenceImpl? _buildConstructorTypeReference(
+  ConstructorQualifierImpl? _buildConstructorQualifier(
     ParsedTypeArgumentsImpl instantiation,
   ) {
     if (_lookupInstantiatedName(instantiation) case var typeName?) {
       var element = typeName.element;
       if (element is InterfaceElement || element is TypeAliasElement) {
-        return ConstructorTypeReferenceImpl(
+        return ConstructorQualifierImpl(
           importPrefix: typeName.importPrefix,
           name: typeName.name,
           typeArguments: instantiation.typeArguments,
@@ -1401,10 +1399,10 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // `C<T>.n` is a constructor tear-off, which cannot be assigned.
     if (operand is ParsedTypeArgumentsImpl) {
-      if (_buildConstructorTypeReference(operand) case var typeReference?) {
+      if (_buildConstructorQualifier(operand) case var qualifier?) {
         return InvalidExpressionAssignmentTargetImpl(
           expression: ConstructorTearOffImpl(
-            typeReference: typeReference,
+            qualifier: qualifier,
             selector: ConstructorSelectorImpl.v2(period: operator, name2: name),
           ),
         );
@@ -1496,9 +1494,9 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // `C<T>.n` is a constructor tear-off.
     if (operand is ParsedTypeArgumentsImpl) {
-      if (_buildConstructorTypeReference(operand) case var typeReference?) {
+      if (_buildConstructorQualifier(operand) case var qualifier?) {
         return ConstructorTearOffImpl(
-          typeReference: typeReference,
+          qualifier: qualifier,
           selector: ConstructorSelectorImpl.v2(period: operator, name2: name),
         );
       }
@@ -1511,7 +1509,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     )) {
       if (interface.getNamedConstructor(name.lexeme) != null) {
         return ConstructorTearOffImpl(
-          typeReference: ConstructorTypeReferenceImpl(
+          qualifier: ConstructorQualifierImpl(
             importPrefix: receiver.importPrefix,
             name: receiver.name,
             typeArguments: null,
@@ -1538,7 +1536,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   /// instantiation `f<int>`.
   ///
   /// `X<T>.name` is lowered with its selector, see
-  /// [_buildConstructorTypeReference].
+  /// [_buildConstructorQualifier].
   ExpressionImpl _lowerTypeArguments(ParsedTypeArgumentsImpl node) {
     if (_lookupInstantiatedName(node)
         case (:var importPrefix, :var name, :var element)
@@ -1914,7 +1912,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
         var expression = TypeQualifiedConstructorInvocationImpl(
           keyword: null,
           constructorReference: ConstructorReference2Impl(
-            typeReference: ConstructorTypeReferenceImpl(
+            qualifier: ConstructorQualifierImpl(
               importPrefix: receiver.importPrefix,
               name: receiver.name,
               typeArguments: null,
@@ -2010,7 +2008,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
       expression = TypeQualifiedConstructorInvocationImpl(
         keyword: null,
         constructorReference: ConstructorReference2Impl(
-          typeReference: ConstructorTypeReferenceImpl(
+          qualifier: ConstructorQualifierImpl(
             importPrefix: importPrefix,
             name: name,
             typeArguments: typeArguments,

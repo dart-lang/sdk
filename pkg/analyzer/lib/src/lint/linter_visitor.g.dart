@@ -2480,6 +2480,30 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
 
   @experimental
   @override
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    _runSubscriptions(node, _registry._forConstructorQualifier);
+    var constructorQualifierEntries = _registry._forConstructorQualifierHandler;
+    // Not `for-in`: it allocates an iterator for every node.
+    for (var i = 0; i < constructorQualifierEntries.length; i++) {
+      var entry = constructorQualifierEntries[i];
+      var timer = entry.timer;
+      timer?.start();
+      try {
+        entry.handler.handleConstructorQualifier(node);
+      } catch (exception, stackTrace) {
+        _logException(node, entry.rule, exception, stackTrace);
+        if (_shouldPropagateExceptions) {
+          rethrow;
+        }
+      } finally {
+        timer?.stop();
+      }
+    }
+    node.visitChildren2(this);
+  }
+
+  @experimental
+  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _runSubscriptions(node, _registry._forConstructorReference2);
     var constructorReference2Entries =
@@ -2538,31 +2562,6 @@ class AnalysisRuleVisitor2 implements AstVisitor2<void> {
       timer?.start();
       try {
         entry.handler.handleConstructorTearOff(node);
-      } catch (exception, stackTrace) {
-        _logException(node, entry.rule, exception, stackTrace);
-        if (_shouldPropagateExceptions) {
-          rethrow;
-        }
-      } finally {
-        timer?.stop();
-      }
-    }
-    node.visitChildren2(this);
-  }
-
-  @experimental
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    _runSubscriptions(node, _registry._forConstructorTypeReference);
-    var constructorTypeReferenceEntries =
-        _registry._forConstructorTypeReferenceHandler;
-    // Not `for-in`: it allocates an iterator for every node.
-    for (var i = 0; i < constructorTypeReferenceEntries.length; i++) {
-      var entry = constructorTypeReferenceEntries[i];
-      var timer = entry.timer;
-      timer?.start();
-      try {
-        entry.handler.handleConstructorTypeReference(node);
       } catch (exception, stackTrace) {
         _logException(node, entry.rule, exception, stackTrace);
         if (_shouldPropagateExceptions) {
@@ -9822,15 +9821,15 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_Subscription2<ConstructorFieldInitializer>>
   _forConstructorFieldInitializer = [];
 
+  final List<_Subscription2<ConstructorQualifier>> _forConstructorQualifier =
+      [];
+
   final List<_Subscription2<ConstructorReference2>> _forConstructorReference2 =
       [];
 
   final List<_Subscription2<ConstructorSelector>> _forConstructorSelector = [];
 
   final List<_Subscription2<ConstructorTearOff>> _forConstructorTearOff = [];
-
-  final List<_Subscription2<ConstructorTypeReference>>
-  _forConstructorTypeReference = [];
 
   final List<_Subscription2<ContinueStatement>> _forContinueStatement = [];
 
@@ -10391,6 +10390,9 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   final List<_HandlerEntry<ConstructorFieldInitializerHandler>>
   _forConstructorFieldInitializerHandler = [];
 
+  final List<_HandlerEntry<ConstructorQualifierHandler>>
+  _forConstructorQualifierHandler = [];
+
   final List<_HandlerEntry<ConstructorReference2Handler>>
   _forConstructorReference2Handler = [];
 
@@ -10399,9 +10401,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
 
   final List<_HandlerEntry<ConstructorTearOffHandler>>
   _forConstructorTearOffHandler = [];
-
-  final List<_HandlerEntry<ConstructorTypeReferenceHandler>>
-  _forConstructorTypeReferenceHandler = [];
 
   final List<_HandlerEntry<ContinueStatementHandler>>
   _forContinueStatementHandler = [];
@@ -11291,6 +11290,14 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   }
 
   @override
+  void addConstructorQualifier(AbstractAnalysisRule rule, AstVisitor2 visitor) {
+    _hasNodeProcessors = true;
+    _forConstructorQualifier.add(
+      _Subscription2(rule, visitor, _getTimer(rule)),
+    );
+  }
+
+  @override
   void addConstructorReference2(
     AbstractAnalysisRule rule,
     AstVisitor2 visitor,
@@ -11311,17 +11318,6 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
   void addConstructorTearOff(AbstractAnalysisRule rule, AstVisitor2 visitor) {
     _hasNodeProcessors = true;
     _forConstructorTearOff.add(_Subscription2(rule, visitor, _getTimer(rule)));
-  }
-
-  @override
-  void addConstructorTypeReference(
-    AbstractAnalysisRule rule,
-    AstVisitor2 visitor,
-  ) {
-    _hasNodeProcessors = true;
-    _forConstructorTypeReference.add(
-      _Subscription2(rule, visitor, _getTimer(rule)),
-    );
   }
 
   @override
@@ -11968,27 +11964,23 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
           );
         case 43:
           _hasNodeProcessors = true;
+          _forConstructorQualifierHandler.add(
+            _HandlerEntry(rule, timer, handler as ConstructorQualifierHandler),
+          );
+        case 44:
+          _hasNodeProcessors = true;
           _forConstructorReference2Handler.add(
             _HandlerEntry(rule, timer, handler as ConstructorReference2Handler),
           );
-        case 44:
+        case 45:
           _hasNodeProcessors = true;
           _forConstructorSelectorHandler.add(
             _HandlerEntry(rule, timer, handler as ConstructorSelectorHandler),
           );
-        case 45:
+        case 46:
           _hasNodeProcessors = true;
           _forConstructorTearOffHandler.add(
             _HandlerEntry(rule, timer, handler as ConstructorTearOffHandler),
-          );
-        case 46:
-          _hasNodeProcessors = true;
-          _forConstructorTypeReferenceHandler.add(
-            _HandlerEntry(
-              rule,
-              timer,
-              handler as ConstructorTypeReferenceHandler,
-            ),
           );
         case 47:
           _hasNodeProcessors = true;
@@ -14445,10 +14437,10 @@ class RuleVisitorRegistryImpl2 implements RuleVisitorRegistry2 {
     if (handler is ConfigurationHandler) 40,
     if (handler is ConstantPatternHandler) 41,
     if (handler is ConstructorFieldInitializerHandler) 42,
-    if (handler is ConstructorReference2Handler) 43,
-    if (handler is ConstructorSelectorHandler) 44,
-    if (handler is ConstructorTearOffHandler) 45,
-    if (handler is ConstructorTypeReferenceHandler) 46,
+    if (handler is ConstructorQualifierHandler) 43,
+    if (handler is ConstructorReference2Handler) 44,
+    if (handler is ConstructorSelectorHandler) 45,
+    if (handler is ConstructorTearOffHandler) 46,
     if (handler is ContinueStatementHandler) 47,
     if (handler is DeclaredIdentifierHandler) 48,
     if (handler is DeclaredVariablePatternHandler) 49,

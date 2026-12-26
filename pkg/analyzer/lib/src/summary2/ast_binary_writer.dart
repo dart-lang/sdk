@@ -196,9 +196,19 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   }
 
   @override
+  void visitConstructorQualifier(covariant ConstructorQualifierImpl node) {
+    _sink.writeEnum(AstNodeTag.ConstructorQualifier);
+    _writeOptionalNode(node.importPrefix);
+    _writeNameToken(node.name);
+    _writeOptionalNode(node.typeArguments);
+    _sink.writeElement(node.element);
+    _sink.writeType(node.type);
+  }
+
+  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     _sink.writeEnum(AstNodeTag.ConstructorReference2);
-    _writeNode(node.typeReference);
+    _writeNode(node.qualifier);
     _writeOptionalNode(node.selector);
     _sink.writeElement(node.element);
   }
@@ -212,7 +222,7 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
   @override
   void visitConstructorTearOff(ConstructorTearOff node) {
     _sink.writeEnum(AstNodeTag.ConstructorTearOff);
-    _writeNode(node.typeReference);
+    _writeNode(node.qualifier);
     _writeNode(node.selector);
     // A substituted element can refer to type parameters declared by the
     // tear-off's function type. Those parameters aren't in scope while the
@@ -220,18 +230,6 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
     // substitution from the function type when reading.
     _sink.writeElement(node.element?.baseElement);
     _storeExpression(node);
-  }
-
-  @override
-  void visitConstructorTypeReference(
-    covariant ConstructorTypeReferenceImpl node,
-  ) {
-    _sink.writeEnum(AstNodeTag.ConstructorTypeReference);
-    _writeOptionalNode(node.importPrefix);
-    _writeNameToken(node.name);
-    _writeOptionalNode(node.typeArguments);
-    _sink.writeElement(node.element);
-    _sink.writeType(node.type);
   }
 
   @override

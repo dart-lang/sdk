@@ -56,8 +56,17 @@ class TypeArgumentsVerifier {
     );
   }
 
+  void checkConstructorQualifier(ConstructorQualifierImpl node) {
+    _checkForTypeArgumentNotMatchingBounds(
+      node: node,
+      type: node.type,
+      explicitTypeArguments: node.typeArguments,
+      allowSuperBoundedTypes: false,
+    );
+  }
+
   void checkConstructorTearOff(ConstructorTearOffImpl node) {
-    var classElement = node.typeReference.element;
+    var classElement = node.qualifier.element;
     List<TypeParameterElementImpl> typeParameters;
     if (classElement is TypeAliasElementImpl) {
       typeParameters = classElement.typeParameters;
@@ -77,7 +86,7 @@ class TypeArgumentsVerifier {
       }
     }
 
-    var typeArgumentList = node.typeReference.typeArguments;
+    var typeArgumentList = node.qualifier.typeArguments;
     if (typeArgumentList == null) {
       return;
     }
@@ -86,7 +95,7 @@ class TypeArgumentsVerifier {
       // An erroneous constructor tear-off, such as `C<int>.unknown`, or
       // `R<int>.name` where `R` aliases a type without constructors. The
       // type arguments still apply to the type.
-      checkConstructorTypeReference(node.typeReference);
+      checkConstructorQualifier(node.qualifier);
       return;
     }
     var typeArguments = [
@@ -124,15 +133,6 @@ class TypeArgumentsVerifier {
         );
       }
     }
-  }
-
-  void checkConstructorTypeReference(ConstructorTypeReferenceImpl node) {
-    _checkForTypeArgumentNotMatchingBounds(
-      node: node,
-      type: node.type,
-      explicitTypeArguments: node.typeArguments,
-      allowSuperBoundedTypes: false,
-    );
   }
 
   void checkEnumConstantDeclaration(EnumConstantDeclaration2Impl node) {

@@ -47,10 +47,10 @@ class FunctionReferenceResolver {
     var rawType = operand.typeOrThrow;
 
     if (operand is ConstructorTearOffImpl) {
-      var typeReference = operand.typeReference;
-      var className = switch (typeReference.importPrefix) {
-        var prefix? => '${prefix.name.lexeme}.${typeReference.name.lexeme}',
-        _ => typeReference.name.lexeme,
+      var qualifier = operand.qualifier;
+      var className = switch (qualifier.importPrefix) {
+        var prefix? => '${prefix.name.lexeme}.${qualifier.name.lexeme}',
+        _ => qualifier.name.lexeme,
       };
       _diagnosticReporter.report(
         diag.wrongNumberOfTypeArgumentsConstructor

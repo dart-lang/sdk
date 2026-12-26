@@ -1856,9 +1856,7 @@ class _OffsetsApplier extends _OffsetsAstVisitor {
   void _applyToEnumConstantInitializer(FieldFragmentImpl fragment) {
     var initializer = fragment.constantInitializer2;
     if (initializer is TypeQualifiedConstructorInvocationImpl) {
-      initializer.constructorReference.typeReference.typeArguments?.accept2(
-        this,
-      );
+      initializer.constructorReference.qualifier.typeArguments?.accept2(this);
       initializer.argumentList.accept2(this);
     }
   }
@@ -1975,16 +1973,16 @@ abstract class _OffsetsAstVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorSelector(ConstructorSelector node) {
-    _tokenOrNull(node.period);
-    _tokenOrNull(node.name2);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
+  void visitConstructorQualifier(ConstructorQualifier node) {
     node.importPrefix?.accept2(this);
     _tokenOrNull(node.name);
     node.typeArguments?.accept2(this);
+  }
+
+  @override
+  void visitConstructorSelector(ConstructorSelector node) {
+    _tokenOrNull(node.period);
+    _tokenOrNull(node.name2);
   }
 
   @override

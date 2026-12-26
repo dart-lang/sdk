@@ -102,7 +102,7 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   importPrefix: ImportPrefixReference
@@ -127,7 +127,7 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: A
@@ -148,7 +148,7 @@ main() {
     var node = result.findNode
         .constructorInvocation('A();')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: A
@@ -617,7 +617,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('int.double.other()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   importPrefix: ImportPrefixReference
@@ -785,7 +785,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: X
@@ -816,7 +816,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: X
@@ -839,7 +839,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('X<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: X

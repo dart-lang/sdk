@@ -614,11 +614,11 @@ void f() {
 ''');
     var invocation = findNode.singleTypeQualifiedConstructorInvocation;
     var constructorReference = invocation.constructorReference;
-    var typeReference = constructorReference.typeReference;
+    var qualifier = constructorReference.qualifier;
     expect(invocation.findConstructorInvocation, invocation);
     expect(constructorReference.findConstructorInvocation, invocation);
-    expect(typeReference.findConstructorInvocation, invocation);
-    expect(typeReference.importPrefix.findConstructorInvocation, invocation);
+    expect(qualifier.findConstructorInvocation, invocation);
+    expect(qualifier.importPrefix.findConstructorInvocation, invocation);
     expect(constructorReference.selector.findConstructorInvocation, invocation);
     expect(invocation.argumentList.findConstructorInvocation, isNull);
     expect(null.findConstructorInvocation, isNull);
@@ -645,10 +645,7 @@ class MyWidget extends StatelessWidget {
       var argumentList = invocation.argumentList;
       expect(invocation.findWidgetExpression2, invocation);
       expect(constructorReference.findWidgetExpression2, invocation);
-      expect(
-        constructorReference.typeReference.findWidgetExpression2,
-        invocation,
-      );
+      expect(constructorReference.qualifier.findWidgetExpression2, invocation);
       expect(argumentList.findWidgetExpression2, isNull);
       expect(findNode.integerLiteral('1234').findWidgetExpression2, isNull);
     }
@@ -659,10 +656,7 @@ class MyWidget extends StatelessWidget {
       var argumentList = invocation.argumentList;
       expect(invocation.findWidgetExpression2, invocation);
       expect(constructorReference.findWidgetExpression2, invocation);
-      expect(
-        constructorReference.typeReference.findWidgetExpression2,
-        invocation,
-      );
+      expect(constructorReference.qualifier.findWidgetExpression2, invocation);
       expect(constructorReference.selector.findWidgetExpression2, invocation);
       expect(argumentList.findWidgetExpression2, isNull);
       expect(findNode.integerLiteral('5678').findWidgetExpression2, isNull);
@@ -1009,7 +1003,7 @@ Text createEmptyText() => Text('');
       var constructorReference = invocation.constructorReference;
       expect(invocation.isWidgetExpression2, isTrue);
       expect(constructorReference.isWidgetExpression2, isFalse);
-      expect(constructorReference.typeReference.isWidgetExpression2, isFalse);
+      expect(constructorReference.qualifier.isWidgetExpression2, isFalse);
       expect(constructorReference.selector.isWidgetExpression2, isFalse);
     }
 

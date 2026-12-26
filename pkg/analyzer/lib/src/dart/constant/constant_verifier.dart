@@ -167,13 +167,13 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   void visitConstructorTearOff(ConstructorTearOff node) {
     super.visitConstructorTearOff(node);
     if (node.inConstantContext || node.inConstantExpression) {
-      var typeReference = node.typeReference;
-      if (typeReference.element is TypeParameterElement) {
+      var qualifier = node.qualifier;
+      if (qualifier.element is TypeParameterElement) {
         _diagnosticReporter.report(
-          diag.constWithTypeParametersConstructorTearoff.at(typeReference),
+          diag.constWithTypeParametersConstructorTearoff.at(qualifier),
         );
       }
-      if (typeReference.typeArguments case var typeArguments?) {
+      if (qualifier.typeArguments case var typeArguments?) {
         for (var argument in typeArguments.arguments) {
           _checkForConstWithTypeParameters(
             argument,
@@ -550,13 +550,11 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
     covariant TypeQualifiedConstructorInvocationImpl node,
   ) {
     if (node.isConst) {
-      var typeReference = node.constructorReference.typeReference;
-      if (typeReference.element is TypeParameterElement) {
-        _diagnosticReporter.report(
-          diag.constWithTypeParameters.at(typeReference),
-        );
+      var qualifier = node.constructorReference.qualifier;
+      if (qualifier.element is TypeParameterElement) {
+        _diagnosticReporter.report(diag.constWithTypeParameters.at(qualifier));
       }
-      if (typeReference.typeArguments case var typeArguments?) {
+      if (qualifier.typeArguments case var typeArguments?) {
         for (var argument in typeArguments.arguments) {
           _checkForConstWithTypeParameters(
             argument,

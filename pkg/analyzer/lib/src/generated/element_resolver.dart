@@ -93,7 +93,7 @@ class ElementResolver {
   }
 
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
-    var type = node.typeReference.type;
+    var type = node.qualifier.type;
     if (type is InterfaceTypeImpl) {
       node.element = type.lookUpConstructor(
         node.selector?.name2.lexeme,

@@ -107,14 +107,14 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
 
   @override
   void visitConstructorReference2(ConstructorReference2 node) {
-    _useIdentifierElement(node.typeReference.element);
+    _useIdentifierElement(node.qualifier.element);
     _useIdentifierElement(node.element);
     super.visitConstructorReference2(node);
   }
 
   @override
   void visitConstructorTearOff(ConstructorTearOff node) {
-    _useIdentifierElement(node.typeReference.element);
+    _useIdentifierElement(node.qualifier.element);
     var element = node.element;
     _useIdentifierElement(element);
     if (element != null) {

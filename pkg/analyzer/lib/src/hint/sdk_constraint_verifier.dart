@@ -116,27 +116,27 @@ class SdkConstraintVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitConstructorReference2(ConstructorReference2 node) {
-    var typeReference = node.typeReference;
+    var qualifier = node.qualifier;
     _checkSinceSdkVersion(
-      typeReference.element,
-      typeReference,
-      errorEntity: typeReference.name,
+      qualifier.element,
+      qualifier,
+      errorEntity: qualifier.name,
     );
     _checkSinceSdkVersion(
       node.element,
       node,
-      errorEntity: node.selector?.name2 ?? typeReference.name,
+      errorEntity: node.selector?.name2 ?? qualifier.name,
     );
     super.visitConstructorReference2(node);
   }
 
   @override
   void visitConstructorTearOff(ConstructorTearOff node) {
-    var typeReference = node.typeReference;
+    var qualifier = node.qualifier;
     _checkSinceSdkVersion(
-      typeReference.element,
-      typeReference,
-      errorEntity: typeReference.name,
+      qualifier.element,
+      qualifier,
+      errorEntity: qualifier.name,
     );
     _checkSinceSdkVersion(node.element, node, errorEntity: node.selector.name2);
     super.visitConstructorTearOff(node);

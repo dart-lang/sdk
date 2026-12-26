@@ -310,13 +310,24 @@ class AstBinaryReader {
     return node;
   }
 
+  ConstructorQualifierImpl _readConstructorQualifier() {
+    var importPrefix = _readOptionalNode() as ImportPrefixReferenceImpl?;
+    var name = _readNameToken();
+    var typeArguments = _readOptionalNode() as TypeArgumentListImpl?;
+    return ConstructorQualifierImpl(
+        importPrefix: importPrefix,
+        name: name,
+        typeArguments: typeArguments,
+      )
+      ..element = _reader.readElement()
+      ..type = _reader.readType();
+  }
+
   ConstructorReference2Impl _readConstructorReference2() {
-    var typeReference = _readNode() as ConstructorTypeReferenceImpl;
+    var qualifier = _readNode() as ConstructorQualifierImpl;
     var selector = _readOptionalNode() as ConstructorSelectorImpl?;
-    return ConstructorReference2Impl(
-      typeReference: typeReference,
-      selector: selector,
-    )..element = _reader.readElement() as InternalConstructorElement?;
+    return ConstructorReference2Impl(qualifier: qualifier, selector: selector)
+      ..element = _reader.readElement() as InternalConstructorElement?;
   }
 
   ConstructorSelectorImpl _readConstructorSelector() {
@@ -328,13 +339,10 @@ class AstBinaryReader {
   }
 
   ConstructorTearOffImpl _readConstructorTearOff() {
-    var typeReference = _readNode() as ConstructorTypeReferenceImpl;
+    var qualifier = _readNode() as ConstructorQualifierImpl;
     var selector = _readNode() as ConstructorSelectorImpl;
     var element = _reader.readElement() as InternalConstructorElement?;
-    var node = ConstructorTearOffImpl(
-      typeReference: typeReference,
-      selector: selector,
-    );
+    var node = ConstructorTearOffImpl(qualifier: qualifier, selector: selector);
     _readExpressionResolution(node);
     node.element = switch ((element, node.staticType)) {
       (
@@ -348,19 +356,6 @@ class AstBinaryReader {
       _ => element,
     };
     return node;
-  }
-
-  ConstructorTypeReferenceImpl _readConstructorTypeReference() {
-    var importPrefix = _readOptionalNode() as ImportPrefixReferenceImpl?;
-    var name = _readNameToken();
-    var typeArguments = _readOptionalNode() as TypeArgumentListImpl?;
-    return ConstructorTypeReferenceImpl(
-        importPrefix: importPrefix,
-        name: name,
-        typeArguments: typeArguments,
-      )
-      ..element = _reader.readElement()
-      ..type = _reader.readType();
   }
 
   DeclaredIdentifier _readDeclaredIdentifier() {
@@ -1210,8 +1205,8 @@ class AstBinaryReader {
         return _readConstructorReference2();
       case AstNodeTag.ConstructorSelector:
         return _readConstructorSelector();
-      case AstNodeTag.ConstructorTypeReference:
-        return _readConstructorTypeReference();
+      case AstNodeTag.ConstructorQualifier:
+        return _readConstructorQualifier();
       case AstNodeTag.DeclaredIdentifier:
         return _readDeclaredIdentifier();
       case AstNodeTag.DelimitedFormalParameters:

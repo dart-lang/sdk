@@ -62,7 +62,7 @@ class _InferredTypeArgumentsDataExtractor
     TypeArgumentList? typeArguments;
     List<DartType> typeArgumentTypes;
     if (node is TypeQualifiedConstructorInvocation) {
-      typeArguments = node.constructorReference.typeReference.typeArguments;
+      typeArguments = node.constructorReference.qualifier.typeArguments;
       typeArgumentTypes = (node.staticType as InterfaceType).typeArguments;
     } else if (node is FunctionInvocation) {
       typeArguments = node.typeArguments;

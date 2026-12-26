@@ -354,17 +354,17 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorSelector(ConstructorSelector node) {
-    names.add(node.name2.lexeme);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
+  void visitConstructorQualifier(ConstructorQualifier node) {
     if (node.importPrefix case var prefix?) {
       _addIfNotShadowed(prefix.name, hasImportPrefix: false);
     }
     _addIfNotShadowed(node.name, hasImportPrefix: node.importPrefix != null);
     node.typeArguments?.accept2(this);
+  }
+
+  @override
+  void visitConstructorSelector(ConstructorSelector node) {
+    names.add(node.name2.lexeme);
   }
 
   @override

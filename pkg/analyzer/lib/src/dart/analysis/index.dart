@@ -778,6 +778,16 @@ class _IndexContributor extends UnifyingAstVisitor2 {
   }
 
   @override
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    _recordImportPrefixedElement(
+      importPrefix: node.importPrefix,
+      name: node.name,
+      element: node.element,
+    );
+    node.typeArguments?.accept2(this);
+  }
+
+  @override
   void visitConstructorReference2(ConstructorReference2 node) {
     var element = node.element?.baseElement.actualConstructor;
 
@@ -793,7 +803,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
       offset = selector.period.offset;
       length = selector.name2.end - offset;
     } else {
-      offset = node.typeReference.end;
+      offset = node.qualifier.end;
       length = 0;
     }
 
@@ -814,16 +824,6 @@ class _IndexContributor extends UnifyingAstVisitor2 {
       );
     }
     node.visitChildren2(this);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    _recordImportPrefixedElement(
-      importPrefix: node.importPrefix,
-      name: node.name,
-      element: node.element,
-    );
-    node.typeArguments?.accept2(this);
   }
 
   @override

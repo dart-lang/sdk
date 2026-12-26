@@ -193,7 +193,7 @@ extension ConstructorDeclarationExtension on InBodyConstructorDeclaration {
   }
 }
 
-extension ConstructorTypeReferenceExtension on ConstructorTypeReference {
+extension ConstructorQualifierExtension on ConstructorQualifier {
   /// The name of the type, with its import prefix if one is written.
   String get qualifiedName {
     if (importPrefix case var importPrefix?) {

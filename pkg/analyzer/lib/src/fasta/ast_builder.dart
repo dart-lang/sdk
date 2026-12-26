@@ -1551,7 +1551,7 @@ class AstBuilder extends StackListener {
     };
     push(
       ConstructorReference2Impl(
-        typeReference: ConstructorTypeReferenceImpl(
+        qualifier: ConstructorQualifierImpl(
           importPrefix: typeName is _QualifiedName
               ? ImportPrefixReferenceImpl(
                   name: typeName.prefix,
@@ -2519,7 +2519,7 @@ class AstBuilder extends StackListener {
       expression = TypeQualifiedConstructorInvocationImpl(
         keyword: null,
         constructorReference: ConstructorReference2Impl(
-          typeReference: ConstructorTypeReferenceImpl(
+          qualifier: ConstructorQualifierImpl(
             importPrefix: name is _QualifiedName
                 ? ImportPrefixReferenceImpl(
                     name: name.prefix,
@@ -4232,7 +4232,7 @@ class AstBuilder extends StackListener {
     if (!enableEnhancedEnums &&
         (argumentList != null ||
             tmpConstructor != null &&
-                (tmpConstructor.typeReference.typeArguments != null ||
+                (tmpConstructor.qualifier.typeArguments != null ||
                     tmpConstructor.selector != null))) {
       Token token = argumentList != null
           ? argumentList.beginToken
@@ -4246,7 +4246,7 @@ class AstBuilder extends StackListener {
     TypeArgumentListImpl? typeArguments;
     ConstructorSelectorImpl? constructorSelector;
     if (tmpConstructor != null) {
-      typeArguments = tmpConstructor.typeReference.typeArguments;
+      typeArguments = tmpConstructor.qualifier.typeArguments;
       if (tmpConstructor.selector case var selector?) {
         // Enum constant arguments are shared by the V1 and V2 AST views.
         // The temporary constructor reference is V2-only, so replace its
@@ -6637,7 +6637,7 @@ class AstBuilder extends StackListener {
       constructorReference = object as ConstructorReference2Impl;
     }
     if (token == null) {
-      var type = constructorReference.typeReference;
+      var type = constructorReference.qualifier;
       ParsedExpressionImpl operand;
       if (type.importPrefix case var prefix?) {
         operand = ParsedNameAccessImpl(

@@ -609,6 +609,16 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
     });
   }
 
+  @override
+  void visitConstructorQualifier(covariant ConstructorQualifierImpl node) {
+    _sink.writeln('ConstructorQualifier');
+    _sink.withIndent(() {
+      _writeNamedChildEntities(node);
+      _writeElement('element', node.element);
+      _writeType('type', node.type);
+    });
+  }
+
   @V1Ast('Prints a V1 node.')
   @override
   void visitConstructorReference(ConstructorReference node) {
@@ -646,19 +656,6 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
       _writeParameterElement(node);
       _writeElement('element', node.element);
       _writeType('staticType', node.staticType);
-    });
-  }
-
-  @override
-  void visitConstructorTypeReference(
-    covariant ConstructorTypeReferenceImpl node,
-  ) {
-    // `ConstructorTypeReference` is about to be renamed.
-    _sink.writeln('ConstructorQualifier');
-    _sink.withIndent(() {
-      _writeNamedChildEntities(node);
-      _writeElement('element', node.element);
-      _writeType('type', node.type);
     });
   }
 
@@ -3457,9 +3454,7 @@ Expected previous: ${_describeEntity(token)}
         matchedV1Names.add(entity.name);
       }
 
-      // `typeReference` is about to be renamed to `qualifier`.
-      var name = entity2.name == 'typeReference' ? 'qualifier' : null;
-      _writeNamedChildEntity(node, entity2, name: name);
+      _writeNamedChildEntity(node, entity2);
 
       var entityValue = entity?.value;
       // TODO(scheglov): https://github.com/dart-lang/sdk/issues/63806

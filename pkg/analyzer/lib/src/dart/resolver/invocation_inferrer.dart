@@ -137,20 +137,20 @@ class ConstructorInvocationInferrer
   TypeArgumentListImpl? get _typeArguments {
     // For a constructor invocation the type arguments are on the constructor
     // reference.
-    return node.constructorReference.typeReference.typeArguments;
+    return node.constructorReference.qualifier.typeArguments;
   }
 
   @override
   void _reportInferenceFailure() {
     var constructorReference = node.constructorReference;
-    var typeReference = constructorReference.typeReference;
-    var type = typeReference.type;
+    var qualifier = constructorReference.qualifier;
+    var type = qualifier.type;
     if (type is InterfaceTypeImpl &&
         !type.element.metadata.hasOptionalTypeArgs) {
       var constructorName = [
-        if (typeReference.importPrefix case var importPrefix?)
+        if (qualifier.importPrefix case var importPrefix?)
           '${importPrefix.name.lexeme}.',
-        typeReference.name.lexeme,
+        qualifier.name.lexeme,
         if (constructorReference.selector case var selector?)
           '.${selector.name2.lexeme}',
       ].join();
@@ -177,7 +177,7 @@ class ConstructorInvocationInferrer
   ) {
     if (invokeType != null) {
       var constructedType = invokeType.returnType;
-      node.constructorReference.typeReference.type = constructedType;
+      node.constructorReference.qualifier.type = constructedType;
       var constructorElement = SubstitutedConstructorElementImpl.from2(
         node.constructorReference.element!.baseElement,
         constructedType as InterfaceType,

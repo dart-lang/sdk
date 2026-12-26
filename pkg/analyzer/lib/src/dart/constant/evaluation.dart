@@ -829,7 +829,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     var typeArguments = classType.typeArguments;
     // The result is already instantiated during resolution;
     // [_dartObjectComputer.typeInstantiate] is unnecessary.
-    var typeElement = node.typeReference.element;
+    var typeElement = node.qualifier.element;
 
     TypeAliasElementImpl? viaTypeAlias;
     if (typeElement is TypeAliasElementImpl) {

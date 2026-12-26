@@ -2221,6 +2221,13 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
+  R? visitConstructorQualifier(ConstructorQualifier node) {
+    node.visitChildren2(this);
+    return null;
+  }
+
+  @experimental
+  @override
   R? visitConstructorReference2(ConstructorReference2 node) {
     node.visitChildren2(this);
     return null;
@@ -2235,13 +2242,6 @@ class RecursiveAstVisitor2<R> implements AstVisitor2<R> {
   @experimental
   @override
   R? visitConstructorTearOff(ConstructorTearOff node) {
-    node.visitChildren2(this);
-    return null;
-  }
-
-  @experimental
-  @override
-  R? visitConstructorTypeReference(ConstructorTypeReference node) {
     node.visitChildren2(this);
     return null;
   }
@@ -4190,6 +4190,10 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
+  R? visitConstructorQualifier(ConstructorQualifier node) => null;
+
+  @experimental
+  @override
   R? visitConstructorReference2(ConstructorReference2 node) => null;
 
   @override
@@ -4198,10 +4202,6 @@ class SimpleAstVisitor2<R> implements AstVisitor2<R> {
   @experimental
   @override
   R? visitConstructorTearOff(ConstructorTearOff node) => null;
-
-  @experimental
-  @override
-  R? visitConstructorTypeReference(ConstructorTypeReference node) => null;
 
   @override
   R? visitContinueStatement(ContinueStatement node) => null;
@@ -5643,6 +5643,10 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
+  R? visitConstructorQualifier(ConstructorQualifier node) => _throw(node);
+
+  @experimental
+  @override
   R? visitConstructorReference2(ConstructorReference2 node) => _throw(node);
 
   @override
@@ -5651,11 +5655,6 @@ class ThrowingAstVisitor2<R> implements AstVisitor2<R> {
   @experimental
   @override
   R? visitConstructorTearOff(ConstructorTearOff node) => _throw(node);
-
-  @experimental
-  @override
-  R? visitConstructorTypeReference(ConstructorTypeReference node) =>
-      _throw(node);
 
   @override
   R? visitContinueStatement(ContinueStatement node) => _throw(node);
@@ -8225,6 +8224,15 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
 
   @experimental
   @override
+  T? visitConstructorQualifier(ConstructorQualifier node) {
+    stopwatch.start();
+    T? result = _baseVisitor.visitConstructorQualifier(node);
+    stopwatch.stop();
+    return result;
+  }
+
+  @experimental
+  @override
   T? visitConstructorReference2(ConstructorReference2 node) {
     stopwatch.start();
     T? result = _baseVisitor.visitConstructorReference2(node);
@@ -8245,15 +8253,6 @@ class TimedAstVisitor2<T> implements AstVisitor2<T> {
   T? visitConstructorTearOff(ConstructorTearOff node) {
     stopwatch.start();
     T? result = _baseVisitor.visitConstructorTearOff(node);
-    stopwatch.stop();
-    return result;
-  }
-
-  @experimental
-  @override
-  T? visitConstructorTypeReference(ConstructorTypeReference node) {
-    stopwatch.start();
-    T? result = _baseVisitor.visitConstructorTypeReference(node);
     stopwatch.stop();
     return result;
   }
@@ -10621,6 +10620,10 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
 
   @experimental
   @override
+  R? visitConstructorQualifier(ConstructorQualifier node) => visitNode(node);
+
+  @experimental
+  @override
   R? visitConstructorReference2(ConstructorReference2 node) => visitNode(node);
 
   @override
@@ -10629,11 +10632,6 @@ class UnifyingAstVisitor2<R> implements AstVisitor2<R> {
   @experimental
   @override
   R? visitConstructorTearOff(ConstructorTearOff node) => visitNode(node);
-
-  @experimental
-  @override
-  R? visitConstructorTypeReference(ConstructorTypeReference node) =>
-      visitNode(node);
 
   @override
   R? visitContinueStatement(ContinueStatement node) => visitNode(node);

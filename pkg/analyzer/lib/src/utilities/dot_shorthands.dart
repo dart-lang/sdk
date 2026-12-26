@@ -136,7 +136,7 @@ bool hasDependentDotShorthand2(AstNode node) {
         return false;
     }
   } else if (node case TypeQualifiedConstructorInvocationImpl(
-    constructorReference: ConstructorReference2(typeReference: var type),
+    constructorReference: ConstructorReference2(qualifier: var type),
     :var argumentList,
   )) {
     // Type arguments to the constructor are explicitly given. We know that no

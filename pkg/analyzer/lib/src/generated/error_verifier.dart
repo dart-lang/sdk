@@ -743,13 +743,19 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   @override
-  void visitConstructorReference2(covariant ConstructorReference2Impl node) {
-    var typeReference = node.typeReference;
-    _checkForAmbiguousImport(
-      element: typeReference.element,
-      name: typeReference.name,
+  void visitConstructorQualifier(ConstructorQualifier node) {
+    _checkForTypeParameterReferencedByStatic(
+      element: node.element,
+      name: node.name,
     );
-    _typeArgumentsVerifier.checkConstructorTypeReference(typeReference);
+    super.visitConstructorQualifier(node);
+  }
+
+  @override
+  void visitConstructorReference2(covariant ConstructorReference2Impl node) {
+    var qualifier = node.qualifier;
+    _checkForAmbiguousImport(element: qualifier.element, name: qualifier.name);
+    _typeArgumentsVerifier.checkConstructorQualifier(qualifier);
     super.visitConstructorReference2(node);
   }
 
@@ -759,15 +765,6 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     _typeArgumentsVerifier.checkConstructorTearOff(node);
     _checkForInvalidGenerativeConstructorReference(node, node.element);
     super.visitConstructorTearOff(node);
-  }
-
-  @override
-  void visitConstructorTypeReference(ConstructorTypeReference node) {
-    _checkForTypeParameterReferencedByStatic(
-      element: node.element,
-      name: node.name,
-    );
-    super.visitConstructorTypeReference(node);
   }
 
   @override
@@ -2508,16 +2505,15 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     TypeQualifiedConstructorInvocation node,
   ) {
     var constructorReference = node.constructorReference;
-    var typeReference =
-        constructorReference.typeReference as ConstructorTypeReferenceImpl;
-    var type = typeReference.type;
+    var qualifier = constructorReference.qualifier as ConstructorQualifierImpl;
+    var type = qualifier.type;
     if (type case InterfaceType type) {
-      _checkForConstOrNewWithAbstractClass(type, node, typeReference);
+      _checkForConstOrNewWithAbstractClass(type, node, qualifier);
       _checkForInvalidGenerativeConstructorReference(
         constructorReference,
         constructorReference.element,
       );
-      _checkForConstOrNewWithMixin(type, node, typeReference);
+      _checkForConstOrNewWithMixin(type, node, qualifier);
       _requiredParametersVerifier.visitTypeQualifiedConstructorInvocation(node);
       _constArgumentsVerifier.visitTypeQualifiedConstructorInvocation(node);
       _checkUseVerifier.checkConstructorInvocation(node);
@@ -2530,14 +2526,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         _checkForConstWithUndefinedConstructor(
           node,
           constructorReference,
-          typeReference,
+          qualifier,
         );
-        _checkForConstDeferredClass(node, constructorReference, typeReference);
+        _checkForConstDeferredClass(node, constructorReference, qualifier);
       } else {
         _checkForNewWithUndefinedConstructor(
           node,
           constructorReference,
-          typeReference,
+          qualifier,
           type,
         );
       }
@@ -2961,8 +2957,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       // If the element is null, we check for the
       // REDIRECT_TO_MISSING_CONSTRUCTOR case
       var redirectedType =
-          factoryRedirectionTarget.typeReference.type ??
-          InvalidTypeImpl.instance;
+          factoryRedirectionTarget.qualifier.type ?? InvalidTypeImpl.instance;
       if (!(redirectedType is DynamicType || redirectedType is InvalidType)) {
         diagnosticReporter.report(
           diag.redirectToMissingConstructor
@@ -4534,15 +4529,15 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Verify that the given 'const' constructor invocation [expression] is not
   /// creating a deferred type. The [constructorReference] identifies the
-  /// constructor, and the [typeReference] identifies its declaring type.
+  /// constructor, and the [qualifier] identifies its declaring type.
   ///
   /// See [diag.constDeferredClass].
   void _checkForConstDeferredClass(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
+    ConstructorQualifier qualifier,
   ) {
-    var prefixElement = typeReference.importPrefix?.element;
+    var prefixElement = qualifier.importPrefix?.element;
     if (prefixElement is PrefixElementImpl && prefixElement.isDeferred) {
       diagnosticReporter.report(
         diag.constDeferredClass.at(constructorReference),
@@ -4685,7 +4680,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
   /// Verify that the given 'const' constructor invocation [expression] resolves
   /// to a constructor. The [constructorReference] identifies the constructor,
-  /// and the [typeReference] identifies its declaring type.
+  /// and the [qualifier] identifies its declaring type.
   ///
   /// This method assumes that the constructor invocation was tested to be 'const'
   /// before being called.
@@ -4695,7 +4690,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForConstWithUndefinedConstructor(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
+    ConstructorQualifier qualifier,
   ) {
     // OK if resolved
     if (constructorReference.element != null) {
@@ -4708,8 +4703,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     var className = [
-      if (typeReference.importPrefix case var prefix?) prefix.name.lexeme,
-      typeReference.name.lexeme,
+      if (qualifier.importPrefix case var prefix?) prefix.name.lexeme,
+      qualifier.name.lexeme,
     ].join('.');
     if (selector != null) {
       diagnosticReporter.report(
@@ -6821,7 +6816,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   /// Verify that [type], constructed by [expression], has the constructor
-  /// identified by [constructorReference]. The [typeReference] identifies the
+  /// identified by [constructorReference]. The [qualifier] identifies the
   /// declaring type.
   ///
   /// This method assumes that the constructor invocation was tested to be 'new'
@@ -6831,7 +6826,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForNewWithUndefinedConstructor(
     TypeQualifiedConstructorInvocation expression,
     ConstructorReference2 constructorReference,
-    ConstructorTypeReference typeReference,
+    ConstructorQualifier qualifier,
     InterfaceType type,
   ) {
     // OK if resolved
@@ -6850,8 +6845,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     var className = [
-      if (typeReference.importPrefix case var prefix?) prefix.name.lexeme,
-      typeReference.name.lexeme,
+      if (qualifier.importPrefix case var prefix?) prefix.name.lexeme,
+      qualifier.name.lexeme,
     ].join('.');
     if (selector?.name2.lexeme == 'new' &&
         _featureSet.isEnabled(Feature.constructor_tearoffs)) {

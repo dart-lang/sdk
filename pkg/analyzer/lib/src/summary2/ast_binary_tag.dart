@@ -29,7 +29,7 @@ enum AstNodeTag {
   ConstructorReference2,
   ConstructorSelector,
   ConstructorTearOff,
-  ConstructorTypeReference,
+  ConstructorQualifier,
   DeclaredIdentifier,
   DelimitedFormalParameters,
   DirectAssignment,

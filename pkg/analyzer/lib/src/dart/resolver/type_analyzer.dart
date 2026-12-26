@@ -2669,7 +2669,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     // Types are resolved in an earlier phase, but type arguments can contain
     // annotations (and invalid default-value expressions) that still need
     // expression resolution.
-    node.typeReference.typeArguments?.accept2(this);
+    node.qualifier.typeArguments?.accept2(this);
     elementResolver.visitConstructorReference2(node);
   }
 
@@ -2856,7 +2856,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           );
         }
       } else {
-        if (constructorReference.typeReference.element is EnumElementImpl) {
+        if (constructorReference.qualifier.element is EnumElementImpl) {
           var nameToken = node.arguments?.constructorSelector?.name2;
           if (nameToken != null) {
             diagnosticReporter.report(
@@ -4805,7 +4805,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     checkUnreachableNode(node);
     // Types are resolved in an earlier phase, but type arguments can contain
     // invalid default-value expressions that still need expression resolution.
-    node.constructorReference.typeReference.typeArguments?.accept2(this);
+    node.constructorReference.qualifier.typeArguments?.accept2(this);
     constructorInvocationResolver.resolve(node, contextType: contextType);
     _insertImplicitCallTearOff(node, contextType: contextType);
     inferenceLogWriter?.exitExpression(node);
@@ -6027,7 +6027,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       var constructorReference = nameNode.constructorReference;
       name =
           constructorReference.selector?.name2.lexeme ??
-          '${constructorReference.typeReference.name.lexeme}.new';
+          '${constructorReference.qualifier.name.lexeme}.new';
     } else if (nameNode is RedirectingConstructorInvocation) {
       name = nameNode.constructorSelector?.name2.lexeme;
       if (name == null) {

@@ -30,7 +30,7 @@ void foo() {
     var node = result.findNode
         .constructorInvocation('F()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: F
@@ -67,7 +67,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('A()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: A
@@ -89,7 +89,7 @@ void f() {
     var node = result.findNode
         .constructorInvocation('A<int>()')
         .constructorReference
-        .typeReference;
+        .qualifier;
     assertResolvedNodeText(node, r'''
 ConstructorQualifier
   name: A

@@ -130,8 +130,8 @@ class NamedTypeResolver with ScopeHelpers {
   }
 
   /// Resolves the type-shaped portion of a V2 constructor reference.
-  TypeImpl resolveConstructorTypeReference(
-    ConstructorTypeReferenceImpl node, {
+  TypeImpl resolveConstructorQualifier(
+    ConstructorQualifierImpl node, {
     required TypeConstraintGenerationDataForTesting? dataForTesting,
   }) {
     Element? element;
@@ -165,19 +165,19 @@ class NamedTypeResolver with ScopeHelpers {
           }
         }
 
-        var rewrittenTypeReference = ConstructorTypeReferenceImpl(
+        var rewrittenQualifier = ConstructorQualifierImpl(
           importPrefix: null,
           name: importPrefix.name,
           typeArguments: null,
         );
         reference
-          ..typeReference = rewrittenTypeReference
+          ..qualifier = rewrittenQualifier
           ..selector = ConstructorSelectorImpl.v2(
             period: importPrefix.period,
             name2: node.name,
           );
-        return resolveConstructorTypeReference(
-          rewrittenTypeReference,
+        return resolveConstructorQualifier(
+          rewrittenQualifier,
           dataForTesting: dataForTesting,
         );
       } else if (prefixElement is InterfaceElement ||
@@ -250,7 +250,7 @@ class NamedTypeResolver with ScopeHelpers {
         );
       }
       if (element.aliasedType is TypeParameterType) {
-        var errorRange = _constructorTypeReferenceErrorRange(node);
+        var errorRange = _constructorQualifierErrorRange(node);
         diagnosticReporter.report(
           (_isFactoryRedirectionTarget(node)
                   ? diag.redirectToTypeAliasExpandsToTypeParameter
@@ -595,8 +595,8 @@ class NamedTypeResolver with ScopeHelpers {
     );
   }
 
-  void _reportRedirectToNonClass(ConstructorTypeReferenceImpl node) {
-    var errorRange = _constructorTypeReferenceErrorRange(node);
+  void _reportRedirectToNonClass(ConstructorQualifierImpl node) {
+    var errorRange = _constructorQualifierErrorRange(node);
     diagnosticReporter.report(
       diag.redirectToNonClass
           .withArguments(name: node.name.lexeme)
@@ -693,8 +693,8 @@ class NamedTypeResolver with ScopeHelpers {
     return type;
   }
 
-  static SourceRange _constructorTypeReferenceErrorRange(
-    ConstructorTypeReference node,
+  static SourceRange _constructorQualifierErrorRange(
+    ConstructorQualifier node,
   ) {
     var firstToken = node.importPrefix?.name ?? node.name;
     return SourceRange(firstToken.offset, node.name.end - firstToken.offset);
@@ -702,7 +702,7 @@ class NamedTypeResolver with ScopeHelpers {
 
   /// Returns the factory constructor that redirects to [node], if any.
   static InBodyConstructorDeclarationImpl? _factoryRedirectionDeclaration(
-    ConstructorTypeReferenceImpl node,
+    ConstructorQualifierImpl node,
   ) {
     var reference = node.parent2;
     if (reference is! ConstructorReference2Impl) {
@@ -718,7 +718,7 @@ class NamedTypeResolver with ScopeHelpers {
     return declaration;
   }
 
-  static bool _isFactoryRedirectionTarget(ConstructorTypeReferenceImpl node) {
+  static bool _isFactoryRedirectionTarget(ConstructorQualifierImpl node) {
     return _factoryRedirectionDeclaration(node) != null;
   }
 }
