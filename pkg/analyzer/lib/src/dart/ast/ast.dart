@@ -12653,18 +12653,12 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
   InternalConstructorElement? get element {
     var origin = _v1ProjectionOrigin;
     var element = origin?.element;
-    if (origin is ConstructorTearOffImpl && element != null) {
+    if (origin is ConstructorTearOffImpl) {
       var parent = origin.parent2;
       if (parent is ImplicitFunctionInstantiationImpl) {
         // V1 folds implicit instantiation into the constructor reference,
         // while the V2 origin retains its generic element.
-        var declaration = origin.qualifier.element as TypeParameterizedElement;
-        return element.substitute(
-          Substitution.fromPairs2(
-            declaration.typeParameters,
-            parent.typeArgumentTypes,
-          ),
-        );
+        return origin.instantiateElement(parent.typeArgumentTypes);
       }
     }
     return element;
@@ -13720,6 +13714,21 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   @override
   E? accept2<E>(AstVisitor2<E> visitor) =>
       visitor.visitConstructorTearOff(this);
+
+  /// Returns the [element] with the [typeArguments] of the implicit
+  /// instantiation, which are for the class or type alias that is named.
+  ///
+  /// With `typedef X<T> = C<List<T>>` and `int` for `T`, it is the constructor
+  /// of `C<List<int>>`.
+  InternalConstructorElement? instantiateElement(List<TypeImpl> typeArguments) {
+    var element = this.element;
+    if (element == null) return null;
+
+    var declaration = qualifier.element as TypeParameterizedElement;
+    return element.substitute(
+      Substitution.fromPairs2(declaration.typeParameters, typeArguments),
+    );
+  }
 
   @generated
   @override
