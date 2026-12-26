@@ -379,6 +379,40 @@ void f() {
 ''');
   }
 
+  test_library_extension_static_ambiguous() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+
+extension E1 on C {
+  static int get foo => 0;
+}
+''');
+
+    newFile('$testPackageLibPath/c.dart', r'''
+import 'a.dart';
+
+extension E2 on C {
+  static int get foo => 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+import 'c.dart';
+
+void f() {
+  C.foo;
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
   test_library_extension_static_field() async {
     newFile('$testPackageLibPath/lib1.dart', r'''
 extension E on String {

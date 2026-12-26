@@ -207,6 +207,8 @@ ambiguous_set_or_map_literal_either:
   status: noFix
   notes: |-
     We don't have enough information to add type arguments for the user.
+ambiguous_static_extension_member:
+  status: needsEvaluation
 anonymous_method_wrong_parameter_list:
   status: noFix
   notes: |-

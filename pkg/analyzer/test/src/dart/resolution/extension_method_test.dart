@@ -3893,6 +3893,48 @@ V1: PrefixedIdentifier
 ''');
   }
 
+  test_static_getter_failure_beforeStaticExtensions() async {
+    var result = await resolveTestCodeWithDiagnostics('''
+// %before-language-feature: static-extensions
+class A {}
+
+extension E on A {
+  static int get foo => 0;
+}
+
+void f() {
+  A.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'A' doesn't have a static member or constructor named 'foo'.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: A
+    element: <testLibrary>::@class::A
+  operator: .
+  name: foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
   test_static_getter_failure_onDynamic() async {
     await resolveTestCodeWithDiagnostics('''
 extension E on dynamic {
@@ -4080,6 +4122,48 @@ V1: PrefixedIdentifier
     staticType: int Function(int)
   element: <testLibrary>::@extension::E::@getter::foo
   staticType: int Function(int)
+''');
+  }
+
+  test_static_getter_success_instanceGetterInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  int get foo => 0;
+}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo;
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: C
+    element: <testLibrary>::@class::C
+  operator: .
+  name: foo
+  resolution: GetterInvocationResolution
+    element: <testLibrary>::@extension::E::@getter::foo
+    type: int
+  staticType: int
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@getter::foo
+    staticType: int
+  element: <testLibrary>::@extension::E::@getter::foo
+  staticType: int
 ''');
   }
 
@@ -4564,6 +4648,52 @@ V1: PrefixedIdentifier
 ''');
   }
 
+  test_static_getter_success_privateGetterInClass_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  static int get _foo => 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+extension E on C {
+  static int get _foo => 0;
+}
+
+void f() {
+  C._foo;
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: C
+    element: package:test/a.dart::@class::C
+  operator: .
+  name: _foo
+  resolution: GetterInvocationResolution
+    element: <testLibrary>::@extension::E::@getter::_foo
+    type: int
+  staticType: int
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: C
+    element: package:test/a.dart::@class::C
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: _foo
+    element: <testLibrary>::@extension::E::@getter::_foo
+    staticType: int
+  element: <testLibrary>::@extension::E::@getter::_foo
+  staticType: int
+''');
+  }
+
   test_static_getter_success_withAnotherExtension() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {}
@@ -4602,6 +4732,74 @@ V1: PrefixedIdentifier
     element: <testLibrary>::@extension::E::@getter::foo
     staticType: int
   element: <testLibrary>::@extension::E::@getter::foo
+  staticType: int
+''');
+  }
+
+  test_static_getterAndSetter_success_differentExtensions() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  static int get foo => 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo += 1;
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: foo
+    read: GetterInvocationResolution
+      element: <testLibrary>::@extension::E1::@getter::foo
+      type: int
+    write: SetterInvocationResolution
+      element: <testLibrary>::@extension::E2::@setter::foo
+      acceptedType: int
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other
+    staticType: int
+  binaryOperator: add
+  element: dart:core::@class::num::@method::+
+  operatorResultType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other
+    staticType: int
+  readElement: <testLibrary>::@extension::E1::@getter::foo
+  readType: int
+  writeElement: <testLibrary>::@extension::E2::@setter::foo
+  writeType: int
+  element: dart:core::@class::num::@method::+
   staticType: int
 ''');
   }
@@ -4796,6 +4994,55 @@ V1: MethodInvocation
   methodName: SimpleIdentifier
     token: a
     element: <testLibrary>::@extension::E::@method::a
+    staticType: void Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: void Function()
+  staticType: void
+''');
+  }
+
+  test_static_method_success_instanceMethodInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  void foo() {}
+}
+
+extension E on C {
+  static void foo() {}
+}
+
+void f() {
+  C.foo();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: C
+    element: <testLibrary>::@class::C
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@extension::E::@method::foo
+    invokeType: void Function()
+    type: void
+  staticType: void
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: C
+    element: <testLibrary>::@class::C
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
     staticType: void Function()
   argumentList: ArgumentList
     leftParenthesis: (
@@ -5568,6 +5815,67 @@ V1: AssignmentExpression
   readElement: <null>
   readType: null
   writeElement: <testLibrary>::@extension::E::@setter::a
+  writeType: int
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_static_setter_success_instanceSetterInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  set foo(int _) {}
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: foo
+    read: <null>
+    write: SetterInvocationResolution
+      element: <testLibrary>::@extension::E::@setter::foo
+      acceptedType: int
+  operator: =
+  value: IntegerLiteral
+    literal: 0
+    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::_
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: foo
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 0
+    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::_
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <testLibrary>::@extension::E::@setter::foo
   writeType: int
   element: <null>
   staticType: int

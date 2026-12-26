@@ -252,6 +252,60 @@ V1: PostfixExpression
 ''');
   }
 
+  test_declaredInExtension_constructorInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.foo();
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteNotFound] The class 'C' doesn't have a static setter named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_getterInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static int get foo => 0;
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteGetterOnly] There's a static getter 'foo' in the class 'C', but no setter.
+}
+''');
+  }
+
+  test_declaredInExtension_methodInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static void foo() {}
+}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The method 'foo' in the class 'C' can't be assigned to.
+}
+''');
+  }
+
   test_final_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {

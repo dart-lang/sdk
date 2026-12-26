@@ -16,6 +16,82 @@ main() {
 
 @reflectiveTest
 class UndefinedStaticMemberReadTest extends PubPackageResolutionTest {
+  test_declaredInExtension_ambiguousSetter_noGetter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  static set foo(int _) {}
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo += 1;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_constructorInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.foo();
+}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo += 1;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_private() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {}
+
+extension E on C {
+  static int get _foo => 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C._foo;
+//  ^^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named '_foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_setterInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  static set foo(int _) {}
+}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadSetterOnly] There's a static setter 'foo' in the class 'C', but no getter.
+}
+''');
+  }
+
   test_found_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {

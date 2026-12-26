@@ -442,6 +442,27 @@ ambiguousSetOrMapLiteralEither = DiagnosticWithoutArgumentsImpl(
   expectedTypes: [],
 );
 
+/// Parameters:
+/// String name: the name that is declared
+/// String extensions: the descriptions of the declaring extensions
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String name,
+    required String extensions,
+  })
+>
+ambiguousStaticExtensionMember = DiagnosticWithArguments(
+  name: 'ambiguous_static_extension_member',
+  problemMessage: "The name '{0}' is declared by more than one extension: {1}.",
+  correctionMessage:
+      "Try using the name of the extension instead of the name of the "
+      "extended type.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'ambiguous_static_extension_member',
+  withArguments: _withArgumentsAmbiguousStaticExtensionMember,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// An error code indicating that the given option is deprecated.
 ///
 /// Parameters:
@@ -20151,6 +20172,16 @@ LocatableDiagnostic _withArgumentsAmbiguousImport({
   required String libraries,
 }) {
   return LocatableDiagnosticImpl(diag.ambiguousImport, [kind, name, libraries]);
+}
+
+LocatableDiagnostic _withArgumentsAmbiguousStaticExtensionMember({
+  required String name,
+  required String extensions,
+}) {
+  return LocatableDiagnosticImpl(diag.ambiguousStaticExtensionMember, [
+    name,
+    extensions,
+  ]);
 }
 
 LocatableDiagnostic _withArgumentsAnalysisOptionDeprecated({

@@ -57,6 +57,7 @@ import 'package:analyzer/src/dart/resolver/property_element_resolver.dart';
 import 'package:analyzer/src/dart/resolver/record_literal_resolver.dart';
 import 'package:analyzer/src/dart/resolver/resolution_result.dart';
 import 'package:analyzer/src/dart/resolver/shared_type_analyzer.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/type_property_resolver.dart';
 import 'package:analyzer/src/dart/resolver/typed_literal_resolver.dart';
 import 'package:analyzer/src/dart/resolver/unary_operator_invocation_resolver.dart';
@@ -292,6 +293,10 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
   /// Helper for extension method resolution.
   late final ExtensionMemberResolver extensionResolver =
       ExtensionMemberResolver(this);
+
+  /// Looks up static members that extensions add to their on-declarations.
+  late final StaticExtensionResolver staticExtensionResolver =
+      StaticExtensionResolver(libraryFragment);
 
   /// Reports names and members that failed to resolve.
   late final LookupFailureReporter lookupFailureReporter =

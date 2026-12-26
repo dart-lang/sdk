@@ -39,6 +39,7 @@ const List<DiagnosticCode> diagnosticCodeValues = [
   diag.ambiguousImport,
   diag.ambiguousSetOrMapLiteralBoth,
   diag.ambiguousSetOrMapLiteralEither,
+  diag.ambiguousStaticExtensionMember,
   diag.analysisOptionDeprecated,
   diag.analysisOptionDeprecatedWithReplacement,
   diag.analysisOptionsDeprecatedPlugins,

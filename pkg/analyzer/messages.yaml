@@ -1382,6 +1382,15 @@ CompileTimeErrorCode:
         return x;
       }
       ```
+  ambiguousStaticExtensionMember:
+    type: compileTimeError
+    parameters:
+      String name: the name that is declared
+      String extensions: the descriptions of the declaring extensions
+    experiments: static-extensions
+    problemMessage: "The name '#name' is declared by more than one extension: #extensions."
+    correctionMessage: Try using the name of the extension instead of the name of the extended type.
+    hasPublishedDocs: false
   anonymousMethodWrongParameterType:
     type: compileTimeError
     parameters:
