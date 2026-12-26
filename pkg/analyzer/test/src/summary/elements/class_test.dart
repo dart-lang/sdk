@@ -2793,7 +2793,7 @@ library
       firstFragment: #F1
       supertype: Object
       mixins
-        M<dynamic>
+        M<InvalidType>
       constructors
         isOriginImplicitDefault new
           reference: <testLibrary>::@class::A::@constructor::new
@@ -4926,7 +4926,7 @@ library
     isSimplyBounded class B
       reference: <testLibrary>::@class::B
       firstFragment: #F3
-      supertype: A<dynamic>
+      supertype: A<InvalidType>
 ''');
   }
 

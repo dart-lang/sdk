@@ -200,7 +200,7 @@ class NamedTypeBuilder extends TypeBuilder {
           return _buildType(type);
         }, growable: false);
       } else {
-        return _listOfDynamic(parameters.length);
+        return List.filled(parameters.length, InvalidTypeImpl.instance);
       }
     } else {
       return List.generate(parameters.length, (index) {
@@ -306,10 +306,6 @@ class NamedTypeBuilder extends TypeBuilder {
     } else {
       return type;
     }
-  }
-
-  static List<TypeImpl> _listOfDynamic(int length) {
-    return List<TypeImpl>.filled(length, _dynamicType);
   }
 
   static List<TypeParameterElementImpl> _typeParameters(
