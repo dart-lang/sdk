@@ -2369,6 +2369,107 @@ bool false
 ''');
   }
 
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_mixedInstantiations_nullable() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<T?>;
+
+const a = X<int?>.new;
+const b = (X.new)<int?>;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int?> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int?
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int?> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int?
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_notTypeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<int>;
+
+typedef Y<T> = A<int>;
+
+const a = X.new;
+const b = Y.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsNotProperRename_notTypeParameter_instantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<int>;
+
+const a = X.new;
+const b = A<int>.new;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int> Function<T>()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool false
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_visitConstructorTearOff_identical_aliasIsProperRename_instantiated() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {}
@@ -2392,6 +2493,39 @@ const a = identical(MyC<int>.new, (MyC.new)<int>);
     assertDartObjectText(result, r'''
 bool true
   variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_visitConstructorTearOff_identical_aliasIsProperRename_mixedInstantiations_fBounded() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T extends Comparable<T>> {}
+
+typedef X<T extends Comparable<T>> = A<T>;
+
+const a = X<num>.new;
+const b = (X.new)<num>;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<num> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    num
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<num> Function()
+  element: <testLibrary>::@class::A::@constructor::new
+  typeArguments
+    num
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 
