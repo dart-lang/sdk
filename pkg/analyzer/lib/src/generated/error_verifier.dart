@@ -756,6 +756,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var qualifier = node.qualifier;
     _checkForAmbiguousImport(element: qualifier.element, name: qualifier.name);
     _typeArgumentsVerifier.checkConstructorQualifier(qualifier);
+    _checkForNullAwareConstructorSelector(node.selector);
     super.visitConstructorReference2(node);
   }
 
@@ -764,6 +765,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     _constArgumentsVerifier.visitConstructorTearOff(node);
     _typeArgumentsVerifier.checkConstructorQualifier(node.qualifier);
     _checkForInvalidGenerativeConstructorReference(node, node.element);
+    _checkForNullAwareConstructorSelector(node.selector);
     super.visitConstructorTearOff(node);
   }
 
@@ -7248,6 +7250,18 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       _checkForNotInitializedFieldDeclaration(
         fieldDeclaration,
         hasGenerativeConstructor,
+      );
+    }
+  }
+
+  /// Reports `?.` in `C?.named`, where `C` can't be null. In `super?.named()`
+  /// it is a syntax error, already reported by the parser.
+  void _checkForNullAwareConstructorSelector(ConstructorSelector? selector) {
+    if (selector != null && selector.period.type == TokenType.QUESTION_PERIOD) {
+      diagnosticReporter.report(
+        diag.invalidNullAwareOperator
+            .withArguments(operator: '?.', replacement: '.')
+            .at(selector.period),
       );
     }
   }
