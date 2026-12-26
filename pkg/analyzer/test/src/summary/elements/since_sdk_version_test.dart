@@ -388,7 +388,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: dart:foo::@enum::E
                       type: E
@@ -415,7 +415,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: dart:foo::@enum::E
                       type: E
@@ -550,7 +550,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: dart:foo::@enum::E
                       type: E

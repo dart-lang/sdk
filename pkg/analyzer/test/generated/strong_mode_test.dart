@@ -5534,7 +5534,7 @@ ReceiverMethodInvocation
   receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5658,7 +5658,7 @@ ReceiverMethodInvocation
   receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -5766,7 +5766,7 @@ ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         typeArguments: TypeArgumentList
           leftBracket: <

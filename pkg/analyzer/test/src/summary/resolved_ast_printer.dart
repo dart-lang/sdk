@@ -653,7 +653,8 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
   void visitConstructorTypeReference(
     covariant ConstructorTypeReferenceImpl node,
   ) {
-    _sink.writeln('ConstructorTypeReference');
+    // `ConstructorTypeReference` is about to be renamed.
+    _sink.writeln('ConstructorQualifier');
     _sink.withIndent(() {
       _writeNamedChildEntities(node);
       _writeElement('element', node.element);
@@ -3456,7 +3457,9 @@ Expected previous: ${_describeEntity(token)}
         matchedV1Names.add(entity.name);
       }
 
-      _writeNamedChildEntity(node, entity2);
+      // `typeReference` is about to be renamed to `qualifier`.
+      var name = entity2.name == 'typeReference' ? 'qualifier' : null;
+      _writeNamedChildEntity(node, entity2, name: name);
 
       var entityValue = entity?.value;
       // TODO(scheglov): https://github.com/dart-lang/sdk/issues/63806

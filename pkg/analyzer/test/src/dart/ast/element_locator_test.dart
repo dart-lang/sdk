@@ -1148,6 +1148,34 @@ void main() {
 ''');
   }
 
+  test_locate_ConstructorQualifier_annotation_namedConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class Class {
+  const Class.name();
+}
+void main(@Class.name() parameter) {}
+''');
+    var node = result.findNode.singleConstructorQualifier;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+<testLibrary>::@class::Class
+''');
+  }
+
+  test_locate_ConstructorQualifier_annotation_unnamedConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class Class {
+  const Class();
+}
+void main(@Class() parameter) {}
+''');
+    var node = result.findNode.singleConstructorQualifier;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+<testLibrary>::@class::Class
+''');
+  }
+
   test_locate_ConstructorSelector_ConstructorInvocation() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -1223,34 +1251,6 @@ class B extends A {
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
 <testLibrary>::@class::A::@constructor::named
-''');
-  }
-
-  test_locate_ConstructorTypeReference_annotation_namedConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics(r'''
-class Class {
-  const Class.name();
-}
-void main(@Class.name() parameter) {}
-''');
-    var node = result.findNode.singleConstructorTypeReference;
-    var element = ElementLocatorV2.locate(node);
-    _assertElement(element, r'''
-<testLibrary>::@class::Class
-''');
-  }
-
-  test_locate_ConstructorTypeReference_annotation_unnamedConstructor() async {
-    var result = await resolveTestCodeWithDiagnostics(r'''
-class Class {
-  const Class();
-}
-void main(@Class() parameter) {}
-''');
-    var node = result.findNode.singleConstructorTypeReference;
-    var element = ElementLocatorV2.locate(node);
-    _assertElement(element, r'''
-<testLibrary>::@class::Class
 ''');
   }
 

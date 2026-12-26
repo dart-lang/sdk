@@ -1055,7 +1055,7 @@ CascadeExpression
   target2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: Map
     argumentList: ArgumentList
       leftParenthesis: (

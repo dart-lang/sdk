@@ -70,7 +70,7 @@ CompilationUnit
                         operand: TypeQualifiedConstructorInvocation
                           keyword: new
                           constructorReference: ConstructorReference2
-                            typeReference: ConstructorTypeReference
+                            qualifier: ConstructorQualifier
                               name: C
                           argumentList: ArgumentList
                             leftParenthesis: (
@@ -1881,7 +1881,7 @@ FieldsDeclaration
       initializer: TypeQualifiedConstructorInvocation
         keyword: new
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: List
             typeArguments: TypeArgumentList
               leftBracket: <
@@ -3965,7 +3965,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -4052,7 +4052,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: B
   body: EmptyFunctionBody
     semicolon: ;

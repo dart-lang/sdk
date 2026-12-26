@@ -1054,7 +1054,7 @@ CompilationUnit
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A
                   argumentList: ArgumentList
                     leftParenthesis: (
@@ -1062,7 +1062,7 @@ CompilationUnit
                       TypeQualifiedConstructorInvocation
                         keyword: const
                         constructorReference: ConstructorReference2
-                          typeReference: ConstructorTypeReference
+                          qualifier: ConstructorQualifier
                             name: A
                         argumentList: ArgumentList
                           leftParenthesis: (

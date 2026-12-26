@@ -1012,7 +1012,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1220,7 +1220,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: X
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1316,7 +1316,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1395,7 +1395,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1490,7 +1490,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1585,7 +1585,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1659,7 +1659,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<int>
@@ -1727,7 +1727,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<dynamic, dynamic>
@@ -1819,7 +1819,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<dynamic, dynamic>
@@ -1912,7 +1912,7 @@ f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -2151,7 +2151,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: X
       element: <testLibrary>::@typeAlias::X
       type: A<int>
@@ -2234,7 +2234,7 @@ void g() {
     var node = result.findNode.constructorTearOff('C.new');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: C
     element: <testLibrary>::@class::C
     type: C

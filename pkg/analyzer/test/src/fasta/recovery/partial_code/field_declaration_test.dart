@@ -237,7 +237,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -2501,7 +2501,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -4772,7 +4772,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -7108,7 +7108,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -9451,7 +9451,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -11909,7 +11909,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -14249,7 +14249,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>
@@ -17255,7 +17255,7 @@ CompilationUnit
                     expression: TypeQualifiedConstructorInvocation
                       keyword: const
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: f
                       argumentList: ArgumentList
                         leftParenthesis: ( <synthetic>

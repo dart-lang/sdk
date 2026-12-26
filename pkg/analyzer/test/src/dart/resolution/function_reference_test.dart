@@ -250,7 +250,7 @@ FunctionInstantiation
   operand: ParenthesizedExpression
     leftParenthesis: (
     expression2: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -325,7 +325,7 @@ FunctionInstantiation
   operand: ParenthesizedExpression
     leftParenthesis: (
     expression2: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -400,7 +400,7 @@ var x = A.foo<int>;
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<dynamic>
@@ -461,7 +461,7 @@ var x = a.Future.delayed<int>;
     assertResolvedNodeText(node, r'''
 FunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: a
         period: .
@@ -2005,7 +2005,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -2538,7 +2538,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -2608,7 +2608,7 @@ FunctionInstantiation
   operand: ImplicitCallTearOff
     operand: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -7859,7 +7859,7 @@ var x = missing<int>.call();
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: missing
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -8040,7 +8040,7 @@ var x = p.missing<int>.call();
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -8678,7 +8678,7 @@ C<int> Function(int) foo() {
     assertResolvedNodeText(node, r'''
 ImplicitFunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       element: <testLibrary>::@class::C
       type: C<dynamic>

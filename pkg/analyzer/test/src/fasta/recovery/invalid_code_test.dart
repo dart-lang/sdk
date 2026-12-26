@@ -117,7 +117,7 @@ CompilationUnit
           initializer: TypeQualifiedConstructorInvocation
             keyword: const
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: Object
             argumentList: ArgumentList
               leftParenthesis: (

@@ -76,7 +76,7 @@ CompilationUnit
               expression2: TypeQualifiedConstructorInvocation
                 keyword: new
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A
                     typeArguments: TypeArgumentList
                       leftBracket: <
@@ -880,7 +880,7 @@ CompilationUnit
                     expression2: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: C
                       argumentList: ArgumentList
                         leftParenthesis: (
@@ -906,7 +906,7 @@ CompilationUnit
                     expression2: TypeQualifiedConstructorInvocation
                       keyword: new
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: C
                       argumentList: ArgumentList
                         leftParenthesis: (

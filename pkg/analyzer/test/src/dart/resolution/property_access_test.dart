@@ -35,7 +35,7 @@ void f() {
 ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -88,7 +88,7 @@ CompoundAssignment
   target: ReceiverPropertyAssignmentTarget
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@class::A
           type: A
@@ -164,7 +164,7 @@ DirectAssignment
   target: ReceiverPropertyAssignmentTarget
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@class::A
           type: A
@@ -641,7 +641,7 @@ int Function() foo() {
 ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B
@@ -1369,7 +1369,7 @@ main() {
 CascadeExpression
   target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1443,7 +1443,7 @@ main() {
 CascadeExpression
   target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -2420,7 +2420,7 @@ void f(A a) {
 ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -2476,7 +2476,7 @@ CompoundAssignment
   target: ReceiverPropertyAssignmentTarget
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@class::A
           type: A
@@ -2554,7 +2554,7 @@ DirectAssignment
   target: ReceiverPropertyAssignmentTarget
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@class::A
           type: A
@@ -3723,7 +3723,7 @@ ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -3779,7 +3779,7 @@ ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         element: <testLibrary>::@class::C
         type: C
@@ -5314,7 +5314,7 @@ bar() {
 ReceiverPropertyExtraction
   receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A

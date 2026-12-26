@@ -52,7 +52,7 @@ library
               atSign: @ @35
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @36
                     element: <testLibrary>::@class::A
                     type: A
@@ -140,7 +140,7 @@ library
               atSign: @ @35
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @36
                     element: <testLibrary>::@class::A
                     type: A
@@ -285,7 +285,7 @@ library
               atSign: @ @46
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @47
                     element: <testLibrary>::@class::A
                     type: A
@@ -387,7 +387,7 @@ library
               atSign: @ @48
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @49
                     element: <testLibrary>::@class::A
                     type: A
@@ -496,7 +496,7 @@ library
                   atSign: @ @43
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: A @44
                         element: <testLibrary>::@class::A
                         type: A
@@ -595,7 +595,7 @@ library
                   atSign: @ @45
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: A @46
                         element: <testLibrary>::@class::A
                         type: A
@@ -676,7 +676,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @1
                     element: <testLibrary>::@class::A
                     type: A
@@ -784,7 +784,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @1
                     element: <testLibrary>::@class::A
                     type: A
@@ -893,7 +893,7 @@ library
               atSign: @ @46
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @47
                     element: <testLibrary>::@class::A
                     type: A
@@ -989,7 +989,7 @@ library
             annotation_0: Annotation
               atSign: @ @23
               expression: ConstructorTearOff
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: a @24
                     period: . @25
@@ -1064,7 +1064,7 @@ library
             annotation_0: Annotation
               atSign: @ @18
               expression: ConstructorTearOff
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @19
                   element: package:test/a.dart::@class::A
                   type: A
@@ -1880,7 +1880,7 @@ library
               atSign: @ @37
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @38
                     element: <testLibrary>::@class::A
                     type: A
@@ -1981,7 +1981,7 @@ library
               atSign: @ @38
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @39
                     element: <testLibrary>::@class::A
                     type: A<int>
@@ -2090,7 +2090,7 @@ library
               atSign: @ @35
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @36
                     typeArguments: TypeArgumentList
                       leftBracket: < @37
@@ -2198,7 +2198,7 @@ library
               atSign: @ @35
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @36
                     typeArguments: TypeArgumentList
                       leftBracket: < @37
@@ -2303,7 +2303,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -2396,7 +2396,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -2495,7 +2495,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -2615,7 +2615,7 @@ library
               atSign: @ @68
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @69
                     element: <testLibrary>::@class::C
                     type: C<dynamic>
@@ -2746,7 +2746,7 @@ library
               atSign: @ @31
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @32
                     element: <testLibrary>::@class::A
                     type: A
@@ -2834,7 +2834,7 @@ library
               atSign: @ @34
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @35
                     element: <testLibrary>::@class::A
                     type: A
@@ -2863,7 +2863,7 @@ library
               atSign: @ @41
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @42
                     element: <testLibrary>::@class::A
                     type: A
@@ -2947,7 +2947,7 @@ library
               atSign: @ @32
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @33
                     element: <testLibrary>::@class::A
                     type: A<int>
@@ -3040,7 +3040,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @30
                     typeArguments: TypeArgumentList
                       leftBracket: < @31
@@ -3135,7 +3135,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -3220,7 +3220,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -3309,7 +3309,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @28
                       period: . @31
@@ -3418,7 +3418,7 @@ library
               atSign: @ @62
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @63
                     element: <testLibrary>::@class::C
                     type: C<dynamic>
@@ -3526,7 +3526,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @28
                     element: <testLibrary>::@class::A
                     type: A
@@ -3608,7 +3608,7 @@ library
               atSign: @ @18
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @19
                     element: package:test/a.dart::@class::A
                     type: A
@@ -3869,7 +3869,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A @-1
                       element: <testLibrary>::@enum::A
                       type: A
@@ -6186,7 +6186,7 @@ library
               atSign: @ @9
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: f @10
                     element: <testLibrary>::@function::f
                     type: InvalidType
@@ -8262,7 +8262,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -8289,7 +8289,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -8330,7 +8330,7 @@ library
               constantInitializer2: expression_4
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -12622,7 +12622,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -14051,7 +14051,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E<dynamic>
@@ -14606,7 +14606,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -15420,7 +15420,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -15447,7 +15447,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -15474,7 +15474,7 @@ library
               constantInitializer2: expression_4
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -15897,7 +15897,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @28
                     element: <testLibrary>::@class::A
                     type: A
@@ -15988,7 +15988,7 @@ library
               atSign: @ @27
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @28
                     element: <testLibrary>::@class::A
                     type: A
@@ -16060,7 +16060,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @1
                       period: . @4
@@ -16125,7 +16125,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: String @1
                     element: dart:core::@class::String
                     type: String
@@ -16310,7 +16310,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @1
                       period: . @4
@@ -16390,7 +16390,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @30
                       period: . @33
@@ -16470,7 +16470,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @30
                       period: . @33
@@ -16543,7 +16543,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @1
                       period: . @4
@@ -16615,7 +16615,7 @@ library
               atSign: @ @29
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     importPrefix: ImportPrefixReference
                       name: foo @30
                       period: . @33
@@ -16788,7 +16788,7 @@ library
               atSign: @ @0
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: foo @1
                     element: <null>
                     type: InvalidType

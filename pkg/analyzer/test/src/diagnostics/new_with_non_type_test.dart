@@ -32,7 +32,7 @@ void foo() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: F
   element: <testLibrary>::@typeAlias::F
   type: InvalidType
@@ -69,7 +69,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <testLibrary>::@getter::A
   type: InvalidType
@@ -91,7 +91,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   typeArguments: TypeArgumentList
     leftBracket: <

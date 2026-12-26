@@ -123,7 +123,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A
@@ -175,7 +175,7 @@ void f() {
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A

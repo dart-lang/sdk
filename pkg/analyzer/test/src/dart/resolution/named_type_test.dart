@@ -104,7 +104,7 @@ main() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   importPrefix: ImportPrefixReference
     name: math
     period: .
@@ -129,7 +129,7 @@ main() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <testLibrary>::@class::A
   type: A
@@ -150,7 +150,7 @@ main() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: A
   element: <null>
   type: InvalidType
@@ -619,7 +619,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   importPrefix: ImportPrefixReference
     name: int
     period: .
@@ -787,7 +787,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   typeArguments: TypeArgumentList
     leftBracket: <
@@ -818,7 +818,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   element: <testLibrary>::@typeAlias::X
   type: A<int>
@@ -841,7 +841,7 @@ void f() {
         .constructorReference
         .typeReference;
     assertResolvedNodeText(node, r'''
-ConstructorTypeReference
+ConstructorQualifier
   name: X
   typeArguments: TypeArgumentList
     leftBracket: <

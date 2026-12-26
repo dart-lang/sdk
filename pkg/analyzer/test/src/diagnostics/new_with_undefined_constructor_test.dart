@@ -172,7 +172,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -234,7 +234,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -384,7 +384,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -458,7 +458,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -532,7 +532,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -600,7 +600,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -668,7 +668,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: F
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -737,7 +737,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -805,7 +805,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -873,7 +873,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -941,7 +941,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1009,7 +1009,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1071,7 +1071,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1142,7 +1142,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -1221,7 +1221,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: p
         period: .
@@ -1303,7 +1303,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1395,7 +1395,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1487,7 +1487,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1579,7 +1579,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1671,7 +1671,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: F
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1763,7 +1763,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1855,7 +1855,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1947,7 +1947,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2037,7 +2037,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2111,7 +2111,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: F
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2185,7 +2185,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2259,7 +2259,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2333,7 +2333,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2401,7 +2401,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: F
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -2469,7 +2469,7 @@ void f() {
     assertResolvedNodeText(node, r'''
 TypeQualifiedConstructorInvocation
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: R
       typeArguments: TypeArgumentList
         leftBracket: <

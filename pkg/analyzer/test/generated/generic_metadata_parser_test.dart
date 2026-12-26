@@ -50,7 +50,7 @@ ClassDeclaration2
       atSign: @
       expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             importPrefix: ImportPrefixReference
               name: p
               period: .
@@ -119,7 +119,7 @@ ClassDeclaration2
       atSign: @
       expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             importPrefix: ImportPrefixReference
               name: p
               period: .
@@ -194,7 +194,7 @@ ClassDeclaration2
       atSign: @
       expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
             typeArguments: TypeArgumentList
               leftBracket: <
@@ -256,7 +256,7 @@ ClassDeclaration2
       atSign: @
       expression: TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
             typeArguments: TypeArgumentList
               leftBracket: <

@@ -71,7 +71,7 @@ ClassDeclaration2
           rightParenthesis: ) <synthetic>
         separator: =
         factoryRedirectionTarget: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: null
         body: EmptyFunctionBody
           semicolon: ;
@@ -129,7 +129,7 @@ var x = const C.new();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: C
         period: .
@@ -160,7 +160,7 @@ var x = const C<int>.new();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -203,7 +203,7 @@ var x = const prefix.C.new();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -240,7 +240,7 @@ var x = const prefix.C<int>.new();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -289,7 +289,7 @@ var x = new C.new();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: C
         period: .
@@ -320,7 +320,7 @@ var x = new C<int>.new();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -363,7 +363,7 @@ var x = new prefix.C.new();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -400,7 +400,7 @@ var x = new prefix.C<int>.new();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1049,7 +1049,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: D
         period: .
@@ -1091,7 +1091,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: D
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -1145,7 +1145,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .
@@ -1193,7 +1193,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: prefix
         period: .

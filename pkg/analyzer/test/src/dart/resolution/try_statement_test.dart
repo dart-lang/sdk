@@ -279,7 +279,7 @@ TryStatement
                 atSign: @
                 expression: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A
                       element: <testLibrary>::@class::A
                       type: A

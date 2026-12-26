@@ -45,7 +45,7 @@ CompilationUnit
                   atSign: @
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         importPrefix: ImportPrefixReference
                           name: Foo
                           period: .
@@ -496,7 +496,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
     argumentList: ArgumentList
       leftParenthesis: (
@@ -558,7 +558,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: A
           period: .
@@ -633,7 +633,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: A
           period: .
@@ -1711,7 +1711,7 @@ CompilationUnit
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: B
             argumentList: ArgumentList
               leftParenthesis: (
@@ -1959,7 +1959,7 @@ var v = new A.n();
         .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: A
       period: .
@@ -1977,7 +1977,7 @@ var v = new p.A.n();
         .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: p
       period: .
@@ -1998,7 +1998,7 @@ var v = new A();
         .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
 ''');
   }
@@ -2013,7 +2013,7 @@ var v = new p.A();
         .constructorReference;
     assertParsedNodeText(node, r'''
 ConstructorReference2
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: p
       period: .
@@ -2468,7 +2468,7 @@ CompilationUnit
                 operand: TypeQualifiedConstructorInvocation
                   keyword: new
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: Future
                       typeArguments: TypeArgumentList
                         leftBracket: <

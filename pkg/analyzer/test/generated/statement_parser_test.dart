@@ -3230,7 +3230,7 @@ Block
       expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
         argumentList: ArgumentList
           leftParenthesis: (
@@ -3263,7 +3263,7 @@ Block
       expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
             typeArguments: TypeArgumentList
               leftBracket: <
@@ -3316,7 +3316,7 @@ Block
       expression2: TypeQualifiedConstructorInvocation
         keyword: const
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: A
             typeArguments: TypeArgumentList
               leftBracket: <
@@ -3381,7 +3381,7 @@ Block
           operand: TypeQualifiedConstructorInvocation
             keyword: new
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: C
             argumentList: ArgumentList
               leftParenthesis: (

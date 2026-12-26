@@ -39,7 +39,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: F
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -109,7 +109,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: R
         typeArguments: TypeArgumentList
           leftBracket: <

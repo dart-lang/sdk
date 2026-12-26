@@ -69,7 +69,7 @@ library
               atSign: @ @68
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @69
                     element: dart:core::@class::Object
                     type: Object
@@ -97,7 +97,7 @@ library
               atSign: @ @102
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @103
                     element: dart:core::@class::Object
                     type: Object
@@ -125,7 +125,7 @@ library
               atSign: @ @204
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @205
                     element: dart:core::@class::Object
                     type: Object
@@ -153,7 +153,7 @@ library
               atSign: @ @261
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @262
                     element: dart:core::@class::Object
                     type: Object
@@ -301,7 +301,7 @@ library
               atSign: @ @126
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @127
                     element: dart:core::@class::Object
                     type: Object
@@ -329,7 +329,7 @@ library
               atSign: @ @177
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @178
                     element: dart:core::@class::Object
                     type: Object
@@ -357,7 +357,7 @@ library
               atSign: @ @296
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @297
                     element: dart:core::@class::Object
                     type: Object
@@ -385,7 +385,7 @@ library
               atSign: @ @370
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @371
                     element: dart:core::@class::Object
                     type: Object
@@ -613,7 +613,7 @@ library
                   atSign: @ @92
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @93
                         element: dart:core::@class::Object
                         type: Object
@@ -643,7 +643,7 @@ library
                   atSign: @ @128
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @129
                         element: dart:core::@class::Object
                         type: Object
@@ -673,7 +673,7 @@ library
                   atSign: @ @240
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @241
                         element: dart:core::@class::Object
                         type: Object
@@ -703,7 +703,7 @@ library
                   atSign: @ @301
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @302
                         element: dart:core::@class::Object
                         type: Object
@@ -838,7 +838,7 @@ library
                   atSign: @ @145
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @146
                         element: dart:core::@class::Object
                         type: Object
@@ -869,7 +869,7 @@ library
                   atSign: @ @198
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @199
                         element: dart:core::@class::Object
                         type: Object
@@ -900,7 +900,7 @@ library
                   atSign: @ @327
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @328
                         element: dart:core::@class::Object
                         type: Object
@@ -931,7 +931,7 @@ library
                   atSign: @ @405
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @406
                         element: dart:core::@class::Object
                         type: Object
@@ -1049,7 +1049,7 @@ library
               atSign: @ @98
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @99
                     element: dart:core::@class::Object
                     type: Object
@@ -1073,7 +1073,7 @@ library
               atSign: @ @141
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @142
                     element: dart:core::@class::Object
                     type: Object
@@ -1097,7 +1097,7 @@ library
               atSign: @ @252
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @253
                     element: dart:core::@class::Object
                     type: Object
@@ -1121,7 +1121,7 @@ library
               atSign: @ @318
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @319
                     element: dart:core::@class::Object
                     type: Object
@@ -1452,7 +1452,7 @@ library
                   atSign: @ @84
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @85
                         element: dart:core::@class::Object
                         type: Object
@@ -1478,7 +1478,7 @@ library
                   atSign: @ @84
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @85
                         element: dart:core::@class::Object
                         type: Object
@@ -1505,7 +1505,7 @@ library
                   atSign: @ @134
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @135
                         element: dart:core::@class::Object
                         type: Object
@@ -1532,7 +1532,7 @@ library
                   atSign: @ @134
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @135
                         element: dart:core::@class::Object
                         type: Object
@@ -1559,7 +1559,7 @@ library
                   atSign: @ @268
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @269
                         element: dart:core::@class::Object
                         type: Object
@@ -1586,7 +1586,7 @@ library
                   atSign: @ @268
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @269
                         element: dart:core::@class::Object
                         type: Object
@@ -1613,7 +1613,7 @@ library
                   atSign: @ @351
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @352
                         element: dart:core::@class::Object
                         type: Object
@@ -1640,7 +1640,7 @@ library
                   atSign: @ @351
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @352
                         element: dart:core::@class::Object
                         type: Object
@@ -2039,7 +2039,7 @@ library
               atSign: @ @70
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @71
                     element: dart:core::@class::Object
                     type: Object
@@ -2064,7 +2064,7 @@ library
               atSign: @ @105
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @106
                     element: dart:core::@class::Object
                     type: Object
@@ -2089,7 +2089,7 @@ library
               atSign: @ @208
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @209
                     element: dart:core::@class::Object
                     type: Object
@@ -2114,7 +2114,7 @@ library
               atSign: @ @266
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @267
                     element: dart:core::@class::Object
                     type: Object
@@ -2230,7 +2230,7 @@ library
                   atSign: @ @90
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @91
                         element: dart:core::@class::Object
                         type: Object
@@ -2257,7 +2257,7 @@ library
                   atSign: @ @129
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @130
                         element: dart:core::@class::Object
                         type: Object
@@ -2284,7 +2284,7 @@ library
                   atSign: @ @244
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @245
                         element: dart:core::@class::Object
                         type: Object
@@ -2311,7 +2311,7 @@ library
                   atSign: @ @308
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @309
                         element: dart:core::@class::Object
                         type: Object
@@ -2449,7 +2449,7 @@ library
                   atSign: @ @5
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @6
                         element: dart:core::@class::Object
                         type: Object
@@ -2475,7 +2475,7 @@ library
                   atSign: @ @29
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Object @30
                         element: dart:core::@class::Object
                         type: Object
@@ -2752,7 +2752,7 @@ library
               atSign: @ @66
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @67
                     element: dart:core::@class::Object
                     type: Object
@@ -2778,7 +2778,7 @@ library
               atSign: @ @66
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @67
                     element: dart:core::@class::Object
                     type: Object
@@ -2805,7 +2805,7 @@ library
               atSign: @ @112
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @113
                     element: dart:core::@class::Object
                     type: Object
@@ -2832,7 +2832,7 @@ library
               atSign: @ @112
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @113
                     element: dart:core::@class::Object
                     type: Object
@@ -2859,7 +2859,7 @@ library
               atSign: @ @234
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @235
                     element: dart:core::@class::Object
                     type: Object
@@ -2886,7 +2886,7 @@ library
               atSign: @ @234
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @235
                     element: dart:core::@class::Object
                     type: Object
@@ -2913,7 +2913,7 @@ library
               atSign: @ @311
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @312
                     element: dart:core::@class::Object
                     type: Object
@@ -2940,7 +2940,7 @@ library
               atSign: @ @311
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Object @312
                     element: dart:core::@class::Object
                     type: Object

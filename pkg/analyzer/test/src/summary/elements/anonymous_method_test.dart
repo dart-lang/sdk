@@ -66,7 +66,7 @@ library
               atSign: @ @34
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: A @35
                     element: <testLibrary>::@class::A
                     type: A

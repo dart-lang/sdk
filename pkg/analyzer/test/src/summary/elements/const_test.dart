@@ -915,7 +915,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @90
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @96
                   element: <testLibrary>::@class::C
                   type: C<int>
@@ -956,7 +956,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @119
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @125
                   element: <testLibrary>::@class::C
                   type: C<int>
@@ -1109,7 +1109,7 @@ library
           element: <testLibrary>::@topLevelVariable::v
           constantInitializer2: expression_0
             ConstructorTearOff
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A @36
                 element: <testLibrary>::@class::A
                 type: A
@@ -1200,7 +1200,7 @@ library
           element: <testLibrary>::@topLevelVariable::inferred
           constantInitializer2: expression_0
             ConstructorTearOff
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: TA @68
                 element: <testLibrary>::@typeAlias::TA
                 type: A<dynamic>
@@ -1237,7 +1237,7 @@ library
           element: <testLibrary>::@topLevelVariable::explicit
           constantInitializer2: expression_2
             ConstructorTearOff
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: TA @93
                 typeArguments: TypeArgumentList
                   leftBracket: < @95
@@ -1543,7 +1543,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: B @76
                       element: <testLibrary>::@class::B
                       type: B<int>
@@ -1587,7 +1587,7 @@ library
           constantInitializer2: expression_2
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @137
                   element: <testLibrary>::@class::A
                   type: A<dynamic>
@@ -1742,7 +1742,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @74
                   element: <testLibrary>::@class::A
                   type: A<InvalidType>
@@ -1961,7 +1961,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: B @76
                       element: <testLibrary>::@class::B
                       type: B<int>
@@ -2005,7 +2005,7 @@ library
           constantInitializer2: expression_2
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @137
                   element: <testLibrary>::@class::A
                   type: A<int>
@@ -2160,7 +2160,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @74
                   element: <testLibrary>::@class::A
                   type: A<InvalidType>
@@ -2270,7 +2270,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A @31
                       element: <testLibrary>::@class::A
                       type: A
@@ -2411,7 +2411,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: B @76
                       element: <testLibrary>::@class::B
                       type: B<int>
@@ -2455,7 +2455,7 @@ library
           constantInitializer2: expression_2
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @137
                   element: <testLibrary>::@class::A
                   type: A<int>
@@ -2602,7 +2602,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @74
                   element: <testLibrary>::@class::A
                   type: A<InvalidType>
@@ -3391,7 +3391,7 @@ library
               operand: ImplicitCallTearOff
                 operand: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: C @66
                       element: <testLibrary>::@class::C
                       type: C
@@ -3723,7 +3723,7 @@ library
             ImplicitCallTearOff
               operand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @85
                     element: <testLibrary>::@class::C
                     type: C
@@ -3827,7 +3827,7 @@ library
               operand: ImplicitCallTearOff
                 operand: TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: C @84
                       element: <testLibrary>::@class::C
                       type: C
@@ -3933,7 +3933,7 @@ library
           constantInitializer2: expression_0
             ImplicitFunctionInstantiation
               operand: ConstructorTearOff
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @60
                   element: <testLibrary>::@class::C
                   type: C<dynamic>
@@ -4388,7 +4388,7 @@ library
               elements2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: P1 @141
                       element: <testLibrary>::@class::P1
                       type: P1<dynamic>
@@ -4401,7 +4401,7 @@ library
                   staticType: P1<dynamic>
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: P2 @147
                       typeArguments: TypeArgumentList
                         leftBracket: < @149
@@ -5747,7 +5747,7 @@ library
           constantInitializer2: expression_1
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @70
                   element: <testLibrary>::@class::A
                   type: A
@@ -5883,7 +5883,7 @@ library
           constantInitializer2: expression_1
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @70
                   element: <testLibrary>::@class::A
                   type: A
@@ -6006,7 +6006,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @45
                   element: <testLibrary>::@class::A
                   type: A
@@ -6124,7 +6124,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @56
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @62
                   typeArguments: TypeArgumentList
                     leftBracket: < @63
@@ -6264,7 +6264,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @34
                   typeArguments: TypeArgumentList
                     leftBracket: < @35
@@ -6387,7 +6387,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -6523,7 +6523,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @42
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @48
                   element: <testLibrary>::@class::C
                   type: C<dynamic, dynamic>
@@ -6628,7 +6628,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @65
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: A @71
                   element: <testLibrary>::@class::A
                   type: A<int>
@@ -6746,7 +6746,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @42
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @48
                   typeArguments: TypeArgumentList
                     leftBracket: < @49
@@ -6857,7 +6857,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @34
                   typeArguments: TypeArgumentList
                     leftBracket: < @35
@@ -6958,7 +6958,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -7079,7 +7079,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @84
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @90
                   element: <testLibrary>::@class::C
                   type: C
@@ -7223,7 +7223,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @34
                   element: package:test/a.dart::@class::C
                   type: C
@@ -7304,7 +7304,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -7390,7 +7390,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @22
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @28
                   element: <testLibrary>::@class::C
                   type: C
@@ -7467,7 +7467,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: C @16
                     period: . @17
@@ -7547,7 +7547,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -7633,7 +7633,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -7710,7 +7710,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @16
                     period: . @17
@@ -7799,7 +7799,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @25
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @31
                   element: <testLibrary>::@class::C
                   type: C<dynamic>
@@ -7891,7 +7891,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @36
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @42
                   element: <testLibrary>::@class::C
                   type: C
@@ -7969,7 +7969,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @28
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @34
                   element: package:test/a.dart::@class::C
                   type: C
@@ -8042,7 +8042,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -8111,7 +8111,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @16
                   element: <null>
                   type: InvalidType
@@ -8181,7 +8181,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @33
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @39
                     period: . @40
@@ -8250,7 +8250,7 @@ library
             TypeQualifiedConstructorInvocation
               keyword: const @10
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   importPrefix: ImportPrefixReference
                     name: p @16
                     period: . @17
@@ -12193,7 +12193,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -12220,7 +12220,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -12247,7 +12247,7 @@ library
               constantInitializer2: expression_4
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -14338,7 +14338,7 @@ library
             BinaryOperatorInvocation
               leftOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @110
                     element: <testLibrary>::@class::C
                     type: C
@@ -14350,7 +14350,7 @@ library
               operator: == @114
               rightOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @117
                     element: <testLibrary>::@class::C
                     type: C
@@ -14493,7 +14493,7 @@ library
             BinaryOperatorInvocation
               leftOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @122
                     typeArguments: TypeArgumentList
                       leftBracket: < @123
@@ -14515,7 +14515,7 @@ library
               operator: == @131
               rightOperand: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @134
                     typeArguments: TypeArgumentList
                       leftBracket: < @135
@@ -15323,7 +15323,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: D @221
                   element: <testLibrary>::@class::D
                   type: D
@@ -17558,7 +17558,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -17585,7 +17585,7 @@ library
               constantInitializer2: expression_2
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -17612,7 +17612,7 @@ library
               constantInitializer2: expression_4
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E
@@ -17826,7 +17826,7 @@ library
               constantInitializer2: expression_0
                 TypeQualifiedConstructorInvocation
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: E @-1
                       element: <testLibrary>::@enum::E
                       type: E

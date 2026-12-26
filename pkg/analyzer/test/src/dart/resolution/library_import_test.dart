@@ -302,7 +302,7 @@ CompilationUnit
           equals: =
           initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A
                 element: package:test/a.dart::@class::A
                 type: A
@@ -408,7 +408,7 @@ CompilationUnit
           equals: =
           initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A
                 element: package:test/a_html.dart::@class::A
                 type: A
@@ -624,7 +624,7 @@ CompilationUnit
           equals: =
           initializer: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A
                 element: package:test/a_io.dart::@class::A
                 type: A

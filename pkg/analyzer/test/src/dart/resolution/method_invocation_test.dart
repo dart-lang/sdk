@@ -12420,7 +12420,7 @@ main() {
 CascadeExpression
   target2: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -13062,7 +13062,7 @@ ImplicitCallTearOff
   operand: ReceiverMethodInvocation
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C2
           element: <testLibrary>::@class::C2
           type: C2
@@ -14121,7 +14121,7 @@ var x = C().id(0);
 ReceiverMethodInvocation
   receiver: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         element: <testLibrary>::@class::C
         type: C

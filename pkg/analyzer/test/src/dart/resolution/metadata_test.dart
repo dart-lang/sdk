@@ -245,7 +245,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -255,7 +255,7 @@ Annotation
       arguments2
         TypeQualifiedConstructorInvocation
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: A
               element: <testLibrary>::@class::A
               type: A
@@ -418,7 +418,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -543,7 +543,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -596,7 +596,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -673,7 +673,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -739,7 +739,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -811,7 +811,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -913,7 +913,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -972,7 +972,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1042,7 +1042,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1132,7 +1132,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -1227,7 +1227,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: D
         element: <testLibrary>::@class::D
         type: D
@@ -1238,7 +1238,7 @@ Annotation
         TypeQualifiedConstructorInvocation
           keyword: const
           constructorReference: ConstructorReference2
-            typeReference: ConstructorTypeReference
+            qualifier: ConstructorQualifier
               name: C
               element: <testLibrary>::@class::C
               type: C
@@ -1316,7 +1316,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@extensionType::A
         type: A
@@ -1376,7 +1376,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@extensionType::A
         type: A
@@ -1428,7 +1428,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<Object?>
@@ -1510,7 +1510,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<Object?>
@@ -1577,7 +1577,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<int>
@@ -1657,7 +1657,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<int>
@@ -1765,7 +1765,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -1891,7 +1891,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1982,7 +1982,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2064,7 +2064,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>
@@ -2133,7 +2133,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2212,7 +2212,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2289,7 +2289,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2365,7 +2365,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2441,7 +2441,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2519,7 +2519,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@class::B
         type: B<int>
@@ -2595,7 +2595,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -2867,7 +2867,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -3010,7 +3010,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -3206,7 +3206,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3343,7 +3343,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3521,7 +3521,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3613,7 +3613,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3695,7 +3695,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3803,7 +3803,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: prefix
           period: .
@@ -3956,7 +3956,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4064,7 +4064,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4161,7 +4161,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4243,7 +4243,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4310,7 +4310,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4403,7 +4403,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -4486,7 +4486,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4568,7 +4568,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A<int>
@@ -4635,7 +4635,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A
@@ -4703,7 +4703,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: B
         element: <testLibrary>::@typeAlias::B
         type: A

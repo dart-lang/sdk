@@ -169,7 +169,7 @@ ObjectPattern
                   atSign: @
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: A
                         element: <testLibrary>::@class::A
                         type: A
@@ -1381,7 +1381,7 @@ PatternVariableDeclaration
   expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<int>
@@ -1457,7 +1457,7 @@ PatternVariableDeclaration
   expression2: TypeQualifiedConstructorInvocation
     keyword: new
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A<dynamic>

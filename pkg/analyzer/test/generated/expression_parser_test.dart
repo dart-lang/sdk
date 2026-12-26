@@ -2323,7 +2323,7 @@ var v = const A();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
   argumentList: ArgumentList
     leftParenthesis: (
@@ -3636,7 +3636,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3663,7 +3663,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3691,7 +3691,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3718,7 +3718,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3745,7 +3745,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3772,7 +3772,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3799,7 +3799,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -3826,7 +3826,7 @@ var v = new a.b.c<C>();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       importPrefix: ImportPrefixReference
         name: a
         period: .
@@ -3877,7 +3877,7 @@ var v = new $token;
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: $token
   argumentList: ArgumentList
     leftParenthesis: ( <synthetic>
@@ -4544,7 +4544,7 @@ var v = new A();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
   argumentList: ArgumentList
     leftParenthesis: (
@@ -4811,7 +4811,7 @@ var v = const A();
 TypeQualifiedConstructorInvocation
   keyword: const
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
   argumentList: ArgumentList
     leftParenthesis: (
@@ -5105,7 +5105,7 @@ var v = new A();
 TypeQualifiedConstructorInvocation
   keyword: new
   constructorReference: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
   argumentList: ArgumentList
     leftParenthesis: (

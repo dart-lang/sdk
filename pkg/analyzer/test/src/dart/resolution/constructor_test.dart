@@ -179,7 +179,7 @@ B<int> b = B(0);
         .constructorReference;
     assertResolvedNodeText(node, r'''
 ConstructorReference2
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: B
     element: <testLibrary>::@class::B
     type: B<int>
@@ -487,7 +487,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A
@@ -550,7 +550,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -637,7 +637,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A
@@ -698,7 +698,7 @@ Annotation
   atSign: @
   expression: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: A
         element: <testLibrary>::@class::A
         type: A
@@ -824,7 +824,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A
@@ -883,7 +883,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -962,7 +962,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<U>
@@ -1023,7 +1023,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<int>
@@ -1079,7 +1079,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<T>
@@ -1139,7 +1139,7 @@ InBodyConstructorDeclaration
     rightParenthesis: )
   separator: =
   factoryRedirectionTarget: ConstructorReference2
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A

@@ -45,7 +45,7 @@ RecordTypeAnnotation
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A
                 typeArguments: TypeArgumentList
                   leftBracket: <
@@ -106,7 +106,7 @@ RecordTypeAnnotation
           atSign: @
           expression: TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: A
                 typeArguments: TypeArgumentList
                   leftBracket: <

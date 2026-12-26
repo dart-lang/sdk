@@ -3394,7 +3394,7 @@ FieldsDeclaration
             staticType: int
           TypeQualifiedConstructorInvocation
             constructorReference: ConstructorReference2
-              typeReference: ConstructorTypeReference
+              qualifier: ConstructorQualifier
                 name: B
                 element: package:test/b.dart::@class::B
                 type: B

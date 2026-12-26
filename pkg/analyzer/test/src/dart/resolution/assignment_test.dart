@@ -287,7 +287,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1121,7 +1121,7 @@ void f() {
 CompoundAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: Fn
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1208,7 +1208,7 @@ extension E on Type {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: Fn
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1383,7 +1383,7 @@ void f() {
 DirectAssignment
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         importPrefix: ImportPrefixReference
           name: a
           period: .
@@ -5055,7 +5055,7 @@ DirectAssignment
     receiver: TypeQualifiedConstructorInvocation
       keyword: new
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: B
           element: <testLibrary>::@class::B
           type: B
@@ -9049,7 +9049,7 @@ DirectAssignment
     receiver: TypeQualifiedConstructorInvocation
       keyword: new
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: C
           element: <testLibrary>::@class::C
           type: C
@@ -10073,7 +10073,7 @@ IfNullAssignment
   operator: ??=
   value: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         element: <testLibrary>::@class::C
         type: C
@@ -11029,7 +11029,7 @@ IfNullAssignment
   operator: ??=
   value: TypeQualifiedConstructorInvocation
     constructorReference: ConstructorReference2
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: C
         element: <testLibrary>::@class::C
         type: C

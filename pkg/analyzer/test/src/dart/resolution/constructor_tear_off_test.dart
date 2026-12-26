@@ -36,7 +36,7 @@ foo() {
     var node = result.findNode.constructorTearOff('A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -77,7 +77,7 @@ foo() {
     var node = result.findNode.constructorTearOff('A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -120,7 +120,7 @@ foo() {
     var node = result.findNode.constructorTearOff('A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -162,7 +162,7 @@ A<String> Function() bar() {
     var node = result.findNode.constructorTearOff('A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A<num>
@@ -210,7 +210,7 @@ A<int> Function() bar() {
     assertResolvedNodeText(node, r'''
 ImplicitFunctionInstantiation
   operand: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: A
       element: <testLibrary>::@class::A
       type: A<dynamic>
@@ -260,7 +260,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A<dynamic>
@@ -305,7 +305,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A<num>
@@ -348,7 +348,7 @@ const a1 = A.new;
     var node = result.findNode.constructorTearOff('A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -387,7 +387,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -426,7 +426,7 @@ bar() {
     var node = result.findNode.constructorTearOff('A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -469,7 +469,7 @@ extension E on Type {
     var node = result.findNode.singleConstructorTearOff;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: Fn
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -530,7 +530,7 @@ bar() {
     var node = result.findNode.constructorTearOff('a.TA.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -581,7 +581,7 @@ bar() {
     var node = result.findNode.constructorTearOff('a.TA.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -631,7 +631,7 @@ bar() {
     var node = result.findNode.constructorTearOff('a.A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -680,7 +680,7 @@ bar() {
     var node = result.findNode.constructorTearOff('a.A.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -726,7 +726,7 @@ const a = TA.new;
     var node = result.findNode.constructorTearOff('TA.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     element: <testLibrary>::@typeAlias::TA
     type: A<dynamic>
@@ -775,7 +775,7 @@ bar() {
     var node = result.findNode.constructorTearOff('TA.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     element: <testLibrary>::@typeAlias::TA
     type: A<String, dynamic>
@@ -822,7 +822,7 @@ const a = TA.new;
     var node = result.findNode.constructorTearOff('TA.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     element: <testLibrary>::@typeAlias::TA
     type: A<int>
@@ -869,7 +869,7 @@ bar() {
     var node = result.findNode.constructorTearOff('TA.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     element: <testLibrary>::@typeAlias::TA
     type: A<int>
@@ -911,7 +911,7 @@ var x = C<int>.new.hashCode;
     assertResolvedNodeText(node, r'''
 ReceiverPropertyExtraction
   receiver: ConstructorTearOff
-    typeReference: ConstructorTypeReference
+    qualifier: ConstructorQualifier
       name: C
       typeArguments: TypeArgumentList
         leftBracket: <
@@ -992,7 +992,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.i;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1049,7 +1049,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     element: <testLibrary>::@class::A
     type: A
@@ -1091,7 +1091,7 @@ const a = TA<int, String>.foo;
     var node = result.findNode.constructorTearOff('TA<int, String>.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1163,7 +1163,7 @@ const x = TA<int>.foo;
     var node = result.findNode.constructorTearOff('TA<int>.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1228,7 +1228,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('TA<int, String>.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1300,7 +1300,7 @@ const a = TA.foo;
     var node = result.findNode.constructorTearOff('TA.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     element: <testLibrary>::@typeAlias::TA
     type: A<dynamic, dynamic>
@@ -1350,7 +1350,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('TA<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1430,7 +1430,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('TA<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1497,7 +1497,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('TA<String>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: TA
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1559,7 +1559,7 @@ const a = A<int>.new;
     var node = result.findNode.constructorTearOff('A<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1620,7 +1620,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1725,7 +1725,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.foo<int>;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1788,7 +1788,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.new<int>;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1851,7 +1851,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.i;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1908,7 +1908,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -1963,7 +1963,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -2024,7 +2024,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.new');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -2085,7 +2085,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -2148,7 +2148,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('A<String>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: A
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -2212,7 +2212,7 @@ var x = p.A<String>.named;
       result.findNode.constructorTearOff('p.A<String>.named'),
       r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: p
       period: .
@@ -2288,7 +2288,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('a.TA<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -2362,7 +2362,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('a.A<int>.foo;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -2436,7 +2436,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('a.A<int>.new');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .
@@ -2507,7 +2507,7 @@ void bar() {
     var node = result.findNode.constructorTearOff('a.A<int>.new;');
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     importPrefix: ImportPrefixReference
       name: a
       period: .

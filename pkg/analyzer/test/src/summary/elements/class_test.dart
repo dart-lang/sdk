@@ -986,7 +986,7 @@ library
               atSign: @ @28
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Annotation @29
                     element: <testLibrary>::@class::Annotation
                     type: Annotation
@@ -1014,7 +1014,7 @@ library
               atSign: @ @91
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Annotation @92
                     element: <testLibrary>::@class::Annotation
                     type: Annotation
@@ -1053,7 +1053,7 @@ library
               atSign: @ @137
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Annotation @138
                     element: <testLibrary>::@class::Annotation
                     type: Annotation
@@ -1081,7 +1081,7 @@ library
               atSign: @ @213
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Annotation @214
                     element: <testLibrary>::@class::Annotation
                     type: Annotation
@@ -1109,7 +1109,7 @@ library
               atSign: @ @279
               expression: TypeQualifiedConstructorInvocation
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: Annotation @280
                     element: <testLibrary>::@class::Annotation
                     type: Annotation
@@ -7599,7 +7599,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: B @28
                   element: package:test/a.dart::@class::B
                   type: B
@@ -10184,7 +10184,7 @@ library
                   atSign: @ @35
                   expression: TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: Deprecated @36
                         element: dart:core::@class::Deprecated
                         type: Deprecated
@@ -24993,7 +24993,7 @@ library
                 arguments2
                   TypeQualifiedConstructorInvocation
                     constructorReference: ConstructorReference2
-                      typeReference: ConstructorTypeReference
+                      qualifier: ConstructorQualifier
                         name: A @82
                         typeArguments: TypeArgumentList
                           leftBracket: < @83
@@ -28607,7 +28607,7 @@ library
               expression2: TypeQualifiedConstructorInvocation
                 keyword: const @39
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: D @45
                     element: <testLibrary>::@class::D
                     type: D
@@ -28659,7 +28659,7 @@ library
               expression2: TypeQualifiedConstructorInvocation
                 keyword: const @92
                 constructorReference: ConstructorReference2
-                  typeReference: ConstructorTypeReference
+                  qualifier: ConstructorQualifier
                     name: C @98
                     element: <testLibrary>::@class::C
                     type: C
@@ -32517,7 +32517,7 @@ library
                 TypeQualifiedConstructorInvocation
                   keyword: const @51
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: A @57
                       typeArguments: TypeArgumentList
                         leftBracket: < @58
@@ -39531,7 +39531,7 @@ library
           constantInitializer2: expression_0
             TypeQualifiedConstructorInvocation
               constructorReference: ConstructorReference2
-                typeReference: ConstructorTypeReference
+                qualifier: ConstructorQualifier
                   name: C @66
                   element: <testLibrary>::@class::C
                   type: C

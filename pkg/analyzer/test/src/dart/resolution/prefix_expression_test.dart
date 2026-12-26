@@ -489,7 +489,7 @@ IncrementOrDecrementExpression
   operator: ++
   target: InvalidExpressionAssignmentTarget
     expression: ConstructorTearOff
-      typeReference: ConstructorTypeReference
+      qualifier: ConstructorQualifier
         name: Fn
         typeArguments: TypeArgumentList
           leftBracket: <
@@ -1378,7 +1378,7 @@ IncrementOrDecrementExpression
   target: ReceiverPropertyAssignmentTarget
     receiver: TypeQualifiedConstructorInvocation
       constructorReference: ConstructorReference2
-        typeReference: ConstructorTypeReference
+        qualifier: ConstructorQualifier
           name: A
           element: <testLibrary>::@class::A
           type: A

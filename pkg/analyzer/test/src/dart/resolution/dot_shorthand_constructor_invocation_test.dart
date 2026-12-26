@@ -1145,7 +1145,7 @@ DotShorthandConstructorInvocation2
     arguments2
       TypeQualifiedConstructorInvocation
         constructorReference: ConstructorReference2
-          typeReference: ConstructorTypeReference
+          qualifier: ConstructorQualifier
             name: D
             element: <testLibrary>::@class::D
             type: D

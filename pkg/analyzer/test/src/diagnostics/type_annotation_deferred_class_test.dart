@@ -82,7 +82,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: C
     typeArguments: TypeArgumentList
       leftBracket: <
@@ -159,7 +159,7 @@ void f() {
     var node = result.findNode.singleExpressionStatement.expression2;
     assertResolvedNodeText(node, r'''
 ConstructorTearOff
-  typeReference: ConstructorTypeReference
+  qualifier: ConstructorQualifier
     name: R
     typeArguments: TypeArgumentList
       leftBracket: <

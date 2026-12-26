@@ -1952,7 +1952,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @54
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: A @60
                           typeArguments: TypeArgumentList
                             leftBracket: < @61
@@ -2577,7 +2577,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @75
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @81
                           element: <testLibrary>::@class::B
                           type: B<int, double>
@@ -2681,7 +2681,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @62
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @68
                           element: <testLibrary>::@class::B
                           type: B<Never>
@@ -2792,7 +2792,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @128
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @134
                           element: <testLibrary>::@class::B
                           type: B<Never>
@@ -2900,7 +2900,7 @@ library
                 TypeQualifiedConstructorInvocation
                   keyword: const @51
                   constructorReference: ConstructorReference2
-                    typeReference: ConstructorTypeReference
+                    qualifier: ConstructorQualifier
                       name: B @57
                       element: <testLibrary>::@class::B
                       type: B<Never>
@@ -3000,7 +3000,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @69
                           element: <testLibrary>::@class::B
                           type: B<Never>
@@ -3112,7 +3112,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @78
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @84
                           element: <testLibrary>::@class::B
                           type: B<Never, Never>
@@ -3224,7 +3224,7 @@ library
                     TypeQualifiedConstructorInvocation
                       keyword: const @63
                       constructorReference: ConstructorReference2
-                        typeReference: ConstructorTypeReference
+                        qualifier: ConstructorQualifier
                           name: B @69
                           element: <testLibrary>::@class::B
                           type: B<Never>
