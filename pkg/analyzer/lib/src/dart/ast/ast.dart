@@ -12810,9 +12810,12 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
       throw StateError('ConstructorName is not in the V2 AST view.');
 }
 
-/// The type written before the constructor name in a constructor reference.
+/// The type or extension written before the constructor name in a constructor
+/// reference.
 ///
-/// For example, `p.C<int>` in `p.C<int>.named()`, and `C` in `C()`.
+/// For example, `p.C<int>` in `p.C<int>.named()`, and `C` in `C()`. With static
+/// extensions, also `E` in `E.named()`, where the extension `E` declares the
+/// constructor `named`.
 ///
 /// This node has the syntax of a type, but isn't a [TypeAnnotation] and doesn't
 /// have a resolved [DartType].
@@ -12828,9 +12831,9 @@ abstract final class ConstructorQualifier implements AstNode {
   /// arguments are interpreted when resolving the enclosing constructor
   /// reference.
   ///
-  /// In valid code this is an [InterfaceElement] or [TypeAliasElement]. It is
-  /// the element named in source. For a type alias, this is the alias element
-  /// rather than the element of its aliased type.
+  /// In valid code this is an [InterfaceElement], [TypeAliasElement], or
+  /// [ExtensionElement]. It is the element named in source. For a type alias,
+  /// this is the alias element rather than the element of its aliased type.
   ///
   /// Returns `null` before resolution or if [name] doesn't resolve.
   Element? get element;
@@ -12838,11 +12841,11 @@ abstract final class ConstructorQualifier implements AstNode {
   /// The optional import prefix before [name].
   ImportPrefixReference? get importPrefix;
 
-  /// The name of the type defining the constructor.
+  /// The name of the type or extension defining the constructor.
   Token get name;
 
-  /// The type arguments associated with the type, or `null` if there are no
-  /// type arguments.
+  /// The type arguments associated with the type or extension, or `null` if
+  /// there are no type arguments.
   TypeArgumentList? get typeArguments;
 }
 
@@ -12870,6 +12873,8 @@ final class ConstructorQualifierImpl extends AstNodeImpl
   Element? element;
 
   /// The instantiated type used while resolving the enclosing constructor.
+  ///
+  /// For an extension, this is the type that the constructor creates.
   TypeImpl? type;
 
   /// The cached V1 compatibility projection for this qualifier.
@@ -13082,7 +13087,7 @@ abstract final class ConstructorReference2 implements AstNode {
   /// constructor couldn't be resolved.
   ConstructorElement? get element;
 
-  /// The qualifier denoting the type that defines the constructor.
+  /// The qualifier denoting the type or extension that defines the constructor.
   ConstructorQualifier get qualifier;
 
   /// The constructor selector, or `null` if the unnamed constructor is
@@ -61394,6 +61399,9 @@ final class TypeParameterListImpl extends AstNodeImpl
 ///
 /// For example, `C()`, `new C()`, and `const p.C<int>.named()`. It is also the
 /// [Annotation.expression] of an annotation with arguments, such as `@C()`.
+///
+/// With static extensions, the qualifier can also be an extension that declares
+/// the constructor, as in `E.named()`.
 ///
 ///     typeQualifiedConstructorInvocation ::=
 ///         ('new' | 'const')? [ConstructorReference2] [ArgumentList]

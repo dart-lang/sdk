@@ -5,10 +5,12 @@
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ConstWithUndefinedConstructorTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -147,6 +149,45 @@ void f() {
 
 enum E {
   v
+}
+''');
+  }
+
+  test_extension_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+void f() {
+  const E.foo();
+//        ^^^
+// [diag.constWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constant constructor 'foo'.
+}
+''');
+  }
+
+  test_extension_unnamedViaNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+@E.new()
+// ^^^
+// [diag.constWithUndefinedConstructorDefaultInExtension] The extension 'E' doesn't have an unnamed constant constructor.
+void f() {
+  const E.new();
+//        ^^^
+// [diag.constWithUndefinedConstructorDefaultInExtension] The extension 'E' doesn't have an unnamed constant constructor.
 }
 ''');
   }

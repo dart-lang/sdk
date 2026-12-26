@@ -80,6 +80,40 @@ void f() {
 ''');
   }
 
+  test_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E.named();
+//^^^^^^^
+// [diag.inferenceFailureOnInstanceCreation] The type argument(s) of the constructor 'E.named' can't be inferred.
+}
+''');
+  }
+
+  test_extension_optionalTypeArgs() async {
+    writeTestPackageConfigWithMeta();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A<U> {}
+
+@optionalTypeArgs
+extension E<T> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E.named();
+}
+''');
+  }
+
   test_extensionType() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type E<T>(int i) {}

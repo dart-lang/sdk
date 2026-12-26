@@ -4512,6 +4512,23 @@ CompileTimeErrorCode:
     comment: |-
       16.12.2 Const: It is a compile-time error if <i>T.id</i> is not the name of
       a constant constructor declared by the type <i>T</i>.
+  constWithUndefinedConstructorDefaultInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+    sharedName: constWithUndefinedConstructorDefault
+    problemMessage: "The extension '#extensionName' doesn't have an unnamed constant constructor."
+    correctionMessage: Try calling a different constructor, or defining an unnamed constant constructor.
+    hasPublishedDocs: false
+  constWithUndefinedConstructorInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+      String constructorName: the name of the requested constant constructor
+    sharedName: constWithUndefinedConstructor
+    problemMessage: "The extension '#extensionName' doesn't have a constant constructor '#constructorName'."
+    correctionMessage: "Try calling a different constructor, or defining a constant constructor named '#constructorName'."
+    hasPublishedDocs: false
   constantPatternWithNonConstantExpression:
     type: compileTimeError
     parameters: none
@@ -12570,6 +12587,23 @@ CompileTimeErrorCode:
 
       A f() => A();
       ```
+  newWithUndefinedConstructorDefaultInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+    sharedName: newWithUndefinedConstructorDefault
+    problemMessage: "The extension '#extensionName' doesn't have an unnamed constructor."
+    correctionMessage: Try using a different constructor, or defining an unnamed constructor.
+    hasPublishedDocs: true
+  newWithUndefinedConstructorInExtension:
+    type: compileTimeError
+    parameters:
+      String extensionName: the name of the extension
+      String constructorName: the name of the constructor
+    sharedName: newWithUndefinedConstructor
+    problemMessage: "The extension '#extensionName' doesn't have a constructor named '#constructorName'."
+    correctionMessage: "Try invoking a different constructor, or define a constructor named '#constructorName'."
+    hasPublishedDocs: false
   newWithUndefinedConstructorNoConstructors:
     type: compileTimeError
     parameters:

@@ -1267,6 +1267,24 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     }
   }
 
+  /// Whether [name] is the name of a constructor in [namespace], as `n` in
+  /// `C.n()`. The name `new` is always one, even if there is no such
+  /// constructor.
+  bool _isConstructorName(StaticNamespace namespace, String name) {
+    switch (namespace) {
+      case InterfaceStaticNamespace(:var interface):
+        return interface.getNamedConstructor(name) != null || name == 'new';
+      case ExtensionStaticNamespace(:var element):
+        if (!_libraryElement.featureSet.isEnabled(Feature.static_extensions)) {
+          return false;
+        }
+        return element.getNamedConstructor(name) != null || name == 'new';
+      case EmptyStaticNamespace():
+      case InvalidStaticNamespace():
+        return false;
+    }
+  }
+
   /// Whether [node] is a name that resolves to an import prefix.
   bool _isImportPrefixName(InstanceReceiverImpl node) {
     return node is ParsedUnqualifiedNameImpl &&
@@ -1892,11 +1910,8 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
     // `C.n()` and `C.new()` are constructor invocations, if `C` has the
     // constructor `n`, or `new` is written.
-    if (receiver case StaticQualifierImpl(
-      namespace: InterfaceStaticNamespace(:var interface),
-    )) {
-      var constructor = interface.getNamedConstructor(selector.name.lexeme);
-      if (constructor != null || selector.name.lexeme == 'new') {
+    if (receiver is StaticQualifierImpl) {
+      if (_isConstructorName(receiver.namespace, selector.name.lexeme)) {
         // Type arguments after the constructor name are an error. They stay
         // on the invocation, where they are written, and do not apply to `C`.
         if (typeArguments != null) {

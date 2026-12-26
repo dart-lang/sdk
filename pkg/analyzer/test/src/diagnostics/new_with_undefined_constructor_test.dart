@@ -157,6 +157,90 @@ f() {
 ''');
   }
 
+  test_extension_named_explicitNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  new E.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_extension_named_private() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+extension E on A {
+  factory _named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  E._named();
+//  ^^^^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named '_named'.
+}
+''');
+  }
+
+  test_extension_named_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<List<T>> {
+  factory named(T t) => throw 0;
+}
+
+void f() {
+  E<int>.foo();
+//       ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_extension_staticMethod_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<T> on A {
+  static void foo() {}
+}
+
+void f() {
+  E<int>.foo();
+//       ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_extension_unnamedViaNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  E.new();
+//  ^^^
+// [diag.newWithUndefinedConstructorDefaultInExtension] The extension 'E' doesn't have an unnamed constructor.
+}
+''');
+  }
+
   test_invalidAlias_invocation_objectMember_invalidType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 typedef A<T> = Unknown;

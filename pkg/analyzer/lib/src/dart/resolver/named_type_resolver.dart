@@ -142,10 +142,17 @@ class NamedTypeResolver with ScopeHelpers {
           .lookup(importPrefix.name.lexeme)
           .getter;
       importPrefix.element = prefixElement;
+
+      // In `new C.named()` the parser takes `C` for an import prefix.
+      var isConstructorQualifier =
+          prefixElement is InterfaceElement ||
+          prefixElement is TypeAliasElement ||
+          prefixElement is ExtensionElement &&
+              _canInvokeExtensionConstructor(node);
+
       if (prefixElement is PrefixElement) {
         element = _lookupGetter(prefixElement.scope, node.name);
-      } else if ((prefixElement is InterfaceElement ||
-              prefixElement is TypeAliasElement) &&
+      } else if (isConstructorQualifier &&
           node.parent2 is ConstructorReference2Impl &&
           (node.parent2 as ConstructorReference2Impl).selector == null) {
         var reference = node.parent2 as ConstructorReference2Impl;
@@ -181,8 +188,7 @@ class NamedTypeResolver with ScopeHelpers {
           rewrittenQualifier,
           dataForTesting: dataForTesting,
         );
-      } else if (prefixElement is InterfaceElement ||
-          prefixElement is TypeAliasElement) {
+      } else if (isConstructorQualifier) {
         element = null;
       } else if (prefixElement != null) {
         diagnosticReporter.report(
@@ -321,6 +327,31 @@ class NamedTypeResolver with ScopeHelpers {
       return node.type = type;
     }
 
+    if (element is ExtensionElementImpl) {
+      var reference = node.parent2;
+      // `new E()` is an error, even if `E` has the unnamed constructor, which
+      // is invoked as `E.new()`.
+      if (reference is ConstructorReference2Impl &&
+          reference.selector != null &&
+          _canInvokeExtensionConstructor(node)) {
+        if (typeArguments != null &&
+            typeArguments.arguments.length != element.typeParameters.length) {
+          diagnosticReporter.report(
+            diag.wrongNumberOfTypeArgumentsExtension
+                .withArguments(
+                  extensionName: element.name!,
+                  typeParameterCount: element.typeParameters.length,
+                  typeArgumentCount: typeArguments.arguments.length,
+                )
+                .at(typeArguments),
+          );
+        }
+
+        // Set by the inference of the invocation.
+        return node.type = InvalidTypeImpl.instance;
+      }
+    }
+
     if (_isFactoryRedirectionTarget(node)) {
       _reportRedirectToNonClass(node);
       return node.type = InvalidTypeImpl.instance;
@@ -398,6 +429,15 @@ class NamedTypeResolver with ScopeHelpers {
       (i) => arguments[i].typeOrThrow,
       growable: false,
     );
+  }
+
+  /// Whether [node] can name an extension, to invoke its constructor.
+  // TODO(scheglov): Support redirection to constructors of extensions.
+  bool _canInvokeExtensionConstructor(ConstructorQualifierImpl node) {
+    return _libraryFragment.element.featureSet.isEnabled(
+          Feature.static_extensions,
+        ) &&
+        node.parent2?.parent2 is TypeQualifiedConstructorInvocationImpl;
   }
 
   void _checkTypeArgumentsOnNonGenericType(

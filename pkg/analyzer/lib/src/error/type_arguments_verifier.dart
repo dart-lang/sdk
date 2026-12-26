@@ -59,8 +59,9 @@ class TypeArgumentsVerifier {
   /// Checks the type arguments written in [node], such as `A<int>` in
   /// `A<int>.named()`, against the bounds of the type parameters of `A`.
   ///
-  /// This doesn't use the constructed type. If `A` is a type alias, the type
-  /// arguments of the constructed type are for the aliased class.
+  /// This doesn't use the constructed type. If `A` is a type alias or an
+  /// extension, the type arguments of the constructed type are for the aliased
+  /// or the extended class.
   ///
   /// Inferred type arguments are not checked here: the inference reports when
   /// it can't satisfy the bounds.
@@ -76,6 +77,11 @@ class TypeArgumentsVerifier {
     List<TypeParameterElementImpl> typeParameters;
     switch (node.element) {
       case InterfaceElementImpl element:
+        typeParameters = element.typeParameters;
+      case ExtensionElementImpl element:
+        if (!_libraryElement.featureSet.isEnabled(Feature.static_extensions)) {
+          return;
+        }
         typeParameters = element.typeParameters;
       case TypeAliasElementImpl element:
         typeParameters = element.typeParameters;

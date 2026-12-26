@@ -3345,6 +3345,16 @@ class ExtensionElementImpl extends InstanceElementImpl
     }
   }
 
+  // TODO(scheglov): Move to [InstanceElementImpl], when requirements are
+  // recorded for constructors of extensions, see [constructors].
+  @trackedIndirectly
+  ConstructorElementImpl? getNamedConstructor(String name) {
+    for (var constructor in constructors) {
+      if (constructor.name == name) return constructor;
+    }
+    return null;
+  }
+
   @trackedInternal
   void linkFragments(List<ExtensionFragmentImpl> fragments) {
     assert(identical(fragments[0], _firstFragment));

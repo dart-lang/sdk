@@ -8196,6 +8196,56 @@ C<int>
 ''');
   }
 
+  test_redirectingFactoryConstructor_extension_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {
+  final Object? f;
+  const A(this.f);
+}
+
+extension E<T> on A<List<T>> {
+  const factory named(T t) = A<List<T>>;
+}
+
+const x = E.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_extension_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  final int f;
+  const A(this.f);
+}
+
+extension E on A {
+  const factory named(int a) = A;
+}
+
+const x = E.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A
+  f: int 0
+  constructorInvocation
+    constructor: <testLibrary>::@extension::E::@constructor::named
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_string_fromEnvironment() async {
     var result = await resolveTestCodeWithDiagnostics('''
 const a = String.fromEnvironment('a');

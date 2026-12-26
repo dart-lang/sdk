@@ -140,9 +140,11 @@ class ConstructorInvocationInferrer
   void _reportInferenceFailure() {
     var constructorReference = node.constructorReference;
     var qualifier = constructorReference.qualifier;
-    var type = qualifier.type;
-    if (type is InterfaceTypeImpl &&
-        !type.element.metadata.hasOptionalTypeArgs) {
+    var declaration = qualifier.element;
+    if (declaration is! ExtensionElementImpl) {
+      declaration = qualifier.type?.element;
+    }
+    if (declaration != null && !declaration.metadata.hasOptionalTypeArgs) {
       var constructorName = [
         if (qualifier.importPrefix case var importPrefix?)
           '${importPrefix.name.lexeme}.',

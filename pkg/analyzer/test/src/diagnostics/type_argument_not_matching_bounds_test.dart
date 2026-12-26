@@ -810,6 +810,85 @@ class Y<U> extends X<U> {}
 ''');
   }
 
+  test_extension_constructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.named();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_extension_constructorInvocation_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+extension E<T extends num> on int {
+  static void foo() {}
+}
+
+void f() {
+  E<String>.foo();
+//^
+// [diag.newWithNonType] The name 'E' isn't a class.
+}
+''');
+  }
+
+  test_extension_constructorInvocation_boundOfClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U extends List<num>> {}
+
+extension E<T extends num> on A<List<T>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<int>.named();
+}
+''');
+  }
+
+  test_extension_constructorInvocation_superBoundedOnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U extends A<U>> {}
+
+extension E on A<dynamic> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+
+void f() {
+  E.named();
+}
+''');
+  }
+
+  test_extension_constructorInvocation_undefinedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  E<String>.foo();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+//          ^^^
+// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
   test_extensionOverride_hasTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E<T extends num> on int {

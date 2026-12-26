@@ -3360,6 +3360,46 @@ constWithUndefinedConstructorDefault = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// Parameters:
+/// String extensionName: the name of the extension
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String extensionName})
+>
+constWithUndefinedConstructorDefaultInExtension = DiagnosticWithArguments(
+  name: 'const_with_undefined_constructor_default',
+  problemMessage:
+      "The extension '{0}' doesn't have an unnamed constant constructor.",
+  correctionMessage:
+      "Try calling a different constructor, or defining an unnamed constant "
+      "constructor.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'const_with_undefined_constructor_default_in_extension',
+  withArguments: _withArgumentsConstWithUndefinedConstructorDefaultInExtension,
+  expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String extensionName: the name of the extension
+/// String constructorName: the name of the requested constant constructor
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String extensionName,
+    required String constructorName,
+  })
+>
+constWithUndefinedConstructorInExtension = DiagnosticWithArguments(
+  name: 'const_with_undefined_constructor',
+  problemMessage:
+      "The extension '{0}' doesn't have a constant constructor '{1}'.",
+  correctionMessage:
+      "Try calling a different constructor, or defining a constant "
+      "constructor named '{1}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'const_with_undefined_constructor_in_extension',
+  withArguments: _withArgumentsConstWithUndefinedConstructorInExtension,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// No parameters.
 const DiagnosticWithoutArguments continueLabelInvalid =
     DiagnosticWithoutArgumentsImpl(
@@ -12417,6 +12457,45 @@ newWithUndefinedConstructorDefault = DiagnosticWithArguments(
 );
 
 /// Parameters:
+/// String extensionName: the name of the extension
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({required String extensionName})
+>
+newWithUndefinedConstructorDefaultInExtension = DiagnosticWithArguments(
+  name: 'new_with_undefined_constructor_default',
+  problemMessage: "The extension '{0}' doesn't have an unnamed constructor.",
+  correctionMessage:
+      "Try using a different constructor, or defining an unnamed "
+      "constructor.",
+  hasPublishedDocs: true,
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'new_with_undefined_constructor_default_in_extension',
+  withArguments: _withArgumentsNewWithUndefinedConstructorDefaultInExtension,
+  expectedTypes: [ExpectedType.string],
+);
+
+/// Parameters:
+/// String extensionName: the name of the extension
+/// String constructorName: the name of the constructor
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String extensionName,
+    required String constructorName,
+  })
+>
+newWithUndefinedConstructorInExtension = DiagnosticWithArguments(
+  name: 'new_with_undefined_constructor',
+  problemMessage: "The extension '{0}' doesn't have a constructor named '{1}'.",
+  correctionMessage:
+      "Try invoking a different constructor, or define a constructor named "
+      "'{1}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'new_with_undefined_constructor_in_extension',
+  withArguments: _withArgumentsNewWithUndefinedConstructorInExtension,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
+/// Parameters:
 /// String name: the name of the constructor
 /// String aliasName: the name of the type alias, with its import prefix
 /// String typeLiteral: the type alias with its import prefix and type
@@ -20820,6 +20899,26 @@ LocatableDiagnostic _withArgumentsConstWithUndefinedConstructorDefault({
   ]);
 }
 
+LocatableDiagnostic
+_withArgumentsConstWithUndefinedConstructorDefaultInExtension({
+  required String extensionName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.constWithUndefinedConstructorDefaultInExtension,
+    [extensionName],
+  );
+}
+
+LocatableDiagnostic _withArgumentsConstWithUndefinedConstructorInExtension({
+  required String extensionName,
+  required String constructorName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.constWithUndefinedConstructorInExtension,
+    [extensionName, constructorName],
+  );
+}
+
 LocatableDiagnostic _withArgumentsCouldNotInfer({
   required String typeParameterName,
   required String detailText,
@@ -22604,6 +22703,26 @@ LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorDefault({
 }) {
   return LocatableDiagnosticImpl(diag.newWithUndefinedConstructorDefault, [
     className,
+  ]);
+}
+
+LocatableDiagnostic
+_withArgumentsNewWithUndefinedConstructorDefaultInExtension({
+  required String extensionName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.newWithUndefinedConstructorDefaultInExtension,
+    [extensionName],
+  );
+}
+
+LocatableDiagnostic _withArgumentsNewWithUndefinedConstructorInExtension({
+  required String extensionName,
+  required String constructorName,
+}) {
+  return LocatableDiagnosticImpl(diag.newWithUndefinedConstructorInExtension, [
+    extensionName,
+    constructorName,
   ]);
 }
 

@@ -576,6 +576,10 @@ const_with_undefined_constructor:
   status: noFix
 const_with_undefined_constructor_default:
   status: noFix
+const_with_undefined_constructor_default_in_extension:
+  status: needsEvaluation
+const_with_undefined_constructor_in_extension:
+  status: needsEvaluation
 constant_pattern_with_non_constant_expression:
   status: hasFix
   notes: |-
@@ -1256,6 +1260,10 @@ new_with_undefined_constructor:
   status: hasFix
 new_with_undefined_constructor_default:
   status: hasFix
+new_with_undefined_constructor_default_in_extension:
+  status: needsEvaluation
+new_with_undefined_constructor_in_extension:
+  status: needsEvaluation
 new_with_undefined_constructor_no_constructors:
   status: noFix
   notes: |-
