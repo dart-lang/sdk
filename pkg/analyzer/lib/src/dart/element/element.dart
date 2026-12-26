@@ -1105,6 +1105,9 @@ class ConstructorElementImpl extends ExecutableElementImpl
     if (substitution.map.isEmpty) {
       return this;
     }
+    if (enclosingElement2.typeParameters.isEmpty) {
+      return this;
+    }
     return SubstitutedConstructorElementImpl(
       baseElement: this,
       substitution: substitution,

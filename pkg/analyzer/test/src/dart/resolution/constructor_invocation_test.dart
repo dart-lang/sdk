@@ -3302,6 +3302,180 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_typeAlias_generic_class_generic_unnamed_unusedTypeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A(T t);
+}
+
+typedef X<U, V> = A<U>;
+
+void f() {
+  X<int, String>(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: String
+            element: dart:core::@class::String
+            type: String
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::A::@constructor::new::@formalParameter::t
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: String
+            element: dart:core::@class::String
+            type: String
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::A::@constructor::new::@formalParameter::t
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<int>
+''');
+  }
+
+  test_typeAlias_generic_class_notGeneric_unnamed_noTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+typedef X<T> = A;
+
+void f() {
+  X();
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    element: <testLibrary>::@class::A::@constructor::new
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    element: <testLibrary>::@class::A::@constructor::new
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_typeAlias_generic_class_notGeneric_unnamed_typeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+typedef X<T> = A;
+
+void f() {
+  X<int>();
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    element: <testLibrary>::@class::A::@constructor::new
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    element: <testLibrary>::@class::A::@constructor::new
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
   test_typeAlias_notGeneric_class_generic_named_argumentTypeMismatch() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T> {

@@ -7862,6 +7862,118 @@ library
 ''');
   }
 
+  test_const_invokeConstructor_typeAlias_generic_class_notGeneric() async {
+    var library = await buildLibrary(r'''
+class A {
+  const A();
+}
+
+typedef X<T> = A;
+
+const x = X<int>();
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          constructors
+            #F2 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:18)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 18
+      typeAliases
+        #F3 X (nameOffset:34) (firstTokenOffset:26) (offset:34)
+          element: <testLibrary>::@typeAlias::X
+          typeParameters
+            #F4 T (nameOffset:36) (firstTokenOffset:36) (offset:36)
+              element: #E0 T
+      topLevelVariables
+        #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:51) (firstTokenOffset:51) (offset:51)
+          element: <testLibrary>::@topLevelVariable::x
+          constantInitializer2: expression_0
+            TypeQualifiedConstructorInvocation
+              constructorReference: ConstructorReference2
+                qualifier: ConstructorQualifier
+                  name: X @55
+                  typeArguments: TypeArgumentList
+                    leftBracket: < @56
+                    arguments
+                      NamedType
+                        name: int @57
+                        element: dart:core::@class::int
+                        type: int
+                    rightBracket: > @60
+                  element: <testLibrary>::@typeAlias::X
+                  type: A
+                element: <testLibrary>::@class::A::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: ( @61
+                rightParenthesis: ) @62
+              staticType: A
+          constantInitializer: expression_1
+            InstanceCreationExpression
+              constructorName: ConstructorName
+                type: NamedType
+                  name: X @55
+                  typeArguments: TypeArgumentList
+                    leftBracket: < @56
+                    arguments
+                      NamedType
+                        name: int @57
+                        element: dart:core::@class::int
+                        type: int
+                    rightBracket: > @60
+                  element: <testLibrary>::@typeAlias::X
+                  type: A
+                element: <testLibrary>::@class::A::@constructor::new
+              argumentList: ArgumentList
+                leftParenthesis: ( @61
+                rightParenthesis: ) @62
+              staticType: A
+          inducedGetter: #F6
+      getters
+        #F6 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)
+          element: <testLibrary>::@getter::x
+          inducingVariable: #F5
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      constructors
+        isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F2
+  typeAliases
+    isSimplyBounded X
+      reference: <testLibrary>::@typeAlias::X
+      firstFragment: #F3
+      typeParameters
+        #E0 T
+          firstFragment: #F4
+          variance: unrelated
+      aliasedType: A
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer x
+      reference: <testLibrary>::@topLevelVariable::x
+      firstFragment: #F5
+      type: A
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::x
+  getters
+    isOriginVariable isStatic x
+      reference: <testLibrary>::@getter::x
+      firstFragment: #F6
+      returnType: A
+      variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_const_invokeConstructor_unnamed() async {
     var library = await buildLibrary(r'''
 class C {

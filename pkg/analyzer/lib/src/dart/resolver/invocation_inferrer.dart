@@ -16,7 +16,6 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/generic_inferrer.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
@@ -175,14 +174,11 @@ class ConstructorInvocationInferrer
     List<DartType>? typeArgumentTypes,
     FunctionTypeImpl? invokeType,
   ) {
-    if (invokeType != null) {
-      var constructedType = invokeType.returnType;
-      node.constructorReference.qualifier.type = constructedType;
-      var constructorElement = SubstitutedConstructorElementImpl.from2(
-        node.constructorReference.element!.baseElement,
-        constructedType as InterfaceType,
-      );
-      node.constructorReference.element = constructorElement;
+    if (target case InvocationTargetConstructorElement target) {
+      var constructorElement = target.instantiate(typeArgumentTypes!);
+      node.constructorReference
+        ..qualifier.type = invokeType!.returnType
+        ..element = constructorElement;
       return constructorElement.formalParameters;
     }
     return null;
@@ -228,12 +224,8 @@ class DotShorthandConstructorInvocationInferrer
     List<DartType>? typeArgumentTypes,
     FunctionTypeImpl? invokeType,
   ) {
-    if (invokeType != null) {
-      var constructedType = invokeType.returnType;
-      var constructorElement = SubstitutedConstructorElementImpl.from2(
-        node.element!.baseElement,
-        constructedType as InterfaceType,
-      );
+    if (target case InvocationTargetConstructorElement target) {
+      var constructorElement = target.instantiate(typeArgumentTypes!);
       node.element = constructorElement;
       return constructorElement.formalParameters;
     }
