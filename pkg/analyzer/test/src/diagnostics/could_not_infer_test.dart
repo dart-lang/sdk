@@ -372,6 +372,120 @@ main() { new C().f(<S>(S s) => s); }
 ''');
   }
 
+  test_promotedTypeParameter_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  A(T t);
+}
+
+void f<S>(S s) {
+  if (s is num) {
+    A(s);
+//  ^
+// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
+// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'num' of the type parameter 'T'.
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_class_conforms() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  A(T t);
+}
+
+void f<S extends num>(S s) {
+  if (s is int) {
+    A(s);
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_class_nullCheck() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends Object> {
+  A(T t);
+}
+
+void f<S>(S s) {
+  if (s != null) {
+    A(s);
+//  ^
+// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'Object', instantiated from 'Object' using type arguments [S].
+// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'Object' of the type parameter 'T'.
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_extensionType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<T extends num>(T it) {}
+
+void f<S>(S s) {
+  if (s is num) {
+    A(s);
+//  ^
+// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
+// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'num' of the type parameter 'T'.
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_function() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void g<T extends num>(T t) {}
+
+void f<S>(S s) {
+  if (s is num) {
+    g(s);
+//  ^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_method() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void g<T extends num>(T t) {}
+}
+
+void f<S>(A a, S s) {
+  if (s is num) {
+    a.g(s);
+//    ^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
+  }
+}
+''');
+  }
+
+  test_promotedTypeParameter_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A(T t);
+}
+
+typedef X<T extends num> = A<T>;
+
+void f<S>(S s) {
+  if (s is num) {
+    X(s);
+//  ^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
+  }
+}
+''');
+  }
+
   test_topLevel() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<P extends num> {
