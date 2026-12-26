@@ -755,6 +755,8 @@ extension_factory_invalid_name_extension:
   status: needsEvaluation
 extension_factory_invalid_name_on_declaration:
   status: needsEvaluation
+extension_factory_not_regular_bounded:
+  status: needsEvaluation
 extension_factory_with_type_name:
   status: hasFix
 extension_factory_without_on_declaration:

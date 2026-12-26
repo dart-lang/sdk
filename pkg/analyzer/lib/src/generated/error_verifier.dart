@@ -1433,6 +1433,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
 
+    _checkForExtensionFactoryNotRegularBounded(node);
     _checkForExtensionFactoryWithoutOnDeclaration(node);
     _checkForFactoryName(node);
     _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
@@ -5244,6 +5245,42 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         );
       }
     }
+  }
+
+  void _checkForExtensionFactoryNotRegularBounded(
+    InBodyConstructorDeclarationImpl node,
+  ) {
+    var factoryKeyword = node.factoryKeyword;
+    if (factoryKeyword == null) return;
+
+    var extension = node.declaredFragment!.element.enclosingElement2;
+    if (extension is! ExtensionElementImpl) return;
+    if (extension.onDeclaration == null) return;
+
+    var extendedType = extension.extendedType;
+    var regularBoundedResult = typeSystem.isWellBounded(
+      extendedType,
+      allowSuperBounded: false,
+    );
+    if (regularBoundedResult is! NotWellBoundedTypeResult) return;
+
+    // If the type is not even super-bounded, this is reported on the type.
+    var superBoundedResult = typeSystem.isWellBounded(
+      extendedType,
+      allowSuperBounded: true,
+    );
+    if (superBoundedResult is! SuperBoundedTypeResult) return;
+
+    var typeParameter = regularBoundedResult.issues.first.parameter;
+    diagnosticReporter.report(
+      diag.extensionFactoryNotRegularBounded
+          .withArguments(
+            extendedType: extendedType,
+            typeParameterName: typeParameter.name!,
+            bound: typeParameter.bound!,
+          )
+          .at(factoryKeyword),
+    );
   }
 
   void _checkForExtensionFactoryWithoutOnDeclaration(

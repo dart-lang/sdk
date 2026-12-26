@@ -372,6 +372,7 @@ const List<DiagnosticCode> diagnosticCodeValues = [
   diag.extensionDeclaresMemberOfObject,
   diag.extensionFactoryInvalidNameExtension,
   diag.extensionFactoryInvalidNameOnDeclaration,
+  diag.extensionFactoryNotRegularBounded,
   diag.extensionFactoryWithTypeName,
   diag.extensionFactoryWithoutOnDeclaration,
   diag.extensionOverrideAccessToStaticMember,

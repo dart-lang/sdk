@@ -1225,11 +1225,181 @@ extension E on A? {
 ''');
   }
 
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<dynamic> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A<T extends A<T>> {}
+extension E on A<dynamic> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_extensionType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A<T extends A<T>>(int it) {}
+extension E on A<dynamic> {
+//               ^^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'A<dynamic>' of the type parameter 'T'.
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_functionTypeWithNever() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends void Function(int)> {}
+extension E on A<void Function(Never)> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<void Function(Never)>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_multiple() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<dynamic> {
+  factory foo() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+  factory bar() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_notFBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {}
+extension E on A<Object?> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<Object?>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_nullable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<dynamic>? {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_rawType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<A<dynamic>>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_redirecting() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<dynamic> {
+  factory named() = A<Never>;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notRegularBounded_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+typedef B<T extends A<T>> = A<T>;
+extension E on B<dynamic> {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'B<dynamic>' can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_notWellBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<int> {
+//             ^^^^^^
+// [context 1] The inverted type 'A<int>' is also not regular-bounded, so the type is not well-bounded.
+//               ^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] 'int' doesn't conform to the bound 'A<int>' of the type parameter 'T'.
+  factory named() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_regularBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+class B extends A<B> {}
+extension E on A<B> {
+  factory named() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_regularBounded_typeArgument() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+class B<T> {}
+extension E on B<A<dynamic>> {
+  factory named() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_regularBounded_typeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E<T extends A<T>> on A<T> {
+  factory named() => throw 0;
+}
+''');
+  }
+
   test_extension_inBodyConstructor_factory_factoryHead_named_unresolvedOnType() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E on Unresolved {
 //             ^^^^^^^^^^
 // [diag.undefinedClass] Undefined class 'Unresolved'.
+  factory named() => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_wrongNumberOfTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {}
+extension E on A<int, int> {
+//             ^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 1 type parameters, but 2 type arguments were given.
   factory named() => throw 0;
 }
 ''');
@@ -1423,6 +1593,17 @@ extension E on A? {
   factory () => throw 0;
 //^^^^^^^
 // [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_unnamed_notRegularBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+extension E on A<dynamic> {
+  factory () => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryNotRegularBounded] Extensions of the super-bounded type 'A<dynamic>' can't declare constructors.
 }
 ''');
   }

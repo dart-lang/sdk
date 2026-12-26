@@ -6523,6 +6523,16 @@ CompileTimeErrorCode:
     problemMessage: "Factory constructors in extensions can't have the same name as the extended type."
     correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
     hasPublishedDocs: false
+  extensionFactoryNotRegularBounded:
+    type: compileTimeError
+    parameters:
+      Type extendedType: the extended type
+      String typeParameterName: the name of the type parameter whose bound is not satisfied
+      Type bound: the declared bound of this type parameter
+    experiments: static-extensions
+    problemMessage: "Extensions of the super-bounded type '#extendedType' can't declare constructors."
+    correctionMessage: "Try removing the constructor, or using a type argument that conforms to the bound in '#typeParameterName extends #bound'."
+    hasPublishedDocs: false
   extensionFactoryWithoutOnDeclaration:
     type: compileTimeError
     parameters: none

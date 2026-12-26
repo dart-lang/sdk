@@ -5753,6 +5753,31 @@ extensionFactoryInvalidNameOnDeclaration = DiagnosticWithoutArgumentsImpl(
   expectedTypes: [],
 );
 
+/// Parameters:
+/// Type extendedType: the extended type
+/// String typeParameterName: the name of the type parameter whose bound is
+///                           not satisfied
+/// Type bound: the declared bound of this type parameter
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required DartType extendedType,
+    required String typeParameterName,
+    required DartType bound,
+  })
+>
+extensionFactoryNotRegularBounded = DiagnosticWithArguments(
+  name: 'extension_factory_not_regular_bounded',
+  problemMessage:
+      "Extensions of the super-bounded type '{0}' can't declare constructors.",
+  correctionMessage:
+      "Try removing the constructor, or using a type argument that conforms "
+      "to the bound in '{1} extends {2}'.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_not_regular_bounded',
+  withArguments: _withArgumentsExtensionFactoryNotRegularBounded,
+  expectedTypes: [ExpectedType.type, ExpectedType.string, ExpectedType.type],
+);
+
 /// No parameters.
 const DiagnosticWithoutArguments
 extensionFactoryWithoutOnDeclaration = DiagnosticWithoutArgumentsImpl(
@@ -21247,6 +21272,18 @@ LocatableDiagnostic _withArgumentsExtensionConflictingStaticAndInstance({
 }) {
   return LocatableDiagnosticImpl(diag.extensionConflictingStaticAndInstance, [
     name,
+  ]);
+}
+
+LocatableDiagnostic _withArgumentsExtensionFactoryNotRegularBounded({
+  required DartType extendedType,
+  required String typeParameterName,
+  required DartType bound,
+}) {
+  return LocatableDiagnosticImpl(diag.extensionFactoryNotRegularBounded, [
+    extendedType,
+    typeParameterName,
+    bound,
   ]);
 }
 
