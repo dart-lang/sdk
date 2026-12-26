@@ -1433,6 +1433,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var declaredFragment = node.declaredFragment!;
     var element = declaredFragment.element;
 
+    _checkForExtensionFactoryWithoutOnDeclaration(node);
     _checkForFactoryName(node);
     _checkAugmentationWithoutDeclaration(declaredFragment, node.augmentKeyword);
     _checkForConstructorAugmentationModifierMismatch(node, declaredFragment);
@@ -5243,6 +5244,24 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         );
       }
     }
+  }
+
+  void _checkForExtensionFactoryWithoutOnDeclaration(
+    InBodyConstructorDeclarationImpl node,
+  ) {
+    var factoryKeyword = node.factoryKeyword;
+    if (factoryKeyword == null) return;
+
+    var extension = node.declaredFragment!.element.enclosingElement2;
+    if (extension is! ExtensionElementImpl) return;
+    if (extension.onDeclaration != null) return;
+
+    // Already reported on the type.
+    if (extension.extendedType is InvalidType) return;
+
+    diagnosticReporter.report(
+      diag.extensionFactoryWithoutOnDeclaration.at(factoryKeyword),
+    );
   }
 
   void _checkForExtensionTypeConstructorWithSuperInvocation(

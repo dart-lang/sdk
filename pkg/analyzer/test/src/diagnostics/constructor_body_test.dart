@@ -1177,6 +1177,64 @@ extension E on A {
 ''');
   }
 
+  test_extension_inBodyConstructor_factory_factoryHead_named_noOnDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A? {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_noOnDeclaration_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+extension E on A? {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_noOnDeclaration_multiple() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A? {
+  factory foo() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+  factory bar() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_noOnDeclaration_redirecting() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A? {
+  factory named() = A;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_named_unresolvedOnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension E on Unresolved {
+//             ^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+  factory named() => throw 0;
+}
+''');
+  }
+
   test_extension_inBodyConstructor_factory_factoryHead_sameAsExtended() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
@@ -1220,6 +1278,8 @@ extension E on prefix.A {
 class A {}
 extension E on A? {
   factory A() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
 }
 ''');
   }
@@ -1314,6 +1374,8 @@ extension E on A {
     await resolveTestCodeWithDiagnostics(r'''
 extension E on int? {
   factory E() => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
 //        ^
 // [diag.extensionFactoryInvalidNameExtension] Factory constructors in extensions can't have the same name as the extension.
 }
@@ -1350,6 +1412,17 @@ extension E on X {
 class A {}
 extension E on A {
   factory () => throw 0;
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_factory_factoryHead_unnamed_noOnDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+extension E on A? {
+  factory () => throw 0;
+//^^^^^^^
+// [diag.extensionFactoryWithoutOnDeclaration] Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
 }
 ''');
   }

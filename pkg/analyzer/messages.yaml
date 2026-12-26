@@ -6523,6 +6523,13 @@ CompileTimeErrorCode:
     problemMessage: "Factory constructors in extensions can't have the same name as the extended type."
     correctionMessage: Try removing the name to declare the unnamed constructor, or using a different name.
     hasPublishedDocs: false
+  extensionFactoryWithoutOnDeclaration:
+    type: compileTimeError
+    parameters: none
+    experiments: static-extensions
+    problemMessage: Extensions can declare constructors only if they extend a class, enum, extension type, or mixin.
+    correctionMessage: Try removing the constructor, or changing the extended type.
+    hasPublishedDocs: false
   extensionFactoryWithTypeName:
     type: compileTimeError
     parameters: none

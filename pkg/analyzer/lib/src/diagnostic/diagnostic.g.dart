@@ -5755,6 +5755,20 @@ extensionFactoryInvalidNameOnDeclaration = DiagnosticWithoutArgumentsImpl(
 
 /// No parameters.
 const DiagnosticWithoutArguments
+extensionFactoryWithoutOnDeclaration = DiagnosticWithoutArgumentsImpl(
+  name: 'extension_factory_without_on_declaration',
+  problemMessage:
+      "Extensions can declare constructors only if they extend a class, enum, "
+      "extension type, or mixin.",
+  correctionMessage:
+      "Try removing the constructor, or changing the extended type.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_factory_without_on_declaration',
+  expectedTypes: [],
+);
+
+/// No parameters.
+const DiagnosticWithoutArguments
 extensionFactoryWithTypeName = DiagnosticWithoutArgumentsImpl(
   name: 'extension_factory_with_type_name',
   problemMessage:
