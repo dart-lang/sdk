@@ -1151,7 +1151,7 @@ class RequirementsManifest {
       for (var entry in libraryRequirements.requestedDeclaredClasses.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredClasses[name]?.id;
+        var actualId = libraryManifest.getDeclaredClassId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1165,7 +1165,7 @@ class RequirementsManifest {
       for (var entry in libraryRequirements.requestedDeclaredEnums.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredEnums[name]?.id;
+        var actualId = libraryManifest.getDeclaredEnumId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1180,7 +1180,7 @@ class RequirementsManifest {
           in libraryRequirements.requestedDeclaredExtensions.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredExtensions[name]?.id;
+        var actualId = libraryManifest.getDeclaredExtensionId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1195,7 +1195,7 @@ class RequirementsManifest {
           in libraryRequirements.requestedDeclaredExtensionTypes.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredExtensionTypes[name]?.id;
+        var actualId = libraryManifest.getDeclaredExtensionTypeId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1209,7 +1209,7 @@ class RequirementsManifest {
       for (var entry in libraryRequirements.requestedDeclaredMixins.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredMixins[name]?.id;
+        var actualId = libraryManifest.getDeclaredMixinId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1224,7 +1224,7 @@ class RequirementsManifest {
           in libraryRequirements.requestedDeclaredTypeAliases.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredTypeAliases[name];
+        var actualId = libraryManifest.getDeclaredTypeAliasId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1239,7 +1239,7 @@ class RequirementsManifest {
           in libraryRequirements.requestedDeclaredFunctions.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredFunctions[name];
+        var actualId = libraryManifest.getDeclaredFunctionId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1254,7 +1254,7 @@ class RequirementsManifest {
           in libraryRequirements.requestedDeclaredVariables.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredVariables[name];
+        var actualId = libraryManifest.getDeclaredVariableId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1268,7 +1268,7 @@ class RequirementsManifest {
       for (var entry in libraryRequirements.requestedDeclaredGetters.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredGetters[name];
+        var actualId = libraryManifest.getDeclaredGetterId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -1282,7 +1282,7 @@ class RequirementsManifest {
       for (var entry in libraryRequirements.requestedDeclaredSetters.entries) {
         var name = entry.key;
         var expectedId = entry.value;
-        var actualId = libraryManifest.declaredSetters[name];
+        var actualId = libraryManifest.getDeclaredSetterId(name);
         if (expectedId != actualId) {
           return TopLevelIdMismatch(
             libraryUri: libraryUri,
@@ -2258,7 +2258,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredClasses[lookupName]?.id;
+    var id = manifest.getDeclaredClassId(lookupName);
     requirements.requestedDeclaredClasses[lookupName] = id;
   }
 
@@ -2273,7 +2273,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredEnums[lookupName]?.id;
+    var id = manifest.getDeclaredEnumId(lookupName);
     requirements.requestedDeclaredEnums[lookupName] = id;
   }
 
@@ -2288,7 +2288,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredExtensions[lookupName]?.id;
+    var id = manifest.getDeclaredExtensionId(lookupName);
     requirements.requestedDeclaredExtensions[lookupName] = id;
   }
 
@@ -2303,7 +2303,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredExtensionTypes[lookupName]?.id;
+    var id = manifest.getDeclaredExtensionTypeId(lookupName);
     requirements.requestedDeclaredExtensionTypes[lookupName] = id;
   }
 
@@ -2318,7 +2318,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredGetters[lookupName];
+    var id = manifest.getDeclaredGetterId(lookupName);
     requirements.requestedDeclaredGetters[lookupName] = id;
   }
 
@@ -2333,7 +2333,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredMixins[lookupName]?.id;
+    var id = manifest.getDeclaredMixinId(lookupName);
     requirements.requestedDeclaredMixins[lookupName] = id;
   }
 
@@ -2360,7 +2360,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = '$name='.asLookupName;
-    var id = manifest.declaredSetters[lookupName];
+    var id = manifest.getDeclaredSetterId(lookupName);
     requirements.requestedDeclaredSetters[lookupName] = id;
   }
 
@@ -2375,7 +2375,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredFunctions[lookupName];
+    var id = manifest.getDeclaredFunctionId(lookupName);
     requirements.requestedDeclaredFunctions[lookupName] = id;
   }
 
@@ -2390,7 +2390,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredVariables[lookupName];
+    var id = manifest.getDeclaredVariableId(lookupName);
     requirements.requestedDeclaredVariables[lookupName] = id;
   }
 
@@ -2405,7 +2405,7 @@ class RequirementsManifest {
 
     var requirements = _getLibraryRequirements(element);
     var lookupName = name.asLookupName;
-    var id = manifest.declaredTypeAliases[lookupName];
+    var id = manifest.getDeclaredTypeAliasId(lookupName);
     requirements.requestedDeclaredTypeAliases[lookupName] = id;
   }
 

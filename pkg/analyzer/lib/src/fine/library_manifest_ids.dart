@@ -268,6 +268,10 @@ class LibraryManifestIds {
   final Set<LookupName> reExportDeprecatedOnly;
 
   /// See [LibraryManifest.declaredConflicts].
+  ///
+  /// Conflicting declarations are absent from the per-kind maps, but an
+  /// element lookup can still find one of them. Use the conflict ID for
+  /// these lookups so that a conflict is distinguishable from a missing name.
   final Map<LookupName, ManifestItemId> declaredConflicts;
 
   final Map<LookupName, ClassItemIds> declaredClasses;
@@ -423,6 +427,46 @@ class LibraryManifestIds {
         declaredFunctions,
       ].expand((map) => map.entries).whereNot((entry) => entry.key.isPrivate),
     ]);
+  }
+
+  ManifestItemId? getDeclaredClassId(LookupName name) {
+    return declaredClasses[name]?.id ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredEnumId(LookupName name) {
+    return declaredEnums[name]?.id ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredExtensionId(LookupName name) {
+    return declaredExtensions[name]?.id ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredExtensionTypeId(LookupName name) {
+    return declaredExtensionTypes[name]?.id ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredFunctionId(LookupName name) {
+    return declaredFunctions[name] ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredGetterId(LookupName name) {
+    return declaredGetters[name] ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredMixinId(LookupName name) {
+    return declaredMixins[name]?.id ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredSetterId(LookupName name) {
+    return declaredSetters[name] ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredTypeAliasId(LookupName name) {
+    return declaredTypeAliases[name] ?? declaredConflicts[name];
+  }
+
+  ManifestItemId? getDeclaredVariableId(LookupName name) {
+    return declaredVariables[name] ?? declaredConflicts[name];
   }
 
   /// Returns the ID of a top-level element either declared or re-exported,
