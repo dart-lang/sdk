@@ -38,8 +38,8 @@ import 'package:analyzer/src/dart/constant/evaluation.dart';
 import 'package:analyzer/src/dart/constant/utilities.dart';
 import 'package:analyzer/src/dart/constant/value.dart';
 import 'package:analyzer/src/dart/element/element.dart';
-import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_schema.dart';
 import 'package:analyzer/src/dart/resolver/body_inference_context.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
@@ -12658,10 +12658,12 @@ final class ConstructorNameImpl extends AstNodeImpl implements ConstructorName {
       if (parent is ImplicitFunctionInstantiationImpl) {
         // V1 folds implicit instantiation into the constructor reference,
         // while the V2 origin retains its generic element.
-        var type = parent.typeOrThrow as FunctionTypeImpl;
-        return SubstitutedConstructorElementImpl.from2(
-          element.baseElement,
-          type.returnType as InterfaceTypeImpl,
+        var declaration = origin.qualifier.element as TypeParameterizedElement;
+        return element.substitute(
+          Substitution.fromPairs2(
+            declaration.typeParameters,
+            parent.typeArgumentTypes,
+          ),
         );
       }
     }

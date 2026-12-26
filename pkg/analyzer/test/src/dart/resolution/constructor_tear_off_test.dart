@@ -320,6 +320,77 @@ V1: ConstructorReference
 ''');
   }
 
+  test_class_generic_wrongNumberOfTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+
+void f() {
+  A<int, int>.named;
+//^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<InvalidType>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::named
+    substitution: {T: InvalidType}
+  staticType: A<InvalidType> Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::A::@constructor::named
+        substitution: {T: InvalidType}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::named
+      substitution: {T: InvalidType}
+  staticType: A<InvalidType> Function()
+''');
+  }
+
   test_class_nonGeneric_const() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -790,6 +861,82 @@ V1: ConstructorReference
       baseElement: <testLibrary>::@class::A::@constructor::foo
       substitution: {T: String, U: U}
   staticType: A<String, U> Function<U>()
+''');
+  }
+
+  test_typeAlias_generic_wrongNumberOfTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.named();
+}
+
+typedef X<V> = A<List<V>>;
+
+void f() {
+  X<int, int>.named;
+//^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@typeAlias::X
+    type: A<List<InvalidType>>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          InvalidType
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::named
+    substitution: {T: List<InvalidType>}
+  staticType: A<List<InvalidType>> Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::A::@constructor::named
+        substitution: {T: List<InvalidType>}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::named
+      substitution: {T: List<InvalidType>}
+  staticType: A<List<InvalidType>> Function()
 ''');
   }
 

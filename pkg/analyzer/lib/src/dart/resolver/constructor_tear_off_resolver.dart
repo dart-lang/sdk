@@ -7,6 +7,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -29,13 +30,12 @@ class ConstructorTearOffResolver {
       );
     }
     node.qualifier.typeArguments?.accept2(_typeAnalyzer);
-    var type = node.qualifier.type;
-    node.element = type is InterfaceTypeImpl
-        ? type.lookUpConstructor(
-            node.selector.name2.lexeme,
-            _typeAnalyzer.definingLibrary,
-          )
-        : null;
+    var target = _typeAnalyzer.inferenceHelper.constructorElementToInfer(
+      typeElement: node.qualifier.element,
+      constructorName: node.selector.name2,
+      definingLibrary: _typeAnalyzer.definingLibrary,
+    );
+    node.element = target == null ? null : _instantiate(target, node.qualifier);
     var element = node.element;
     if (element != null && !element.isFactory) {
       var enclosingElement = element.enclosingElement2;
@@ -101,61 +101,60 @@ class ConstructorTearOffResolver {
           break;
       }
     }
-    _inferArgumentTypes(node, contextType: contextType);
+    _resolveType(node, target: target, contextType: contextType);
   }
 
-  void _inferArgumentTypes(
+  /// Returns the constructor of the [target] with the type arguments that are
+  /// written in the [qualifier], if any.
+  InternalConstructorElement _instantiate(
+    ConstructorElementToInfer target,
+    ConstructorQualifierImpl qualifier,
+  ) {
+    var typeArguments = qualifier.typeArguments?.arguments;
+    if (typeArguments == null) return target.element;
+
+    // The wrong number of type arguments is already reported.
+    var typeParameterCount = target.typeParameters.length;
+    if (typeArguments.length != typeParameterCount) {
+      return target.instantiate(
+        List.filled(typeParameterCount, InvalidTypeImpl.instance),
+      );
+    }
+
+    return target.instantiate([
+      for (var typeArgument in typeArguments) typeArgument.typeOrThrow,
+    ]);
+  }
+
+  void _resolveType(
     ConstructorTearOffImpl node, {
+    required ConstructorElementToInfer? target,
     required DartType contextType,
   }) {
-    var elementToInfer = _typeAnalyzer.inferenceHelper
-        .constructorElementToInfer(
-          typeElement: node.qualifier.element,
-          constructorName: node.selector.name2,
-          definingLibrary: _typeAnalyzer.definingLibrary,
-        );
-
-    // If the constructor is generic, we'll have a
-    // SubstitutedConstructorElementImpl that substitutes in type arguments
-    // (possibly `dynamic`) from earlier in resolution.
-    //
-    // Otherwise we'll have a ConstructorElement, and we can skip inference
-    // because there's nothing to infer in a non-generic type.
-    if (elementToInfer != null &&
-        elementToInfer.typeParameters.isNotEmpty &&
-        node.qualifier.typeArguments == null) {
-      // TODO(leafp): Currently, we may re-infer types here, since we
-      // sometimes resolve multiple times.  We should really check that we
-      // have not already inferred something.  However, the obvious ways to
-      // check this don't work, since we may have been instantiated
-      // to bounds in an earlier phase, and we *do* want to do inference
-      // in that case.
-
-      // Get back to the uninstantiated generic constructor.
-      node.element = elementToInfer.element;
-
-      var constructorType = elementToInfer.asType;
-      node.recordStaticType(constructorType, typeAnalyzer: _typeAnalyzer);
-      var typeArgumentTypes = <TypeImpl>[];
-      _typeAnalyzer.inferenceHelper.inferTearOff(
-        node,
-        constructorType,
-        contextType: contextType,
-        recordTypeArguments: (types) {
-          typeArgumentTypes = types;
-        },
-      );
-      if (typeArgumentTypes.isNotEmpty) {
-        _typeAnalyzer.wrapFunctionInstantiation(node, typeArgumentTypes);
-      }
-    } else {
-      var constructorElement = node.element;
+    // The type arguments are written, or there is nothing to infer.
+    if (target == null ||
+        target.typeParameters.isEmpty ||
+        node.qualifier.typeArguments != null) {
       node.recordStaticType(
-        constructorElement == null
-            ? InvalidTypeImpl.instance
-            : constructorElement.type,
+        node.element?.type ?? InvalidTypeImpl.instance,
         typeAnalyzer: _typeAnalyzer,
       );
+      return;
+    }
+
+    var constructorType = target.asType;
+    node.recordStaticType(constructorType, typeAnalyzer: _typeAnalyzer);
+    var typeArgumentTypes = <TypeImpl>[];
+    _typeAnalyzer.inferenceHelper.inferTearOff(
+      node,
+      constructorType,
+      contextType: contextType,
+      recordTypeArguments: (types) {
+        typeArgumentTypes = types;
+      },
+    );
+    if (typeArgumentTypes.isNotEmpty) {
+      _typeAnalyzer.wrapFunctionInstantiation(node, typeArgumentTypes);
     }
   }
 }

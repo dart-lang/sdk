@@ -2193,6 +2193,21 @@ C<int> Function()
 ''');
   }
 
+  test_visitConstructorTearOff_generic_named_uninstantiated() async {
+    var unitResult = await resolveTestCodeWithDiagnostics('''
+class C<T> {
+  C.foo();
+}
+const c = C.foo;
+''');
+    var result = _topLevelVar(unitResult, 'c');
+    assertDartObjectText(result, r'''
+C<T> Function<T>()
+  element: <testLibrary>::@class::C::@constructor::foo
+  variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
   test_visitConstructorTearOff_generic_unnamed() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {
@@ -2470,6 +2485,30 @@ const a = identical(C.new, C.new);
     assertDartObjectText(result, r'''
 bool true
   variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_visitConstructorTearOff_identical_notInstantiated_sameElement_fromSummary() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+
+const a = A.new;
+const b = A.new;
+''');
+    await resolveFile(a);
+
+    // Read `a.dart` from its summary, so that each constant has its own `T`.
+    await disposeAnalysisContextCollection();
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 

@@ -36,7 +36,6 @@ import 'package:analyzer/src/generated/engine.dart';
 import 'package:analyzer/src/generated/java_core.dart';
 import 'package:analyzer/src/utilities/extensions/collection.dart';
 import 'package:analyzer/src/utilities/extensions/element.dart';
-import 'package:analyzer/src/utilities/extensions/object.dart';
 
 class ConstantEvaluationConfiguration {
   final Map<AstNode, AstNode> _errorNodes = {};
@@ -826,7 +825,6 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       );
     }
 
-    var typeArguments = classType.typeArguments;
     // The result is already instantiated during resolution;
     // [_dartObjectComputer.typeInstantiate] is unnecessary.
     var typeElement = node.qualifier.element;
@@ -842,20 +840,26 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       }
     }
 
-    var constructorElement = node.element?.baseElement
-        .tryCast<ConstructorElementImpl>();
-    if (constructorElement == null) {
+    var element = node.element as InternalConstructorElement?;
+    if (element == null) {
       return InvalidConstant.forEntity(
         entity: node,
         locatableDiagnostic: diag.invalidConstant,
       );
     }
 
+    var typeArguments = <TypeImpl>[];
+    if (element is SubstitutedConstructorElementImpl) {
+      for (var typeParameter in element.enclosingElement2.typeParameters) {
+        typeArguments.add(element.substitution.map[typeParameter] as TypeImpl);
+      }
+    }
+
     return DartObjectImpl(
       typeSystem,
       node.typeOrThrow,
       FunctionState(
-        constructorElement,
+        element.baseElement,
         typeArguments: typeArguments,
         viaTypeAlias: viaTypeAlias,
       ),

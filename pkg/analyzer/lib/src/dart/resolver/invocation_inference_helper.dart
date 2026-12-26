@@ -12,6 +12,7 @@ import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
@@ -52,6 +53,14 @@ class ConstructorElementToInfer {
             returnType: element.returnType2,
             nullabilitySuffix: NullabilitySuffix.none,
           );
+  }
+
+  /// Returns the [element] with the [typeArguments] applied, which correspond
+  /// to the [typeParameters].
+  InternalConstructorElement instantiate(List<DartType> typeArguments) {
+    return element.substitute(
+      Substitution.fromPairs2(typeParameters, typeArguments),
+    );
   }
 }
 
