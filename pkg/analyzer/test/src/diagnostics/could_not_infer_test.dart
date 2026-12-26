@@ -35,15 +35,9 @@ class P<T extends C<T>, U extends C<U>> {
 
 main() {
   P._();
-//^
-// [context 1] The raw type was instantiated as 'P<C<Object?>, C<Object?>>', and is not regular-bounded.
-// [context 2] The raw type was instantiated as 'P<C<Object?>, C<Object?>>', and is not regular-bounded.
 //^^^
 // [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'C<Object?>' for 'T' which doesn't work:\n  Type parameter 'T' is declared to extend 'C<T>' producing 'C<C<Object?>>'.\n\nConsider passing explicit type argument(s) to the generic.
 // [diag.couldNotInfer] Couldn't infer type parameter 'U'.\n\nTried to infer 'C<Object?>' for 'U' which doesn't work:\n  Type parameter 'U' is declared to extend 'C<U>' producing 'C<C<Object?>>'.\n\nConsider passing explicit type argument(s) to the generic.
-//^
-// [diag.typeArgumentNotMatchingBounds][context 1] 'C<Object?>' doesn't conform to the bound 'C<C<Object?>>' of the type parameter 'T'.
-// [diag.typeArgumentNotMatchingBounds][context 2] 'C<Object?>' doesn't conform to the bound 'C<C<Object?>>' of the type parameter 'U'.
 }
 ''');
   }
@@ -382,9 +376,7 @@ void f<S>(S s) {
   if (s is num) {
     A(s);
 //  ^
-// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
 // [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
-// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'num' of the type parameter 'T'.
   }
 }
 ''');
@@ -414,9 +406,7 @@ void f<S>(S s) {
   if (s != null) {
     A(s);
 //  ^
-// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
 // [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'Object', instantiated from 'Object' using type arguments [S].
-// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'Object' of the type parameter 'T'.
   }
 }
 ''');
@@ -430,9 +420,7 @@ void f<S>(S s) {
   if (s is num) {
     A(s);
 //  ^
-// [context 1] The raw type was instantiated as 'A<S>', and is not regular-bounded.
 // [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
-// [diag.typeArgumentNotMatchingBounds][context 1] 'S' doesn't conform to the bound 'num' of the type parameter 'T'.
   }
 }
 ''');
@@ -483,6 +471,34 @@ void f<S>(S s) {
 // [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n'S' doesn't conform to the bound 'num', instantiated from 'num' using type arguments [S].
   }
 }
+''');
+  }
+
+  test_redirectingFactory_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A();
+  factory A.named() = B;
+//                    ^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'B<Object?>' for 'T' which doesn't work:\n  Type parameter 'T' is declared to extend 'B<T>' producing 'B<B<Object?>>'.\n\nConsider passing explicit type argument(s) to the generic.
+}
+
+class B<T extends B<T>> extends A {}
+''');
+  }
+
+  test_redirectingFactory_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A();
+  factory A.named() = X;
+//                    ^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'B<Object?>' for 'T' which doesn't work:\n  Type parameter 'T' is declared to extend 'B<T>' producing 'B<B<Object?>>'.\n\nConsider passing explicit type argument(s) to the generic.
+}
+
+class B<T> extends A {}
+
+typedef X<T extends B<T>> = B<T>;
 ''');
   }
 

@@ -130,9 +130,6 @@ class ConstructorInvocationInferrer
   }
 
   @override
-  bool get _needsTypeArgumentBoundsCheck => true;
-
-  @override
   TypeArgumentListImpl? get _typeArguments {
     // For a constructor invocation the type arguments are on the constructor
     // reference.
@@ -205,9 +202,6 @@ class DotShorthandConstructorInvocationInferrer
   bool get _isConst => node.isConst;
 
   @override
-  bool get _needsTypeArgumentBoundsCheck => true;
-
-  @override
   TypeArgumentListImpl? get _typeArguments => node.typeArguments;
 
   @override
@@ -252,8 +246,6 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
 
   bool get _isGenericInferenceDisabled => false;
 
-  bool get _needsTypeArgumentBoundsCheck => false;
-
   TypeArgumentListImpl? get _typeArguments;
 
   @override
@@ -291,32 +283,6 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
         typeArgumentTypes = typeArgumentList.arguments
             .map((typeArgument) => typeArgument.typeOrThrow)
             .toList();
-        if (rawType != null && _needsTypeArgumentBoundsCheck) {
-          var typeParameters = rawType.typeParameters;
-          var substitution = Substitution.fromPairs2(
-            typeParameters,
-            typeArgumentTypes,
-          );
-          for (var i = 0; i < typeParameters.length; i++) {
-            var typeParameter = typeParameters[i];
-            var bound = typeParameter.bound;
-            if (bound != null) {
-              bound = substitution.substituteType(bound);
-              var typeArgument = typeArgumentTypes[i];
-              if (!typeAnalyzer.typeSystem.isSubtypeOf(typeArgument, bound)) {
-                typeAnalyzer.diagnosticReporter.report(
-                  diag.typeArgumentNotMatchingBounds
-                      .withArguments(
-                        nonConformingType: typeArgument,
-                        typeParameterName: typeParameter.name!,
-                        bound: bound,
-                      )
-                      .at(typeArgumentList.arguments[i]),
-                );
-              }
-            }
-          }
-        }
       }
 
       if (rawType != null) {

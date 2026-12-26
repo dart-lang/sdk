@@ -877,6 +877,19 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_class_generic_unnamed_genericFunctionTypeArgument_beforeGenericMetadata() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: generic-metadata
+class A<T> {}
+
+void f() {
+  new A<void Function<U>()>();
+//      ^^^^^^^^^^^^^^^^^^
+// [diag.genericFunctionTypeCannotBeTypeArgument] A generic function type can't be a type argument.
+}
+''');
+  }
+
   test_class_generic_unnamed_inferTypeArguments() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T> {

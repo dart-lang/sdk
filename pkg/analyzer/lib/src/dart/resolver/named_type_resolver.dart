@@ -224,7 +224,7 @@ class NamedTypeResolver with ScopeHelpers {
             targetType: element.thisType,
             declaration: declaration,
             dataForTesting: dataForTesting,
-            nodeForTesting: node,
+            node: node,
           ),
           nullabilitySuffix: NullabilitySuffix.none,
         );
@@ -258,7 +258,7 @@ class NamedTypeResolver with ScopeHelpers {
             targetType: aliasedType.withNullability(NullabilitySuffix.none),
             declaration: redirection,
             dataForTesting: dataForTesting,
-            nodeForTesting: node,
+            node: node,
           ),
           nullabilitySuffix: NullabilitySuffix.none,
         );
@@ -437,7 +437,7 @@ class NamedTypeResolver with ScopeHelpers {
     required InterfaceTypeImpl targetType,
     required InBodyConstructorDeclarationImpl declaration,
     required TypeConstraintGenerationDataForTesting? dataForTesting,
-    required AstNodeImpl? nodeForTesting,
+    required ConstructorQualifierImpl node,
   }) {
     if (typeParameters.isEmpty) return const [];
 
@@ -446,12 +446,14 @@ class NamedTypeResolver with ScopeHelpers {
       typeParameters: fresh.freshTypeParameters,
       declaredReturnType: fresh.substitute(targetType),
       contextReturnType: declaration.declaredFragment!.element.returnType2,
+      diagnosticReporter: diagnosticReporter,
+      errorEntity: node,
       genericMetadataIsEnabled: _genericMetadataIsEnabled,
       inferenceUsingBoundsIsEnabled: _inferenceUsingBoundsIsEnabled,
       strictCasts: strictCasts,
       typeSystemOperations: typeSystemOperations,
       dataForTesting: dataForTesting,
-      nodeForTesting: nodeForTesting,
+      nodeForTesting: node,
     );
     return inferrer.chooseFinalTypes();
   }

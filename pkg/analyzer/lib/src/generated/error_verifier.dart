@@ -762,7 +762,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   @override
   void visitConstructorTearOff(covariant ConstructorTearOffImpl node) {
     _constArgumentsVerifier.visitConstructorTearOff(node);
-    _typeArgumentsVerifier.checkConstructorTearOff(node);
+    _typeArgumentsVerifier.checkConstructorQualifier(node.qualifier);
     _checkForInvalidGenerativeConstructorReference(node, node.element);
     super.visitConstructorTearOff(node);
   }

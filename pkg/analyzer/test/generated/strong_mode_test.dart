@@ -6319,9 +6319,7 @@ void test() {
 //    ^
 // [diag.unusedLocalVariable] The value of the local variable 'c' isn't used.
 //            ^
-// [context 1] The raw type was instantiated as 'C<List<Object?>, List<List<Object?>>>', and is not regular-bounded.
 // [diag.couldNotInfer] Couldn't infer type parameter 'T0'.\n\nTried to infer 'List<Object?>' for 'T0' which doesn't work:\n  Type parameter 'T0' is declared to extend 'List<T1>' producing 'List<List<List<Object?>>>'.\n\nConsider passing explicit type argument(s) to the generic.
-// [diag.typeArgumentNotMatchingBounds][context 1] 'List<Object?>' doesn't conform to the bound 'List<List<List<Object?>>>' of the type parameter 'T0'.
 }
 ''');
     _assertLocalVarType(result, 'c', 'C<List<Object?>, List<List<Object?>>>');

@@ -122,6 +122,120 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_constructorInvocation_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X.named();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  const X();
+//      ^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_fBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends A<T>> {}
+
+typedef Id<T> = T;
+typedef X = Id<A>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'A<dynamic>' doesn't conform to the bound 'A<A<dynamic>>' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_functionTypeWithNever() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends void Function(int)> {}
+
+typedef Id<T> = T;
+typedef X = Id<A<void Function(Never)>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'void Function(Never)' doesn't conform to the bound 'void Function(int)' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_superBoundedAliasedType_generic() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X<T> = Id<A<dynamic>>;
+
+void f() {
+  X();
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X<int>();
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X<int>.named();
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorInvocation_typeAlias_undefinedConstructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>.foo();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+//          ^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
   test_constructorTearOff_class_nested() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T extends num> {}
@@ -603,6 +717,48 @@ V1: ConstructorReference
 ''');
   }
 
+  test_constructorTearOff_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T extends num> = A<T>;
+
+void f() {
+  X<String>.named;
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_constructorTearOff_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+typedef Y<T> = Id<A<dynamic>>;
+
+void f() {
+  X.new;
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  X.named;
+//^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+  Y<int>.named;
+//^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
   test_enum_inferred() async {
     await resolveTestCodeWithDiagnostics('''
 enum E<T extends int> {
@@ -933,6 +1089,18 @@ var b = 1 is G<B>;
 ''');
   }
 
+  test_metadata_beforeGenericMetadata() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: generic-metadata
+class A<T extends int> {
+  const A();
+}
+
+@A()
+void f() {}
+''');
+  }
+
   test_metadata_matching() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T extends num> {
@@ -968,6 +1136,22 @@ typedef B<T extends num> = A<T>;
 @B<String>()
 // ^^^^^^
 // [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+void f() {}
+''');
+  }
+
+  test_metadata_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {
+  const A();
+  const A.named();
+}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+@X()
+// [diag.typeArgumentNotMatchingBounds][column 2][length 1] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
 void f() {}
 ''');
   }
@@ -1298,6 +1482,41 @@ class X<T extends A> {
 // [diag.redirectToInvalidReturnType] The return type 'X<B>' of the redirected constructor isn't a subtype of 'X<T>'.
 //                                 ^
 // [diag.typeArgumentNotMatchingBounds] 'B' doesn't conform to the bound 'A' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_redirectingFactory_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A();
+  factory A.named() = B<int>;
+}
+
+class B<T extends num> extends A {}
+
+class C {
+  C();
+  factory C.named() = D<String>;
+//                      ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+
+class D<T extends num> extends C {}
+''');
+  }
+
+  test_redirectingFactory_typeAlias_superBoundedAliasedType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> implements B {}
+
+typedef Id<T> = T;
+typedef X = Id<A<dynamic>>;
+
+class B {
+  factory B() = X;
+//              ^
+// [diag.typeArgumentNotMatchingBounds] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
 }
 ''');
   }

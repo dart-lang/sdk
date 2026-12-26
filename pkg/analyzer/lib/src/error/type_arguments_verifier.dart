@@ -56,80 +56,65 @@ class TypeArgumentsVerifier {
     );
   }
 
+  /// Checks the type arguments written in [node], such as `A<int>` in
+  /// `A<int>.named()`, against the bounds of the type parameters of `A`.
+  ///
+  /// This doesn't use the constructed type. If `A` is a type alias, the type
+  /// arguments of the constructed type are for the aliased class.
+  ///
+  /// Inferred type arguments are not checked here: the inference reports when
+  /// it can't satisfy the bounds.
+  ///
+  /// If `A` is a type alias, its declaration can also have type arguments that
+  /// don't satisfy the bounds, see [_checkAliasedTypeOfConstructor].
   void checkConstructorQualifier(ConstructorQualifierImpl node) {
-    _checkForTypeArgumentNotMatchingBounds(
-      node: node,
-      type: node.type,
-      explicitTypeArguments: node.typeArguments,
-      allowSuperBoundedTypes: false,
-    );
-  }
+    _checkAliasedTypeOfConstructor(node);
 
-  void checkConstructorTearOff(ConstructorTearOffImpl node) {
-    var classElement = node.qualifier.element;
+    var typeArgumentList = node.typeArguments;
+    if (typeArgumentList == null) return;
+
     List<TypeParameterElementImpl> typeParameters;
-    if (classElement is TypeAliasElementImpl) {
-      typeParameters = classElement.typeParameters;
-    } else if (classElement is InterfaceElementImpl) {
-      typeParameters = classElement.typeParameters;
-    } else {
-      return;
-    }
-
-    if (typeParameters.isEmpty) {
-      return;
-    }
-
-    for (var typeParameter in typeParameters) {
-      if (typeParameter.name == null) {
+    switch (node.element) {
+      case InterfaceElementImpl element:
+        typeParameters = element.typeParameters;
+      case TypeAliasElementImpl element:
+        typeParameters = element.typeParameters;
+      default:
         return;
-      }
     }
 
-    var typeArgumentList = node.qualifier.typeArguments;
-    if (typeArgumentList == null) {
-      return;
-    }
-    var constructorType = node.staticType;
-    if (constructorType is! FunctionType) {
-      // An erroneous constructor tear-off, such as `C<int>.unknown`, or
-      // `R<int>.name` where `R` aliases a type without constructors. The
-      // type arguments still apply to the type.
-      checkConstructorQualifier(node.qualifier);
-      return;
-    }
-    var typeArguments = [
-      for (var type in typeArgumentList.arguments) type.type!,
-    ];
-    if (typeArguments.length != typeParameters.length) {
-      // Wrong number of type arguments to be reported elsewhere.
-      return;
-    }
-    var typeArgumentListLength = typeArgumentList.arguments.length;
+    // The wrong number of type arguments is already reported.
+    var arguments = typeArgumentList.arguments;
+    if (arguments.length != typeParameters.length) return;
+
+    var typeArguments = [for (var argument in arguments) argument.typeOrThrow];
     var substitution = Substitution.fromPairs2(typeParameters, typeArguments);
     for (var i = 0; i < typeArguments.length; i++) {
-      var typeParameter = typeParameters[i];
       var typeArgument = typeArguments[i];
 
-      var bound = typeParameter.bound;
-      if (bound == null) {
+      if (typeArgument is FunctionTypeImpl &&
+          typeArgument.typeParameters.isNotEmpty &&
+          !_libraryElement.featureSet.isEnabled(Feature.generic_metadata)) {
+        _diagnosticReporter.report(
+          diag.genericFunctionTypeCannotBeTypeArgument.at(arguments[i]),
+        );
         continue;
       }
 
-      bound = substitution.substituteType(bound);
+      var typeParameterName = typeParameters[i].name;
+      var bound = typeParameters[i].bound;
+      if (typeParameterName == null || bound == null) continue;
 
+      bound = substitution.substituteType(bound);
       if (!_typeSystem.isSubtypeOf(typeArgument, bound)) {
-        var errorNode = i < typeArgumentListLength
-            ? typeArgumentList.arguments[i]
-            : node;
         _diagnosticReporter.report(
           diag.typeArgumentNotMatchingBounds
               .withArguments(
                 nonConformingType: typeArgument,
-                typeParameterName: typeParameter.name!,
+                typeParameterName: typeParameterName,
                 bound: bound,
               )
-              .at(errorNode),
+              .at(arguments[i]),
         );
       }
     }
@@ -293,6 +278,41 @@ class TypeArgumentsVerifier {
         1,
         diag.expectedOneSetTypeArguments,
       );
+    }
+  }
+
+  /// Checks the type that the type alias named by [node] declares.
+  ///
+  /// With `typedef Id<T> = T`, the declaration `typedef X = Id<A<dynamic>>` is
+  /// valid when `A<dynamic>` is super-bounded. But a constructor can't create
+  /// an instance of such a type, so `X()` is an error.
+  void _checkAliasedTypeOfConstructor(ConstructorQualifierImpl node) {
+    var element = node.element;
+    if (element is! TypeAliasElementImpl || element.hasSelfReference) return;
+
+    var aliasedType = element.aliasedType;
+    if (aliasedType is! InterfaceTypeImpl) return;
+
+    var typeParameters = aliasedType.element.typeParameters;
+    var typeArguments = aliasedType.typeArguments;
+    var substitution = Substitution.fromPairs2(typeParameters, typeArguments);
+    for (var i = 0; i < typeArguments.length; i++) {
+      var typeParameterName = typeParameters[i].name;
+      var bound = typeParameters[i].bound;
+      if (typeParameterName == null || bound == null) continue;
+
+      bound = substitution.substituteType(bound);
+      if (!_typeSystem.isSubtypeOf(typeArguments[i], bound)) {
+        _diagnosticReporter.report(
+          diag.typeArgumentNotMatchingBounds
+              .withArguments(
+                nonConformingType: typeArguments[i],
+                typeParameterName: typeParameterName,
+                bound: bound,
+              )
+              .at(node),
+        );
+      }
     }
   }
 
