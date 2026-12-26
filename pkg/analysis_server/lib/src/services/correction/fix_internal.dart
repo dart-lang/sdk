@@ -588,6 +588,7 @@ final _builtInNonLintGenerators = <DiagnosticCode, List<ProducerGenerator>>{
   ],
   diag.extensionDeclaresMemberOfObject: [RemoveMethodDeclaration.new],
   diag.extensionDeclaresInstanceField: [ConvertIntoGetter.new],
+  diag.extensionFactoryWithTypeName: [RemoveTypeName.new],
   diag.extensionTypeDeclaresMemberOfObject: [RemoveMethodDeclaration.new],
   diag.extensionTypeDeclaresInstanceField: [ConvertIntoGetter.new],
   diag.extensionOverrideAccessToStaticMember: [ReplaceWithExtensionName.new],
