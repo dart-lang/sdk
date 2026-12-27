@@ -863,6 +863,25 @@ void f() {
 ''');
   }
 
+  test_onDeclaration_constructorInvocation_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<int, String>.named(0);
+//                     ^
+// [diag.argumentTypeNotAssignable] The argument type 'int' can't be assigned to the parameter type 'Never'.
+}
+''');
+  }
+
   void test_recordType() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f((int a, int b) r) {}

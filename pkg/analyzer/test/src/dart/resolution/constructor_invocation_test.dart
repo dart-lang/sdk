@@ -629,6 +629,50 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_onDeclaration_class_beforeStaticExtensions_generic_named_genericTypeAlias() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+import 'a.dart';
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named(0);
+//  ^^^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'A' doesn't have a static member or constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_class_beforeStaticExtensions_generic_named_withTypeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+import 'a.dart';
+
+void f() {
+  A<num, int>.named(0);
+//            ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
   test_onDeclaration_class_beforeStaticExtensions_named() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class A {
@@ -909,6 +953,84 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_onDeclaration_class_generic_named_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V1, V2> on A<V1, V2> {
+  factory named(V1 v1, V2 v2) => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named('', 0);
+//^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: InvalidType
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V1: InvalidType, V2: InvalidType}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      SimpleStringLiteral
+        literal: ''
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v2
+          substitution: {V1: InvalidType, V2: InvalidType}
+        staticType: int
+    rightParenthesis: )
+  staticType: InvalidType
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: InvalidType
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V1: InvalidType, V2: InvalidType}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V1: InvalidType, V2: InvalidType}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      SimpleStringLiteral
+        literal: ''
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v2
+          substitution: {V1: InvalidType, V2: InvalidType}
+        staticType: int
+    rightParenthesis: )
+  staticType: InvalidType
+''');
+  }
+
   test_onDeclaration_class_generic_named_genericTypeAlias_properRename() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T, U> {
@@ -1065,6 +1187,728 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_onDeclaration_class_generic_named_notGenericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+typedef X = A<num, int>;
+
+void f() {
+  X.named(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.named(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_contextType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+A<Object, Object> f() => A<num, int>.named(0);
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+typedef X<T, U> = A<U, T>;
+
+void f() {
+  X<int, num>.named(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_genericTypeAlias_nullable() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T, U> = A<T, U>?;
+
+void f() {
+  X<num, int>.named(0);
+//            ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'named'.
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>?
+        alias: <testLibrary>::@typeAlias::X
+          typeArguments
+            num
+            int
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <null>
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <null>
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>?
+    alias: <testLibrary>::@typeAlias::X
+      typeArguments
+        num
+        int
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A<num, int>?
+        alias: <testLibrary>::@typeAlias::X
+          typeArguments
+            num
+            int
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <null>
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>?
+    alias: <testLibrary>::@typeAlias::X
+      typeArguments
+        num
+        int
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A<num, int>.named(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: package:test/a.dart::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::named
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_notGenericExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E on A<int> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<num>.named();
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <testLibrary>::@extension::E::@constructor::named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A<num>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A<num>
+''');
+  }
+
+  test_onDeclaration_class_generic_named_wrongNumberOfTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<int>.named(0);
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 2 type parameters, but 1 type arguments were given.
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<InvalidType, InvalidType>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: InvalidType}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: InvalidType}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<InvalidType, InvalidType>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<InvalidType, InvalidType>
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: InvalidType}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: InvalidType}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: InvalidType}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<InvalidType, InvalidType>
+''');
+  }
+
   test_onDeclaration_class_generic_unnamed() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<T, U> {
@@ -1196,6 +2040,188 @@ V1: InstanceCreationExpression
         staticType: int
     rightParenthesis: )
   staticType: A<int, List<int>>
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_withTypeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A<num, int>(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
 ''');
   }
 
@@ -1350,6 +2376,208 @@ V1: InstanceCreationExpression
         staticType: int
     rightParenthesis: )
   staticType: A<int, List<int>>
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamedViaNew_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.new(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: new
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::new
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamedViaNew_withTypeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A<num, int>.new(0);
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: new
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: A<num, int>
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: SubstitutedConstructorElementImpl
+        baseElement: package:test/a.dart::@extension::E::@constructor::new
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::new
+      substitution: {V: int}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: package:test/a.dart::@extension::E::@constructor::new::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, int>
 ''');
   }
 
@@ -1773,6 +3001,84 @@ V1: InstanceCreationExpression
           baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::t
           substitution: {T: int}
         staticType: int
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_genericTypeAlias_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T> = A;
+
+void f() {
+  X<int>.named('');
+}
+''');
+
+    var node = result.findNode.singleTypeQualifiedConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+TypeQualifiedConstructorInvocation
+  constructorReference: ConstructorReference2
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: String}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      SimpleStringLiteral
+        literal: ''
+    rightParenthesis: )
+  staticType: A
+V1: InstanceCreationExpression
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: String}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: String}
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      SimpleStringLiteral
+        literal: ''
     rightParenthesis: )
   staticType: A
 ''');

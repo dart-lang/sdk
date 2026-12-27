@@ -2786,6 +2786,24 @@ void f() {
 ''');
   }
 
+  test_onDeclaration_staticMethodInClass_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo() {}
+}
+
+extension E<T> on A<T> {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A<int>.foo();
+//       ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
   test_onDeclaration_typeAlias_nullable() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

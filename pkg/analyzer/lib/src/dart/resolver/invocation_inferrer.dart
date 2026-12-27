@@ -106,7 +106,15 @@ class CallInvocationInferrer
 /// nodes of type [TypeQualifiedConstructorInvocation].
 class ConstructorInvocationInferrer
     extends FullInvocationInferrer<TypeQualifiedConstructorInvocationImpl> {
+  /// The type `C<int>` in `C<int>.named()`, if an extension declares the
+  /// constructor.
+  ///
+  /// The type arguments to infer are those of the extension, so they are not
+  /// written, and this type is the context to infer them.
+  final TypeImpl? extendedType;
+
   new({
+    required this.extendedType,
     required super.typeAnalyzer,
     required super.node,
     required super.argumentList,
@@ -131,6 +139,8 @@ class ConstructorInvocationInferrer
 
   @override
   TypeArgumentListImpl? get _typeArguments {
+    if (extendedType != null) return null;
+
     // For a constructor invocation the type arguments are on the constructor
     // reference.
     return node.constructorReference.qualifier.typeArguments;
@@ -173,7 +183,7 @@ class ConstructorInvocationInferrer
     if (target case InvocationTargetConstructorElement target) {
       var constructorElement = target.instantiate(typeArgumentTypes!);
       node.constructorReference
-        ..qualifier.type = invokeType!.returnType
+        ..qualifier.type = extendedType ?? invokeType!.returnType
         ..element = constructorElement;
       return constructorElement.formalParameters;
     }
@@ -230,6 +240,9 @@ class DotShorthandConstructorInvocationInferrer
 /// nodes that require full downward and upward inference.
 abstract class FullInvocationInferrer<Node extends AstNodeImpl>
     extends InvocationInferrer<Node> {
+  /// Whether it was reported that some type arguments can't be inferred.
+  bool hasInferenceErrorReported = false;
+
   new _({
     required super.typeAnalyzer,
     required super.node,
@@ -366,6 +379,7 @@ abstract class FullInvocationInferrer<Node extends AstNodeImpl>
 
     if (inferrer != null) {
       typeArgumentTypes = inferrer.chooseFinalTypes();
+      hasInferenceErrorReported = inferrer.hasErrorReported;
       if (inferrer.hasUnknownTypeArguments &&
           typeAnalyzer.analysisOptions.strictInference) {
         _reportInferenceFailure();

@@ -366,6 +366,22 @@ main() { new C().f(<S>(S s) => s); }
 ''');
   }
 
+  test_onDeclaration_constructorInvocation_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<T> on A<T Function(T)> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<int Function(num)>.named();
+//^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'num' for 'T' which doesn't work:\n  Return type declared as 'A<T Function(T)>'\n              used where  'A<int Function(num)>' is required.\n\nConsider passing explicit type argument(s) to the generic.
+}
+''');
+  }
+
   test_promotedTypeParameter_class() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T extends num> {

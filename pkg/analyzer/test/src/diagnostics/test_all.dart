@@ -281,6 +281,10 @@ import 'extends_type_alias_expands_to_type_parameter_test.dart'
 import 'extension_as_expression_test.dart' as extension_as_expression;
 import 'extension_conflicting_static_and_instance_test.dart'
     as extension_conflicting_static_and_instance;
+import 'extension_constructor_invalid_return_type_test.dart'
+    as extension_constructor_invalid_return_type;
+import 'extension_constructor_type_alias_not_inferred_test.dart'
+    as extension_constructor_type_alias_not_inferred;
 import 'extension_declares_field_test.dart' as extension_declares_field;
 import 'extension_declares_member_of_object_test.dart'
     as extension_declares_member_of_object;
@@ -1154,6 +1158,8 @@ main() {
     extends_type_alias_expands_to_type_parameter.main();
     extension_as_expression.main();
     extension_conflicting_static_and_instance.main();
+    extension_constructor_invalid_return_type.main();
+    extension_constructor_type_alias_not_inferred.main();
     extension_declares_field.main();
     extension_declares_member_of_object.main();
     extension_override_access_to_static_member.main();

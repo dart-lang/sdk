@@ -1553,6 +1553,22 @@ F<String> f2 = (throw 0);
 ''');
   }
 
+  test_onDeclaration_constructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends num> {}
+
+extension E<T extends num> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<String>.named();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
   test_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
