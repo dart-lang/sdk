@@ -92,6 +92,63 @@ void f() {
 ''');
   }
 
+  test_declaredInExtension_typeAlias_nullable_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  factory foo() => throw 0;
+}
+
+typedef X = C?;
+
+void f() {
+  X.foo();
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_typeAlias_nullable_getter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  static int get foo => 0;
+}
+
+typedef X = C?;
+
+void f() {
+  X.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
+  test_declaredInExtension_typeAlias_nullable_method() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  static void foo() {}
+}
+
+typedef X = C?;
+
+void f() {
+  X.foo();
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+  X.foo;
+//  ^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
+}
+''');
+  }
+
   test_found_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {

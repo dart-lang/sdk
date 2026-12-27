@@ -5,6 +5,7 @@
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
@@ -44,6 +45,9 @@ final class const NotFoundStaticExtensionResult()
 /// `C` is the on-declaration of an extension.
 ///
 /// Names are base names, `foo` for both `C.foo` and `C.foo = 0`.
+///
+/// Nothing is found if there is no on-declaration, which is the case for some
+/// type aliases, see [InterfaceStaticNamespace.onDeclaration].
 class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
   /// Looks up the constructor [name] for `new C.name()`, or another syntax that
   /// can denote only a constructor, where `C` is the [declaration]. The unnamed
@@ -53,7 +57,7 @@ class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
   /// constructor ambiguous. If no extension declares the constructor, static
   /// members are not considered.
   StaticExtensionResult<ConstructorElementImpl> lookupConstructor(
-    InterfaceElementImpl declaration,
+    InterfaceElementImpl? declaration,
     String name,
   ) {
     var extensions = _extensionsOn(declaration, name);
@@ -77,7 +81,7 @@ class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
   /// Looks up the getter, method, or constructor [name] for `C.name`, where `C`
   /// is the [declaration]. The unnamed constructor has the name `new`.
   StaticExtensionResult<InternalExecutableElement> lookupRead(
-    InterfaceElementImpl declaration,
+    InterfaceElementImpl? declaration,
     String name,
   ) {
     var extensions = _extensionsOn(declaration, name);
@@ -89,7 +93,7 @@ class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
   /// Looks up the setter [name] for `C.name = 0`, where `C` is the
   /// [declaration].
   StaticExtensionResult<InternalExecutableElement> lookupWrite(
-    InterfaceElementImpl declaration,
+    InterfaceElementImpl? declaration,
     String name,
   ) {
     var extensions = _extensionsOn(declaration, name);
@@ -107,9 +111,11 @@ class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
   /// The accessible extensions that can give a meaning to `C.name`, where `C`
   /// is the [declaration].
   List<ExtensionElementImpl> _extensionsOn(
-    InterfaceElementImpl declaration,
+    InterfaceElementImpl? declaration,
     String name,
   ) {
+    if (declaration == null) return const [];
+
     var library = _libraryFragment.library;
     if (!library.featureSet.isEnabled(Feature.static_extensions)) {
       return const [];

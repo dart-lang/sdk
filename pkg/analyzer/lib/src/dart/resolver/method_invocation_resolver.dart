@@ -857,10 +857,10 @@ class MethodInvocationResolver with ScopeHelpers {
     // An instance member of `C` doesn't hide it; a static member or constructor
     // with the same base name does, which [StaticExtensionResolver] checks.
     var isAmbiguous = false;
-    if (namespace case InterfaceStaticNamespace(:var interface)) {
+    if (namespace case InterfaceStaticNamespace(:var onDeclaration)) {
       if (element == null || !element.isStatic) {
         var result = _typeAnalyzer.staticExtensionResolver.lookupRead(
-          interface,
+          onDeclaration,
           name.lexeme,
         );
         switch (result) {

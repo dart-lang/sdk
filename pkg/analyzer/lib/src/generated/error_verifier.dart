@@ -3067,10 +3067,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     if (reference.element != null) return false;
 
     if (StaticNamespace.of(reference.qualifier.element)
-        case InterfaceStaticNamespace(:var interface)) {
+        case InterfaceStaticNamespace(:var onDeclaration)) {
       var name = reference.selector?.name2;
       var result = StaticExtensionResolver(_currentUnit)
-          .lookupConstructor(interface, name?.lexeme ?? 'new');
+          .lookupConstructor(onDeclaration, name?.lexeme ?? 'new');
       if (result is AmbiguousStaticExtensionResult) {
         diagnosticReporter.report(result.diagnostic.at(name ?? reference));
         return true;

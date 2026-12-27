@@ -1298,7 +1298,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     if (namespace is! InterfaceStaticNamespace) return false;
 
     var result = _staticExtensionResolver.lookupConstructor(
-      namespace.interface,
+      namespace.onDeclaration,
       name,
     );
     return result is FoundStaticExtensionResult;

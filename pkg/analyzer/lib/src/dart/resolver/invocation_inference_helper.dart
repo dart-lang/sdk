@@ -145,7 +145,7 @@ class InvocationInferenceHelper {
     if (namespace is! InterfaceStaticNamespace) return null;
 
     var result = _typeAnalyzer.staticExtensionResolver.lookupConstructor(
-      namespace.interface,
+      namespace.onDeclaration,
       constructorName?.lexeme ?? 'new',
     );
     if (result case FoundStaticExtensionResult(element: var constructor)) {
