@@ -5269,6 +5269,145 @@ AnalysisOptionsImpl
 ''');
   }
 
+  test_plugins_include_diagnostics_merged() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include: other_options.yaml
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_two: true
+''',
+      getFile('$testPackageRootPath/other_options.yaml'): '''
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_one: true
+''',
+    });
+
+    assertAnalysisOptionsText(options, r'''
+AnalysisOptionsImpl
+  pluginsOptions
+    configurations
+      plugin_one
+        source: VersionedPluginSource
+          constraint: ^1.0.0
+        diagnosticConfigs
+          rule_one: enable
+          rule_two: enable
+''');
+  }
+
+  test_plugins_include_diagnostics_merged_multipleIncludes() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include:
+  - first_options.yaml
+  - second_options.yaml
+''',
+      getFile('$testPackageRootPath/first_options.yaml'): '''
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_one: true
+      rule_two: true
+''',
+      getFile('$testPackageRootPath/second_options.yaml'): '''
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_one: false
+      rule_three: true
+''',
+    });
+
+    assertAnalysisOptionsText(options, r'''
+AnalysisOptionsImpl
+  pluginsOptions
+    configurations
+      plugin_one
+        source: VersionedPluginSource
+          constraint: ^1.0.0
+        diagnosticConfigs
+          rule_one: disable
+          rule_two: enable
+          rule_three: enable
+''');
+  }
+
+  test_plugins_include_diagnostics_outermostWins() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include: other_options.yaml
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_one: false
+      Rule_Two: error
+''',
+      getFile('$testPackageRootPath/other_options.yaml'): '''
+plugins:
+  plugin_one:
+    version: ^1.0.0
+    diagnostics:
+      rule_one: true
+      rule_two: true
+      rule_three: true
+''',
+    });
+
+    assertAnalysisOptionsText(options, r'''
+AnalysisOptionsImpl
+  pluginsOptions
+    configurations
+      plugin_one
+        source: VersionedPluginSource
+          constraint: ^1.0.0
+        diagnosticConfigs
+          rule_one: disable
+          Rule_Two: error
+          rule_three: enable
+''');
+  }
+
+  test_plugins_include_differentSource() {
+    var options = parseAnalysisOptionsFilesWithDiagnostics({
+      analysisOptionsFile: r'''
+include: other_options.yaml
+plugins:
+  plugin_one:
+    version: ^2.0.0
+    diagnostics:
+      rule_two: true
+''',
+      getFile('$testPackageRootPath/other_options.yaml'): '''
+plugins:
+  plugin_one:
+    path: /foo/bar
+    diagnostics:
+      rule_one: true
+''',
+    });
+
+    assertAnalysisOptionsText(options, r'''
+AnalysisOptionsImpl
+  pluginsOptions
+    configurations
+      plugin_one
+        source: VersionedPluginSource
+          constraint: ^2.0.0
+        diagnosticConfigs
+          rule_one: enable
+          rule_two: enable
+''');
+  }
+
   test_plugins_include_pathRebased() {
     var options = parseAnalysisOptionsFilesWithDiagnostics({
       getFile('$testPackageRootPath/foo/analysis_options.yaml'): r'''
