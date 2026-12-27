@@ -12,7 +12,6 @@ import 'package:analyzer/src/fine/manifest_id.dart';
 import 'package:analyzer/src/fine/manifest_item.dart';
 import 'package:analyzer/src/summary/api_signature.dart';
 import 'package:analyzer/src/utilities/extensions/collection.dart';
-import 'package:collection/collection.dart';
 
 /// The IDs of a [ClassItem] and its members.
 class ClassItemIds extends InterfaceItemIds {
@@ -261,9 +260,6 @@ class LibraryManifestIds {
   final ManifestItemId libraryMetadataId;
   final List<Uri> exportedLibraryUris;
 
-  /// See [LibraryManifest.reExportMap].
-  final Map<LookupName, ManifestItemId> reExportMap;
-
   /// See [LibraryManifest.reExportDeprecatedOnly].
   final Set<LookupName> reExportDeprecatedOnly;
 
@@ -305,7 +301,6 @@ class LibraryManifestIds {
     required this.languageVersion,
     required this.libraryMetadataId,
     required this.exportedLibraryUris,
-    required this.reExportMap,
     required this.reExportDeprecatedOnly,
     required this.declaredConflicts,
     required this.declaredClasses,
@@ -344,7 +339,6 @@ class LibraryManifestIds {
       languageVersion: manifest.languageVersion,
       libraryMetadataId: manifest.libraryMetadata.id,
       exportedLibraryUris: manifest.exportedLibraryUris,
-      reExportMap: Map.of(manifest.reExportMap),
       reExportDeprecatedOnly: Set.of(manifest.reExportDeprecatedOnly),
       declaredConflicts: Map.of(manifest.declaredConflicts),
       declaredClasses: manifest.declaredClasses.mapValue(ClassItemIds.fromItem),
@@ -379,7 +373,6 @@ class LibraryManifestIds {
       languageVersion: ManifestLibraryLanguageVersion.read(reader),
       libraryMetadataId: ManifestItemId.read(reader),
       exportedLibraryUris: reader.readUriList(),
-      reExportMap: reader.readLookupNameToIdMap(),
       reExportDeprecatedOnly: reader.readLookupNameSet(),
       declaredConflicts: reader.readLookupNameToIdMap(),
       declaredClasses: reader.readLookupNameMap(
@@ -407,26 +400,6 @@ class LibraryManifestIds {
       exportedExtensions: ManifestItemIdList.read(reader),
       hashForRequirements: Hash.read(reader),
     );
-  }
-
-  /// The IDs of all exported public top-level names, declared in this
-  /// library or re-exported.
-  Map<LookupName, ManifestItemId> get exportedIds {
-    return Map.fromEntries([
-      ...reExportMap.entries,
-      ...declaredConflicts.entries,
-      ...<Map<LookupName, ManifestItemId>>[
-        declaredClasses.mapValue((item) => item.id),
-        declaredEnums.mapValue((item) => item.id),
-        declaredExtensions.mapValue((item) => item.id),
-        declaredExtensionTypes.mapValue((item) => item.id),
-        declaredMixins.mapValue((item) => item.id),
-        declaredTypeAliases,
-        declaredGetters,
-        declaredSetters,
-        declaredFunctions,
-      ].expand((map) => map.entries).whereNot((entry) => entry.key.isPrivate),
-    ]);
   }
 
   ManifestItemId? getDeclaredClassId(LookupName name) {
@@ -469,8 +442,8 @@ class LibraryManifestIds {
     return declaredVariables[name] ?? declaredConflicts[name];
   }
 
-  /// Returns the ID of a top-level element either declared or re-exported,
-  /// or `null` if there is no such element.
+  /// Returns the ID of an exported top-level element, or `null` if the
+  /// library does not export [name].
   ManifestItemId? getExportedId(LookupName name) {
     return exportMap[name];
   }
@@ -509,7 +482,6 @@ class LibraryManifestIds {
     languageVersion.write(writer);
     libraryMetadataId.write(writer);
     writer.writeUriList(exportedLibraryUris);
-    reExportMap.write(writer);
     reExportDeprecatedOnly.write(writer);
     declaredConflicts.write(writer);
     _writeItemIdsMap(writer, declaredClasses);

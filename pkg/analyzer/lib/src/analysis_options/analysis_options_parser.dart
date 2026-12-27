@@ -321,7 +321,16 @@ final class _ApplyState {
         : Map.of(builder.pluginsOptions.dependencyOverrides!);
 
     for (var configuration in plugins.configurations) {
-      configurations[configuration.name] = configuration;
+      var included = configurations[configuration.name];
+      configurations[configuration.name] = PluginConfiguration(
+        name: configuration.name,
+        source: configuration.source,
+        diagnosticConfigs: {
+          ...?included?.diagnosticConfigs,
+          ...configuration.diagnosticConfigs,
+        },
+        isEnabled: configuration.isEnabled,
+      );
     }
     if (plugins.dependencyOverrides case var overrides?) {
       (dependencyOverrides ??= {}).addAll(overrides);

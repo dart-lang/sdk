@@ -440,9 +440,11 @@ class DriverEventsPrinter {
   }
 
   void _writeDiagnostic(Diagnostic d) {
-    sink.writelnWithIndent(
-      '${d.offset} +${d.length} ${d.diagnosticCode.lowerCaseName.toUpperCase()}',
-    );
+    var code = d.diagnosticCode;
+    var name = configuration.errorsConfiguration.withUniqueNames
+        ? code.lowerCaseUniqueName
+        : code.lowerCaseName;
+    sink.writelnWithIndent('${d.offset} +${d.length} ${name.toUpperCase()}');
   }
 
   void _writeDiscardMemoryExpensiveData(
@@ -1085,6 +1087,7 @@ class DriverEventsPrinterConfiguration {
 
 class ErrorsResultPrinterConfiguration {
   bool Function(FileResult) withContentPredicate = (_) => false;
+  bool withUniqueNames = false;
 }
 
 /// The result of `getCachedResolvedUnit`.
