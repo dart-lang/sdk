@@ -15,6 +15,8 @@ import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 
 /// Information about a constructor element to instantiate.
@@ -126,6 +128,35 @@ class InvocationInferenceHelper {
     return ConstructorElementToInfer(typeParameters, rawElement);
   }
 
+  /// Returns the constructor of an extension that is invoked by `C.named()`,
+  /// where [qualifier] is `C`, a class, enum, mixin, or extension type, or a
+  /// type alias of one, that doesn't declare the constructor [constructorName]
+  /// itself.
+  ///
+  /// The type parameters to infer are those of the extension.
+  ConstructorElementToInfer? extensionConstructorToInfer({
+    required ConstructorQualifierImpl qualifier,
+    required Token? constructorName,
+  }) {
+    // TODO(scheglov): Support `C<int>.named()`.
+    if (_hasTypeArguments(qualifier)) return null;
+
+    var namespace = StaticNamespace.of(qualifier.element);
+    if (namespace is! InterfaceStaticNamespace) return null;
+
+    var result = _typeAnalyzer.staticExtensionResolver.lookupConstructor(
+      namespace.interface,
+      constructorName?.lexeme ?? 'new',
+    );
+    if (result case FoundStaticExtensionResult(element: var constructor)) {
+      return ConstructorElementToInfer(
+        constructor.enclosingElement2.typeParameters,
+        constructor,
+      );
+    }
+    return null;
+  }
+
   /// Given an uninstantiated generic function type [tearOffType] of the
   /// tear-off [expression], try to infer the instantiated generic function
   /// type from the surrounding context.
@@ -170,5 +201,20 @@ class InvocationInferenceHelper {
     if (constraints != null) {
       dataForTesting.generatedTypeConstraints[to] = constraints;
     }
+  }
+
+  /// Whether [qualifier] specifies some type arguments of the class, as
+  /// `C<int>`, or `X` with `typedef X = C<int>` or `typedef X<T> = C<T, int>`.
+  bool _hasTypeArguments(ConstructorQualifierImpl qualifier) {
+    if (qualifier.typeArguments != null) return true;
+
+    var element = qualifier.element;
+    if (element is TypeAliasElementImpl) {
+      var aliasedType = element.aliasedType;
+      return aliasedType is InterfaceTypeImpl &&
+          aliasedType.typeArguments.isNotEmpty &&
+          !element.isProperRename;
+    }
+    return false;
   }
 }

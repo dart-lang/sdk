@@ -27,6 +27,7 @@ import 'package:analyzer/src/dart/resolver/named_type_resolver.dart';
 import 'package:analyzer/src/dart/resolver/record_type_annotation_resolver.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/dart/resolver/scope_context.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/diagnostic/diagnostic_factory.dart';
@@ -88,6 +89,9 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
   /// The container with information about local variables.
   final LocalVariableInfo _localVariableInfo = LocalVariableInfo();
+
+  late final StaticExtensionResolver _staticExtensionResolver =
+      StaticExtensionResolver(_libraryFragment);
 
   LabelScope? _labelScope;
 
@@ -1288,6 +1292,18 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     }
   }
 
+  /// Whether [namespace] is a class, enum, mixin, or extension type `C`, and an
+  /// extension declares the constructor [name] for it, as `n` in `C.n`.
+  bool _hasConstructorInExtension(StaticNamespace namespace, String name) {
+    if (namespace is! InterfaceStaticNamespace) return false;
+
+    var result = _staticExtensionResolver.lookupConstructor(
+      namespace.interface,
+      name,
+    );
+    return result is FoundStaticExtensionResult;
+  }
+
   /// Whether [node] is a name that resolves to an import prefix.
   bool _isImportPrefixName(InstanceReceiverImpl node) {
     return node is ParsedUnqualifiedNameImpl &&
@@ -1298,7 +1314,10 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   /// `C.n()`. The name `new` is always one, even if there is no such
   /// constructor.
   bool _isInvokedConstructorName(StaticNamespace namespace, String name) {
-    if (name != 'new') return _hasConstructor(namespace, name);
+    if (name != 'new') {
+      return _hasConstructor(namespace, name) ||
+          _hasConstructorInExtension(namespace, name);
+    }
 
     switch (namespace) {
       case InterfaceStaticNamespace():

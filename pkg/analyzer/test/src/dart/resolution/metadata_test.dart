@@ -1010,6 +1010,61 @@ final bar = 0;
     _assertAtFoo42(result);
   }
 
+  test_onDeclaration_extensionConstructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A._();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  const factory named() = B;
+}
+
+@A.named()
+void f() {}
+''');
+
+    var node = result.findNode.singleAnnotation;
+    assertResolvedNodeText(node, r'''
+Annotation
+  atSign: @
+  expression: TypeQualifiedConstructorInvocation
+    constructorReference: ConstructorReference2
+      qualifier: ConstructorQualifier
+        name: A
+        element: <testLibrary>::@class::A
+        type: A
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: <testLibrary>::@extension::E::@constructor::named
+    argumentList: ArgumentList
+      leftParenthesis: (
+      rightParenthesis: )
+    staticType: A
+  name: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: A
+      element: <testLibrary>::@class::A
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: null
+  arguments: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  element: <testLibrary>::@extension::E::@constructor::named
+''');
+  }
+
   test_value_class_inference_namedConstructor() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {

@@ -233,4 +233,38 @@ void f() {
 }
 ''');
   }
+
+  test_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<U> {}
+
+extension E<T> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named();
+//^^^^^^^
+// [diag.inferenceFailureOnInstanceCreation] The type argument(s) of the constructor 'A.named' can't be inferred.
+}
+''');
+  }
+
+  test_onDeclaration_optionalTypeArgs() async {
+    writeTestPackageConfigWithMeta();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A<U> {}
+
+@optionalTypeArgs
+extension E<T> on A<T> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named();
+}
+''');
+  }
 }

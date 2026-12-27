@@ -1856,8 +1856,10 @@ class PropertyElementResolver with ScopeHelpers {
           typeReference,
           memberName,
         );
-        if (extensionResult is FoundStaticExtensionResult) {
-          element = extensionResult.element;
+        // TODO(scheglov): Support constructor tear-offs.
+        if (extensionResult case FoundStaticExtensionResult(element: var found)
+            when found is! ConstructorElementImpl) {
+          element = found;
         }
       }
 

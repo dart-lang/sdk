@@ -123,6 +123,11 @@ class ConstructorInvocationResolver {
           constructorName: constructorReference.selector?.name2,
           definingLibrary: _typeAnalyzer.definingLibrary,
         );
+    elementToInfer ??= _typeAnalyzer.inferenceHelper
+        .extensionConstructorToInfer(
+          qualifier: qualifier,
+          constructorName: constructorReference.selector?.name2,
+        );
     constructorReference.element = elementToInfer?.element;
     _typeAnalyzer.elementResolver.visitTypeQualifiedConstructorInvocation(node);
     var target = elementToInfer == null

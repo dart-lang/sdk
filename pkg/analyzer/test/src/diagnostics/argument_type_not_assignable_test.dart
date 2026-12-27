@@ -847,6 +847,22 @@ main() {
 }''');
   }
 
+  test_onDeclaration_constructorInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+
+void f() {
+  A.named('');
+//        ^^
+// [diag.argumentTypeNotAssignable] The argument type 'String' can't be assigned to the parameter type 'int'.
+}
+''');
+  }
+
   void test_recordType() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f((int a, int b) r) {}

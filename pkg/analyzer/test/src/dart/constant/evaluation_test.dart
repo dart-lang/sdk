@@ -1663,6 +1663,32 @@ bool false
 ''');
   }
 
+  test_redirectingFactoryConstructor_onDeclaration_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {
+  final Object? f;
+  const A._(this.f);
+}
+
+extension E<T> on A<List<T>> {
+  const factory named(T t) = A<List<T>>._;
+}
+
+const x = A.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_typeParameter() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class A<X> {
