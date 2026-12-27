@@ -20,6 +20,7 @@ import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/generated/inference_log.dart';
 
 /// Information about a constructor element to instantiate.
 ///
@@ -157,7 +158,7 @@ class InvocationInferenceHelper {
     return ConstructorElementToInfer(typeParameters, rawElement);
   }
 
-  /// Returns the constructor of an extension that is invoked by `C.named()`,
+  /// Returns the constructor of an extension that is denoted by `C.named`,
   /// where [qualifier] is `C`, a class, enum, mixin, or extension type, or a
   /// type alias of one, that doesn't declare the constructor [constructorName]
   /// itself.
@@ -181,6 +182,47 @@ class InvocationInferenceHelper {
       );
     }
     return null;
+  }
+
+  /// Infers type arguments for the [typeParameters] of an extension, so that its
+  /// constructor, which creates the [declaredReturnType], creates a subtype of
+  /// the [returnType].
+  ({
+    List<TypeImpl> typeArguments,
+    bool hasErrorReported,
+    bool hasUnknownTypeArguments,
+  })
+  inferFromReturnType(
+    AstNodeImpl node, {
+    required List<TypeParameterElementImpl> typeParameters,
+    required TypeImpl declaredReturnType,
+    required TypeImpl returnType,
+  }) {
+    var fresh = getFreshTypeParameters(typeParameters);
+    declaredReturnType = fresh.substitute(declaredReturnType);
+    inferenceLogWriter?.enterGenericInference(
+      fresh.freshTypeParameters,
+      declaredReturnType,
+    );
+    var inferrer = _typeSystem.setupGenericTypeInference(
+      typeParameters: fresh.freshTypeParameters,
+      declaredReturnType: declaredReturnType,
+      contextReturnType: returnType,
+      diagnosticReporter: _diagnosticReporter,
+      errorEntity: node,
+      genericMetadataIsEnabled: _genericMetadataIsEnabled,
+      inferenceUsingBoundsIsEnabled:
+          _typeAnalyzer.inferenceUsingBoundsIsEnabled,
+      strictCasts: _typeAnalyzer.analysisOptions.strictCasts,
+      typeSystemOperations: _typeAnalyzer.flowAnalysis.typeOperations,
+      dataForTesting: dataForTesting,
+      nodeForTesting: node,
+    );
+    return (
+      typeArguments: inferrer.chooseFinalTypes(),
+      hasErrorReported: inferrer.hasErrorReported,
+      hasUnknownTypeArguments: inferrer.hasUnknownTypeArguments,
+    );
   }
 
   /// Given an uninstantiated generic function type [tearOffType] of the

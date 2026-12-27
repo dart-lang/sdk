@@ -107,4 +107,42 @@ void f() {
 }
 ''');
   }
+
+  test_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A._();
+}
+
+extension E on A<int> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<String>.named;
+//^^^^^^^^^^^^^^^
+// [diag.extensionConstructorInvalidReturnType] The constructor of the extension creates 'A<int>', which isn't a subtype of 'A<String>'.
+}
+''');
+  }
+
+  test_tearOff_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A._();
+}
+
+extension E on A<int> {
+  factory named() => throw 0;
+}
+
+typedef X = A<String>;
+
+void f() {
+  X.named;
+//^^^^^^^
+// [diag.extensionConstructorInvalidReturnType] The constructor of the extension creates 'A<int>', which isn't a subtype of 'A<String>'.
+}
+''');
+  }
 }

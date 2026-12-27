@@ -260,4 +260,214 @@ void f() {
 }
 ''');
   }
+
+  test_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named;
+//^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+}
+''');
+  }
+
+  test_tearOff_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  const A();
+}
+
+extension E<V> on A<V, int> {
+  const factory named() = A;
+}
+
+typedef X<T> = A<T, int>;
+
+const x = X.named;
+//        ^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+''');
+  }
+
+  test_tearOff_const_contextType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  const A();
+}
+
+extension E<V> on A<V, int> {
+  const factory named() = A;
+}
+
+typedef X<T> = A<T, int>;
+
+const A<num, int> Function() x = X.named;
+//                               ^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+''');
+  }
+
+  test_tearOff_contextType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+A<num, int> Function() f() => X.named;
+//                            ^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+''');
+  }
+
+  test_tearOff_declaredByClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  factory named() => throw 0;
+}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named;
+}
+''');
+  }
+
+  test_tearOff_member() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named.hashCode;
+//^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+}
+''');
+  }
+
+  test_tearOff_notGenericClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A;
+
+void f() {
+  X.named;
+//^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+}
+''');
+  }
+
+  test_tearOff_notGenericTypeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X = A<num, int>;
+
+void f() {
+  X.named;
+}
+''');
+  }
+
+  test_tearOff_nullable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>?;
+
+void f() {
+  X.named;
+//  ^^^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'A' doesn't have a static member or constructor named 'named'.
+}
+''');
+  }
+
+  test_tearOff_properRename() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T, U> = A<T, U>;
+
+void f() {
+  X.named;
+}
+''');
+  }
+
+  test_tearOff_unnamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, int> {
+  factory () => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.new;
+//^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'new'.
+}
+''');
+  }
+
+  test_tearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, int> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X<num>.named;
+}
+''');
+  }
 }

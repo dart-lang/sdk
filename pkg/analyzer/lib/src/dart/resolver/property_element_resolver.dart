@@ -1862,7 +1862,9 @@ class PropertyElementResolver with ScopeHelpers {
           onDeclaration,
           memberName,
         );
-        // TODO(scheglov): Support constructor tear-offs.
+        // `C.named` is a constructor tear-off, so it is not resolved here. But a
+        // constructor is found for the dot shorthand `.named`, which is not
+        // supported yet, and for `C.named += 1`.
         if (extensionResult case FoundStaticExtensionResult(element: var found)
             when found is! ConstructorElementImpl) {
           element = found;

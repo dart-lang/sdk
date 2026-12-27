@@ -195,4 +195,20 @@ void f(A a) {
 }
 ''');
   }
+
+  test_onDeclaration_constructorTearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<T> on A<List<T>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object>.named;
+//^^^^^^^^^^^^^^^
+// [diag.inferenceFailureOnGenericInvocation] The type argument(s) of the generic function type 'A<Object> Function()' can't be inferred.
+}
+''');
+  }
 }

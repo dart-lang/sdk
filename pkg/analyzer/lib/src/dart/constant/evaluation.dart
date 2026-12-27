@@ -806,11 +806,13 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
 
   @override
   Constant visitConstructorTearOff(ConstructorTearOff node) {
+    // The error that made the type invalid is already reported.
     var constructorFunctionType = node.typeOrThrow;
     if (constructorFunctionType is! FunctionTypeImpl) {
       return InvalidConstant.forEntity(
         entity: node,
         locatableDiagnostic: diag.invalidConstant,
+        avoidReporting: true,
       );
     }
 
@@ -832,6 +834,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     TypeAliasElementImpl? viaTypeAlias;
     if (typeElement is TypeAliasElementImpl) {
       if (constructorFunctionType.typeParameters.isNotEmpty &&
+          node.qualifier.typeArguments == null &&
           !typeElement.isProperRename) {
         // The type alias is not a proper rename of the aliased class, so
         // the constructor tear-off is distinct from the associated
@@ -1806,7 +1809,8 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     return result;
   }
 
-  /// The type arguments of the class whose constructor [element] is torn off.
+  /// The type arguments of the class or extension that declares the constructor
+  /// [element], which is torn off.
   List<TypeImpl> _constructorTypeArguments(InternalConstructorElement element) {
     if (element is! SubstitutedConstructorElementImpl) return const [];
     return [
@@ -2181,15 +2185,21 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   }
 
   /// Returns the constant for the tear-off of the constructor [element], where
-  /// the type arguments of the class are known.
+  /// the type arguments of the class or extension are known.
   DartObjectImpl _instantiatedConstructorTearOff(
     InternalConstructorElement element,
     FunctionTypeImpl type,
   ) {
     var typeArguments = _constructorTypeArguments(element);
 
-    // They can reference type parameters of the class whose constructor is being
-    // evaluated.
+    // The static type of `C<num, int>.named` is the one that is written, but if
+    // an extension declares the constructor, the value is `E<int>.named`.
+    if (element.enclosingElement2 is ExtensionElement) {
+      type = element.type;
+    }
+
+    // Type arguments can reference type parameters of the class whose constructor
+    // is being evaluated.
     if (_substitution case var substitution?) {
       type = substitution.mapFunctionType(type);
       typeArguments = typeArguments.map(substitution.substituteType).toList();

@@ -1278,11 +1278,17 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     }
   }
 
-  /// Whether [namespace] has the constructor [name], as `n` in `C.n`.
+  /// Whether [namespace] has the constructor [name], as `n` in `C.n`. It can be
+  /// declared by `C`, or by an extension, if `C` is its on-declaration.
   bool _hasConstructor(StaticNamespace namespace, String name) {
     switch (namespace) {
-      case InterfaceStaticNamespace(:var interface):
-        return interface.getNamedConstructor(name) != null;
+      case InterfaceStaticNamespace(:var interface, :var onDeclaration):
+        if (interface.getNamedConstructor(name) != null) return true;
+        var result = _staticExtensionResolver.lookupConstructor(
+          onDeclaration,
+          name,
+        );
+        return result is FoundStaticExtensionResult;
       case ExtensionStaticNamespace(:var element):
         return _staticExtensionsEnabled &&
             element.getNamedConstructor(name) != null;
@@ -1290,18 +1296,6 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
       case InvalidStaticNamespace():
         return false;
     }
-  }
-
-  /// Whether [namespace] is a class, enum, mixin, or extension type `C`, and an
-  /// extension declares the constructor [name] for it, as `n` in `C.n`.
-  bool _hasConstructorInExtension(StaticNamespace namespace, String name) {
-    if (namespace is! InterfaceStaticNamespace) return false;
-
-    var result = _staticExtensionResolver.lookupConstructor(
-      namespace.onDeclaration,
-      name,
-    );
-    return result is FoundStaticExtensionResult;
   }
 
   /// Whether [node] is a name that resolves to an import prefix.
@@ -1315,8 +1309,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   /// constructor.
   bool _isInvokedConstructorName(StaticNamespace namespace, String name) {
     if (name != 'new') {
-      return _hasConstructor(namespace, name) ||
-          _hasConstructorInExtension(namespace, name);
+      return _hasConstructor(namespace, name);
     }
 
     switch (namespace) {

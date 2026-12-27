@@ -56,6 +56,22 @@ void f() {}
 ''');
   }
 
+  test_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+@A.named
+// [diag.noAnnotationConstructorArguments][column 1][length 8] Annotation creation must have arguments.
+void f() {}
+''');
+  }
+
   test_unnamed_const() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
