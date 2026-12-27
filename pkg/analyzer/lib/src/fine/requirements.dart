@@ -84,9 +84,10 @@ class ExportRequirement {
 
     var libraryManifest = libraryManifestHandle.ids!;
 
-    // Every now exported ID must be previously exported.
+    // Each name now exported by this directive must have been exported
+    // with the same ID.
     var actualCount = 0;
-    for (var topEntry in libraryManifest.exportedIds.entries) {
+    for (var topEntry in libraryManifest.exportMap.entries) {
       var lookupName = topEntry.key;
 
       // If declared locally, export is no-op.
@@ -112,7 +113,7 @@ class ExportRequirement {
       }
     }
 
-    // Every now previously ID must be now exported.
+    // A smaller count means that a previously exported name disappeared.
     if (exportedIds.length != actualCount) {
       return ExportCountMismatch(
         fragmentUri: fragmentUri,
@@ -2085,7 +2086,7 @@ class RequirementsManifest {
     }
 
     var requirements = _getLibraryRequirements(element);
-    requirements.exportMap.addAll(manifest.exportedIds);
+    requirements.exportMap.addAll(manifest.exportMap);
   }
 
   void record_library_allExtensions({required LibraryElementImpl element}) {

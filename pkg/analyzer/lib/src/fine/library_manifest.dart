@@ -223,15 +223,21 @@ class LibraryManifest {
   }
 
   void _fillExportMap() {
-    exportMap.addAll(reExportMap);
-    exportMap.addAll(declaredConflicts);
-
-    void addDeclared<T extends ManifestItem>(Map<LookupName, T> items) {
-      for (var entry in items.entries) {
-        exportMap[entry.key] = entry.value.id;
+    void addPublic(LookupName name, ManifestItemId id) {
+      if (!name.isPrivate) {
+        exportMap[name] = id;
       }
     }
 
+    void addDeclared<T extends ManifestItem>(Map<LookupName, T> items) {
+      for (var entry in items.entries) {
+        addPublic(entry.key, entry.value.id);
+      }
+    }
+
+    // Export scopes exclude private names, so reExportMap cannot contain them.
+    exportMap.addAll(reExportMap);
+    declaredConflicts.forEach(addPublic);
     addDeclared(declaredClasses);
     addDeclared(declaredEnums);
     addDeclared(declaredExtensions);
