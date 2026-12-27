@@ -32,6 +32,8 @@ import 'package:analyzer/src/dart/element/well_bounded.dart';
 import 'package:analyzer/src/dart/resolver/assignment_expression_resolver.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart'
     show DiagnosticMessage, DiagnosticMessageImpl;
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -2509,6 +2511,11 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var constructorReference = node.constructorReference;
     var qualifier = constructorReference.qualifier as ConstructorQualifierImpl;
     var type = qualifier.type;
+    if (_checkForAmbiguousExtensionConstructor(constructorReference)) {
+      super.visitTypeQualifiedConstructorInvocation(node);
+      return;
+    }
+
     var isExtensionConstructor = _isExtensionConstructor(constructorReference);
     if (type is InterfaceTypeImpl && !isExtensionConstructor) {
       _checkForConstOrNewWithAbstractClass(type, node, qualifier);
@@ -3050,6 +3057,26 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         libraryContext._exportedElements[name] = element;
       }
     }
+  }
+
+  /// Reports `C.named()`, if `C` doesn't declare the constructor, and several
+  /// extensions declare the name, at least one of them as a constructor.
+  ///
+  /// Returns whether it was reported.
+  bool _checkForAmbiguousExtensionConstructor(ConstructorReference2 reference) {
+    if (reference.element != null) return false;
+
+    if (StaticNamespace.of(reference.qualifier.element)
+        case InterfaceStaticNamespace(:var onDeclaration)) {
+      var name = reference.selector?.name2;
+      var result = StaticExtensionResolver(_currentUnit)
+          .lookupConstructor(onDeclaration, name?.lexeme ?? 'new');
+      if (result is AmbiguousStaticExtensionResult) {
+        diagnosticReporter.report(result.diagnostic.at(name ?? reference));
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Check whether [element] is ambiguous because [name] was imported from two
@@ -8709,9 +8736,12 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     return null;
   }
 
-  /// Whether [reference] names a constructor through the name of an extension,
-  /// as in `E.named()`, even if the extension has no such constructor.
+  /// Whether [reference] names a constructor of an extension, as in
+  /// `E.named()`, even if the extension has no such constructor, or in
+  /// `C.named()`, where `C` is the on-declaration of the extension.
   bool _isExtensionConstructor(ConstructorReference2 reference) {
+    if (reference.element?.enclosingElement2 is ExtensionElement) return true;
+
     return _featureSet.isEnabled(Feature.static_extensions) &&
         reference.selector != null &&
         reference.qualifier.element is ExtensionElement;

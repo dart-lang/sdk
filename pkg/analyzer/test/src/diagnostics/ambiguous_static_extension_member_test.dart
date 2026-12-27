@@ -16,6 +16,494 @@ main() {
 
 @reflectiveTest
 class AmbiguousStaticExtensionMemberTest extends PubPackageResolutionTest {
+  test_constructor_mixin() async {
+    await resolveTestCodeWithDiagnostics(r'''
+mixin C {}
+
+extension E1 on C {
+  factory () => throw 0;
+}
+
+extension E2 on C {
+  factory () => throw 0;
+}
+
+void f() {
+  C();
+//^
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+void f() {
+  C.foo();
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_named_explicitConst() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+void f() {
+  const C.foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_named_explicitNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+void f() {
+  new C.foo();
+//      ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+void f() {
+  C.foo;
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_tearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+void f() {
+  C<int>.foo;
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_unnamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory () => throw 0;
+}
+
+extension E2 on C {
+  factory () => throw 0;
+}
+
+void f() {
+  C();
+//^
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_unnamedViaNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory () => throw 0;
+}
+
+extension E2 on C {
+  factory () => throw 0;
+}
+
+void f() {
+  C.new();
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndGetter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C.foo();
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndGetter_explicitConst() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+void f() {
+  const C.foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndGetter_explicitNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+void f() {
+  new C.foo();
+//      ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndGetter_tearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C<int>.foo;
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndGetter_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+void f() {
+  C<int>.foo();
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndMethod() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+void f() {
+  C.foo();
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndMethod_explicitConst() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+void f() {
+  const C.foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndMethod_explicitNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+void f() {
+  new C.foo();
+//      ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndMethod_tearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+void f() {
+  C<int>.foo;
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndMethod_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+void f() {
+  C<int>.foo();
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C.foo();
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter_explicitConst() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  const C.foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter_explicitNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  new C.foo();
+//      ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter_tearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C<int>.foo;
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+void f() {
+  C<int>.foo();
+//       ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
   test_getter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {}

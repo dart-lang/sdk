@@ -116,6 +116,52 @@ p.A? value;
 ''');
   }
 
+  test_library_extension_constructor() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  A.named();
+}
+''');
+  }
+
+  test_library_extension_constructor_tearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  A.named;
+}
+''');
+  }
+
   test_library_extension_instance_call() async {
     newFile('$testPackageLibPath/lib1.dart', r'''
 extension E on int {

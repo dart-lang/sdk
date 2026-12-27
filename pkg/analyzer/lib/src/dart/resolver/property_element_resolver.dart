@@ -303,6 +303,7 @@ class PropertyElementResolver with ScopeHelpers {
       // Didn't find any constructor tearoffs, look for static getters.
       var result = _resolveTargetInterfaceElement(
         typeReference: declaration,
+        onDeclaration: declaration,
         isCascaded: false,
         propertyName: node.name,
         hasRead: true,
@@ -1036,6 +1037,7 @@ class PropertyElementResolver with ScopeHelpers {
         )) {
           var result = _resolveTargetInterfaceElement(
             typeReference: typeReference,
+            onDeclaration: typeReference,
             isCascaded: false,
             propertyName: node.name,
             hasRead: true,
@@ -1647,9 +1649,10 @@ class PropertyElementResolver with ScopeHelpers {
       );
     }
     switch (receiver.namespace) {
-      case InterfaceStaticNamespace(:var interface):
+      case InterfaceStaticNamespace(:var interface, :var onDeclaration):
         return _resolveTargetInterfaceElement(
           typeReference: interface,
+          onDeclaration: onDeclaration,
           isCascaded: false,
           propertyName: name,
           hasRead: hasRead,
@@ -1822,8 +1825,11 @@ class PropertyElementResolver with ScopeHelpers {
     );
   }
 
+  /// Resolves a static member of [typeReference]. If it doesn't declare the
+  /// member, extensions with the [onDeclaration] can.
   PropertyElementResolverResult _resolveTargetInterfaceElement({
     required InterfaceElementImpl typeReference,
+    required InterfaceElementImpl? onDeclaration,
     required bool isCascaded,
     required Token propertyName,
     required bool hasRead,
@@ -1853,11 +1859,15 @@ class PropertyElementResolver with ScopeHelpers {
       StaticExtensionResult? extensionResult;
       if (element == null || !element.isStatic) {
         extensionResult = _typeAnalyzer.staticExtensionResolver.lookupRead(
-          typeReference,
+          onDeclaration,
           memberName,
         );
-        if (extensionResult is FoundStaticExtensionResult) {
-          element = extensionResult.element;
+        // `C.named` is a constructor tear-off, so it is not resolved here. But a
+        // constructor is found for the dot shorthand `.named`, which is not
+        // supported yet, and for `C.named += 1`.
+        if (extensionResult case FoundStaticExtensionResult(element: var found)
+            when found is! ConstructorElementImpl) {
+          element = found;
         }
       }
 
@@ -1898,7 +1908,7 @@ class PropertyElementResolver with ScopeHelpers {
       StaticExtensionResult? extensionResult;
       if (element == null || !element.isStatic) {
         extensionResult = _typeAnalyzer.staticExtensionResolver.lookupWrite(
-          typeReference,
+          onDeclaration,
           memberName,
         );
         if (extensionResult is FoundStaticExtensionResult) {

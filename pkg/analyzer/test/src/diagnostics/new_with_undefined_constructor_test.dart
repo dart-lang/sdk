@@ -2606,6 +2606,301 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_onDeclaration_extensionOnSubtype() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+class B extends A {
+  B() : super._();
+}
+
+extension E on B {
+  factory named() => throw 0;
+}
+
+void f() {
+  new A.named();
+//      ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_extensionOnSupertype() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B extends A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  new B.named();
+//      ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'B' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_hiddenExtension() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' hide E;
+
+void f() {
+  new A.named();
+//      ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_private() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+extension E on A {
+  factory _named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  new A._named();
+//      ^^^^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named '_named'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethod() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static void foo() {}
+}
+
+void f() {
+  new A.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethod_severalExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E1 on A {
+  static void foo() {}
+}
+
+extension E2 on A {
+  static void foo() {}
+}
+
+void f() {
+  new A.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+  const A.foo();
+//        ^^^
+// [diag.constWithUndefinedConstructor] The class 'A' doesn't have a constant constructor 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethod_severalExtensions_mixin() async {
+    await resolveTestCodeWithDiagnostics(r'''
+mixin A {}
+
+extension E1 on A {
+  static void foo() {}
+}
+
+extension E2 on A {
+  static void foo() {}
+}
+
+void f() {
+  new A.foo();
+//    ^
+// [diag.mixinInstantiate] Mixins can't be instantiated.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethod_severalExtensions_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1 on A<int> {
+  static void foo() {}
+}
+
+extension E2 on A<String> {
+  static void foo() {}
+}
+
+void f() {
+  A<int>.foo();
+//       ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethodInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  static void foo() {}
+}
+
+extension E on A {
+  factory foo() => throw 0;
+}
+
+void f() {
+  new A.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+  const A.foo();
+//        ^^^
+// [diag.constWithUndefinedConstructor] The class 'A' doesn't have a constant constructor 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMethodInClass_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo() {}
+}
+
+extension E<T> on A<T> {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A<int>.foo();
+//       ^^^
+// [diag.newWithUndefinedConstructor] The class 'A' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory () => throw 0;
+  factory named() => throw 0;
+}
+
+typedef X = A?;
+
+void f() {
+  new X.named();
+//      ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'named'.
+  const X.named();
+//        ^^^^^
+// [diag.constWithUndefinedConstructor] The class 'X' doesn't have a constant constructor 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable_constructorInClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.named();
+}
+
+typedef X = A?;
+
+void f() {
+  X.named();
+  new X.named();
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable_severalExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E1 on A {
+  factory named() => throw 0;
+}
+
+extension E2 on A {
+  factory named() => throw 0;
+}
+
+typedef X = A?;
+
+void f() {
+  new X.named();
+//      ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable_unnamed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory () => throw 0;
+}
+
+typedef X = A?;
+
+void f() {
+  X();
+//^
+// [diag.newWithUndefinedConstructorDefault] The class 'X' doesn't have an unnamed constructor.
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<T> on A<T> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T>?;
+
+void f() {
+  X<int>.named();
+//       ^^^^^
+// [diag.newWithUndefinedConstructor] The class 'X' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
   test_private_named() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class A {

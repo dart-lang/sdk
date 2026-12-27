@@ -306,6 +306,24 @@ void f() {
 ''');
   }
 
+  test_declaredInExtension_typeAlias_nullable() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  static set foo(int _) {}
+}
+
+typedef X = C?;
+
+void f() {
+  X.foo = 0;
+//  ^^^
+// [diag.undefinedStaticMemberWriteNotFound] The class 'C' doesn't have a static setter named 'foo'.
+}
+''');
+  }
+
   test_final_compoundAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {

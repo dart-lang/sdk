@@ -98,6 +98,8 @@ class GenericInferrer {
 
   final TypeConstraintGenerationDataForTesting? dataForTesting;
 
+  bool _hasErrorReported = false;
+
   bool _hasUnknownTypeArguments = false;
 
   new(
@@ -118,6 +120,10 @@ class GenericInferrer {
        _constraints = {for (var formal in typeFormals) formal: []},
        _diagnosticReporter = diagnosticReporter,
        _typeFormals = typeFormals;
+
+  /// Whether [chooseFinalTypes] reported that some type arguments can't be
+  /// inferred, because the constraints or bounds can't be satisfied.
+  bool get hasErrorReported => _hasErrorReported;
 
   /// Whether [chooseFinalTypes] could not infer some type arguments from the
   /// constraints, and instantiated them to bounds instead.
@@ -318,7 +324,6 @@ class GenericInferrer {
         .cast<TypeImpl>();
     // Check the inferred types against all of the constraints.
     var knownTypes = <TypeParameterElement, TypeImpl>{};
-    var hasErrorReported = false;
     for (int i = 0; i < _typeFormals.length; i++) {
       TypeParameterElementImpl parameter = _typeFormals[i];
       var constraints = _constraints[parameter]!;
@@ -356,7 +361,7 @@ class GenericInferrer {
           inferenceLogWriter?.exitGenericInference(failed: true);
           return null;
         }
-        hasErrorReported = true;
+        _hasErrorReported = true;
 
         var name = parameter.name;
         if (name == null) {
@@ -386,7 +391,7 @@ class GenericInferrer {
           inferenceLogWriter?.exitGenericInference(failed: true);
           return null;
         }
-        hasErrorReported = true;
+        _hasErrorReported = true;
 
         var name = parameter.name;
         if (name == null) {
@@ -430,7 +435,7 @@ class GenericInferrer {
           inferenceLogWriter?.exitGenericInference(failed: true);
           return null;
         }
-        hasErrorReported = true;
+        _hasErrorReported = true;
         TypeParameterElementImpl typeParam = _typeFormals[i];
 
         var name = typeParam.name;
@@ -461,7 +466,7 @@ class GenericInferrer {
     // that `T & num` does.
     _demoteTypes(result);
 
-    if (!hasErrorReported) {
+    if (!_hasErrorReported) {
       _checkArgumentsNotMatchingBounds(
         errorEntity: errorEntity,
         diagnosticReporter: _diagnosticReporter,
@@ -499,6 +504,7 @@ class GenericInferrer {
       );
       var bound = substitution.substituteType(rawBound);
       if (!_typeSystem.isSubtypeOf(argument, bound)) {
+        _hasErrorReported = true;
         diagnosticReporter?.report(
           diag.couldNotInfer
               .withArguments(

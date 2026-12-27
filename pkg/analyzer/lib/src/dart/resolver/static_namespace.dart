@@ -3,6 +3,7 @@
 // BSD-style license that can be found in the LICENSE file.
 
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 
@@ -38,6 +39,21 @@ final class InterfaceStaticNamespace extends StaticNamespace {
   final InterfaceElementImpl interface;
 
   new({required this.element, required this.interface});
+
+  /// The declaration whose extensions can add static members and constructors
+  /// to this namespace, or `null` for a type alias of a nullable type, such as
+  /// `typedef X = C?;`.
+  ///
+  /// Such a type alias should not give access even to static members and
+  /// constructors that `C` declares. This is not reported yet, see
+  /// https://github.com/dart-lang/sdk/issues/53956.
+  InterfaceElementImpl? get onDeclaration {
+    if (element case TypeAliasElementImpl(:var aliasedType)
+        when aliasedType.nullabilitySuffix == NullabilitySuffix.question) {
+      return null;
+    }
+    return interface;
+  }
 }
 
 /// A type alias of an invalid type, such as `typedef A = Unknown;`, or a type

@@ -13589,6 +13589,9 @@ abstract final class ConstructorTearOff
   /// in the [qualifier], and those of the type alias, if it names one. Use
   /// [ConstructorElement.baseElement] to access the declaration element.
   ///
+  /// If `C<num, int>.named` denotes a constructor of an extension, the type
+  /// arguments of the extension are inferred, and they are applied instead.
+  ///
   /// Without any, as in `A.new` for a generic class `A`, this is the declaration
   /// element, and the static type is a generic function type. If type arguments
   /// are inferred from the context, they are in the enclosing
@@ -13720,11 +13723,17 @@ final class ConstructorTearOffImpl extends ExpressionImpl
   ///
   /// With `typedef X<T> = C<List<T>>` and `int` for `T`, it is the constructor
   /// of `C<List<int>>`.
+  ///
+  /// If an extension declares the constructor, the [typeArguments] are for the
+  /// extension.
   InternalConstructorElement? instantiateElement(List<TypeImpl> typeArguments) {
     var element = this.element;
     if (element == null) return null;
 
     var declaration = qualifier.element as TypeParameterizedElement;
+    if (element.enclosingElement2 case ExtensionElement extension) {
+      declaration = extension;
+    }
     return element.substitute(
       Substitution.fromPairs2(declaration.typeParameters, typeArguments),
     );

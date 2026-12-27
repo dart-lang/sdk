@@ -2,12 +2,12 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:_fe_analyzer_shared/src/base/syntactic_entity.dart';
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
@@ -15,7 +15,12 @@ import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/type_algebra.dart';
 import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
+import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
+import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/generated/inference_log.dart';
 
 /// Information about a constructor element to instantiate.
 ///
@@ -55,6 +60,15 @@ class ConstructorElementToInfer {
           );
   }
 
+  /// The same constructor, with nothing to infer, because an error was already
+  /// reported for it.
+  ConstructorElementToInfer get withInvalidTypeArguments {
+    return ConstructorElementToInfer(
+      const [],
+      instantiate(List.filled(typeParameters.length, InvalidTypeImpl.instance)),
+    );
+  }
+
   /// Returns the [element] with the [typeArguments] applied, which correspond
   /// to the [typeParameters].
   InternalConstructorElement instantiate(List<DartType> typeArguments) {
@@ -79,6 +93,24 @@ class InvocationInferenceHelper {
   }) : _typeAnalyzer = typeAnalyzer,
        _genericMetadataIsEnabled = typeAnalyzer.definingLibrary.featureSet
            .isEnabled(Feature.generic_metadata);
+
+  /// Checks that the [constructor] of an extension, with the type arguments
+  /// that were inferred for `C<int>.named`, creates a subtype of `C<int>`,
+  /// which is the [extendedType].
+  void checkExtensionConstructorReturnType(
+    SyntacticEntity errorEntity, {
+    required InternalConstructorElement constructor,
+    required TypeImpl extendedType,
+  }) {
+    var returnType = constructor.returnType2;
+    if (!_typeSystem.isSubtypeOf(returnType, extendedType)) {
+      _diagnosticReporter.report(
+        diag.extensionConstructorInvalidReturnType
+            .withArguments(actualType: returnType, expectedType: extendedType)
+            .at(errorEntity),
+      );
+    }
+  }
 
   /// If the constructor referenced by the [constructorName] is generic,
   /// and the [constructorName] does not have explicit type arguments,
@@ -126,6 +158,73 @@ class InvocationInferenceHelper {
     return ConstructorElementToInfer(typeParameters, rawElement);
   }
 
+  /// Returns the constructor of an extension that is denoted by `C.named`,
+  /// where [qualifier] is `C`, a class, enum, mixin, or extension type, or a
+  /// type alias of one, that doesn't declare the constructor [constructorName]
+  /// itself.
+  ///
+  /// The type parameters to infer are those of the extension.
+  ConstructorElementToInfer? extensionConstructorToInfer({
+    required ConstructorQualifierImpl qualifier,
+    required Token? constructorName,
+  }) {
+    var namespace = StaticNamespace.of(qualifier.element);
+    if (namespace is! InterfaceStaticNamespace) return null;
+
+    var result = _typeAnalyzer.staticExtensionResolver.lookupConstructor(
+      namespace.onDeclaration,
+      constructorName?.lexeme ?? 'new',
+    );
+    if (result case FoundStaticExtensionResult(element: var constructor)) {
+      return ConstructorElementToInfer(
+        constructor.enclosingElement2.typeParameters,
+        constructor,
+      );
+    }
+    return null;
+  }
+
+  /// Infers type arguments for the [typeParameters] of an extension, so that its
+  /// constructor, which creates the [declaredReturnType], creates a subtype of
+  /// the [returnType].
+  ({
+    List<TypeImpl> typeArguments,
+    bool hasErrorReported,
+    bool hasUnknownTypeArguments,
+  })
+  inferFromReturnType(
+    AstNodeImpl node, {
+    required List<TypeParameterElementImpl> typeParameters,
+    required TypeImpl declaredReturnType,
+    required TypeImpl returnType,
+  }) {
+    var fresh = getFreshTypeParameters(typeParameters);
+    declaredReturnType = fresh.substitute(declaredReturnType);
+    inferenceLogWriter?.enterGenericInference(
+      fresh.freshTypeParameters,
+      declaredReturnType,
+    );
+    var inferrer = _typeSystem.setupGenericTypeInference(
+      typeParameters: fresh.freshTypeParameters,
+      declaredReturnType: declaredReturnType,
+      contextReturnType: returnType,
+      diagnosticReporter: _diagnosticReporter,
+      errorEntity: node,
+      genericMetadataIsEnabled: _genericMetadataIsEnabled,
+      inferenceUsingBoundsIsEnabled:
+          _typeAnalyzer.inferenceUsingBoundsIsEnabled,
+      strictCasts: _typeAnalyzer.analysisOptions.strictCasts,
+      typeSystemOperations: _typeAnalyzer.flowAnalysis.typeOperations,
+      dataForTesting: dataForTesting,
+      nodeForTesting: node,
+    );
+    return (
+      typeArguments: inferrer.chooseFinalTypes(),
+      hasErrorReported: inferrer.hasErrorReported,
+      hasUnknownTypeArguments: inferrer.hasUnknownTypeArguments,
+    );
+  }
+
   /// Given an uninstantiated generic function type [tearOffType] of the
   /// tear-off [expression], try to infer the instantiated generic function
   /// type from the surrounding context.
@@ -158,6 +257,56 @@ class InvocationInferenceHelper {
       }
     }
     return tearOffType;
+  }
+
+  /// Reports `X.named`, where [qualifier] is a generic type alias without type
+  /// arguments, and an extension declares the [constructor]. Returns whether
+  /// this is the case.
+  ///
+  /// With `typedef X<T> = C<T, int>` the specification doesn't say how to infer
+  /// `T`, see https://github.com/dart-lang/language/issues/4885. A proper rename
+  /// of `C` is the same as `C`, so it is not reported.
+  bool reportTypeAliasNotInferred(
+    SyntacticEntity errorEntity, {
+    required ConstructorQualifierImpl qualifier,
+    required InternalConstructorElement constructor,
+  }) {
+    var typeAlias = qualifier.element;
+    if (typeAlias is! TypeAliasElementImpl) return false;
+    if (typeAlias.typeParameters.isEmpty) return false;
+    if (typeAlias.isProperRename) return false;
+    if (qualifier.typeArguments != null) return false;
+
+    _diagnosticReporter.report(
+      diag.extensionConstructorTypeAliasNotInferred
+          .withArguments(
+            typeAliasName: typeAlias.displayName,
+            constructorName: constructor.name!,
+          )
+          .at(errorEntity),
+    );
+    return true;
+  }
+
+  /// Returns the type that [qualifier] specifies with its type arguments, as
+  /// `C<int>`, or `X` with `typedef X = C<int>`, or `null` if it is raw.
+  ///
+  /// The caller must first check [reportTypeAliasNotInferred].
+  InterfaceTypeImpl? specifiedType(ConstructorQualifierImpl qualifier) {
+    var element = qualifier.element;
+    if (qualifier.typeArguments == null) {
+      if (element is! TypeAliasElementImpl) return null;
+      // A proper rename, as `typedef X<T> = C<T>`, is the same as `C`.
+      if (element.isProperRename) return null;
+    }
+
+    var type = qualifier.type;
+    if (type is! InterfaceTypeImpl) return null;
+    // The type of `X.named()` is `C<int>`, without the type alias.
+    return type.element.instantiateImpl(
+      typeArguments: type.typeArguments,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
   }
 
   /// Moves inference instrumentation when resolution replaces an AST node.

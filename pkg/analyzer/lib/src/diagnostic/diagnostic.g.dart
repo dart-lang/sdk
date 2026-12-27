@@ -5717,6 +5717,49 @@ extensionConflictingStaticAndInstance = DiagnosticWithArguments(
   expectedTypes: [ExpectedType.string],
 );
 
+/// Parameters:
+/// Type actualType: the type that the constructor creates
+/// Type expectedType: the type that is written in the code
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required DartType actualType,
+    required DartType expectedType,
+  })
+>
+extensionConstructorInvalidReturnType = DiagnosticWithArguments(
+  name: 'extension_constructor_invalid_return_type',
+  problemMessage:
+      "The constructor of the extension creates '{0}', which isn't a subtype of "
+      "'{1}'.",
+  correctionMessage:
+      "Try using different type arguments, or another constructor.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_constructor_invalid_return_type',
+  withArguments: _withArgumentsExtensionConstructorInvalidReturnType,
+  expectedTypes: [ExpectedType.type, ExpectedType.type],
+);
+
+/// Parameters:
+/// String typeAliasName: the name of the type alias
+/// String constructorName: the name of the constructor
+const DiagnosticWithArguments<
+  LocatableDiagnostic Function({
+    required String typeAliasName,
+    required String constructorName,
+  })
+>
+extensionConstructorTypeAliasNotInferred = DiagnosticWithArguments(
+  name: 'extension_constructor_type_alias_not_inferred',
+  problemMessage:
+      "Type arguments of the type alias '{0}' can't be inferred, because an "
+      "extension declares the constructor '{1}'.",
+  correctionMessage: "Try specifying the type arguments explicitly.",
+  type: DiagnosticType.COMPILE_TIME_ERROR,
+  uniqueName: 'extension_constructor_type_alias_not_inferred',
+  withArguments: _withArgumentsExtensionConstructorTypeAliasNotInferred,
+  expectedTypes: [ExpectedType.string, ExpectedType.string],
+);
+
 /// No parameters.
 ///
 /// No parameters.
@@ -21403,6 +21446,26 @@ LocatableDiagnostic _withArgumentsExtensionConflictingStaticAndInstance({
   return LocatableDiagnosticImpl(diag.extensionConflictingStaticAndInstance, [
     name,
   ]);
+}
+
+LocatableDiagnostic _withArgumentsExtensionConstructorInvalidReturnType({
+  required DartType actualType,
+  required DartType expectedType,
+}) {
+  return LocatableDiagnosticImpl(diag.extensionConstructorInvalidReturnType, [
+    actualType,
+    expectedType,
+  ]);
+}
+
+LocatableDiagnostic _withArgumentsExtensionConstructorTypeAliasNotInferred({
+  required String typeAliasName,
+  required String constructorName,
+}) {
+  return LocatableDiagnosticImpl(
+    diag.extensionConstructorTypeAliasNotInferred,
+    [typeAliasName, constructorName],
+  );
 }
 
 LocatableDiagnostic _withArgumentsExtensionFactoryNotRegularBounded({

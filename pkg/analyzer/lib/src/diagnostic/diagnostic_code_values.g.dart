@@ -368,6 +368,8 @@ const List<DiagnosticCode> diagnosticCodeValues = [
   diag.extensionAugmentationHasOnClause,
   diag.extensionAugmentationWithoutName,
   diag.extensionConflictingStaticAndInstance,
+  diag.extensionConstructorInvalidReturnType,
+  diag.extensionConstructorTypeAliasNotInferred,
   diag.extensionDeclaresAbstractMember,
   diag.extensionDeclaresConstructor,
   diag.extensionDeclaresGenerativeConstructor,

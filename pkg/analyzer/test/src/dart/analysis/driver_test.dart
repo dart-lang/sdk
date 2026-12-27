@@ -28685,10 +28685,19 @@ var b = B();
           B=: <null>
         reExportDeprecatedOnly
           B: false
+        instances
+          B
+            requestedDeclaredGetters
+              new: <null>
+            requestedDeclaredSetters
+              new=: <null>
+            requestedDeclaredMethods
+              new: <null>
         interfaces
           B
             requestedConstructors
               new: <null>
+        exportedExtensions: []
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -28711,6 +28720,14 @@ var b = B();
           B=: <null>
         reExportDeprecatedOnly
           B: false
+        instances
+          B
+            requestedDeclaredGetters
+              new: <null>
+            requestedDeclaredSetters
+              new=: <null>
+            requestedDeclaredMethods
+              new: <null>
         interfaces
           B
             requestedConstructors

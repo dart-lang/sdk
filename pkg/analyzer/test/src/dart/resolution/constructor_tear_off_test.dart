@@ -2000,6 +2000,2018 @@ V1: ConstructorReference
 ''');
   }
 
+  test_onDeclaration_abstractClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+abstract class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_class_beforeStaticExtensions_named() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+import 'a.dart';
+
+void f() {
+  A.named;
+//  ^^^^^
+// [diag.undefinedStaticMemberReadNotFound] The class 'A' doesn't have a static member or constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_class_beforeStaticExtensions_named_withTypeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+import 'a.dart';
+
+void f() {
+  A<num, int>.named;
+//^^^^^^^^^^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
+  test_onDeclaration_class_generic_named_genericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V1, V2> on A<V1, V2> {
+  factory named(V1 v1, V2 v2) => throw 0;
+}
+
+typedef X<T> = A<T, int>;
+
+void f() {
+  X.named;
+//^^^^^^^
+// [diag.extensionConstructorTypeAliasNotInferred] Type arguments of the type alias 'X' can't be inferred, because an extension declares the constructor 'named'.
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A<dynamic, int>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          dynamic
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V1: InvalidType, V2: InvalidType}
+  staticType: InvalidType
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V1: InvalidType, V2: InvalidType}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V1: InvalidType, V2: InvalidType}
+  staticType: InvalidType
+''');
+  }
+
+  test_onDeclaration_class_generic_named_genericTypeAlias_properRename() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V1, V2> on A<V1, V2> {
+  factory named(V1 v1, V2 v2) => throw 0;
+}
+
+typedef X<T, U> = A<T, U>;
+
+void f() {
+  X.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A<dynamic, dynamic>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          dynamic
+          dynamic
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A<V1, V2> Function<V1, V2>(V1, V2)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A<V1, V2> Function<V1, V2>(V1, V2)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_genericTypeAlias_properRename_inferTypeFromContext() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named() => throw 0;
+}
+
+typedef X<T, U> = A<T, U>;
+
+A<int, int> Function() f() => X.named;
+''');
+
+    var node = result.findNode.singleImplicitFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+ImplicitFunctionInstantiation
+  operand: ConstructorTearOff
+    qualifier: ConstructorQualifier
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: A<dynamic, dynamic>
+        alias: <testLibrary>::@typeAlias::X
+          typeArguments
+            dynamic
+            dynamic
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A<V, V> Function<V>()
+  staticType: A<int, int> Function()
+  typeArgumentTypes
+    int
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+      tearOffTypeArgumentTypes
+        int
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  staticType: A<int, int> Function()
+''');
+  }
+
+  test_onDeclaration_class_generic_named_inferTypeFromContext() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+A<int, int> Function(int) f() => A.named;
+''');
+
+    var node = result.findNode.singleImplicitFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+ImplicitFunctionInstantiation
+  operand: ConstructorTearOff
+    qualifier: ConstructorQualifier
+      name: A
+      element: <testLibrary>::@class::A
+      type: A<dynamic, dynamic>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A<V, V> Function<V>(V)
+  staticType: A<int, int> Function(int)
+  typeArgumentTypes
+    int
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+      tearOffTypeArgumentTypes
+        int
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  staticType: A<int, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_notGenericTypeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+typedef X = A<num, int>;
+
+void f() {
+  X.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A<num, int>
+      alias: <testLibrary>::@typeAlias::X
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<num, int> Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  staticType: A<num, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<dynamic, dynamic>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A<V, V> Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A<V, V> Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_uninstantiated_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    element: package:test/a.dart::@class::A
+    type: A<dynamic, dynamic>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: package:test/a.dart::@extension::E::@constructor::named
+  staticType: A<V, V> Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: package:test/a.dart::@extension::E::@constructor::named
+      staticType: null
+    element: package:test/a.dart::@extension::E::@constructor::named
+  staticType: A<V, V> Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<num, int>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<num, int> Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+  staticType: A<num, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_assignmentTarget() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.named = 0;
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: num
+              element: dart:core::@class::num
+              type: num
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::A
+        type: A<num, int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: A<num, int> Function(int)
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 0
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: num
+              element: dart:core::@class::num
+              type: num
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::A
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named
+          substitution: {V: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+    staticType: A<num, int> Function(int)
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 0
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_genericTypeAlias_nullable() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T, U> = A<T, U>?;
+
+void f() {
+  X<num, int>.named;
+//^^^^^^^^^^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@typeAlias::X
+    type: A<num, int>?
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          num
+          int
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <null>
+  staticType: InvalidType
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A<num, int>.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: package:test/a.dart::@class::A
+    type: A<num, int>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: package:test/a.dart::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<num, int> Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: package:test/a.dart::@extension::E::@constructor::named
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::named
+      substitution: {V: int}
+  staticType: A<num, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_insideExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+
+  void foo() {
+    A<V, V>.named;
+  }
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: V
+          element: #E0 V
+          type: V
+        NamedType
+          name: V
+          element: #E0 V
+          type: V
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<V, V>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: V}
+  staticType: A<V, V> Function(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: V
+            element: #E0 V
+            type: V
+          NamedType
+            name: V
+            element: #E0 V
+            type: V
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: V}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: V}
+  staticType: A<V, V> Function(V)
+''');
+  }
+
+  test_onDeclaration_class_generic_named_withTypeArguments_nestedPropertyAccess() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.named.hashCode;
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: ConstructorTearOff
+    qualifier: ConstructorQualifier
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: A<num, int>
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    staticType: A<num, int> Function(int)
+  operator: .
+  name: hashCode
+  resolution: GetterInvocationResolution
+    element: dart:core::@class::Object::@getter::hashCode
+    type: int
+  staticType: int
+V1: PropertyAccess
+  target: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: num
+              element: dart:core::@class::num
+              type: num
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::A
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named
+          substitution: {V: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: int}
+    staticType: A<num, int> Function(int)
+  operator: .
+  propertyName: SimpleIdentifier
+    token: hashCode
+    element: dart:core::@class::Object::@getter::hashCode
+    staticType: int
+  staticType: int
+''');
+  }
+
+  test_onDeclaration_class_generic_named_wrongNumberOfTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<int>.named;
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 2 type parameters, but 1 type arguments were given.
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<InvalidType, InvalidType>
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: InvalidType}
+  staticType: A<InvalidType, InvalidType> Function(InvalidType)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: InvalidType}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: InvalidType}
+  staticType: A<InvalidType, InvalidType> Function(InvalidType)
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<dynamic, dynamic>
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: <testLibrary>::@extension::E::@constructor::new
+  staticType: A<V, V> Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@extension::E::@constructor::new
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::new
+  staticType: A<V, V> Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_uninstantiated_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    element: package:test/a.dart::@class::A
+    type: A<dynamic, dynamic>
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: package:test/a.dart::@extension::E::@constructor::new
+  staticType: A<V, V> Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: package:test/a.dart::@extension::E::@constructor::new
+      staticType: null
+    element: package:test/a.dart::@extension::E::@constructor::new
+  staticType: A<V, V> Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+
+void f() {
+  A<num, int>.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<num, int>
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::new
+    substitution: {V: int}
+  staticType: A<num, int> Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::new
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::new
+      substitution: {V: int}
+  staticType: A<num, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_generic_unnamed_withTypeArguments_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+  factory (V v) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A<num, int>.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: num
+          element: dart:core::@class::num
+          type: num
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: package:test/a.dart::@class::A
+    type: A<num, int>
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: SubstitutedConstructorElementImpl
+    baseElement: package:test/a.dart::@extension::E::@constructor::new
+    substitution: {V: int}
+  staticType: A<num, int> Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: num
+            element: dart:core::@class::num
+            type: num
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: SubstitutedConstructorElementImpl
+        baseElement: package:test/a.dart::@extension::E::@constructor::new
+        substitution: {V: int}
+      staticType: null
+    element: SubstitutedConstructorElementImpl
+      baseElement: package:test/a.dart::@extension::E::@constructor::new
+      substitution: {V: int}
+  staticType: A<num, int> Function(int)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function(int)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_genericExtension_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named(V v) => throw 0;
+}
+
+typedef X = A;
+
+void f() {
+  X.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A
+      alias: <testLibrary>::@typeAlias::X
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_genericTypeAlias_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T> = A;
+
+void f() {
+  X<int>.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: X
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: int
+          element: dart:core::@class::int
+          type: int
+      rightBracket: >
+    element: <testLibrary>::@typeAlias::X
+    type: A
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          int
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function<V>(V)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function<V>(V)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_genericTypeAlias_withTypeArguments_inferTypeFromContext() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T> = A;
+
+A Function(String) f() => X<int>.named;
+''');
+
+    var node = result.findNode.singleImplicitFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+ImplicitFunctionInstantiation
+  operand: ConstructorTearOff
+    qualifier: ConstructorQualifier
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: A
+        alias: <testLibrary>::@typeAlias::X
+          typeArguments
+            int
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A Function<V>(V)
+  staticType: A Function(String)
+  typeArgumentTypes
+    String
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: X
+      typeArguments: TypeArgumentList
+        leftBracket: <
+        arguments
+          NamedType
+            name: int
+            element: dart:core::@class::int
+            type: int
+        rightBracket: >
+      element: <testLibrary>::@typeAlias::X
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {V: String}
+      staticType: null
+      tearOffTypeArgumentTypes
+        String
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: String}
+  staticType: A Function(String)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    element: package:test/a.dart::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: package:test/a.dart::@extension::E::@constructor::named
+  staticType: A Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: package:test/a.dart::@extension::E::@constructor::named
+      staticType: null
+    element: package:test/a.dart::@extension::E::@constructor::named
+  staticType: A Function(int)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_invokeCall() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+
+void f() {
+  A.named.call(0);
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: ConstructorTearOff
+    qualifier: ConstructorQualifier
+      name: A
+      element: <testLibrary>::@class::A
+      type: A
+    selector: ConstructorSelector
+      period: .
+      name2: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A Function(int)
+  operator: .
+  name: call
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <testLibrary>::@extension::E::@constructor::named::@formalParameter::a
+        staticType: int
+    rightParenthesis: )
+  resolution: FunctionCallInvocationResolution
+    invokeType: A Function(int)
+    type: A
+  staticType: A
+V1: MethodInvocation
+  target: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: A
+        element: <testLibrary>::@class::A
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: <testLibrary>::@extension::E::@constructor::named
+        staticType: null
+      element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A Function(int)
+  operator: .
+  methodName: SimpleIdentifier
+    token: call
+    element: <null>
+    staticType: A Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <testLibrary>::@extension::E::@constructor::named::@formalParameter::a
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: A Function(int)
+  staticType: A
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_named_unnamedExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::#0::@constructor::named
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::#0::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::#0::@constructor::named
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_unnamed() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+
+void f() {
+  A.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: <testLibrary>::@extension::E::@constructor::new
+  staticType: A Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: <testLibrary>::@extension::E::@constructor::new
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::new
+  staticType: A Function(int)
+''');
+  }
+
+  test_onDeclaration_class_notGeneric_unnamed_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+  factory (int a) => throw 0;
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+
+void f() {
+  p.A.new;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+      element: <testLibraryFragment>::@prefix::p
+    name: A
+    element: package:test/a.dart::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: new
+  element: package:test/a.dart::@extension::E::@constructor::new
+  staticType: A Function(int)
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      importPrefix: ImportPrefixReference
+        name: p
+        period: .
+        element: <testLibraryFragment>::@prefix::p
+      name: A
+      element: package:test/a.dart::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: new
+      element: package:test/a.dart::@extension::E::@constructor::new
+      staticType: null
+    element: package:test/a.dart::@extension::E::@constructor::new
+  staticType: A Function(int)
+''');
+  }
+
+  test_onDeclaration_class_sameName_constructor() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.foo();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A.foo;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: foo
+  element: <testLibrary>::@class::A::@constructor::foo
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@class::A::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@class::A::@constructor::foo
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_class_sameName_instanceGetter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  int get foo => 0;
+}
+
+extension E on A {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A.foo;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: foo
+  element: <testLibrary>::@extension::E::@constructor::foo
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@class::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extension::E::@constructor::foo
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::foo
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_class_sameName_staticGetter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  static int get foo => 0;
+}
+
+extension E on A {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A.foo;
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: A
+    element: <testLibrary>::@class::A
+  operator: .
+  name: foo
+  resolution: GetterInvocationResolution
+    element: <testLibrary>::@class::A::@getter::foo
+    type: int
+  staticType: int
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@getter::foo
+    staticType: int
+  element: <testLibrary>::@class::A::@getter::foo
+  staticType: int
+''');
+  }
+
+  test_onDeclaration_enum() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+enum A { v }
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@enum::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@enum::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_extensionType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type A(int it) {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@extensionType::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@extensionType::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+''');
+  }
+
+  test_onDeclaration_mixin() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+mixin A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+
+    var node = result.findNode.singleConstructorTearOff;
+    assertResolvedNodeText(node, r'''
+ConstructorTearOff
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@mixin::A
+    type: A
+  selector: ConstructorSelector
+    period: .
+    name2: named
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+V1: ConstructorReference
+  constructorName: ConstructorName
+    type: NamedType
+      name: A
+      element: <testLibrary>::@mixin::A
+      type: null
+    period: .
+    name: SimpleIdentifier
+      token: named
+      element: <testLibrary>::@extension::E::@constructor::named
+      staticType: null
+    element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A Function()
+''');
+  }
+
   test_prefixedAlias_nonGeneric_named() async {
     newFile('$testPackageLibPath/a.dart', '''
 class A {

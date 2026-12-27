@@ -6442,6 +6442,24 @@ CompileTimeErrorCode:
         static int b() => 0;
       }
       ```
+  extensionConstructorInvalidReturnType:
+    type: compileTimeError
+    parameters:
+      Type actualType: the type that the constructor creates
+      Type expectedType: the type that is written in the code
+    experiments: static-extensions
+    problemMessage: "The constructor of the extension creates '#actualType', which isn't a subtype of '#expectedType'."
+    correctionMessage: Try using different type arguments, or another constructor.
+    hasPublishedDocs: false
+  extensionConstructorTypeAliasNotInferred:
+    type: compileTimeError
+    parameters:
+      String typeAliasName: the name of the type alias
+      String constructorName: the name of the constructor
+    experiments: static-extensions
+    problemMessage: "Type arguments of the type alias '#typeAliasName' can't be inferred, because an extension declares the constructor '#constructorName'."
+    correctionMessage: Try specifying the type arguments explicitly.
+    hasPublishedDocs: false
   extensionDeclaresInstanceField:
     type: compileTimeError
     parameters: none

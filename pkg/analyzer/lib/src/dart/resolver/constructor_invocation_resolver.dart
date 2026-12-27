@@ -117,12 +117,37 @@ class ConstructorInvocationResolver {
             .at(selector.name2),
       );
     }
-    var elementToInfer = _typeAnalyzer.inferenceHelper
-        .constructorElementToInfer(
-          typeElement: constructorReference.qualifier.element,
-          constructorName: constructorReference.selector?.name2,
-          definingLibrary: _typeAnalyzer.definingLibrary,
-        );
+    var inferenceHelper = _typeAnalyzer.inferenceHelper;
+    var elementToInfer = inferenceHelper.constructorElementToInfer(
+      typeElement: constructorReference.qualifier.element,
+      constructorName: constructorReference.selector?.name2,
+      definingLibrary: _typeAnalyzer.definingLibrary,
+    );
+
+    // If `C` doesn't declare the constructor, an extension on `C` can. Its type
+    // arguments are inferred, and the type that it creates is checked later.
+    TypeImpl? extendedType;
+    if (elementToInfer == null) {
+      elementToInfer = inferenceHelper.extensionConstructorToInfer(
+        qualifier: qualifier,
+        constructorName: constructorReference.selector?.name2,
+      );
+      if (elementToInfer != null) {
+        if (inferenceHelper.reportTypeAliasNotInferred(
+          constructorReference,
+          qualifier: qualifier,
+          constructor: elementToInfer.element,
+        )) {
+          elementToInfer = elementToInfer.withInvalidTypeArguments;
+          extendedType = InvalidTypeImpl.instance;
+        } else {
+          // In `C<num, int>.named()` the type arguments are those of `C`, so
+          // `C<num, int>` is the context to infer those of the extension.
+          extendedType = inferenceHelper.specifiedType(qualifier);
+        }
+      }
+    }
+
     constructorReference.element = elementToInfer?.element;
     _typeAnalyzer.elementResolver.visitTypeQualifiedConstructorInvocation(node);
     var target = elementToInfer == null
@@ -133,14 +158,25 @@ class ConstructorInvocationResolver {
             // `ConstructorElementToInfer.asType`.
             elementToInfer.asType as FunctionTypeImpl,
           );
-    ConstructorInvocationInferrer(
+    var inferrer = ConstructorInvocationInferrer(
       typeAnalyzer: _typeAnalyzer,
       node: node,
       argumentList: node.argumentList,
-      contextType: contextType,
+      contextType: extendedType ?? contextType,
       whyNotPromotedArguments: whyNotPromotedArguments,
       target: target,
-    ).resolveInvocation();
+      extendedType: extendedType,
+    );
+    inferrer.resolveInvocation();
+
+    // The type of `C.named()` is the created type, so it is not checked.
+    if (extendedType != null && !inferrer.hasInferenceErrorReported) {
+      inferenceHelper.checkExtensionConstructorReturnType(
+        constructorReference,
+        constructor: constructorReference.element!,
+        extendedType: extendedType,
+      );
+    }
     // Read after inference, which replaces the type with its inferred type
     // arguments.
     var type = qualifier.type!;

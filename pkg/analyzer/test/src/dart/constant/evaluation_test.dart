@@ -1663,6 +1663,86 @@ bool false
 ''');
   }
 
+  test_redirectingFactoryConstructor_onDeclaration_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {
+  final Object? f;
+  const A._(this.f);
+}
+
+extension E<T> on A<List<T>> {
+  const factory named(T t) = A<List<T>>._;
+}
+
+const x = A.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<int>>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_onDeclaration_generic_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<U> {
+  final Object? f;
+  const A._(this.f);
+}
+
+extension E<T> on A<List<T>> {
+  const factory named(T t) = A<List<T>>._;
+}
+
+const x = A<List<num>>.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<List<num>>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {T: num}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_onDeclaration_generic_withTypeArguments_createsSubtype() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  const A._();
+}
+
+extension E<V> on A<V, V> {
+  const factory named(V v) = B<V>;
+}
+
+class B<T> implements A<T, T> {
+  const B(T t);
+}
+
+const x = A<num, int>.named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+B<int>
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_typeParameter() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class A<X> {
@@ -2858,6 +2938,242 @@ C<int> Function()
   typeArguments
     int
   variable: <testLibrary>::@topLevelVariable::c
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_generic_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+const x = A.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<V, V> Function<V>(V)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_generic_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+const x = A<num, int>.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<int, int> Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_identical_genericTypeAlias_properRename() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V1, V2> on A<V1, V2> {
+  factory named() => throw 0;
+}
+
+typedef X<T, U> = A<T, U>;
+
+const a = X.named;
+const b = A.named;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<V1, V2> Function<V1, V2>()
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<V1, V2> Function<V1, V2>()
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_identical_genericTypeAlias_withTypeArguments_notGenericClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named(V v) => throw 0;
+}
+
+typedef X<T> = A;
+
+const a = X<int>.named;
+const b = A.named;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A Function<V>(V)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A Function<V>(V)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_identical_uninstantiated() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+const a = A.named;
+const b = E.named;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<V, V> Function<V>(V)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<V, V> Function<V>(V)
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_identical_withTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  A._();
+}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+const a = A<num, int>.named;
+const b = E<int>.named;
+const x = identical(a, b);
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+A<int, int> Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+A<int, int> Function(int)
+  element: <testLibrary>::@extension::E::@constructor::named
+  typeArguments
+    int
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_isExpression() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+const x = A<num, int>.named is A<int, int> Function(int);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_notGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+const x = A.named;
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A Function()
+  element: <testLibrary>::@extension::E::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_visitConstructorTearOff_onDeclaration_typeParameterOfEnclosingClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  final A<T, T> Function() f;
+  const A() : f = A<T, T>.named;
+}
+
+extension E<V> on A<V, V> {
+  factory named() => throw 0;
+}
+
+const x = A<int, String>();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<int, String>
+  f: A<int, int> Function()
+    element: <testLibrary>::@extension::E::@constructor::named
+    typeArguments
+      int
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int, U: String}
+  variable: <testLibrary>::@topLevelVariable::x
 ''');
   }
 

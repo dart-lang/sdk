@@ -7714,6 +7714,66 @@ V1: ConstructorReference
 ''');
   }
 
+  test_onDeclaration_extensionStaticMember_severalExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1 on A<int> {
+  static void foo() {}
+}
+
+extension E2 on A<String> {
+  static void foo() {}
+}
+
+void f() {
+  A<int>.foo;
+//^^^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'A' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_onDeclaration_staticMember() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static int foo = 0;
+}
+
+extension E<T> on A<T> {
+  factory foo() => throw 0;
+}
+
+void f() {
+  A<int>.foo;
+//^^^^^^^^^^
+// [diag.classInstantiationAccessToStaticMember] The static member 'foo' can't be accessed on a class instantiation.
+}
+''');
+  }
+
+  test_onDeclaration_typeAlias_nullable_severalExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1<T> on A<T> {
+  factory named() => throw 0;
+}
+
+extension E2<T> on A<T> {
+  factory named() => throw 0;
+}
+
+typedef X<T> = A<T>?;
+
+void f() {
+  X<int>.named;
+//^^^^^^^^^^^^
+// [diag.classInstantiationAccessToUnknownMember] The class 'A' doesn't have a constructor named 'named'.
+}
+''');
+  }
+
   test_staticMember() async {
     await resolveTestCodeWithDiagnostics('''
 class A<T> {

@@ -2,12 +2,15 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
+import 'package:analyzer/src/dart/resolver/inference_failure_reporter.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -30,13 +33,44 @@ class ConstructorTearOffResolver {
       );
     }
     node.qualifier.typeArguments?.accept2(_typeAnalyzer);
-    var target = _typeAnalyzer.inferenceHelper.constructorElementToInfer(
+    // The type arguments that are written for the type parameters of the target.
+    var typeArguments = node.qualifier.typeArguments;
+    var inferenceHelper = _typeAnalyzer.inferenceHelper;
+    var target = inferenceHelper.constructorElementToInfer(
       typeElement: node.qualifier.element,
       constructorName: node.selector.name2,
       definingLibrary: _typeAnalyzer.definingLibrary,
     );
+    if (target == null) {
+      target = inferenceHelper.extensionConstructorToInfer(
+        qualifier: node.qualifier,
+        constructorName: node.selector.name2,
+      );
+      if (target != null) {
+        if (inferenceHelper.reportTypeAliasNotInferred(
+          node,
+          qualifier: node.qualifier,
+          constructor: target.element,
+        )) {
+          node.element = target.withInvalidTypeArguments.element;
+          node.recordStaticType(
+            InvalidTypeImpl.instance,
+            typeAnalyzer: _typeAnalyzer,
+          );
+          return;
+        }
+        var extendedType = inferenceHelper.specifiedType(node.qualifier);
+        if (extendedType != null && extendedType.typeArguments.isNotEmpty) {
+          _resolveWithExtendedType(node, target, extendedType: extendedType);
+          return;
+        }
+        // If `C` is not generic, then `X<int>.named` with `typedef X<T> = C` is
+        // the same as `C.named`.
+        typeArguments = null;
+      }
+    }
     if (target != null) {
-      node.element = _instantiate(target, node.qualifier);
+      node.element = _instantiate(target, typeArguments);
       if (node.qualifier.element is ExtensionElementImpl) {
         _setExtensionQualifierType(target, node);
       }
@@ -61,8 +95,16 @@ class ConstructorTearOffResolver {
       // to avoid reporting redundant errors.
       var qualifier = node.qualifier;
       switch (StaticNamespace.of(qualifier.element)) {
-        case InterfaceStaticNamespace(:var interface):
-          _reportNotConstructor(node, interface);
+        case InterfaceStaticNamespace(:var interface, :var onDeclaration):
+          var result = _typeAnalyzer.staticExtensionResolver.lookupConstructor(
+            onDeclaration,
+            name.lexeme,
+          );
+          if (result is AmbiguousStaticExtensionResult) {
+            _typeAnalyzer.diagnosticReporter.report(result.diagnostic.at(name));
+          } else {
+            _reportNotConstructor(node, interface);
+          }
         case ExtensionStaticNamespace(:var element):
           _reportNotConstructor(node, element);
         case EmptyStaticNamespace() when qualifier.type is InvalidType:
@@ -87,16 +129,21 @@ class ConstructorTearOffResolver {
           break;
       }
     }
-    _resolveType(node, target: target, contextType: contextType);
+    _resolveType(
+      node,
+      target: target,
+      typeArguments: typeArguments,
+      contextType: contextType,
+    );
   }
 
-  /// Returns the constructor of the [target] with the type arguments that are
-  /// written in the [qualifier], if any.
+  /// Returns the constructor of the [target] with the [typeArgumentList]
+  /// applied, if any.
   InternalConstructorElement _instantiate(
     ConstructorElementToInfer target,
-    ConstructorQualifierImpl qualifier,
+    TypeArgumentListImpl? typeArgumentList,
   ) {
-    var typeArguments = qualifier.typeArguments?.arguments;
+    var typeArguments = typeArgumentList?.arguments;
     if (typeArguments == null) return target.element;
 
     // The wrong number of type arguments is already reported.
@@ -142,15 +189,23 @@ class ConstructorTearOffResolver {
     }
   }
 
+  /// Reports, under `strict-inference`, that nothing constrains some of the
+  /// type arguments.
+  void _reportUnknownTypeArguments(ConstructorTearOffImpl node) {
+    if (!_typeAnalyzer.analysisOptions.strictInference) return;
+    reportExpressionInferenceFailure(_typeAnalyzer.diagnosticReporter, node);
+  }
+
   void _resolveType(
     ConstructorTearOffImpl node, {
     required ConstructorElementToInfer? target,
+    required TypeArgumentListImpl? typeArguments,
     required DartType contextType,
   }) {
     // The type arguments are written, or there is nothing to infer.
     if (target == null ||
         target.typeParameters.isEmpty ||
-        node.qualifier.typeArguments != null) {
+        typeArguments != null) {
       node.recordStaticType(
         node.element?.type ?? InvalidTypeImpl.instance,
         typeAnalyzer: _typeAnalyzer,
@@ -171,6 +226,47 @@ class ConstructorTearOffResolver {
     );
     if (typeArgumentTypes.isNotEmpty) {
       _typeAnalyzer.wrapFunctionInstantiation(node, typeArgumentTypes);
+    }
+  }
+
+  /// Resolves `C<int>.named`, a tear-off through the on-declaration of the
+  /// extension that declares the constructor, where [extendedType] is `C<int>`.
+  ///
+  /// The type arguments of the extension are inferred from the [extendedType],
+  /// the context type is not used.
+  void _resolveWithExtendedType(
+    ConstructorTearOffImpl node,
+    ConstructorElementToInfer target, {
+    required TypeImpl extendedType,
+  }) {
+    var inferenceHelper = _typeAnalyzer.inferenceHelper;
+    var result = inferenceHelper.inferFromReturnType(
+      node,
+      typeParameters: target.typeParameters,
+      declaredReturnType: target.element.returnType2,
+      returnType: extendedType,
+    );
+    var constructor = target.instantiate(result.typeArguments);
+    node.element = constructor;
+    node.recordStaticType(
+      FunctionTypeImpl(
+        typeParameters: const [],
+        formalParameters: constructor.formalParameters,
+        returnType: extendedType,
+        nullabilitySuffix: NullabilitySuffix.none,
+      ),
+      typeAnalyzer: _typeAnalyzer,
+    );
+
+    if (!result.hasErrorReported) {
+      inferenceHelper.checkExtensionConstructorReturnType(
+        node,
+        constructor: constructor,
+        extendedType: extendedType,
+      );
+    }
+    if (result.hasUnknownTypeArguments) {
+      _reportUnknownTypeArguments(node);
     }
   }
 

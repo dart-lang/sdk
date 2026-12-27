@@ -27,6 +27,7 @@ import 'package:analyzer/src/dart/resolver/named_type_resolver.dart';
 import 'package:analyzer/src/dart/resolver/record_type_annotation_resolver.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/dart/resolver/scope_context.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/diagnostic/diagnostic_factory.dart';
@@ -88,6 +89,9 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
 
   /// The container with information about local variables.
   final LocalVariableInfo _localVariableInfo = LocalVariableInfo();
+
+  late final StaticExtensionResolver _staticExtensionResolver =
+      StaticExtensionResolver(_libraryFragment);
 
   LabelScope? _labelScope;
 
@@ -1274,11 +1278,17 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
     }
   }
 
-  /// Whether [namespace] has the constructor [name], as `n` in `C.n`.
+  /// Whether [namespace] has the constructor [name], as `n` in `C.n`. It can be
+  /// declared by `C`, or by an extension, if `C` is its on-declaration.
   bool _hasConstructor(StaticNamespace namespace, String name) {
     switch (namespace) {
-      case InterfaceStaticNamespace(:var interface):
-        return interface.getNamedConstructor(name) != null;
+      case InterfaceStaticNamespace(:var interface, :var onDeclaration):
+        if (interface.getNamedConstructor(name) != null) return true;
+        var result = _staticExtensionResolver.lookupConstructor(
+          onDeclaration,
+          name,
+        );
+        return result is FoundStaticExtensionResult;
       case ExtensionStaticNamespace(:var element):
         return _staticExtensionsEnabled &&
             element.getNamedConstructor(name) != null;
@@ -1298,7 +1308,9 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   /// `C.n()`. The name `new` is always one, even if there is no such
   /// constructor.
   bool _isInvokedConstructorName(StaticNamespace namespace, String name) {
-    if (name != 'new') return _hasConstructor(namespace, name);
+    if (name != 'new') {
+      return _hasConstructor(namespace, name);
+    }
 
     switch (namespace) {
       case InterfaceStaticNamespace():

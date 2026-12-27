@@ -749,6 +749,10 @@ extension_as_expression:
   status: noFix
 extension_conflicting_static_and_instance:
   status: noFix
+extension_constructor_invalid_return_type:
+  status: needsEvaluation
+extension_constructor_type_alias_not_inferred:
+  status: needsEvaluation
 extension_declares_member_of_object:
   status: hasFix
 extension_declares_instance_field:

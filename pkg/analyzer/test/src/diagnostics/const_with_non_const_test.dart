@@ -195,6 +195,22 @@ void f() {
 ''');
   }
 
+  test_nonConst_factory_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  const A.named();
+//^^^^^
+// [diag.constWithNonConst] The constructor being called isn't a const constructor.
+}
+''');
+  }
+
   test_nonConst_generative() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A {
