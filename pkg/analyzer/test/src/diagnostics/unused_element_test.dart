@@ -2155,6 +2155,19 @@ void f() {
 ''');
   }
 
+  test_extension_inBodyConstructor_namedPrivate_isUsed_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.other();
+  factory A.redirected() = A._named;
+}
+
+extension E on A {
+  factory _named() => throw 0;
+}
+''');
+  }
+
   test_extension_inBodyConstructor_namedPrivate_isUsed_tearOff() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

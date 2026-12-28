@@ -534,6 +534,96 @@ typedef X<T extends B<T>> = B<T>;
 ''');
   }
 
+  test_redirection_extensionName() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1<T> on A<T Function(T)> {
+  factory named() => throw 0;
+}
+
+extension E2 on A<int Function(String)> {
+  factory redirected() = E1.named;
+//                       ^^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'String' for 'T' which doesn't work:\n  Return type declared as 'A<T Function(T)>'\n              used where  'A<int Function(String)>' is required.\n\nConsider passing explicit type argument(s) to the generic.
+}
+''');
+  }
+
+  test_redirection_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1<T> on A<T Function(T)> {
+  factory named() => throw 0;
+}
+
+extension E2 on A<int Function(String)> {
+  factory redirected() = A.named;
+//                       ^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'String' for 'T' which doesn't work:\n  Return type declared as 'A<T Function(T)>'\n              used where  'A<int Function(String)>' is required.\n\nConsider passing explicit type argument(s) to the generic.
+}
+''');
+  }
+
+  test_redirection_onDeclaration_notGenericExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends Comparable<T>> extends A {}
+
+class C implements Comparable<C> {
+  int compareTo(C other) => 0;
+}
+
+extension E1 on B<C> {
+  factory named() => throw 0;
+}
+
+extension E2 on A {
+  factory redirected() = B.named;
+}
+''');
+  }
+
+  test_redirection_onDeclaration_notGenericExtension_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends Comparable<T>> extends A {}
+
+class C implements Comparable<C> {
+  int compareTo(C other) => 0;
+}
+
+typedef X<T extends Comparable<T>> = B<T>;
+
+extension E1 on B<C> {
+  factory named() => throw 0;
+}
+
+extension E2 on A {
+  factory redirected() = X.named;
+}
+''');
+  }
+
+  test_redirection_onDeclaration_withFormalParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1<T> on A<T Function(T)> {
+  factory named(T t) => throw 0;
+}
+
+extension E2 on A<int Function(String)> {
+  factory redirected(int a) = A.named;
+//                            ^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'T'.\n\nTried to infer 'String' for 'T' which doesn't work:\n  Return type declared as 'A<T Function(T)>'\n              used where  'A<int Function(String)>' is required.\n\nConsider passing explicit type argument(s) to the generic.
+}
+''');
+  }
+
   test_topLevel() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<P extends num> {

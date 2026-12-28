@@ -1,0 +1,274 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:31:27: Error: The parameter 'second' of the method 'OutSub.partial' has type 'T', which does not match the corresponding type, 'Object?', in the overridden method, 'Base.partial'.
+//  - 'Object' is from 'dart:core'.
+// Change to a supertype of 'Object?', or, for a covariant parameter, a subtype.
+//   void partial(T first, T second) {}
+//                           ^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:15:8: Context: This is the overridden method ('partial').
+//   void partial(covariant Object? first, Object? second);
+//        ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:47:57: Error: The parameter 'second' of the method 'InSub.partial' has type 'void Function(T)', which does not match the corresponding type, 'Object?', in the overridden method, 'Base.partial'.
+//  - 'Object' is from 'dart:core'.
+// Change to a supertype of 'Object?', or, for a covariant parameter, a subtype.
+//   void partial(void Function(T) first, void Function(T) second) {}
+//                                                         ^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:15:8: Context: This is the overridden method ('partial').
+//   void partial(covariant Object? first, Object? second);
+//        ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:28:23: Error: Can't use 'out' type variable 'T' in an 'in' position.
+//   void notCovariant(T value) {}
+//                       ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:18:27: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutSub<out T> implements Base {
+//                           ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:29:6: Error: Can't use 'out' type variable 'T' in an 'in' position.
+//   T? notCovariantField;
+//      ^^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:18:27: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutSub<out T> implements Base {
+//                           ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:30:21: Error: Can't use 'out' type variable 'T' in an 'in' position.
+//   void Function(T)? getterErrorField;
+//                     ^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:18:27: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutSub<out T> implements Base {
+//                           ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:31:27: Error: Can't use 'out' type variable 'T' in an 'in' position.
+//   void partial(T first, T second) {}
+//                           ^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:18:27: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutSub<out T> implements Base {
+//                           ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:44:38: Error: Can't use 'in' type variable 'T' in an 'out' position.
+//   void notCovariant(void Function(T) callback) {}
+//                                      ^^^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:34:25: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InSub<in T> implements Base {
+//                         ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:45:21: Error: Can't use 'in' type variable 'T' in an 'out' position.
+//   void Function(T)? notCovariantField;
+//                     ^^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:34:25: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InSub<in T> implements Base {
+//                         ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:46:6: Error: Can't use 'in' type variable 'T' in an 'out' position.
+//   T? getterErrorField;
+//      ^^^^^^^^^^^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:34:25: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InSub<in T> implements Base {
+//                         ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:47:57: Error: Can't use 'in' type variable 'T' in an 'out' position.
+//   void partial(void Function(T) first, void Function(T) second) {}
+//                                                         ^^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:34:25: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InSub<in T> implements Base {
+//                         ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:75:28: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void method(Invariant<T> value) {}
+//                            ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:74:36: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutInvariantSub<out T> implements Base {
+//                                    ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:76:45: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   void named({void Function<X extends T>()? value}) {}
+//                                             ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:74:36: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutInvariantSub<out T> implements Base {
+//                                    ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:77:27: Error: Can't use 'out' type variable 'T' in an 'inout' position.
+//   set setter(Invariant<T> value) {}
+//                           ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:74:36: Context: This is the type variable which is referenced from an invalid position.
+// abstract class OutInvariantSub<out T> implements Base {
+//                                    ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:81:28: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void method(Invariant<T> value) {}
+//                            ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:80:34: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InInvariantSub<in T> implements Base {
+//                                  ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:82:45: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   void named({void Function<X extends T>()? value}) {}
+//                                             ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:80:34: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InInvariantSub<in T> implements Base {
+//                                  ^
+//
+// pkg/front_end/testcases/variance/inherited_covariant.dart:83:27: Error: Can't use 'in' type variable 'T' in an 'inout' position.
+//   set setter(Invariant<T> value) {}
+//                           ^^^^^
+// pkg/front_end/testcases/variance/inherited_covariant.dart:80:34: Context: This is the type variable which is referenced from an invalid position.
+// abstract class InInvariantSub<in T> implements Base {
+//                                  ^
+//
+import self as self;
+import "dart:core" as core;
+
+abstract class Base extends core::Object {
+  covariant-by-declaration field core::Object? field;
+  covariant-by-declaration field core::Object? getterErrorField;
+  synthetic constructor •() → self::Base
+    ;
+  abstract method method(covariant-by-declaration core::Object? value) → void;
+  abstract method named({covariant-by-declaration core::Object? value = null}) → void;
+  abstract set setter(covariant-by-declaration core::Object? value) → void;
+  abstract operator []=(covariant-by-declaration core::Object? index, covariant-by-declaration core::Object? value) → void;
+  abstract set lateField(covariant-by-declaration core::Object? value) → void;
+  abstract set lateFinalField(covariant-by-declaration core::Object? value) → void;
+  abstract set abstractField(covariant-by-declaration core::Object? value) → void;
+  abstract method partial(covariant-by-declaration core::Object? first, core::Object? second) → void;
+}
+abstract class OutSub<T extends core::Object? = dynamic> extends core::Object implements self::Base {
+  covariant-by-declaration covariant-by-class field self::OutSub::T? field;
+  late covariant-by-declaration covariant-by-class field self::OutSub::T% lateField;
+  late covariant-by-declaration final [setter] field self::OutSub::T% lateFinalField;
+  covariant-by-class field self::OutSub::T? notCovariantField;
+  covariant-by-declaration field (self::OutSub::T%) →? void getterErrorField;
+  synthetic constructor •() → self::OutSub<self::OutSub::T%>
+    ;
+  method method(covariant-by-declaration covariant-by-class self::OutSub::T% value) → void
+    ;
+  method named({covariant-by-declaration covariant-by-class self::OutSub::T? value = null}) → void
+    ;
+  set setter(covariant-by-declaration covariant-by-class self::OutSub::T% value) → void
+    ;
+  operator []=(covariant-by-declaration covariant-by-class self::OutSub::T% index, covariant-by-declaration covariant-by-class self::OutSub::T% value) → void
+    ;
+  abstract get abstractField() → self::OutSub::T%;
+  abstract set abstractField(covariant-by-declaration synthesized self::OutSub::T% #externalFieldValue) → void;
+  method notCovariant(covariant-by-class self::OutSub::T% value) → void
+    ;
+  erroneous method partial(covariant-by-declaration covariant-by-class self::OutSub::T% first, covariant-by-class self::OutSub::T% second) → void
+    ;
+}
+abstract class InSub<contravariant T extends core::Object? = dynamic> extends core::Object implements self::Base {
+  covariant-by-declaration covariant-by-class field (self::InSub::T%) →? void field;
+  late covariant-by-declaration covariant-by-class field (self::InSub::T%) → void lateField;
+  late covariant-by-declaration final [setter] field (self::InSub::T%) → void lateFinalField;
+  covariant-by-class field (self::InSub::T%) →? void notCovariantField;
+  covariant-by-declaration field self::InSub::T? getterErrorField;
+  synthetic constructor •() → self::InSub<self::InSub::T%>
+    ;
+  method method(covariant-by-declaration covariant-by-class (self::InSub::T%) → void callback) → void
+    ;
+  method named({covariant-by-declaration covariant-by-class (self::InSub::T%) →? void value = null}) → void
+    ;
+  set setter(covariant-by-declaration covariant-by-class (self::InSub::T%) → void callback) → void
+    ;
+  operator []=(covariant-by-declaration covariant-by-class (self::InSub::T%) → void index, covariant-by-declaration (self::InSub::T%) → void value) → void
+    ;
+  abstract get abstractField() → (self::InSub::T%) → void;
+  abstract set abstractField(covariant-by-declaration synthesized (self::InSub::T%) → void #externalFieldValue) → void;
+  method notCovariant(covariant-by-class (self::InSub::T%) → void callback) → void
+    ;
+  erroneous method partial(covariant-by-declaration covariant-by-class (self::InSub::T%) → void first, (self::InSub::T%) → void second) → void
+    ;
+}
+abstract class PrimaryBase extends core::Object {
+  synthetic constructor •() → self::PrimaryBase
+    ;
+  abstract set value(covariant-by-declaration core::Object? v) → void;
+}
+class OutPrimary<T extends core::Object? = dynamic> extends core::Object implements self::PrimaryBase {
+  covariant-by-declaration covariant-by-class field self::OutPrimary::T% value;
+  constructor •(initializing-formal self::OutPrimary::T% value) → self::OutPrimary<self::OutPrimary::T%>
+    ;
+}
+class InPrimary<contravariant T extends core::Object? = dynamic> extends core::Object implements self::PrimaryBase {
+  covariant-by-declaration covariant-by-class field (self::InPrimary::T%) → void value;
+  constructor •(initializing-formal (self::InPrimary::T%) → void value) → self::InPrimary<self::InPrimary::T%>
+    ;
+}
+abstract class Middle extends self::Base {
+  covariant-by-declaration field core::Object? field;
+  synthetic constructor •() → self::Middle
+    ;
+  method method(covariant-by-declaration core::Object? value) → void
+    ;
+}
+abstract class OutExtends<T extends core::Object? = dynamic> extends self::Middle {
+  covariant-by-declaration covariant-by-class field self::OutExtends::T? field;
+  synthetic constructor •() → self::OutExtends<self::OutExtends::T%>
+    ;
+  method method(covariant-by-declaration covariant-by-class self::OutExtends::T% value) → void
+    ;
+}
+class Invariant<invariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Invariant<self::Invariant::T%>
+    ;
+}
+abstract class MethodBase extends core::Object {
+  synthetic constructor •() → self::MethodBase
+    ;
+  abstract method method(covariant-by-declaration core::Object? value) → void;
+}
+abstract class OutInvariantSub<T extends core::Object? = dynamic> extends core::Object implements self::Base {
+  synthetic constructor •() → self::OutInvariantSub<self::OutInvariantSub::T%>
+    ;
+  method method(covariant-by-declaration covariant-by-class self::Invariant<self::OutInvariantSub::T%> value) → void
+    ;
+  method named({covariant-by-declaration covariant-by-class <X extends self::OutInvariantSub::T% = dynamic>() →? void value = null}) → void
+    ;
+  set setter(covariant-by-declaration covariant-by-class self::Invariant<self::OutInvariantSub::T%> value) → void
+    ;
+}
+abstract class InInvariantSub<contravariant T extends core::Object? = dynamic> extends core::Object implements self::Base {
+  synthetic constructor •() → self::InInvariantSub<self::InInvariantSub::T%>
+    ;
+  method method(covariant-by-declaration covariant-by-class self::Invariant<self::InInvariantSub::T%> value) → void
+    ;
+  method named({covariant-by-declaration covariant-by-class <X extends self::InInvariantSub::T% = dynamic>() →? void value = null}) → void
+    ;
+  set setter(covariant-by-declaration covariant-by-class self::Invariant<self::InInvariantSub::T%> value) → void
+    ;
+}
+abstract class SimpleBase extends core::Object {
+  covariant-by-declaration field core::Object? field;
+  synthetic constructor •() → self::SimpleBase
+    ;
+  abstract method method(covariant-by-declaration core::Object? value) → void;
+}
+abstract class OutMixinOn<T extends core::Object? = dynamic> extends self::SimpleBase /*isMixinDeclaration*/  {
+  covariant-by-declaration covariant-by-class field self::OutMixinOn::T? field;
+  method method(covariant-by-declaration covariant-by-class self::OutMixinOn::T% value) → void
+    ;
+}
+abstract class OutMixinImplements<T extends core::Object? = dynamic> extends core::Object implements self::SimpleBase /*isMixinDeclaration*/  {
+  covariant-by-declaration covariant-by-class field self::OutMixinImplements::T? field;
+  method method(covariant-by-declaration covariant-by-class self::OutMixinImplements::T% value) → void
+    ;
+}
+class OutEnum<T extends core::Object? = dynamic> extends core::_Enum implements self::MethodBase /*isEnum*/  {
+  enum-element static const field self::OutEnum<core::int> first = const self::OutEnum::•<core::int>(0, "first");
+  static const field core::List<self::OutEnum<dynamic>> values = const <self::OutEnum<dynamic>>[self::OutEnum::first];
+  const synthetic constructor •(core::int #index, core::String #name) → self::OutEnum<self::OutEnum::T%>
+    : super core::_Enum::•(#index, #name)
+    ;
+  method core::_enumToString() → core::String
+    return "OutEnum.${this.{core::_Enum::_name}{core::String}}";
+  method method(covariant-by-declaration covariant-by-class self::OutEnum::T% value) → void
+    ;
+}
+
+
+Extra constant evaluation status:
+Evaluated: ConstructorInvocation @ org-dartlang-testcase:///inherited_covariant.dart:102:3 -> InstanceConstant(const OutEnum<int>{_Enum.index: 0, _Enum._name: "first"})
+Evaluated: ListLiteral @ org-dartlang-testcase:///inherited_covariant.dart:101:6 -> ListConstant(const <OutEnum<dynamic>>[const OutEnum<int>{_Enum.index: 0, _Enum._name: "first"}])
+Extra constant evaluation: evaluated: 7, effectively constant: 2

@@ -155,6 +155,26 @@ sealed class FieldEncoding {
   void registerSuperCall();
 }
 
+extension FieldEncodingExtension on FieldEncoding {
+  /// Returns whether this field's setter is covariant by declaration, including
+  /// covariance inherited from an overridden superinterface member.
+  bool get isSetterCovariantByDeclaration {
+    switch (writeTarget) {
+      case Field(:bool isCovariantByDeclaration):
+        return isCovariantByDeclaration;
+      case Procedure(kind: ProcedureKind.Setter, :FunctionNode function):
+        return function.positionalParameters.single.isCovariantByDeclaration;
+      case null:
+        return false;
+      // Coverage-ignore(suite): Not run.
+      case Member target:
+        throw new UnsupportedError(
+          "Unexpected write target $target (${target.runtimeType}).",
+        );
+    }
+  }
+}
+
 mixin RegularFieldEncodingMixin implements FieldEncoding {
   Field? _field;
 

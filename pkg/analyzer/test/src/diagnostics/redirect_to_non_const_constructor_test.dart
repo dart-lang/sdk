@@ -103,6 +103,36 @@ class A {
 ''');
   }
 
+  test_extensionName() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A.other();
+  const factory A.redirected() = E.named;
+//                               ^^^^^^^
+// [diag.redirectToNonConstConstructor] A constant redirecting constructor can't redirect to a non-constant constructor.
+}
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+  }
+
+  test_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A.other();
+  const factory A.redirected() = A.named;
+//                               ^^^^^^^
+// [diag.redirectToNonConstConstructor] A constant redirecting constructor can't redirect to a non-constant constructor.
+}
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+  }
+
   test_redirect_to_const() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {

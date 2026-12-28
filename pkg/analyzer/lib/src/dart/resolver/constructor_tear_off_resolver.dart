@@ -70,7 +70,9 @@ class ConstructorTearOffResolver {
       }
     }
     if (target != null) {
-      node.element = _instantiate(target, typeArguments);
+      node.element = typeArguments == null
+          ? target.element
+          : target.instantiateWithWritten(typeArguments);
       if (node.qualifier.element is ExtensionElementImpl) {
         _setExtensionQualifierType(target, node);
       }
@@ -135,28 +137,6 @@ class ConstructorTearOffResolver {
       typeArguments: typeArguments,
       contextType: contextType,
     );
-  }
-
-  /// Returns the constructor of the [target] with the [typeArgumentList]
-  /// applied, if any.
-  InternalConstructorElement _instantiate(
-    ConstructorElementToInfer target,
-    TypeArgumentListImpl? typeArgumentList,
-  ) {
-    var typeArguments = typeArgumentList?.arguments;
-    if (typeArguments == null) return target.element;
-
-    // The wrong number of type arguments is already reported.
-    var typeParameterCount = target.typeParameters.length;
-    if (typeArguments.length != typeParameterCount) {
-      return target.instantiate(
-        List.filled(typeParameterCount, InvalidTypeImpl.instance),
-      );
-    }
-
-    return target.instantiate([
-      for (var typeArgument in typeArguments) typeArgument.typeOrThrow,
-    ]);
   }
 
   /// Reports that the [declaration] has no constructor with the name that is

@@ -905,6 +905,21 @@ void f() {
 ''');
   }
 
+  test_extension_redirectingFactory() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+  factory A.redirected() = E<String>.named;
+//                           ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+
+extension E<T extends num> on A {
+  factory named() => A._();
+}
+''');
+  }
+
   test_extensionOverride_hasTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E<T extends num> on int {
@@ -1564,6 +1579,24 @@ extension E<T extends num> on A<T> {
 void f() {
   A<String>.named();
 //  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_onDeclaration_redirectingFactory() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends num> implements A {}
+
+extension E1<T extends num> on B<T> {
+  factory named() => throw 0;
+}
+
+extension E2 on A {
+  factory redirected() = B<String>.named;
+//                         ^^^^^^
 // [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
 }
 ''');

@@ -16,6 +16,23 @@ main() {
 
 @reflectiveTest
 class RecursiveFactoryRedirectTest extends PubPackageResolutionTest {
+  test_classAndExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.other();
+  factory A.foo() = E.bar;
+//                  ^^^^^
+// [diag.recursiveFactoryRedirect] Constructors can't redirect to themselves either directly or indirectly.
+}
+
+extension E on A {
+  factory bar() = A.foo;
+//                ^^^^^
+// [diag.recursiveFactoryRedirect] Constructors can't redirect to themselves either directly or indirectly.
+}
+''');
+  }
+
   test_directSelfReference() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -38,6 +55,21 @@ class C<T> {
 }
 main() {
   const C<int>();
+}
+''');
+  }
+
+  test_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory foo() = E.bar;
+//                ^^^^^
+// [diag.recursiveFactoryRedirect] Constructors can't redirect to themselves either directly or indirectly.
+  factory bar() = A.foo;
+//                ^^^^^
+// [diag.recursiveFactoryRedirect] Constructors can't redirect to themselves either directly or indirectly.
 }
 ''');
   }

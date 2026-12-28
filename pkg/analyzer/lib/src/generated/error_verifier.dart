@@ -2965,23 +2965,57 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     // Prepare redirected constructor type
     var redirectedElement = factoryRedirectionTarget.element;
     if (redirectedElement == null) {
+      if (_checkForAmbiguousExtensionConstructor(factoryRedirectionTarget)) {
+        return;
+      }
       // If the element is null, we check for the
       // REDIRECT_TO_MISSING_CONSTRUCTOR case
-      var redirectedType =
-          factoryRedirectionTarget.qualifier.type ?? InvalidTypeImpl.instance;
-      if (!(redirectedType is DynamicType || redirectedType is InvalidType)) {
-        diagnosticReporter.report(
-          diag.redirectToMissingConstructor
-              .withArguments(
-                constructorName: factoryRedirectionTarget.toSource(),
-                redirectedType: redirectedType,
-              )
-              .at(factoryRedirectionTarget),
-        );
+      var qualifier = factoryRedirectionTarget.qualifier;
+      Object target;
+      if (_isExtensionConstructor(factoryRedirectionTarget)) {
+        target = qualifier.name.lexeme;
+      } else {
+        var redirectedType = qualifier.type ?? InvalidTypeImpl.instance;
+        if (redirectedType is DynamicType || redirectedType is InvalidType) {
+          return;
+        }
+        target = redirectedType;
       }
+      diagnosticReporter.report(
+        diag.redirectToMissingConstructor
+            .withArguments(
+              constructorName: factoryRedirectionTarget.toSource(),
+              target: target,
+            )
+            .at(factoryRedirectionTarget),
+      );
       return;
     }
     var redirectedType = redirectedElement.type;
+    var writtenType = factoryRedirectionTarget.qualifier.type;
+    if (redirectedElement.enclosingElement2 is ExtensionElement &&
+        writtenType != null) {
+      // It is already reported that the type arguments can't be inferred.
+      if (writtenType is InvalidType) return;
+
+      // The constructor of the extension might create a subtype of `C<num>` in
+      // `factory A() = C<num>.named;`, but the type is the one that is written.
+      var createdType = redirectedElement.returnType2;
+      if (!typeSystem.isSubtypeOf(createdType, writtenType)) {
+        diagnosticReporter.report(
+          diag.extensionConstructorInvalidReturnType
+              .withArguments(actualType: createdType, expectedType: writtenType)
+              .at(factoryRedirectionTarget),
+        );
+        return;
+      }
+      redirectedType = FunctionTypeImpl(
+        typeParameters: const [],
+        formalParameters: redirectedElement.formalParameters,
+        returnType: writtenType,
+        nullabilitySuffix: NullabilitySuffix.none,
+      );
+    }
     var redirectedReturnType = redirectedType.returnType;
 
     // Report specific problem when return type is incompatible

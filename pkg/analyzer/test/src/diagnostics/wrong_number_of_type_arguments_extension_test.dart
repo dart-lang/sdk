@@ -120,6 +120,22 @@ ExtensionOverride2
 ''');
   }
 
+  test_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.other();
+  factory A.redirected() = E<T, T>.named;
+//                          ^^^^^^
+// [diag.wrongNumberOfTypeArgumentsExtension] The extension 'E' is declared with 1 type parameters, but 2 type arguments were given.
+}
+
+extension E<T> on A<T> {
+  factory named() => throw 0;
+  factory () => throw 0;
+}
+''');
+  }
+
   test_tooFew() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E<S, T> on int {

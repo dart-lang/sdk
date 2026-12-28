@@ -1743,6 +1743,60 @@ B<int>
 ''');
   }
 
+  test_redirectingFactoryConstructor_toExtensionConstructor_extensionName() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  final Object? f;
+  const A._(this.f);
+  const factory A.redirected(T t) = E.named;
+}
+
+extension E<V> on A<V> {
+  const factory named(V v) = A<V>._;
+}
+
+const x = A<num>.redirected(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<num>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::redirected
+      substitution: {T: num}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_toExtensionConstructor_onDeclaration() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  final Object? f;
+  const A._(this.f);
+  const factory A.redirected(T t) = A<T>.named;
+}
+
+extension E<V> on A<V> {
+  const factory named(V v) = A<V>._;
+}
+
+const x = A<num>.redirected(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<num>
+  f: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::redirected
+      substitution: {T: num}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_typeParameter() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class A<X> {
