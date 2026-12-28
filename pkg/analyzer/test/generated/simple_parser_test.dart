@@ -1964,6 +1964,12 @@ ConstructorReference2
       name: A
       period: .
     name: n
+V1: ConstructorName
+  type: NamedType
+    importPrefix: ImportPrefixReference
+      name: A
+      period: .
+    name: n
 ''');
   }
 
@@ -1985,6 +1991,15 @@ ConstructorReference2
   selector: ConstructorSelector
     period: .
     name2: n
+V1: ConstructorName
+  type: NamedType
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+    name: A
+  period: .
+  name: SimpleIdentifier
+    token: n
 ''');
   }
 
@@ -2000,6 +2015,9 @@ var v = new A();
 ConstructorReference2
   qualifier: ConstructorQualifier
     name: A
+V1: ConstructorName
+  type: NamedType
+    name: A
 ''');
   }
 
@@ -2014,6 +2032,12 @@ var v = new p.A();
     assertParsedNodeText(node, r'''
 ConstructorReference2
   qualifier: ConstructorQualifier
+    importPrefix: ImportPrefixReference
+      name: p
+      period: .
+    name: A
+V1: ConstructorName
+  type: NamedType
     importPrefix: ImportPrefixReference
       name: p
       period: .

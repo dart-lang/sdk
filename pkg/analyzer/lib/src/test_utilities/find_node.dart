@@ -317,6 +317,8 @@ class FindNode2 extends _FindNodeBase {
 
   ConstructorQualifier get singleConstructorQualifier => _single();
 
+  ConstructorReference2 get singleConstructorReference => _single();
+
   ConstructorTearOff get singleConstructorTearOff => _single();
 
   DirectAssignment get singleDirectAssignment => _single();

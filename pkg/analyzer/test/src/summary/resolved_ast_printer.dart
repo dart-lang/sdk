@@ -2883,6 +2883,9 @@ class ResolvedAstPrinter extends ThrowingAstVisitor2<void>
       } else if (node case StatementImpl statement) {
         // ignore: analyzer_v1_ast_use
         return V1Projection.toV1Statement(statement);
+      } else if (node case ConstructorReference2Impl reference) {
+        // ignore: analyzer_v1_ast_use
+        return reference.constructorName;
       }
       return node;
     });

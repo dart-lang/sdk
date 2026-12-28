@@ -190,6 +190,18 @@ ConstructorReference2
       baseElement: <testLibrary>::@class::A::@constructor::new
       substitution: {T: int}
       redirectedConstructor: <null>
+V1: ConstructorName
+  type: NamedType
+    name: B
+    element: <testLibrary>::@class::B
+    type: B<int>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::new
+    substitution: {U: int}
+    redirectedConstructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::new
+      substitution: {T: int}
+      redirectedConstructor: <null>
 ''');
   }
 
@@ -477,55 +489,28 @@ class B {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    selector: ConstructorSelector
-      period: .
-      name2: named
-    element: <testLibrary>::@class::A::@constructor::named
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
     period: .
-    name: SimpleIdentifier
-      token: named
-      element: <testLibrary>::@class::A::@constructor::named
-      staticType: null
+    name2: named
+  element: <testLibrary>::@class::A::@constructor::named
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  period: .
+  name: SimpleIdentifier
+    token: named
     element: <testLibrary>::@class::A::@constructor::named
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B Function()
+    staticType: null
+  element: <testLibrary>::@class::A::@constructor::named
 ''');
   }
 
@@ -540,77 +525,50 @@ class B<U> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      typeArguments: TypeArgumentList
-        leftBracket: <
-        arguments
-          NamedType
-            name: U
-            element: #E0 U
-            type: U
-        rightBracket: >
-      element: <testLibrary>::@class::A
-      type: A<U>
-    selector: ConstructorSelector
-      period: .
-      name2: named
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::named
-      substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B<U> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      typeArguments: TypeArgumentList
-        leftBracket: <
-        arguments
-          NamedType
-            name: U
-            element: #E0 U
-            type: U
-        rightBracket: >
-      element: <testLibrary>::@class::A
-      type: A<U>
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: U
+          element: #E0 U
+          type: U
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<U>
+  selector: ConstructorSelector
     period: .
-    name: SimpleIdentifier
-      token: named
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::A::@constructor::named
-        substitution: {T: U}
-      staticType: null
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::named
+    substitution: {T: U}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: U
+          element: #E0 U
+          type: U
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<U>
+  period: .
+  name: SimpleIdentifier
+    token: named
     element: SubstitutedConstructorElementImpl
       baseElement: <testLibrary>::@class::A::@constructor::named
       substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B<U> Function()
+    staticType: null
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::named
+    substitution: {T: U}
 ''');
   }
 
@@ -628,71 +586,40 @@ class B<U> extends A<U> {
 typedef X<V> = B<V>;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    selector: ConstructorSelector
-      period: .
-      name2: named
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B::@constructor::named
-      substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  selector: ConstructorSelector
     period: .
-    name: SimpleIdentifier
-      token: named
-      element: SubstitutedConstructorElementImpl
-        baseElement: <testLibrary>::@class::B::@constructor::named
-        substitution: {U: T}
-      staticType: null
+    name2: named
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::named
+    substitution: {U: T}
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  period: .
+  name: SimpleIdentifier
+    token: named
     element: SubstitutedConstructorElementImpl
       baseElement: <testLibrary>::@class::B::@constructor::named
       substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+    staticType: null
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::named
+    substitution: {U: T}
 ''');
   }
 
@@ -709,55 +636,28 @@ class B {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    selector: ConstructorSelector
-      period: .
-      name2: named
-    element: <null>
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  selector: ConstructorSelector
     period: .
-    name: SimpleIdentifier
-      token: named
-      element: <null>
-      staticType: null
+    name2: named
+  element: <null>
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  period: .
+  name: SimpleIdentifier
+    token: named
     element: <null>
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> new@null
-    element: <testLibrary>::@class::B::@constructor::new
-      type: B Function()
+    staticType: null
+  element: <null>
 ''');
   }
 
@@ -894,51 +794,20 @@ class B {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  period: .
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    element: <testLibrary>::@class::A::@constructor::new
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@55
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  period: .
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    element: <testLibrary>::@class::A::@constructor::new
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@55
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  element: <testLibrary>::@class::A::@constructor::new
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  element: <testLibrary>::@class::A::@constructor::new
 ''');
   }
 
@@ -953,71 +822,40 @@ class B<U> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  period: .
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      typeArguments: TypeArgumentList
-        leftBracket: <
-        arguments
-          NamedType
-            name: U
-            element: #E0 U
-            type: U
-        rightBracket: >
-      element: <testLibrary>::@class::A
-      type: A<U>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@64
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B<U> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  period: .
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      typeArguments: TypeArgumentList
-        leftBracket: <
-        arguments
-          NamedType
-            name: U
-            element: #E0 U
-            type: U
-        rightBracket: >
-      element: <testLibrary>::@class::A
-      type: A<U>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@64
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B<U> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: U
+          element: #E0 U
+          type: U
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<U>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: U}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    typeArguments: TypeArgumentList
+      leftBracket: <
+      arguments
+        NamedType
+          name: U
+          element: #E0 U
+          type: U
+      rightBracket: >
+    element: <testLibrary>::@class::A
+    type: A<U>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: U}
 ''');
   }
 
@@ -1032,55 +870,24 @@ class B<U> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  period: .
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<U>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@64
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B<U> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  period: .
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<U>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: U}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@64
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B<U> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<U>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: U}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<U>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: U}
 ''');
   }
 
@@ -1092,55 +899,24 @@ class A<T> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<T>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
     element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<T>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+    type: A<T>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<T>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
 ''');
   }
 
@@ -1155,48 +931,24 @@ extension E on A<int> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory named');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<int>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: int}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@57
-    element: <testLibrary>::@extension::E::@constructor::named
-      type: A<int> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<int>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: int}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@57
-    element: <testLibrary>::@extension::E::@constructor::named
-      type: A<int> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<int>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: int}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<int>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: int}
 ''');
   }
 
@@ -1211,48 +963,24 @@ extension E<T> on A<T> {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory named');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<T>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@58
-    element: <testLibrary>::@extension::E::@constructor::named
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A<T>
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@58
-    element: <testLibrary>::@extension::E::@constructor::named
-      type: A<T> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<T>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A<T>
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
 ''');
   }
 
@@ -1268,61 +996,30 @@ class B<U> extends A<U> {}
 typedef X<V> = B<V>;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B::@constructor::new
-      substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B::@constructor::new
-      substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::new
+    substitution: {U: T}
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::new
+    substitution: {U: T}
 ''');
   }
 
@@ -1336,61 +1033,30 @@ class A<T> {
 typedef X<V> = A<V>;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: A<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: A<T>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::A::@constructor::new
-      substitution: {T: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: A<T>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::A::@constructor::new
+    substitution: {T: T}
 ''');
   }
 
@@ -1406,61 +1072,30 @@ class B<U> extends A<U> {}
 typedef X<V> = B<V>?;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>?
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B::@constructor::new
-      substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B<T>?
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B::@constructor::new
-      substitution: {U: T}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>?
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::new
+    substitution: {U: T}
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B<T>?
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B::@constructor::new
+    substitution: {U: T}
 ''');
   }
 
@@ -1476,61 +1111,30 @@ class B2<U1, U2> extends A<U1> {}
 typedef X<V> = B2<V, int>;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B2<T, int>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B2::@constructor::new
-      substitution: {U1: T, U2: int}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B2<T, int>
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            T
-    element: SubstitutedConstructorElementImpl
-      baseElement: <testLibrary>::@class::B2::@constructor::new
-      substitution: {U1: T, U2: int}
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@32
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A<T> Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B2<T, int>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B2::@constructor::new
+    substitution: {U1: T, U2: int}
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B2<T, int>
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          T
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@class::B2::@constructor::new
+    substitution: {U1: T, U2: int}
 ''');
   }
 
@@ -1546,57 +1150,26 @@ class B extends A {}
 typedef X<V> = B;
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('redirected()');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: A
-  period: .
-  name: redirected
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            dynamic
-    element: <testLibrary>::@class::B::@constructor::new
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@29
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: A
-    element: <testLibrary>::@class::A
-    staticType: null
-  period: .
-  name: redirected
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: X
-      element: <testLibrary>::@typeAlias::X
-      type: B
-        alias: <testLibrary>::@typeAlias::X
-          typeArguments
-            dynamic
-    element: <testLibrary>::@class::B::@constructor::new
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> redirected@29
-    element: <testLibrary>::@class::A::@constructor::redirected
-      type: A Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          dynamic
+  element: <testLibrary>::@class::B::@constructor::new
+V1: ConstructorName
+  type: NamedType
+    name: X
+    element: <testLibrary>::@typeAlias::X
+    type: B
+      alias: <testLibrary>::@typeAlias::X
+        typeArguments
+          dynamic
+  element: <testLibrary>::@class::B::@constructor::new
 ''');
   }
 
@@ -1613,51 +1186,20 @@ class B {
 }
 ''');
 
-    var node = result.findNode.inBodyConstructorDeclaration('factory B');
+    var node = result.findNode.singleConstructorReference;
     assertResolvedNodeText(node, r'''
-InBodyConstructorDeclaration
-  factoryKeyword: factory
-  typeName: B
-  period: .
-  name: named
-  formalParameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  factoryRedirectionTarget: ConstructorReference2
-    qualifier: ConstructorQualifier
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    element: <null>
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@61
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B Function()
-V1: ConstructorDeclaration
-  factoryKeyword: factory
-  typeName: SimpleIdentifier
-    token: B
-    element: <testLibrary>::@class::B
-    staticType: null
-  period: .
-  name: named
-  parameters: FormalParameterList
-    leftParenthesis: (
-    rightParenthesis: )
-  separator: =
-  redirectedConstructor: ConstructorName
-    type: NamedType
-      name: A
-      element: <testLibrary>::@class::A
-      type: A
-    element: <null>
-  body: EmptyFunctionBody
-    semicolon: ;
-  declaredFragment: <testLibraryFragment> named@61
-    element: <testLibrary>::@class::B::@constructor::named
-      type: B Function()
+ConstructorReference2
+  qualifier: ConstructorQualifier
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  element: <null>
+V1: ConstructorName
+  type: NamedType
+    name: A
+    element: <testLibrary>::@class::A
+    type: A
+  element: <null>
 ''');
   }
 }
