@@ -461,7 +461,7 @@ class RegularFieldDeclaration
       fieldType: fieldType,
       isInstanceMember: !isStatic,
       hasSetter: hasSetter,
-      isCovariantByDeclaration: _fragment.modifiers.isCovariant,
+      isCovariantByDeclaration: _encoding.isSetterCovariantByDeclaration,
       uriOffset: uriOffset,
     );
   }

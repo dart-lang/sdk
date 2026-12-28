@@ -1,0 +1,95 @@
+abstract class Base {
+  covariant Object? field;
+  covariant Object? getterErrorField;
+  set abstractField(covariant Object? value);
+  set lateField(covariant Object? value);
+  set lateFinalField(covariant Object? value);
+  set setter(covariant Object? value);
+  void method(covariant Object? value);
+  void named({covariant Object? value});
+  void operator []=(covariant Object? index, covariant Object? value);
+  void partial(covariant Object? first, Object? second);
+}
+
+abstract class InInvariantSub<in T> implements Base {
+  set setter(Invariant<T> value) {}
+  void method(Invariant<T> value) {}
+  void named({void Function<X extends T>()? value}) {}
+}
+
+abstract class InSub<in T> implements Base {
+  T? getterErrorField;
+  abstract void Function(T) abstractField;
+  late final void Function(T) lateFinalField;
+  late void Function(T) lateField;
+  set setter(void Function(T) callback) {}
+  void Function(T)? field;
+  void Function(T)? notCovariantField;
+  void method(void Function(T) callback) {}
+  void named({void Function(T)? value}) {}
+  void notCovariant(void Function(T) callback) {}
+  void operator []=(void Function(T) index, void Function(T) value) {}
+  void partial(void Function(T) first, void Function(T) second) {}
+}
+
+abstract class MethodBase {
+  void method(covariant Object? value);
+}
+
+abstract class Middle extends Base {
+  Object? field;
+  void method(Object? value) {}
+}
+
+abstract class OutExtends<out T> extends Middle {
+  T? field;
+  void method(T value) {}
+}
+
+abstract class OutInvariantSub<out T> implements Base {
+  set setter(Invariant<T> value) {}
+  void method(Invariant<T> value) {}
+  void named({void Function<X extends T>()? value}) {}
+}
+
+abstract class OutSub<out T> implements Base {
+  T? field;
+  T? notCovariantField;
+  abstract T abstractField;
+  late T lateField;
+  late final T lateFinalField;
+  set setter(T value) {}
+  void Function(T)? getterErrorField;
+  void method(T value) {}
+  void named({T? value}) {}
+  void notCovariant(T value) {}
+  void operator []=(T index, T value) {}
+  void partial(T first, T second) {}
+}
+
+abstract class PrimaryBase {
+  set value(covariant Object? v);
+}
+
+abstract class SimpleBase {
+  covariant Object? field;
+  void method(covariant Object? value);
+}
+
+class InPrimary<in T>(var void Function(T) value) implements PrimaryBase {}
+
+class Invariant<inout T> {}
+
+class OutPrimary<out T>(var T value) implements PrimaryBase {}
+
+enum OutEnum<out T> implements MethodBase { first<int>(); void method(T value) {} }
+
+mixin OutMixinImplements<out T> implements SimpleBase {
+  T? field;
+  void method(T value) {}
+}
+
+mixin OutMixinOn<out T> on SimpleBase {
+  T? field;
+  void method(T value) {}
+}

@@ -1261,7 +1261,8 @@ class SourceClassBuilder extends ClassBuilderImpl
     List<TypeParameter> classTypeParameters = cls.typeParameters;
     if (formals != null && classTypeParameters.isNotEmpty) {
       for (FormalParameterBuilder formal in formals) {
-        if (!formal.isCovariantByDeclaration) {
+        // Read the AST variable so inherited covariance is included.
+        if (!formal.variable.astVariable.isCovariantByDeclaration) {
           for (TypeParameter typeParameter in classTypeParameters) {
             Variance formalVariance = Variance.contravariant.combine(
               computeVariance(typeParameter, formal.variable.type),
