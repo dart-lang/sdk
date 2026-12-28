@@ -205,7 +205,6 @@ class CoreTypesUtil {
   final Procedure functionToJSCaptureThisTarget;
   final Procedure greaterThanOrEqualToTarget;
   final Procedure inlineJSTarget;
-  final Procedure isDartFunctionWrappedTarget;
   final Procedure jsifyRawTarget;
   final Procedure jsObjectFromDartObjectTarget;
   final Class jsValueClass;
@@ -214,7 +213,6 @@ class CoreTypesUtil {
   final Procedure numToIntTarget;
   final Class wasmExternRefClass;
   final Class wasmVoidClass;
-  final Procedure wrapDartFunctionTarget;
   final Procedure exportWasmFunctionTarget;
   final Procedure wasmInternalizeNonNullable;
   final Procedure unsafeCastOpaqueTarget;
@@ -254,10 +252,8 @@ class CoreTypesUtil {
   final Procedure jsFloat64ArrayFromDartFloat64List;
   final Procedure jsifyJSDataViewImpl; // JS ByteData
   final Procedure jsifyByteData; // Wasm ByteData
-  final Procedure jsifyRawList;
   final Procedure jsifyJSArrayBufferImpl; // JS ByteBuffer
   final Procedure jsArrayBufferFromDartByteBuffer; // Wasm ByteBuffer
-  final Procedure jsifyFunction;
   final Class wasmFuncRefClass;
   final Procedure wasmFunctionFromFunction;
 
@@ -314,10 +310,8 @@ class CoreTypesUtil {
     float64ListClass: jsFloat64ArrayFromDartFloat64List,
     jsDataViewImplClass: jsifyJSDataViewImpl,
     byteDataClass: jsifyByteData,
-    coreTypes.listClass: jsifyRawList,
     jsArrayBufferImplClass: jsifyJSArrayBufferImpl,
     byteBufferClass: jsArrayBufferFromDartByteBuffer,
-    coreTypes.functionClass: jsifyFunction,
   };
 
   /// Conversion functions from `WasmExternRef?`. These functions should check
@@ -466,10 +460,6 @@ class CoreTypesUtil {
         'dart:_js_helper',
         'JS',
       ),
-      isDartFunctionWrappedTarget = coreTypes.index.getTopLevelProcedure(
-        'dart:_js_helper',
-        '_isDartFunctionWrapped',
-      ),
       numToIntTarget = coreTypes.index.getProcedure(
         'dart:core',
         'num',
@@ -523,10 +513,6 @@ class CoreTypesUtil {
         'dart:_wasm',
         'WasmF64',
         'fromDouble',
-      ),
-      wrapDartFunctionTarget = coreTypes.index.getTopLevelProcedure(
-        'dart:_js_helper',
-        '_wrapDartFunction',
       ),
       exportWasmFunctionTarget = coreTypes.index.getTopLevelProcedure(
         'dart:_internal',
@@ -637,10 +623,6 @@ class CoreTypesUtil {
         'dart:_js_helper',
         'jsifyByteData',
       ),
-      jsifyRawList = coreTypes.index.getTopLevelProcedure(
-        'dart:_js_helper',
-        '_jsifyRawList',
-      ),
       jsifyJSArrayBufferImpl = coreTypes.index.getTopLevelProcedure(
         'dart:_js_helper',
         'jsifyJSArrayBufferImpl',
@@ -648,10 +630,6 @@ class CoreTypesUtil {
       jsArrayBufferFromDartByteBuffer = coreTypes.index.getTopLevelProcedure(
         'dart:_js_helper',
         'jsArrayBufferFromDartByteBuffer',
-      ),
-      jsifyFunction = coreTypes.index.getTopLevelProcedure(
-        'dart:_js_helper',
-        'jsifyFunction',
       ),
       wasmFuncRefClass = coreTypes.index.getClass('dart:_wasm', 'WasmFuncRef'),
       wasmFunctionFromFunction = coreTypes.index.getProcedure(
