@@ -704,7 +704,8 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     DotShorthandConstructorInvocation2 node,
   ) {
     var element = node.element;
-    if (element?.enclosingElement2 case var interfaceElement?) {
+    if (_implicitDeclaration(element, node.shorthandContext)
+        case var interfaceElement?) {
       checkUsage(
         interfaceElement,
         node,

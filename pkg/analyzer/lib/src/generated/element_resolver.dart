@@ -398,7 +398,7 @@ class ElementResolver {
   void _resolveRedirectionToExtensionOfClass(ConstructorReference2Impl node) {
     var inferenceHelper = _typeAnalyzer.inferenceHelper;
     var target = inferenceHelper.extensionConstructorToInfer(
-      qualifier: node.qualifier,
+      typeElement: node.qualifier.element,
       constructorName: node.selector?.name2,
     );
     if (target == null) return;

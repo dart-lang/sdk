@@ -9019,20 +9019,6 @@ V1: DotShorthandInvocation
 ''');
   }
 
-  test_notFound_dotShorthandMethodInvocation_extensionConstructor() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class A {}
-
-extension E on A {
-  factory foo() => throw 0;
-}
-
-A f() => .foo();
-//        ^^^
-// [diag.undefinedStaticMemberReadNotFoundDotShorthand] The context type 'A' doesn't have a static member or constructor named 'foo'.
-''');
-  }
-
   test_notFound_dotShorthandNameExpression() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {}

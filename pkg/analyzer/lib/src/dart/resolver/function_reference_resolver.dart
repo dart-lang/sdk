@@ -67,12 +67,17 @@ class FunctionReferenceResolver {
       return;
     }
     if (operand case DotShorthandNameExpressionImpl(
-      resolution: ExecutableTearOffResolutionImpl(:ConstructorElement element),
+      shorthandContext: ValidDotShorthandContextResolutionImpl(
+        :var declaration,
+      ),
+      resolution: ExecutableTearOffResolutionImpl(
+        element: ConstructorElement(),
+      ),
     )) {
       _diagnosticReporter.report(
         diag.wrongNumberOfTypeArgumentsDotShorthandConstructor
             .withArguments(
-              className: element.enclosingElement2.displayName,
+              className: declaration.displayName,
               constructorName: operand.name.lexeme,
             )
             .at(node.typeArguments),

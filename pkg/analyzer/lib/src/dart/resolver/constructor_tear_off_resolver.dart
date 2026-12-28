@@ -43,7 +43,7 @@ class ConstructorTearOffResolver {
     );
     if (target == null) {
       target = inferenceHelper.extensionConstructorToInfer(
-        qualifier: node.qualifier,
+        typeElement: node.qualifier.element,
         constructorName: node.selector.name2,
       );
       if (target != null) {

@@ -5512,6 +5512,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var (:head, :typeArguments) = node.dotShorthandInvocationParts!;
     var shorthandContext = _resolveDotShorthandContext();
     InternalExecutableElement? element;
+    ConstructorElementImpl? constructor;
     InterfaceElementImpl? interfaceElement;
     StaticExtensionResult? extensionResult;
     if (shorthandContext case ValidDotShorthandContextResolutionImpl(
@@ -5526,18 +5527,26 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       if (element != null && !element.isAccessibleIn(definingLibrary)) {
         element = null;
       }
+      constructor = interfaceElement.getNamedConstructor(head.name.lexeme);
+      if (constructor != null && !constructor.isAccessibleIn(definingLibrary)) {
+        constructor = null;
+      }
 
       // `.foo()` is the same as `C.foo()`: if `C` doesn't declare the static
-      // member `foo`, an extension on `C` can, see [StaticExtensionResolver].
+      // member or constructor `foo`, an extension on `C` can, see
+      // [StaticExtensionResolver].
       if (element == null || !element.isStatic) {
         extensionResult = staticExtensionResolver.lookupRead(
           interfaceElement,
           head.name.lexeme,
         );
-        // TODO(scheglov): Support constructors of extensions.
-        if (extensionResult case FoundStaticExtensionResult(element: var found)
-            when found is! ConstructorElementImpl) {
-          element = found;
+        if (extensionResult is FoundStaticExtensionResult) {
+          var found = extensionResult.element;
+          if (found is ConstructorElementImpl) {
+            constructor = found;
+          } else {
+            element = found;
+          }
         }
       }
     }
@@ -5589,9 +5598,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       return;
     }
     if (element == null || !element.isStatic) {
-      if (interfaceElement?.getNamedConstructor(head.name.lexeme)
-          case ConstructorElementImpl constructor?
-          when constructor.isAccessibleIn(definingLibrary)) {
+      if (constructor != null) {
         var invocation =
             DotShorthandConstructorInvocation2Impl(
                 constKeyword: null,

@@ -2695,6 +2695,129 @@ library
 ''');
   }
 
+  test_const_dotShorthand_constructor_extension() async {
+    var library = await buildLibrary(r'''
+class A<T, U> {
+  const A();
+}
+
+extension E<V> on A<V, V> {
+  const factory named() = A<V, V>;
+}
+
+const A<int, int> a = .named();
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      classes
+        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)
+          element: <testLibrary>::@class::A
+          typeParameters
+            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)
+              element: #E0 T
+            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)
+              element: #E1 U
+          constructors
+            #F4 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:18) (offset:24)
+              element: <testLibrary>::@class::A::@constructor::new
+              typeName: A
+              typeNameOffset: 24
+      extensions
+        #F5 extension E (nameOffset:42) (firstTokenOffset:32) (offset:42)
+          element: <testLibrary>::@extension::E
+          typeParameters
+            #F6 V (nameOffset:44) (firstTokenOffset:44) (offset:44)
+              element: #E2 V
+          constructors
+            #F7 isComplete isConst isFactory isOriginDeclaration isRedirecting named (nameOffset:76) (firstTokenOffset:62) (offset:76)
+              element: <testLibrary>::@extension::E::@constructor::named
+              factoryKeywordOffset: 68
+              typeName: null
+      topLevelVariables
+        #F8 hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:116) (firstTokenOffset:116) (offset:116)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_0
+            DotShorthandConstructorInvocation2
+              period: . @120
+              name: named @121
+              argumentList: ArgumentList
+                leftParenthesis: ( @126
+                rightParenthesis: ) @127
+              shorthandContext: ValidDotShorthandContextResolution
+                declaration: <testLibrary>::@class::A
+              element: SubstitutedConstructorElementImpl
+                baseElement: <testLibrary>::@extension::E::@constructor::named
+                substitution: {V: int}
+              staticType: A<int, int>
+          constantInitializer: expression_1
+            DotShorthandConstructorInvocation
+              period: . @120
+              constructorName: SimpleIdentifier
+                token: named @121
+                element: SubstitutedConstructorElementImpl
+                  baseElement: <testLibrary>::@extension::E::@constructor::named
+                  substitution: {V: int}
+                staticType: null
+              argumentList: ArgumentList
+                leftParenthesis: ( @126
+                rightParenthesis: ) @127
+              staticType: A<int, int>
+          inducedGetter: #F9
+      getters
+        #F9 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:116)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F8
+  classes
+    isSimplyBounded class A
+      reference: <testLibrary>::@class::A
+      firstFragment: #F1
+      typeParameters
+        #E0 T
+          firstFragment: #F2
+        #E1 U
+          firstFragment: #F3
+      constructors
+        hasEnclosingTypeParameterReference isConst isOriginDeclaration new
+          reference: <testLibrary>::@class::A::@constructor::new
+          firstFragment: #F4
+  extensions
+    extension E
+      reference: <testLibrary>::@extension::E
+      firstFragment: #F5
+      typeParameters
+        #E2 V
+          firstFragment: #F6
+      extendedType: A<V, V>
+      onDeclaration: <testLibrary>::@class::A
+      constructors
+        hasEnclosingTypeParameterReference isConst isFactory isOriginDeclaration isRedirecting named
+          reference: <testLibrary>::@extension::E::@constructor::named
+          firstFragment: #F7
+          returnType: A<V, V>
+          redirectedConstructor: SubstitutedConstructorElementImpl
+            baseElement: <testLibrary>::@class::A::@constructor::new
+            substitution: {T: V, U: V}
+  topLevelVariables
+    hasInitializer isConst isOriginDeclaration isStatic a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F8
+      type: A<int, int>
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::a
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F9
+      returnType: A<int, int>
+      variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
   test_const_dotShorthand_constructor_implicit() async {
     var library = await buildLibrary(r'''
 class A {

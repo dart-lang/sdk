@@ -109,6 +109,42 @@ f() {
 ''');
   }
 
+  test_dotShorthand_staticMethodInExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  static A foo() => const A();
+}
+
+A f() => const .foo();
+//              ^^^
+// [diag.constWithUndefinedConstructor] The class 'A' doesn't have a constant constructor 'foo'.
+''');
+  }
+
+  test_dotShorthand_staticMethodInExtension_severalExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E1 on A {
+  static A foo() => const A();
+}
+
+extension E2 on A {
+  static A foo() => const A();
+}
+
+A f() => const .foo();
+//              ^^^
+// [diag.constWithUndefinedConstructor] The class 'A' doesn't have a constant constructor 'foo'.
+''');
+  }
+
   test_enum_notConstructor_constant() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f() {

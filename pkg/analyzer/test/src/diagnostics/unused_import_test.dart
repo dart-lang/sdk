@@ -139,6 +139,27 @@ void f() {
 ''');
   }
 
+  test_library_extension_constructor_dotShorthand() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+
+extension E on A {
+  factory named() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+A f() => .named();
+''');
+  }
+
   test_library_extension_constructor_tearOff() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class A {}

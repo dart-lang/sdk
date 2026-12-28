@@ -1767,6 +1767,437 @@ V1: DotShorthandInvocation
 ''');
   }
 
+  test_extension_named() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+A f() => .named();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_extension_named_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+//^^^^^^^
+// [diag.extensionDeclaresConstructor] Extensions can't declare constructors.
+}
+
+A f() => .named();
+//        ^^^^^
+// [diag.undefinedStaticMemberReadNotFoundDotShorthand] The context type 'A' doesn't have a static member or constructor named 'named'.
+''');
+  }
+
+  test_extension_named_const() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+A f() => const .named();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  constKeyword: const
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A
+V1: DotShorthandConstructorInvocation
+  constKeyword: const
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_extension_named_constructorInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.named();
+}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+A f() => .named();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: <testLibrary>::@class::A::@constructor::named
+  staticType: A
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@class::A::@constructor::named
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_extension_named_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+A<int, int> f() => .named(0);
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<int, int>
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<int, int>
+''');
+  }
+
+  test_extension_named_generic_const() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  const A();
+}
+
+extension E<V> on A<V, V> {
+  const factory named() = A<V, V>;
+}
+
+A<int, int> f() => const .named();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  constKeyword: const
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<int, int>
+V1: DotShorthandConstructorInvocation
+  constKeyword: const
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A<int, int>
+''');
+  }
+
+  test_extension_named_generic_contextType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+A<num, Object> f() => .named(0);
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: num}
+        staticType: int
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: num}
+  staticType: A<num, num>
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: num}
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: num}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<num, num>
+''');
+  }
+
+  test_extension_named_generic_typeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+A<int, int> f() => .named<int>(0);
+//                       ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'A.named', and type parameters can't be applied to dot shorthand constructor invocations.
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: SubstitutedConstructorElementImpl
+    baseElement: <testLibrary>::@extension::E::@constructor::named
+    substitution: {V: int}
+  staticType: A<int, int>
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    staticType: null
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named::@formalParameter::v
+          substitution: {V: int}
+        staticType: int
+    rightParenthesis: )
+  staticType: A<int, int>
+''');
+  }
+
+  test_extension_named_instanceMethodInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void named() {}
+}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+A f() => .named();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: named
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: <testLibrary>::@extension::E::@constructor::named
+  staticType: A
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
+  test_extension_unnamed() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+}
+
+extension E on A {
+  factory () => throw 0;
+}
+
+A f() => .new();
+''');
+
+    var node = result.findNode.singleDotShorthandConstructorInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandConstructorInvocation2
+  period: .
+  name: new
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  element: <testLibrary>::@extension::E::@constructor::new
+  staticType: A
+V1: DotShorthandConstructorInvocation
+  period: .
+  constructorName: SimpleIdentifier
+    token: new
+    element: <testLibrary>::@extension::E::@constructor::new
+    staticType: null
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticType: A
+''');
+  }
+
   test_factory() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class Foo<T> {
@@ -2894,6 +3325,22 @@ V1: DotShorthandConstructorInvocation
     rightParenthesis: )
   correspondingParameter: <null>
   staticType: _Private
+''');
+  }
+
+  test_privateConstructor_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A._named();
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+A f() => ._named();
+//        ^^^^^^
+// [diag.undefinedStaticMemberReadNotFoundDotShorthand] The context type 'A' doesn't have a static member or constructor named '_named'.
 ''');
   }
 
