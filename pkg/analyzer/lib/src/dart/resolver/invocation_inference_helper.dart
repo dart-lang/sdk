@@ -9,6 +9,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/member.dart';
 import 'package:analyzer/src/dart/element/type.dart';
@@ -75,6 +76,22 @@ class ConstructorElementToInfer {
     return element.substitute(
       Substitution.fromPairs2(typeParameters, typeArguments),
     );
+  }
+
+  /// Returns the [element] with the type arguments that are written as
+  /// [typeArguments].
+  InternalConstructorElement instantiateWithWritten(
+    TypeArgumentListImpl typeArguments,
+  ) {
+    // The wrong number of type arguments is already reported.
+    if (typeArguments.arguments.length != typeParameters.length) {
+      return withInvalidTypeArguments.element;
+    }
+
+    return instantiate([
+      for (var typeArgument in typeArguments.arguments)
+        typeArgument.typeOrThrow,
+    ]);
   }
 }
 
@@ -264,8 +281,9 @@ class InvocationInferenceHelper {
   /// this is the case.
   ///
   /// With `typedef X<T> = C<T, int>` the specification doesn't say how to infer
-  /// `T`, see https://github.com/dart-lang/language/issues/4885. A proper rename
-  /// of `C` is the same as `C`, so it is not reported.
+  /// `T`, see https://github.com/dart-lang/language/issues/4853 for invocations
+  /// and redirections, and https://github.com/dart-lang/language/issues/4885
+  /// for tear-offs. A proper rename is the same as `C`, so it is not reported.
   bool reportTypeAliasNotInferred(
     SyntacticEntity errorEntity, {
     required ConstructorQualifierImpl qualifier,

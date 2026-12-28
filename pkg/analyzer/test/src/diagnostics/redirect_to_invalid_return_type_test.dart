@@ -16,6 +16,53 @@ main() {
 
 @reflectiveTest
 class RedirectToInvalidReturnTypeTest extends PubPackageResolutionTest {
+  test_extensionName() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  A.other();
+  factory A.redirected() = E.named;
+//                         ^^^^^^^
+// [diag.redirectToInvalidReturnType] The return type 'A<int>' of the redirected constructor isn't a subtype of 'A<T>'.
+}
+
+extension E on A<int> {
+  factory named() => throw 0;
+  factory () => throw 0;
+}
+''');
+  }
+
+  test_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B extends A {}
+
+extension E1 on A {
+  factory named() => throw 0;
+}
+
+extension E2 on B {
+  factory redirected() = A.named;
+//                       ^^^^^^^
+// [diag.redirectToInvalidReturnType] The return type 'A' of the redirected constructor isn't a subtype of 'B'.
+}
+''');
+  }
+
+  test_onDeclaration_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E on A<int> {
+  factory named() => throw 0;
+  factory redirected() = A<num>.named;
+//                       ^^^^^^^^^^^^
+// [diag.redirectToInvalidReturnType] The return type 'A<num>' of the redirected constructor isn't a subtype of 'A<int>'.
+}
+''');
+  }
+
   test_redirectToInvalidReturnType() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {

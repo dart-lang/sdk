@@ -108,6 +108,22 @@ void f() {
 ''');
   }
 
+  test_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E1 on A<int> {
+  factory named() => throw 0;
+}
+
+extension E2 on A<Object> {
+  factory redirected() = A<String>.named;
+//                       ^^^^^^^^^^^^^^^
+// [diag.extensionConstructorInvalidReturnType] The constructor of the extension creates 'A<int>', which isn't a subtype of 'A<String>'.
+}
+''');
+  }
+
   test_tearOff() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {

@@ -346,7 +346,7 @@ class Linker {
 
     for (var builder in builders.values) {
       for (var element in builder.element.children) {
-        if (element is InterfaceElementImpl) {
+        if (element is InstanceElementImpl) {
           for (var constructor in element.constructors) {
             if (visited.contains(constructor)) {
               continue;

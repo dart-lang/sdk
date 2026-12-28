@@ -15230,11 +15230,11 @@ redirectToInvalidReturnType = DiagnosticWithArguments(
 
 /// Parameters:
 /// String constructorName: the name of the constructor
-/// Type redirectedType: the type being redirected to
+/// Object target: the type, or the name of the extension, being redirected to
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String constructorName,
-    required DartType redirectedType,
+    required Object target,
   })
 >
 redirectToMissingConstructor = DiagnosticWithArguments(
@@ -15247,7 +15247,7 @@ redirectToMissingConstructor = DiagnosticWithArguments(
   type: DiagnosticType.COMPILE_TIME_ERROR,
   uniqueName: 'redirect_to_missing_constructor',
   withArguments: _withArgumentsRedirectToMissingConstructor,
-  expectedTypes: [ExpectedType.string, ExpectedType.type],
+  expectedTypes: [ExpectedType.string, ExpectedType.object],
 );
 
 /// Parameters:
@@ -23392,11 +23392,11 @@ LocatableDiagnostic _withArgumentsRedirectToInvalidReturnType({
 
 LocatableDiagnostic _withArgumentsRedirectToMissingConstructor({
   required String constructorName,
-  required DartType redirectedType,
+  required Object target,
 }) {
   return LocatableDiagnosticImpl(diag.redirectToMissingConstructor, [
     constructorName,
-    redirectedType,
+    target,
   ]);
 }
 

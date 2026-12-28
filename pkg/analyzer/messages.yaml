@@ -16316,8 +16316,8 @@ CompileTimeErrorCode:
     type: compileTimeError
     parameters:
       String constructorName: the name of the constructor
-      Type redirectedType: the type being redirected to
-    problemMessage: "The constructor '#constructorName' couldn't be found in '#redirectedType'."
+      Object target: the type, or the name of the extension, being redirected to
+    problemMessage: "The constructor '#constructorName' couldn't be found in '#target'."
     correctionMessage: "Try redirecting to a different constructor, or define the constructor named '#constructorName'."
     hasPublishedDocs: true
     documentation: |-

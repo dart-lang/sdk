@@ -102,6 +102,107 @@ void f() {
 ''');
   }
 
+  test_constructor_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.other();
+  factory C.redirected() = C.foo;
+//                           ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+''');
+  }
+
+  test_constructor_redirection_boundedTypeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends Comparable<T>> extends A {}
+
+class C implements Comparable<C> {
+  int compareTo(C other) => 0;
+}
+
+extension E1 on B<C> {
+  factory foo() => throw 0;
+}
+
+extension E2 on B<C> {
+  factory foo() => throw 0;
+}
+
+extension E3 on A {
+  factory redirected() = B.foo;
+//                         ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_redirection_boundedTypeParameter_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends Comparable<T>> extends A {}
+
+class C implements Comparable<C> {
+  int compareTo(C other) => 0;
+}
+
+typedef X<T extends Comparable<T>> = B<T>;
+
+extension E1 on B<C> {
+  factory foo() => throw 0;
+}
+
+extension E2 on B<C> {
+  factory foo() => throw 0;
+}
+
+extension E3 on A {
+  factory redirected() = X.foo;
+//                         ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructor_redirection_genericTypeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+class B<T extends Comparable<T>, U> extends A {}
+
+class C implements Comparable<C> {
+  int compareTo(C other) => 0;
+}
+
+typedef X<T extends Comparable<T>> = B<T, int>;
+
+extension E1 on B<C, int> {
+  factory foo() => throw 0;
+}
+
+extension E2 on B<C, int> {
+  factory foo() => throw 0;
+}
+
+extension E3 on A {
+  factory redirected() = X.foo;
+//                         ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
   test_constructor_tearOff() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<T> {}
@@ -252,6 +353,25 @@ void f() {
 ''');
   }
 
+  test_constructorAndGetter_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.other();
+  factory C.redirected() = C.foo;
+//                           ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+''');
+  }
+
   test_constructorAndGetter_tearOff_withTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<T> {}
@@ -358,6 +478,25 @@ void f() {
 ''');
   }
 
+  test_constructorAndMethod_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.other();
+  factory C.redirected() = C.foo;
+//                           ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+''');
+  }
+
   test_constructorAndMethod_tearOff_withTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<T> {}
@@ -460,6 +599,25 @@ void f() {
   new C.foo();
 //      ^^^
 // [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+''');
+  }
+
+  test_constructorAndSetter_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.other();
+  factory C.redirected() = C.foo;
+//                           ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
 }
 ''');
   }

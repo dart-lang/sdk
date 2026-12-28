@@ -19,6 +19,8 @@ import 'package:analyzer/src/dart/element/type_constraint_gatherer.dart';
 import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/flow_analysis_visitor.dart';
 import 'package:analyzer/src/dart/resolver/scope_context.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
+import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/type_instantiation_target.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart'
     show DiagnosticMessageImpl, LocatableDiagnostic;
@@ -222,7 +224,8 @@ class NamedTypeResolver with ScopeHelpers {
           nullabilitySuffix: NullabilitySuffix.none,
         );
       }
-      if (_factoryRedirectionDeclaration(node) case var declaration?) {
+      if (_factoryRedirectionDeclaration(node) case var declaration?
+          when !_redirectsToExtension(node, element)) {
         return node.type = element.instantiateImpl(
           typeArguments: _inferRedirectionTypeArguments(
             typeParameters: element.typeParameters,
@@ -256,7 +259,9 @@ class NamedTypeResolver with ScopeHelpers {
           typeArguments: arguments,
           nullabilitySuffix: NullabilitySuffix.none,
         );
-      } else if (redirection != null && aliasedType is InterfaceTypeImpl) {
+      } else if (redirection != null &&
+          aliasedType is InterfaceTypeImpl &&
+          !_redirectsToExtension(node, element)) {
         type = element.instantiateImpl(
           typeArguments: _inferRedirectionTypeArguments(
             typeParameters: element.typeParameters,
@@ -345,7 +350,7 @@ class NamedTypeResolver with ScopeHelpers {
           );
         }
 
-        // Set when the invocation or the tear-off is resolved.
+        // Set when the invocation, tear-off, or redirection is resolved.
         return node.type = InvalidTypeImpl.instance;
       }
     }
@@ -430,8 +435,7 @@ class NamedTypeResolver with ScopeHelpers {
   }
 
   /// Whether [node] can name an extension, to invoke or tear off its
-  /// constructor.
-  // TODO(scheglov): Support redirection to constructors of extensions.
+  /// constructor, or to redirect to it.
   bool _canNameExtension(ConstructorQualifierImpl node) {
     if (!_libraryFragment.element.featureSet.isEnabled(
       Feature.static_extensions,
@@ -440,7 +444,8 @@ class NamedTypeResolver with ScopeHelpers {
     }
     var parent = node.parent2;
     return parent is ConstructorTearOffImpl ||
-        parent?.parent2 is TypeQualifiedConstructorInvocationImpl;
+        parent?.parent2 is TypeQualifiedConstructorInvocationImpl ||
+        _isFactoryRedirectionTarget(node);
   }
 
   void _checkTypeArgumentsOnNonGenericType(
@@ -604,6 +609,31 @@ class NamedTypeResolver with ScopeHelpers {
       nameToken: nameToken,
     );
     return scopeLookupResult.getter;
+  }
+
+  /// Whether an extension declares the constructor in `factory A() = C.named;`,
+  /// where [element] is `C`, or a type alias of it.
+  ///
+  /// Then the type arguments of `C` are not inferred here. They depend on the
+  /// type arguments of the extension, which are inferred later. Or it is
+  /// reported later that those of a generic type alias can't be inferred.
+  bool _redirectsToExtension(ConstructorQualifierImpl node, Element element) {
+    var namespace = StaticNamespace.of(element);
+    if (namespace is! InterfaceStaticNamespace) return false;
+
+    var reference = node.parent2 as ConstructorReference2Impl;
+    var name = reference.selector?.name2.lexeme ?? 'new';
+    var result = StaticExtensionResolver(_libraryFragment)
+        .lookupConstructor(namespace.onDeclaration, name);
+    switch (result) {
+      case FoundStaticExtensionResult():
+        return true;
+      case AmbiguousStaticExtensionResult():
+        // Only the ambiguity is reported, not a failure to infer `C`.
+        return true;
+      case NotFoundStaticExtensionResult():
+        return false;
+    }
   }
 
   /// Reports a qualified [NamedType], such as `A.foo`, when the qualifier

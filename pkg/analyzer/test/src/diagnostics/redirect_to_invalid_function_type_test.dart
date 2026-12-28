@@ -16,6 +16,21 @@ main() {
 
 @reflectiveTest
 class RedirectToInvalidFunctionTypeTest extends PubPackageResolutionTest {
+  test_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.other();
+  factory A.redirected() = A.named;
+//                         ^^^^^^^
+// [diag.redirectToInvalidFunctionType] The redirected constructor 'A Function(int)' has incompatible parameters with 'A Function()'.
+}
+
+extension E on A {
+  factory named(int a) => throw 0;
+}
+''');
+  }
+
   test_redirectToInvalidFunctionType() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A implements B {

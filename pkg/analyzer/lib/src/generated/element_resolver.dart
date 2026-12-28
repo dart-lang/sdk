@@ -2,11 +2,13 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/comment_reference_resolver.dart';
+import 'package:analyzer/src/dart/resolver/invocation_inference_helper.dart';
 import 'package:analyzer/src/dart/resolver/scope.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
@@ -93,12 +95,18 @@ class ElementResolver {
   }
 
   void visitConstructorReference2(covariant ConstructorReference2Impl node) {
-    var type = node.qualifier.type;
+    var qualifier = node.qualifier;
+    var type = qualifier.type;
     if (type is InterfaceTypeImpl) {
       node.element = type.lookUpConstructor(
         node.selector?.name2.lexeme,
         _definingLibrary,
       );
+      if (node.element == null) {
+        _resolveRedirectionToExtensionOfClass(node);
+      }
+    } else if (qualifier.element is ExtensionElementImpl) {
+      _resolveRedirectionToExtension(node);
     }
   }
 
@@ -287,6 +295,34 @@ class ElementResolver {
     }
   }
 
+  /// Infers the type arguments of the extension, so that the [target] creates
+  /// the type that is written, as `C<int>` in `C<int>.named`, or the return type
+  /// of the redirecting constructor, if the type is not written.
+  void _inferRedirectionToExtension(
+    ConstructorReference2Impl node,
+    ConstructorElementToInfer target,
+  ) {
+    var inferenceHelper = _typeAnalyzer.inferenceHelper;
+    var qualifier = node.qualifier;
+    var declaration = node.parent2 as InBodyConstructorDeclarationImpl;
+    var contextType = declaration.declaredFragment!.element.returnType2;
+
+    var specifiedType = inferenceHelper.specifiedType(qualifier);
+    var result = inferenceHelper.inferFromReturnType(
+      node,
+      typeParameters: target.typeParameters,
+      declaredReturnType: target.element.returnType2,
+      returnType: specifiedType ?? contextType,
+    );
+    var constructor = target.instantiate(result.typeArguments);
+    node.element = constructor;
+
+    // If the inference failed, this is reported, so don't check the type.
+    qualifier.type = result.hasErrorReported
+        ? InvalidTypeImpl.instance
+        : specifiedType ?? constructor.returnType2;
+  }
+
   /// Given an [argumentList] and the [executableElement] that will be invoked
   /// using those argument, compute the list of parameters that correspond to
   /// the list of arguments. An error will be reported if any of the arguments
@@ -330,5 +366,53 @@ class ElementResolver {
         name.setterElement = namespace.get2('$nameStr=');
       }
     }
+  }
+
+  /// Resolves `E.named` or `E<int>.named` in `factory A() = E.named;`.
+  void _resolveRedirectionToExtension(ConstructorReference2Impl node) {
+    var selector = node.selector;
+    if (selector == null) return;
+    if (!_definingLibrary.featureSet.isEnabled(Feature.static_extensions)) {
+      return;
+    }
+
+    var qualifier = node.qualifier;
+    var target = _typeAnalyzer.inferenceHelper.constructorElementToInfer(
+      typeElement: qualifier.element,
+      constructorName: selector.name2,
+      definingLibrary: _definingLibrary,
+    );
+    if (target == null) return;
+
+    if (qualifier.typeArguments case var typeArguments?) {
+      var constructor = target.instantiateWithWritten(typeArguments);
+      node.element = constructor;
+      qualifier.type = constructor.returnType2;
+    } else {
+      _inferRedirectionToExtension(node, target);
+    }
+  }
+
+  /// Resolves `C.named` or `C<int>.named` in `factory A() = C.named;`, if an
+  /// extension declares the constructor.
+  void _resolveRedirectionToExtensionOfClass(ConstructorReference2Impl node) {
+    var inferenceHelper = _typeAnalyzer.inferenceHelper;
+    var target = inferenceHelper.extensionConstructorToInfer(
+      qualifier: node.qualifier,
+      constructorName: node.selector?.name2,
+    );
+    if (target == null) return;
+
+    if (inferenceHelper.reportTypeAliasNotInferred(
+      node,
+      qualifier: node.qualifier,
+      constructor: target.element,
+    )) {
+      node.element = target.withInvalidTypeArguments.element;
+      node.qualifier.type = InvalidTypeImpl.instance;
+      return;
+    }
+
+    _inferRedirectionToExtension(node, target);
   }
 }
