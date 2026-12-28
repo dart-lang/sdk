@@ -15,6 +15,66 @@ main() {
 @reflectiveTest
 class ConflictingConstructorAndStaticMethodTest
     extends PubPackageResolutionTest {
+  test_class_constructorInAugmentation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  static void foo() {}
+}
+
+augment class A {
+  factory foo() => throw 0;
+//        ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''');
+  }
+
+  test_class_constructorInAugmentation_augmented_inPart() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'a.dart';
+
+class A {
+  A.foo();
+//  ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''',
+      getFile('$testPackageLibPath/a.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  augment A.foo();
+}
+
+augment class A {
+  static void foo() {}
+}
+''',
+    });
+  }
+
+  test_class_constructorInAugmentation_inPart() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'a.dart';
+
+class A {
+  static void foo() {}
+}
+''',
+      getFile('$testPackageLibPath/a.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  A.foo();
+//  ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''',
+    });
+  }
+
   test_class_factoryHead_static() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -45,6 +105,41 @@ class C.foo() {
   static void foo() {}
 }
 ''');
+  }
+
+  test_class_staticInAugmentation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.foo();
+//  ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+
+augment class A {
+  static void foo() {}
+}
+''');
+  }
+
+  test_class_staticInAugmentation_inPart() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'a.dart';
+
+class A {
+  A.foo();
+//  ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''',
+      getFile('$testPackageLibPath/a.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  static void foo() {}
+}
+''',
+    });
   }
 
   test_class_typeName_instance() async {

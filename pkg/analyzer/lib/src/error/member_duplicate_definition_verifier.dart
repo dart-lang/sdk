@@ -167,13 +167,6 @@ class MemberDuplicateDefinitionVerifier {
           break;
       }
     }
-
-    if (firstFragment is InterfaceFragmentImpl) {
-      _checkConflictingConstructorAndStatic(
-        interfaceFragment: firstFragment,
-        staticScope: staticScope,
-      );
-    }
   }
 
   void _checkClassStatic(
@@ -233,11 +226,17 @@ class MemberDuplicateDefinitionVerifier {
     }
   }
 
-  void _checkConflictingConstructorAndStatic({
-    required InterfaceFragmentImpl interfaceFragment,
-    required Map<String, _ScopeEntry> staticScope,
-  }) {
+  /// Checks constructors that are declared in the [interfaceFragment]. Static
+  /// members can be declared in any fragment of the same declaration.
+  void _checkConflictingConstructorAndStatic(
+    InterfaceFragmentImpl interfaceFragment,
+  ) {
+    var firstFragment = interfaceFragment.element.firstFragment;
+    var staticScope = _getElementContext(firstFragment).staticScope;
     for (var constructor in interfaceFragment.constructors) {
+      // Reported for the declaration that it augments.
+      if (constructor.isAugmentation) continue;
+
       var name = constructor.name;
 
       // It is already an error to declare a member named 'new'.
@@ -564,16 +563,20 @@ class MemberDuplicateDefinitionVerifier {
       switch (declaration) {
         case ClassDeclaration2Impl():
           var fragment = declaration.declaredFragment!;
+          _checkConflictingConstructorAndStatic(fragment);
           _checkClassStatic(fragment, declaration.body.members);
         case EnumDeclaration2Impl():
+          _checkConflictingConstructorAndStatic(declaration.declaredFragment!);
           _checkEnumStatic(declaration);
         case ExtensionDeclaration2Impl():
           _checkExtensionStatic(declaration);
         case ExtensionTypeDeclaration2Impl():
           var fragment = declaration.declaredFragment!;
+          _checkConflictingConstructorAndStatic(fragment);
           _checkClassStatic(fragment, declaration.body.members);
         case MixinDeclaration2Impl():
           var fragment = declaration.declaredFragment!;
+          _checkConflictingConstructorAndStatic(fragment);
           _checkClassStatic(fragment, declaration.body.members);
         case ClassTypeAlias2Impl():
         case TopLevelFunctionDeclarationImpl():
