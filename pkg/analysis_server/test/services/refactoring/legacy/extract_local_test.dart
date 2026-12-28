@@ -526,6 +526,23 @@ void foo(int x) {}
     expect(subExpressions, ['111', '111 + 222']);
   }
 
+  Future<void> test_coveringExpressions_inStaticQualifier() async {
+    await indexTestUnit('''
+class A {
+  static A? of(int x) => null;
+  int get length => 0;
+}
+void f() {
+  A.of(0)!.length;
+}
+''');
+    _createRefactoring(testCode.indexOf('A.of'), 0);
+    // check conditions
+    await refactoring.checkInitialConditions();
+    var subExpressions = _getCoveringExpressions();
+    expect(subExpressions, ['A.of(0)', 'A.of(0)!', 'A.of(0)!.length']);
+  }
+
   Future<void> test_coveringExpressions_namedExpression_value() async {
     await indexTestUnit('''
 void f() {
@@ -1827,6 +1844,137 @@ void f() {
 ''');
   }
 
+  Future<void> test_singleExpression_staticQualifier_className_getter() async {
+    await indexTestUnit('''
+class A {
+  static A instance = A();
+  int get length => 0;
+}
+void f() {
+  var v = A.instance.length;
+}
+''');
+    _createRefactoringWithSuffix('A', '.instance.length;');
+    return _assertSuccessfulRefactoring('''
+class A {
+  static A instance = A();
+  int get length => 0;
+}
+void f() {
+  var res = A.instance;
+  var v = res.length;
+}
+''');
+  }
+
+  Future<void> test_singleExpression_staticQualifier_className_method() async {
+    await indexTestUnit('''
+class A {
+  static A? of(int x) => null;
+  int get length => 0;
+}
+void f() {
+  var v = A.of(0)!.length;
+}
+''');
+    _createRefactoringWithSuffix('A', '.of(0)!');
+    return _assertSuccessfulRefactoring('''
+class A {
+  static A? of(int x) => null;
+  int get length => 0;
+}
+void f() {
+  var res = A.of(0);
+  var v = res!.length;
+}
+''');
+  }
+
+  Future<void> test_singleExpression_staticQualifier_enumName() async {
+    await indexTestUnit('''
+enum E { a }
+void f() {
+  var v = E.a.index;
+}
+''');
+    _createRefactoringWithSuffix('E', '.a.index');
+    return _assertSuccessfulRefactoring('''
+enum E { a }
+void f() {
+  var res = E.a;
+  var v = res.index;
+}
+''');
+  }
+
+  Future<void> test_singleExpression_staticQualifier_extensionName() async {
+    await indexTestUnit('''
+extension E on int {
+  static int foo() => 0;
+}
+void f() {
+  var v = E.foo().isEven;
+}
+''');
+    _createRefactoringWithSuffix('E', '.foo()');
+    return _assertSuccessfulRefactoring('''
+extension E on int {
+  static int foo() => 0;
+}
+void f() {
+  var res = E.foo();
+  var v = res.isEven;
+}
+''');
+  }
+
+  Future<void> test_singleExpression_staticQualifier_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  static A? of(int x) => null;
+  int get length => 0;
+}
+''');
+    await indexTestUnit('''
+import 'a.dart' as p;
+void f() {
+  var v = p.A.of(0)!.length;
+}
+''');
+    _createRefactoringWithSuffix('p', '.A.of(0)!');
+    return _assertSuccessfulRefactoring('''
+import 'a.dart' as p;
+void f() {
+  var res = p.A.of(0);
+  var v = res!.length;
+}
+''');
+  }
+
+  Future<void>
+  test_singleExpression_staticQualifier_importPrefix_className() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {
+  static A? of(int x) => null;
+  int get length => 0;
+}
+''');
+    await indexTestUnit('''
+import 'a.dart' as p;
+void f() {
+  var v = p.A.of(0)!.length;
+}
+''');
+    _createRefactoringWithSuffix('A', '.of(0)!');
+    return _assertSuccessfulRefactoring('''
+import 'a.dart' as p;
+void f() {
+  var res = p.A.of(0);
+  var v = res!.length;
+}
+''');
+  }
+
   Future<void> test_singleExpression_string() async {
     await indexTestUnit('''
 void f() {
@@ -1871,6 +2019,23 @@ void f() {
 void f() {
   var res = 1 + 2;
   int a = res ;
+}
+''');
+  }
+
+  Future<void> test_singleExpression_typeLiteral() async {
+    await indexTestUnit('''
+class A {}
+void f() {
+  print(A);
+}
+''');
+    _createRefactoringWithSuffix('A', ');');
+    return _assertSuccessfulRefactoring('''
+class A {}
+void f() {
+  var res = A;
+  print(res);
 }
 ''');
   }

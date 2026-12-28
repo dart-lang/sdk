@@ -338,6 +338,11 @@ class ExtractLocalRefactoringImpl extends RefactoringImpl
           parent is PropertyAccess && parent.propertyName == node) {
         continue;
       }
+      // a type name or import prefix that qualifies a static member is not a
+      // value, so keep looking for the enclosing expression
+      if (_isStaticQualifier(node)) {
+        continue;
+      }
       // stop if not an Expression
       if (node is! Expression) {
         break;
@@ -504,6 +509,28 @@ class ExtractLocalRefactoringImpl extends RefactoringImpl
       node = node.parent;
     }
     return null;
+  }
+
+  /// Whether [node] is a type name or an import prefix that qualifies a
+  /// static member access, such as `A` in `A.foo()`, `A.bar` or `p.A.foo()`,
+  /// or `p` in `p.A.foo()`.
+  bool _isStaticQualifier(AstNode node) {
+    if (node is! Identifier) {
+      return false;
+    }
+    var element = node.element;
+    if (element is PrefixElement) {
+      return true;
+    }
+    if (element is! InterfaceElement &&
+        element is! ExtensionElement &&
+        element is! TypeAliasElement) {
+      return false;
+    }
+    var parent = node.parent;
+    return parent is MethodInvocation && parent.target == node ||
+        parent is PrefixedIdentifier && parent.prefix == node ||
+        parent is PropertyAccess && parent.target == node;
   }
 
   void _prepareNames() {
