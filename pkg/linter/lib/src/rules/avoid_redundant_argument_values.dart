@@ -146,13 +146,14 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       return;
     }
 
-    var visitedConstructors = {constructor};
+    // For a generic class, each step creates a new substituted element, so
+    // detect cycles using the base element.
+    var visitedConstructors = {constructor.baseElement};
     while (redirectedConstructor != null) {
-      if (visitedConstructors.contains(redirectedConstructor)) {
+      if (!visitedConstructors.add(redirectedConstructor.baseElement)) {
         // Cycle. Compile-time error.
         return;
       }
-      visitedConstructors.add(redirectedConstructor);
       constructor = redirectedConstructor;
       redirectedConstructor = redirectedConstructor.redirectedConstructor;
     }

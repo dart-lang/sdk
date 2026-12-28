@@ -338,6 +338,25 @@ void f() {
     );
   }
 
+  Future<void> test_redirectingFactoryConstructor_cyclic_generic() async {
+    await assertDiagnostics(
+      r'''
+class A<T> {
+  factory A.foo() = A<T>.bar;
+  factory A.bar() = A<T>.foo;
+}
+void f() {
+  A<int>.foo();
+}
+''',
+      [
+        // No lint.
+        error(diag.recursiveFactoryRedirect, 33, 8),
+        error(diag.recursiveFactoryRedirect, 63, 8),
+      ],
+    );
+  }
+
   Future<void> test_redirectingFactoryConstructor_multipleOptional() async {
     await assertNoDiagnostics(r'''
 class A {
