@@ -464,6 +464,11 @@ class TestConfiguration {
     var isValid = true;
     var validRuntimes = compiler.supportedRuntimes;
 
+    if (architecture == Architecture.ia32) {
+      print("Error: ia32 is no longer a supported architecture.");
+      isValid = false;
+    }
+
     if (!validRuntimes.contains(runtime)) {
       print(
         "Warning: combination of compiler '${compiler.name}' and "

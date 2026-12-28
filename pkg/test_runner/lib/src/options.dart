@@ -690,7 +690,10 @@ ArgParser _createParser({required bool verbose}) => ArgParser()
   ..addMultiOption(
     'arch',
     abbr: 'a',
-    allowed: ['all', ...Architecture.names],
+    allowed: [
+      'all',
+      ...Architecture.names.where((name) => name != Architecture.ia32.name),
+    ],
     defaultsTo: [Architecture.host.name],
     hide: !verbose,
     help: 'The architecture to run tests for.',
