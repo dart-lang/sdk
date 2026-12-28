@@ -391,6 +391,20 @@ class LibraryExportedUrisMismatch extends RequirementFailure {
   }
 }
 
+class LibraryExportMapMismatch extends RequirementFailure {
+  final Uri libraryUri;
+
+  new({required this.libraryUri});
+
+  @override
+  RequirementFailureKindId get kindId {
+    return RequirementFailureKindId.libraryExportMapMismatch;
+  }
+
+  @override
+  String toString() => 'LibraryExportMapMismatch(libraryUri: $libraryUri)';
+}
+
 class LibraryFeatureSetMismatch extends RequirementFailure {
   final Uri libraryUri;
   final Uint8List? expected;
@@ -615,7 +629,8 @@ enum RequirementFailureKindId {
   topLevelIdMismatch(44),
   topLevelNotInstance(45),
   topLevelNotInterface(46),
-  libraryIsOriginNotExistingFileMismatch(47);
+  libraryIsOriginNotExistingFileMismatch(47),
+  libraryExportMapMismatch(48);
 
   final int id;
 

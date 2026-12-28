@@ -129,6 +129,9 @@ class BundleRequirementsPrinter extends ManifestPrinter {
     LibraryRequirements requirements,
   ) {
     _writelnIdField('exportMapId', requirements.exportMapId);
+    if (requirements.allExportedTopLevels) {
+      sink.writelnWithIndent('allExportedTopLevels: true');
+    }
 
     // Print the implied not exported names as `null`, as before.
     var exportMap = {...requirements.exportMap};
@@ -706,6 +709,9 @@ class DriverEventsPrinter {
           'expected': failure.expected,
           'actual': failure.actual,
         });
+      case LibraryExportMapMismatch():
+        sink.writelnWithIndent('libraryExportMapMismatch');
+        sink.writeProperties({'libraryUri': failure.libraryUri});
       case LibraryFeatureSetMismatch():
         sink.writelnWithIndent('libraryFeatureSetMismatch');
         sink.writeProperties({'libraryUri': failure.libraryUri});
