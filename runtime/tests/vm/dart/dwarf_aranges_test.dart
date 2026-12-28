@@ -357,6 +357,47 @@ void checkAranges(
   final isolateStart = container.isolateStartAddress!;
   final symbols = container.staticSymbols.toList()
     ..sort((a, b) => a.value.compareTo(b.value));
+
+  // Verify that every CU's line number program covers every concrete function
+  // entry (including non-throwing functions in product mode whose CodeSourceMap
+  // is empty, which must get a fallback line-0 row instead of leaving a gap).
+  var symCursor = 0;
+  for (var cuIndex = 0; cuIndex < parsedRanges.length; cuIndex++) {
+    final range = parsedRanges[cuIndex];
+    while (symCursor < symbols.length &&
+        symbols[symCursor].value < range.start) {
+      symCursor++;
+    }
+    var foundConcreteEntry = false;
+    while (symCursor < symbols.length && symbols[symCursor].value < range.end) {
+      final sym = symbols[symCursor++];
+      final pcOffset = PCOffset(
+        sym.value - isolateStart,
+        InstructionsSection.isolate,
+      );
+      final callInfo = dwarf.callInfoForPCOffset(
+        pcOffset,
+        includeInternalFrames: true,
+      );
+      if (callInfo == null) continue;
+      final dartFrames = callInfo.whereType<DartCallInfo>().toList();
+      if (dartFrames.isEmpty) continue;
+      foundConcreteEntry = true;
+      for (final frame in dartFrames) {
+        Expect.isTrue(
+          frame.filename.isNotEmpty && frame.filename != '<unknown file>',
+          'Missing .debug_line file info for ${sym.name} '
+          '(0x${sym.value.toRadixString(16)}) in CU $cuIndex of $filePath: '
+          '$frame',
+        );
+      }
+    }
+    Expect.isTrue(
+      foundConcreteEntry,
+      'No concrete function entry found in CU $cuIndex of $filePath',
+    );
+  }
+
   final checkIndices = <int>{
     0,
     parsedRanges.length ~/ 2,
@@ -388,7 +429,10 @@ void checkAranges(
         final callInfo = dwarf.callInfoForPCOffset(pcOffset);
         if (callInfo == null) continue;
         if (callInfo.whereType<DartCallInfo>().any(
-          (f) => f.filename.isNotEmpty && f.line > 0,
+          (f) =>
+              f.filename.isNotEmpty &&
+              f.filename != '<unknown file>' &&
+              f.line > 0,
         )) {
           verifiedInCu = true;
           break;
