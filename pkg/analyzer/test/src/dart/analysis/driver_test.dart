@@ -46116,8 +46116,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M4
         exportMapId: #M2
-        exportMap
-          A: #M0
+        allExportedTopLevels: true
 [status] idle
 ''',
       updatedA: r'''
@@ -46216,13 +46215,328 @@ export 'b.dart';
       package:test/a.dart
         libraryMetadataId: #M7
         exportMapId: #M2
-        exportMap
-          A: #M0
+        allExportedTopLevels: true
       package:test/b.dart
         libraryMetadataId: #M8
         exportMapId: #M5
-        exportMap
-          B: #M3
+        allExportedTopLevels: true
+[status] idle
+[future] getErrors T1
+  ErrorsResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+      // Keep every previously exported name so only the addition invalidates
+      // the cached diagnostics.
+      updatedA: r'''
+class A {}
+class B {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M9(new)
+        interface: #M10(new)
+    exportMapId: #M11(new)
+    exportMap
+      A: #M0
+      B: #M9(new)
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  exportIdMismatch
+    fragmentUri: package:test/test.dart
+    exportedUri: package:test/a.dart
+    name: B
+    expectedId: <null>
+    actualId: #M9(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H4(new)
+    exportMapId: #M12(new)
+    exportMap
+      A: #M0
+      B: #M9(new)
+    reExportMap
+      A: #M0
+      B: #M9(new)
+    exportedLibraryUris: package:test/a.dart package:test/b.dart
+  requirements
+    exportRequirements
+      package:test/test.dart
+        exports
+          package:test/a.dart
+            A: #M0
+            B: #M9(new)
+          package:test/b.dart
+            B: #M3
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  libraryExportMapMismatch
+    libraryUri: package:test/a.dart
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M7
+        exportMapId: #M11(new)
+        allExportedTopLevels: true
+      package:test/b.dart
+        libraryMetadataId: #M8
+        exportMapId: #M5
+        allExportedTopLevels: true
+[status] idle
+[future] getErrors T2
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      24 +8 AMBIGUOUS_EXPORT
+''',
+    );
+  }
+
+  test_dependency_libraryElement_exportNamespace_ambiguousExport_remove() async {
+    configuration.withStreamResolvedUnitResults = false;
+
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+
+    await _runChangeScenarioTA(
+      initialA: r'''
+class A {}
+class B {}
+''',
+      testCode: r'''
+export 'a.dart';
+export 'b.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      B: #M2
+  requirements
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M5
+        interface: #M6
+    exportMapId: #M7
+    exportMap
+      B: #M5
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      B: #M2
+    reExportMap
+      A: #M0
+      B: #M2
+    exportedLibraryUris: package:test/a.dart package:test/b.dart
+  requirements
+    exportRequirements
+      package:test/test.dart
+        exports
+          package:test/a.dart
+            A: #M0
+            B: #M2
+          package:test/b.dart
+            B: #M5
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M9
+        exportMapId: #M4
+        allExportedTopLevels: true
+      package:test/b.dart
+        libraryMetadataId: #M10
+        exportMapId: #M7
+        allExportedTopLevels: true
+[status] idle
+[future] getErrors T1
+  ErrorsResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      24 +8 AMBIGUOUS_EXPORT
+''',
+      updatedA: r'''
+class A {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H3(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    exportMapId: #M11(new)
+    exportMap
+      A: #M0
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  exportCountMismatch
+    fragmentUri: package:test/test.dart
+    exportedUri: package:test/a.dart
+    expected: 2
+    actual: 1
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H4(new)
+    exportMapId: #M12(new)
+    exportMap
+      A: #M0
+      B: #M5
+    reExportMap
+      A: #M0
+      B: #M5
+    exportedLibraryUris: package:test/a.dart package:test/b.dart
+  requirements
+    exportRequirements
+      package:test/test.dart
+        exports
+          package:test/a.dart
+            A: #M0
+          package:test/b.dart
+            B: #M5
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  libraryExportMapMismatch
+    libraryUri: package:test/a.dart
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M9
+        exportMapId: #M11(new)
+        allExportedTopLevels: true
+      package:test/b.dart
+        libraryMetadataId: #M10
+        exportMapId: #M7
+        allExportedTopLevels: true
+[status] idle
+[future] getErrors T2
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+    );
+  }
+
+  test_dependency_libraryElement_exportNamespace_ambiguousExport_replace() async {
+    configuration.withStreamResolvedUnitResults = false;
+
+    newFile('$testPackageLibPath/b.dart', r'''
+class B {}
+''');
+
+    await _runChangeScenarioTA(
+      initialA: r'''
+class A {}
+''',
+      testCode: r'''
+export 'a.dart';
+export 'b.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    exportMapId: #M2
+    exportMap
+      A: #M0
+  requirements
+[operation] linkLibraryCycle
+  package:test/b.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M3
+        interface: #M4
+    exportMapId: #M5
+    exportMap
+      B: #M3
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      B: #M3
+    reExportMap
+      A: #M0
+      B: #M3
+    exportedLibraryUris: package:test/a.dart package:test/b.dart
+  requirements
+    exportRequirements
+      package:test/test.dart
+        exports
+          package:test/a.dart
+            A: #M0
+          package:test/b.dart
+            B: #M3
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M7
+        exportMapId: #M2
+        allExportedTopLevels: true
+      package:test/b.dart
+        libraryMetadataId: #M8
+        exportMapId: #M5
+        allExportedTopLevels: true
 [status] idle
 [future] getErrors T1
   ErrorsResult #0
@@ -46272,11 +46586,8 @@ class B {}
             B: #M3
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
-  topLevelIdMismatch
+  libraryExportMapMismatch
     libraryUri: package:test/a.dart
-    name: A
-    expectedId: #M0
-    actualId: <null>
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46287,13 +46598,11 @@ class B {}
       package:test/a.dart
         libraryMetadataId: #M7
         exportMapId: #M11(new)
-        exportMap
-          B: #M9(new)
+        allExportedTopLevels: true
       package:test/b.dart
         libraryMetadataId: #M8
         exportMapId: #M5
-        exportMap
-          B: #M3
+        allExportedTopLevels: true
 [status] idle
 [future] getErrors T2
   ErrorsResult #1
@@ -46302,164 +46611,6 @@ class B {}
     flags: isLibrary
     errors
       24 +8 AMBIGUOUS_EXPORT
-''',
-    );
-  }
-
-  test_dependency_libraryElement_exportNamespace_ambiguousExport_remove() async {
-    configuration.withStreamResolvedUnitResults = false;
-
-    newFile('$testPackageLibPath/b.dart', r'''
-class B {}
-''');
-
-    await _runChangeScenarioTA(
-      initialA: r'''
-class B {}
-''',
-      testCode: r'''
-export 'a.dart';
-export 'b.dart';
-''',
-      operation: _FineOperationTestFileGetErrors(),
-      expectedInitialEvents: r'''
-[status] working
-[operation] linkLibraryCycle SDK
-[operation] linkLibraryCycle
-  package:test/a.dart
-    hashForRequirements: #H0
-    declaredClasses
-      B: #M0
-        interface: #M1
-    exportMapId: #M2
-    exportMap
-      B: #M0
-  requirements
-[operation] linkLibraryCycle
-  package:test/b.dart
-    hashForRequirements: #H1
-    declaredClasses
-      B: #M3
-        interface: #M4
-    exportMapId: #M5
-    exportMap
-      B: #M3
-  requirements
-[operation] linkLibraryCycle
-  package:test/test.dart
-    hashForRequirements: #H2
-    exportMapId: #M6
-    exportMap
-      B: #M0
-    reExportMap
-      B: #M0
-    exportedLibraryUris: package:test/a.dart package:test/b.dart
-  requirements
-    exportRequirements
-      package:test/test.dart
-        exports
-          package:test/a.dart
-            B: #M0
-          package:test/b.dart
-            B: #M3
-[operation] analyzeFile
-  file: /home/test/lib/test.dart
-  library: /home/test/lib/test.dart
-[operation] analyzedLibrary
-  file: /home/test/lib/test.dart
-  requirements
-    libraries
-      package:test/a.dart
-        libraryMetadataId: #M7
-        exportMapId: #M2
-        exportMap
-          B: #M0
-      package:test/b.dart
-        libraryMetadataId: #M8
-        exportMapId: #M5
-        exportMap
-          B: #M3
-[status] idle
-[future] getErrors T1
-  ErrorsResult #0
-    path: /home/test/lib/test.dart
-    uri: package:test/test.dart
-    flags: isLibrary
-    errors
-      24 +8 AMBIGUOUS_EXPORT
-''',
-      updatedA: r'''
-class A {}
-''',
-      expectedUpdatedEvents: r'''
-[status] working
-[operation] linkLibraryCycle
-  package:test/a.dart
-    hashForRequirements: #H3(new)
-    declaredClasses
-      A: #M9(new)
-        interface: #M10(new)
-    exportMapId: #M11(new)
-    exportMap
-      A: #M9(new)
-  requirements
-[operation] checkLinkedBundleRequirements
-  package:test/test.dart
-  exportIdMismatch
-    fragmentUri: package:test/test.dart
-    exportedUri: package:test/a.dart
-    name: A
-    expectedId: <null>
-    actualId: #M9(new)
-[operation] linkLibraryCycle
-  package:test/test.dart
-    hashForRequirements: #H4(new)
-    exportMapId: #M12(new)
-    exportMap
-      A: #M9(new)
-      B: #M3
-    reExportMap
-      A: #M9(new)
-      B: #M3
-    exportedLibraryUris: package:test/a.dart package:test/b.dart
-  requirements
-    exportRequirements
-      package:test/test.dart
-        exports
-          package:test/a.dart
-            A: #M9(new)
-          package:test/b.dart
-            B: #M3
-[operation] checkLibraryDiagnosticsRequirements
-  library: /home/test/lib/test.dart
-  topLevelIdMismatch
-    libraryUri: package:test/a.dart
-    name: B
-    expectedId: #M0
-    actualId: <null>
-[operation] analyzeFile
-  file: /home/test/lib/test.dart
-  library: /home/test/lib/test.dart
-[operation] analyzedLibrary
-  file: /home/test/lib/test.dart
-  requirements
-    libraries
-      package:test/a.dart
-        libraryMetadataId: #M7
-        exportMapId: #M11(new)
-        exportMap
-          A: #M9(new)
-      package:test/b.dart
-        libraryMetadataId: #M8
-        exportMapId: #M5
-        exportMap
-          B: #M3
-[status] idle
-[future] getErrors T2
-  ErrorsResult #1
-    path: /home/test/lib/test.dart
-    uri: package:test/test.dart
-    flags: isLibrary
 ''',
     );
   }
@@ -46519,9 +46670,7 @@ import 'a.dart';
       package:test/a.dart
         libraryMetadataId: #M7
         exportMapId: #M5
-        exportMap
-          A: #M1
-          B: #M3
+        allExportedTopLevels: true
 [status] idle
 ''',
       updatedA: r'''
@@ -46548,11 +46697,8 @@ class _X {}
   package:test/test.dart
 [operation] checkLibraryDiagnosticsRequirements
   library: /home/test/lib/test.dart
-  topLevelIdMismatch
+  libraryExportMapMismatch
     libraryUri: package:test/a.dart
-    name: B
-    expectedId: #M3
-    actualId: <null>
 [operation] analyzeFile
   file: /home/test/lib/test.dart
   library: /home/test/lib/test.dart
@@ -46563,8 +46709,97 @@ class _X {}
       package:test/a.dart
         libraryMetadataId: #M7
         exportMapId: #M9(new)
-        exportMap
-          A: #M1
+        allExportedTopLevels: true
+[status] idle
+''',
+    );
+  }
+
+  test_dependency_libraryElement_exportNamespace_definedNames_add() async {
+    configuration
+      ..withGetErrorsEvents = false
+      ..withStreamResolvedUnitResults = false;
+
+    _ManualRequirements.install((state) {
+      var library = state.singleUnit.importedLibraries.first;
+      library.exportNamespace.definedNames2;
+    });
+
+    await _runChangeScenarioTA(
+      initialA: r'''
+class A {}
+''',
+      testCode: r'''
+import 'a.dart';
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    exportMapId: #M2
+    exportMap
+      A: #M0
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    exportMapId: #M3
+  requirements
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M4
+        exportMapId: #M2
+        allExportedTopLevels: true
+[status] idle
+''',
+      updatedA: r'''
+class A {}
+class B {}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H2(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M5(new)
+        interface: #M6(new)
+    exportMapId: #M7(new)
+    exportMap
+      A: #M0
+      B: #M5(new)
+  requirements
+[operation] reuseLinkedBundle
+  package:test/test.dart
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  libraryExportMapMismatch
+    libraryUri: package:test/a.dart
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M4
+        exportMapId: #M7(new)
+        allExportedTopLevels: true
 [status] idle
 ''',
     );

@@ -70,10 +70,12 @@ class LibraryManifest {
 
   /// Identifier that summarizes the contents of [exportMap].
   ///
-  /// Each build generates a fresh ID. If the computed [exportMap] is equal to
-  /// the previous manifest's map for the same library, the previous ID is
-  /// reused. Equal IDs imply equal export maps; unequal IDs are inconclusive
-  /// and require an entry-by-entry comparison.
+  /// If the computed [exportMap] is equal to the previous manifest's map
+  /// for the same library, the previous ID is reused. Otherwise, a fresh
+  /// ID is generated.
+  ///
+  /// Equal IDs imply equal export maps. Unequal IDs do not necessarily
+  /// imply different export maps.
   ManifestItemId exportMapId;
 
   /// All exported (declared or re-exported) extensions.

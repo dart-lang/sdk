@@ -571,18 +571,21 @@ class LibraryRequirements {
 
   List<Uri>? exportedLibraryUris;
 
-  /// Exported top-level names observed while collecting requirements.
+  /// Whether the result depends on the entire export namespace.
+  bool allExportedTopLevels;
+
+  /// Individual lookups in the export namespace.
   ///
   /// Each key is a lookup name that was queried from the library's export
   /// namespace. The value stores the manifest item ID that was seen for that
   /// name, or `null` when the name was absent.
   final Map<LookupName, ManifestItemId?> exportMap;
 
-  /// Snapshot of [LibraryManifest.exportMapId] captured while recording
-  /// [exportMap].
+  /// The [LibraryManifest.exportMapId] when these requirements were recorded.
   ///
-  /// Matching IDs let requirement checks skip per-name comparisons; mismatched
-  /// IDs trigger validation of individual [exportMap] entries.
+  /// When [allExportedTopLevels] is true, this ID must match the current ID.
+  /// For individual lookups, a mismatch only means we need to check whether
+  /// the recorded names still resolve to the same IDs.
   ManifestItemId exportMapId;
 
   /// Names that must be in [LibraryManifest.reExportDeprecatedOnly].
@@ -628,6 +631,7 @@ class LibraryRequirements {
     required this.languageVersion,
     required this.libraryMetadataId,
     required this.exportedLibraryUris,
+    required this.allExportedTopLevels,
     required this.exportMap,
     required this.exportMapId,
     required this.instances,
@@ -666,6 +670,7 @@ class LibraryRequirements {
       languageVersion: null,
       libraryMetadataId: null,
       exportedLibraryUris: null,
+      allExportedTopLevels: false,
       exportMap: {},
       exportMapId: manifest.exportMapId,
       instances: {},
@@ -705,6 +710,7 @@ class LibraryRequirements {
       languageVersion: ManifestLibraryLanguageVersion.readOptional(reader),
       libraryMetadataId: ManifestItemId.readOptional(reader),
       exportedLibraryUris: reader.readOptionalUriList(),
+      allExportedTopLevels: reader.readBool(),
       exportMap: reader.readNameToOptionalIdMap(),
       exportMapId: ManifestItemId.read(reader),
       instances: reader.readMap(
@@ -752,6 +758,7 @@ class LibraryRequirements {
     writer.writeOptionalObject(languageVersion, (it) => it.write(writer));
     libraryMetadataId.writeOptional(writer);
     writer.writeOptionalUriList(exportedLibraryUris);
+    writer.writeBool(allExportedTopLevels);
     writer.writeNameToIdMap(exportMap);
     exportMapId.write(writer);
 
@@ -1097,6 +1104,10 @@ class RequirementsManifest {
       }
 
       if (libraryRequirements.exportMapId != libraryManifest.exportMapId) {
+        if (libraryRequirements.allExportedTopLevels) {
+          return LibraryExportMapMismatch(libraryUri: libraryUri);
+        }
+
         for (var topLevelEntry in libraryRequirements.exportMap.entries) {
           var name = topLevelEntry.key;
           var expectedId = topLevelEntry.value;
@@ -2080,13 +2091,11 @@ class RequirementsManifest {
   void record_library_allExportedTopLevels({
     required LibraryElementImpl element,
   }) {
-    var manifest = element.manifest?.ids;
-    if (manifest == null) {
+    if (element.manifest?.ids == null) {
       return;
     }
 
-    var requirements = _getLibraryRequirements(element);
-    requirements.exportMap.addAll(manifest.exportMap);
+    _getLibraryRequirements(element).allExportedTopLevels = true;
   }
 
   void record_library_allExtensions({required LibraryElementImpl element}) {
