@@ -973,6 +973,222 @@ V1: DotShorthandInvocation
 ''');
   }
 
+  test_extension_static_getter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static A Function() get foo => throw 0;
+}
+
+A f() => .foo();
+''');
+
+    var node = result.findNode.singleCallInvocation;
+    assertResolvedNodeText(node, r'''
+CallInvocation
+  receiver: DotShorthandNameExpression
+    period: .
+    name: foo
+    shorthandContext: ValidDotShorthandContextResolution
+      declaration: <testLibrary>::@class::A
+    resolution: GetterInvocationResolution
+      element: <testLibrary>::@extension::E::@getter::foo
+      type: A Function()
+    staticType: A Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: FunctionTypeInvocationResolution
+    invokeType: A Function()
+    type: A
+  staticType: A
+V1: FunctionExpressionInvocation
+  function: DotShorthandPropertyAccess
+    period: .
+    propertyName: SimpleIdentifier
+      token: foo
+      element: <testLibrary>::@extension::E::@getter::foo
+      staticType: A Function()
+    staticType: A Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  element: <null>
+  staticInvokeType: A Function()
+  staticType: A
+''');
+  }
+
+  test_extension_static_method() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static A foo(int _) => throw 0;
+}
+
+A f() => .foo(0);
+''');
+
+    var node = result.findNode.singleDotShorthandMethodInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandMethodInvocation
+  period: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <testLibrary>::@extension::E::@method::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@extension::E::@method::foo
+    invokeType: A Function(int)
+    type: A
+  staticType: A
+V1: DotShorthandInvocation
+  period: .
+  memberName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: A Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <testLibrary>::@extension::E::@method::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: A Function(int)
+  staticType: A
+''');
+  }
+
+  test_extension_static_method_beforeStaticExtensions() async {
+    await resolveTestCodeWithDiagnostics(r'''
+// %before-language-feature: static-extensions
+class A {}
+
+extension E on A {
+  static A foo() => throw 0;
+}
+
+A f() => .foo();
+//        ^^^
+// [diag.undefinedStaticMemberReadNotFoundDotShorthand] The context type 'A' doesn't have a static member or constructor named 'foo'.
+''');
+  }
+
+  test_extension_static_method_generic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static T foo<T>(T t) => t;
+}
+
+A f(A a) => .foo(a);
+''');
+
+    var node = result.findNode.singleDotShorthandMethodInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandMethodInvocation
+  period: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      UnqualifiedNameExpression
+        name: a
+        resolution: VariableReadResolution
+          element: <testLibrary>::@function::f::@formalParameter::a
+          type: A
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@method::foo::@formalParameter::t
+          substitution: {T: A}
+        staticType: A
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@extension::E::@method::foo
+    invokeType: A Function(A)
+    type: A
+  staticType: A
+  typeArgumentTypes
+    A
+V1: DotShorthandInvocation
+  period: .
+  memberName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: T Function<T>(T)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      SimpleIdentifier
+        token: a
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@extension::E::@method::foo::@formalParameter::t
+          substitution: {T: A}
+        element: <testLibrary>::@function::f::@formalParameter::a
+        staticType: A
+    rightParenthesis: )
+  staticInvokeType: A Function(A)
+  staticType: A
+  typeArgumentTypes
+    A
+''');
+  }
+
+  test_extension_static_method_instanceMethodInClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  void foo() {}
+}
+
+extension E on A {
+  static A foo() => throw 0;
+}
+
+A f() => .foo();
+''');
+
+    var node = result.findNode.singleDotShorthandMethodInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandMethodInvocation
+  period: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@extension::E::@method::foo
+    invokeType: A Function()
+    type: A
+  staticType: A
+V1: DotShorthandInvocation
+  period: .
+  memberName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@extension::E::@method::foo
+    staticType: A Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: A Function()
+  staticType: A
+''');
+  }
+
   test_extensionType() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension type C(int integer) {

@@ -773,6 +773,52 @@ void f() {
 ''');
   }
 
+  test_dotShorthandInvocation_extensionMember_deprecatedClass() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+@deprecated
+class A {}
+
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.foo());
+//     ^^^^
+// [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandInvocation_extensionMember_deprecatedExtension() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {}
+
+@deprecated
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.foo());
+}
+''');
+  }
+
   test_dotShorthandPropertyAccess() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 class A {
@@ -888,6 +934,52 @@ void f() {
   wantA(.x);
 //      ^^
 // [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandPropertyAccess_extensionMember_deprecatedClass() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+@deprecated
+class A {}
+
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.bar);
+//     ^^^^
+// [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandPropertyAccess_extensionMember_deprecatedExtension() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {}
+
+@deprecated
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.bar);
 }
 ''');
   }

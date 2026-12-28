@@ -865,6 +865,24 @@ void f() {
 ''');
   }
 
+  test_method_dotShorthandInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  static C foo() => throw 0;
+}
+
+extension E2 on C {
+  static C foo() => throw 0;
+}
+
+C f() => .foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
   test_method_invocation() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {}

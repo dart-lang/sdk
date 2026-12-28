@@ -5513,6 +5513,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     var shorthandContext = _resolveDotShorthandContext();
     InternalExecutableElement? element;
     InterfaceElementImpl? interfaceElement;
+    StaticExtensionResult? extensionResult;
     if (shorthandContext case ValidDotShorthandContextResolutionImpl(
       :var declaration,
     )) {
@@ -5524,6 +5525,20 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           interfaceElement.getMethod(head.name.lexeme);
       if (element != null && !element.isAccessibleIn(definingLibrary)) {
         element = null;
+      }
+
+      // `.foo()` is the same as `C.foo()`: if `C` doesn't declare the static
+      // member `foo`, an extension on `C` can, see [StaticExtensionResolver].
+      if (element == null || !element.isStatic) {
+        extensionResult = staticExtensionResolver.lookupRead(
+          interfaceElement,
+          head.name.lexeme,
+        );
+        // TODO(scheglov): Support constructors of extensions.
+        if (extensionResult case FoundStaticExtensionResult(element: var found)
+            when found is! ConstructorElementImpl) {
+          element = found;
+        }
       }
     }
 
@@ -5601,6 +5616,9 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           diagnosticReporter.report(diag.dotShorthandMissingContext.at(node));
         case InvalidDotShorthandContextResolutionImpl():
           reportDotShorthandLookupInInvalidContext(head.name);
+        case ValidDotShorthandContextResolutionImpl()
+            when extensionResult is AmbiguousStaticExtensionResult:
+          diagnosticReporter.report(extensionResult.diagnostic.at(head.name));
         case ValidDotShorthandContextResolutionImpl(:var declaration):
           lookupFailureReporter.reportReadFailure(
             domain: DotShorthandLookupDomain.declaration(declaration),
