@@ -226,14 +226,12 @@ class MemberDuplicateDefinitionVerifier {
     }
   }
 
-  /// Checks constructors that are declared in the [interfaceFragment]. Static
-  /// members can be declared in any fragment of the same declaration.
-  void _checkConflictingConstructorAndStatic(
-    InterfaceFragmentImpl interfaceFragment,
-  ) {
-    var firstFragment = interfaceFragment.element.firstFragment;
+  /// Checks constructors that are declared in the [fragment]. Static members can
+  /// be declared in any fragment of the same declaration.
+  void _checkConflictingConstructorAndStatic(InstanceFragmentImpl fragment) {
+    var firstFragment = fragment.element.firstFragment;
     var staticScope = _getElementContext(firstFragment).staticScope;
-    for (var constructor in interfaceFragment.constructors) {
+    for (var constructor in fragment.constructors) {
       // Reported for the declaration that it augments.
       if (constructor.isAugmentation) continue;
 
@@ -569,6 +567,7 @@ class MemberDuplicateDefinitionVerifier {
           _checkConflictingConstructorAndStatic(declaration.declaredFragment!);
           _checkEnumStatic(declaration);
         case ExtensionDeclaration2Impl():
+          _checkConflictingConstructorAndStatic(declaration.declaredFragment!);
           _checkExtensionStatic(declaration);
         case ExtensionTypeDeclaration2Impl():
           var fragment = declaration.declaredFragment!;

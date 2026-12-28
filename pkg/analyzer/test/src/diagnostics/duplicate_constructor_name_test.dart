@@ -146,6 +146,19 @@ enum E {
 ''');
   }
 
+  test_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory foo() => throw 0;
+//^^^^^^^^^^^
+// [diag.duplicateConstructorName] The constructor with name 'foo' is already defined.
+}
+''');
+  }
+
   test_extensionType_primary_typeName_named_secondary_typeName_named() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type A.foo(int it) {

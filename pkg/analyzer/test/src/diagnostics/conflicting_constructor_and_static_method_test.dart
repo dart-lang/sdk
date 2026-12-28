@@ -231,6 +231,46 @@ enum E {
 ''');
   }
 
+  test_extension_constructorInAugmentation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static void foo() {}
+}
+
+augment extension E {
+  factory foo() => throw 0;
+//        ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''');
+  }
+
+  test_extension_instance() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  void foo() {}
+  factory foo() => throw 0;
+}
+''');
+  }
+
+  test_extension_static() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  static void foo() {}
+  factory foo() => throw 0;
+//        ^^^
+// [diag.conflictingConstructorAndStaticMethod] 'foo' can't be used to name both a constructor and a static method in this class.
+}
+''');
+  }
+
   test_extensionType_factoryHead_static() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type A.bar(int it) {
