@@ -3488,6 +3488,7 @@ abstract class AstCodeGenerator
     b.comment("Unimplemented external member $member at ${member.location}");
     if (member.isInstanceMember) {
       b.local_get(paramLocals[0]);
+      translator.convertType(b, paramLocals[0].type, translator.topType);
     } else {
       b.ref_null(w.HeapType.none);
     }
