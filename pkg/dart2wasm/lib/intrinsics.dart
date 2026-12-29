@@ -43,6 +43,13 @@ enum MemberIntrinsic {
   intNeg('dart:_boxed_int', 'BoxedInt', 'unary-'),
   intInv('dart:_boxed_int', 'BoxedInt', '~'),
   intToDouble('dart:_boxed_int', 'BoxedInt', 'toDouble'),
+  intBitLength('dart:_boxed_int', 'BoxedInt', 'bitLength'),
+  intTrailingZeroBitCount(
+    'dart:_boxed_int',
+    'BoxedInt',
+    'trailingZeroBitCount',
+  ),
+  intOneBitCount('dart:_boxed_int', 'BoxedInt', 'oneBitCount'),
   doubleNeg('dart:_boxed_double', 'BoxedDouble', 'unary-'),
   doubleFloorToDouble('dart:_boxed_double', 'BoxedDouble', 'floorToDouble'),
   doubleCeilToDouble('dart:_boxed_double', 'BoxedDouble', 'ceilToDouble'),
@@ -597,6 +604,24 @@ class Intrinsifier {
       'toDouble': (c) {
         c.b.f64_convert_i64_s();
       },
+      'bitLength': (c) {
+        w.Local temp = c.b.addLocal(w.NumType.i64);
+        c.b.local_set(temp);
+        c.b.i64_const(64);
+        c.b.local_get(temp);
+        c.b.local_get(temp);
+        c.b.i64_const(63);
+        c.b.i64_shr_s();
+        c.b.i64_xor();
+        c.b.i64_clz();
+        c.b.i64_sub();
+      },
+      'trailingZeroBitCount': (c) {
+        c.b.i64_ctz();
+      },
+      'oneBitCount': (c) {
+        c.b.i64_popcnt();
+      },
     },
     doubleType: {
       'unary-': (c) {
@@ -744,34 +769,15 @@ class Intrinsifier {
       return w.NumType.i64;
     }
 
-    // int.bitlength
-    if (cls == translator.coreTypes.intClass && name == 'bitLength') {
-      w.Local temp = b.addLocal(w.NumType.i64);
-      b.i64_const(64);
-      codeGen.translateExpression(receiver, w.NumType.i64);
-      b.local_tee(temp);
-      b.local_get(temp);
-      b.i64_const(63);
-      b.i64_shr_s();
-      b.i64_xor();
-      b.i64_clz();
-      b.i64_sub();
-      return w.NumType.i64;
-    }
-
-    // int.trailingZeroBitCount
-    if (cls == translator.coreTypes.intClass &&
-        name == 'trailingZeroBitCount') {
-      codeGen.translateExpression(receiver, w.NumType.i64);
-      b.i64_ctz();
-      return w.NumType.i64;
-    }
-
-    // int.oneBitCount
-    if (cls == translator.coreTypes.intClass && name == 'oneBitCount') {
-      codeGen.translateExpression(receiver, w.NumType.i64);
-      b.i64_popcnt();
-      return w.NumType.i64;
+    // int.bitLength, int.trailingZeroBitCount, int.oneBitCount
+    if (cls == translator.coreTypes.intClass ||
+        cls == translator.boxedIntClass) {
+      final code = _unaryOperatorMap[intType]?[name];
+      if (code != null) {
+        codeGen.translateExpression(receiver, intType);
+        code(codeGen);
+        return _unaryResultMap[name] ?? intType;
+      }
     }
 
     return null;
@@ -3958,6 +3964,9 @@ class Intrinsifier {
       case MemberIntrinsic.intNeg:
       case MemberIntrinsic.intInv:
       case MemberIntrinsic.intToDouble:
+      case MemberIntrinsic.intBitLength:
+      case MemberIntrinsic.intTrailingZeroBitCount:
+      case MemberIntrinsic.intOneBitCount:
         final functionNode = member.function;
         String op = member.name.text;
         if (functionNode.requiredParameterCount == 0) {

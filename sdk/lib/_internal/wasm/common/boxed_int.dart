@@ -432,8 +432,11 @@ final class BoxedInt implements int {
 
   @pragma("wasm:intrinsic")
   external int operator ~();
+  @pragma("wasm:intrinsic")
   external int get bitLength;
+  @pragma("wasm:intrinsic")
   external int get trailingZeroBitCount;
+  @pragma("wasm:intrinsic")
   external int get oneBitCount;
 
   @override
