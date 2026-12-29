@@ -222,6 +222,9 @@ of 3.15 or greater. For more details, see
 - A validation check is added to `domain` of class `Cookie`. Setting it to a
   string containing characters other than ASCII letters, digits, `-` and `.`,
   or to a string ending with `.`, now throws a `FormatException`.
+- `Cookie` now rejects empty `name` values (in both the `Cookie(name, value)`
+  constructor and `Cookie.name=` setter) with a `FormatException`, matching RFC
+  6265's `token` grammar and `Cookie.fromSetCookieValue`.
 - On macOS, `File.copy` and `File.copySync` clone the file instead of writing
   a full copy when the file system supports it (APFS does). The copy shares
   storage with the original until either is modified, so it is nearly free to

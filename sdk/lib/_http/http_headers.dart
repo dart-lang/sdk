@@ -1379,6 +1379,9 @@ class _Cookie implements Cookie {
   }
 
   static String _validateName(String newName) {
+    if (newName.isEmpty) {
+      throw FormatException("Cookie name must not be empty");
+    }
     var errorAt = _isValidName(newName);
     if (errorAt >= 0) {
       throw FormatException(
