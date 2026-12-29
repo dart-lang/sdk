@@ -11890,56 +11890,16 @@ class TypeParameterElementImpl extends ElementImpl
     builder.writeTypeParameterElement(this);
   }
 
-  /// Computes the variance of the type parameters in the [type].
+  /// Computes the overall variance of this type parameter in [type].
   shared.Variance computeVarianceInType(DartType type) {
-    if (type is TypeParameterTypeImpl) {
-      if (type.element == this) {
-        return shared.Variance.covariant;
-      } else {
-        return shared.Variance.unrelated;
-      }
-    } else if (type is InterfaceTypeImpl) {
-      var result = shared.Variance.unrelated;
-      for (int i = 0; i < type.typeArguments.length; ++i) {
-        var argument = type.typeArguments[i];
-        var parameter = type.element.typeParameters[i];
-
-        var parameterVariance = parameter.variance;
-        result = result.meet(
-          parameterVariance.combine(computeVarianceInType(argument)),
-        );
-      }
-      return result;
-    } else if (type is FunctionType) {
-      var result = computeVarianceInType(type.returnType);
-
-      for (var parameter in type.typeParameters) {
-        // If [parameter] is referenced in the bound at all, it makes the
-        // variance of [parameter] in the entire type invariant.  The invocation
-        // of [computeVariance] below is made to simply figure out if [variable]
-        // occurs in the bound.
-        var bound = parameter.bound;
-        if (bound != null && !computeVarianceInType(bound).isUnrelated) {
-          result = shared.Variance.invariant;
-        }
-      }
-
-      for (var formalParameter in type.formalParameters) {
-        result = result.meet(
-          shared.Variance.contravariant.combine(
-            computeVarianceInType(formalParameter.type),
-          ),
-        );
-      }
-      return result;
-    } else if (type is RecordTypeImpl) {
-      var result = shared.Variance.unrelated;
-      for (var field in type.fields) {
-        result = result.meet(computeVarianceInType(field.type));
-      }
-      return result;
-    }
-    return shared.Variance.unrelated;
+    var result = shared.Variance.unrelated;
+    _anyVariancePosition(type, shared.Variance.covariant, (position) {
+      result = result.meet(position);
+      // Stop once the combined variance is invariant, even if it comes
+      // from separate covariant and contravariant occurrences.
+      return result.isInvariant;
+    });
+    return result;
   }
 
   @override
@@ -11958,42 +11918,11 @@ class TypeParameterElementImpl extends ElementImpl
   /// Unlike [computeVarianceInType], separate covariant and contravariant
   /// occurrences do not count as an invariant position.
   bool occursInInvariantPosition(DartType type) {
-    if (type is InterfaceTypeImpl) {
-      for (var i = 0; i < type.typeArguments.length; i++) {
-        var argument = type.typeArguments[i];
-        var parameter = type.element.typeParameters[i];
-        if (parameter.variance.isInvariant) {
-          if (!computeVarianceInType(argument).isUnrelated) {
-            return true;
-          }
-        } else if (occursInInvariantPosition(argument)) {
-          return true;
-        }
-      }
-    } else if (type is FunctionType) {
-      for (var parameter in type.typeParameters) {
-        // Any occurrence in a type parameter bound is invariant.
-        var bound = parameter.bound;
-        if (bound != null && !computeVarianceInType(bound).isUnrelated) {
-          return true;
-        }
-      }
-      if (occursInInvariantPosition(type.returnType)) {
-        return true;
-      }
-      for (var formalParameter in type.formalParameters) {
-        if (occursInInvariantPosition(formalParameter.type)) {
-          return true;
-        }
-      }
-    } else if (type is RecordTypeImpl) {
-      for (var field in type.fields) {
-        if (occursInInvariantPosition(field.type)) {
-          return true;
-        }
-      }
-    }
-    return false;
+    return _anyVariancePosition(
+      type,
+      shared.Variance.covariant,
+      (position) => position.isInvariant,
+    );
   }
 
   @override
@@ -12001,6 +11930,59 @@ class TypeParameterElementImpl extends ElementImpl
     for (var child in children) {
       child.accept(visitor);
     }
+  }
+
+  /// Returns whether [test] accepts the position of any occurrence of this
+  /// type parameter in [type]. Starts in [position] and stops at the first
+  /// match.
+  bool _anyVariancePosition(
+    DartType type,
+    shared.Variance position,
+    bool Function(shared.Variance) test,
+  ) {
+    switch (type) {
+      case TypeParameterTypeImpl():
+        return type.element == this && test(position);
+      case InterfaceTypeImpl():
+        for (var i = 0; i < type.typeArguments.length; i++) {
+          var argument = type.typeArguments[i];
+          var parameter = type.element.typeParameters[i];
+          if (_anyVariancePosition(
+            argument,
+            position.combine(parameter.variance),
+            test,
+          )) {
+            return true;
+          }
+        }
+      case FunctionType():
+        if (_anyVariancePosition(type.returnType, position, test)) {
+          return true;
+        }
+        for (var parameter in type.typeParameters) {
+          var bound = parameter.bound;
+          if (bound != null) {
+            // Any occurrence in a type parameter bound is invariant.
+            var boundPosition = position.combine(shared.Variance.invariant);
+            if (_anyVariancePosition(bound, boundPosition, test)) {
+              return true;
+            }
+          }
+        }
+        var parameterPosition = position.combine(shared.Variance.contravariant);
+        for (var parameter in type.formalParameters) {
+          if (_anyVariancePosition(parameter.type, parameterPosition, test)) {
+            return true;
+          }
+        }
+      case RecordTypeImpl():
+        for (var field in type.fields) {
+          if (_anyVariancePosition(field.type, position, test)) {
+            return true;
+          }
+        }
+    }
+    return false;
   }
 }
 

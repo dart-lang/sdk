@@ -121,6 +121,14 @@ class TypeParameterElementTest extends AbstractTypeSystemTest {
         Variance.covariant,
       );
       expect(
+        T.computeVarianceInType(scope.parseType('Contravariant<T Function()>')),
+        Variance.contravariant,
+      );
+      expect(
+        T.computeVarianceInType(scope.parseType('Contravariant<(T,)>')),
+        Variance.contravariant,
+      );
+      expect(
         T.computeVarianceInType(scope.parseType('Pair<int, T>')),
         Variance.contravariant,
       );
@@ -324,6 +332,18 @@ class TypeParameterElementTest extends AbstractTypeSystemTest {
         isTrue,
       );
       expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<T Function()>')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<(T,)>')),
+        isTrue,
+      );
+      expect(
+        T.occursInInvariantPosition(scope.parseType('Invariant<List<T>>')),
+        isTrue,
+      );
+      expect(
         T.occursInInvariantPosition(scope.parseType('List<Invariant<T>>')),
         isTrue,
       );
@@ -355,6 +375,22 @@ class TypeParameterElementTest extends AbstractTypeSystemTest {
         T.occursInInvariantPosition(scope.parseType('({Invariant<T> a})')),
         isTrue,
       );
+    });
+  }
+
+  test_occursInInvariantPosition_record_mixedBeforeInvariant() {
+    buildTestLibrary(classes: [ClassSpec('class Invariant<inout X>')]);
+    withTypeParameterScope('T', (scope) {
+      var T = scope.typeParameter('T');
+      // Mixed positions alone make the overall variance invariant.
+      var mixed = scope.parseType('(T, void Function([T]), Invariant<int>)');
+      expect(T.computeVarianceInType(mixed), Variance.invariant);
+      expect(T.occursInInvariantPosition(mixed), isFalse);
+
+      // Keep looking for an invariant occurrence after the mixed positions.
+      var both = scope.parseType('(T, void Function([T]), Invariant<T>)');
+      expect(T.computeVarianceInType(both), Variance.invariant);
+      expect(T.occursInInvariantPosition(both), isTrue);
     });
   }
 
