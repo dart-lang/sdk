@@ -4,7 +4,22 @@
 
 // dart2wasmOptions=--extra-compiler-option=--enable-experimental-wasm-interop
 
+@WasmV128.i8x16(129, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+// [error column 2]
+// [web] WasmV128 constant lane 'l0' value '129' does not fit in a signed 8-bit integer.
+library;
+
 import 'dart:_wasm';
+
+@WasmV128.i8x16(130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+// [error column 2]
+// [web] WasmV128 constant lane 'l0' value '130' does not fit in a signed 8-bit integer.
+class AnnotatedClass {}
+
+@WasmV128.i8x16(131, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+// [error column 2]
+// [web] WasmV128 constant lane 'l0' value '131' does not fit in a signed 8-bit integer.
+mixin AnnotatedMixin {}
 
 void main() {
   // l0 value 128 does not fit in signed 8-bit integer [-128, 127]

@@ -254,15 +254,6 @@ external WasmExternRef jsFloat64ArrayFromDartFloat64List(Float64List l);
 
 external WasmExternRef jsDataViewFromDartByteData(ByteData data, int length);
 
-WasmExternRef? _jsifyRawList(List<Object?> list) {
-  final length = list.length;
-  final result = JSArray<JSAny?>.withLength(length);
-  for (int i = 0; i < length; i++) {
-    result[i] = JSValue.box(jsifyRaw(list[i])) as JSAny?;
-  }
-  return (result as JSValue).toExternRef;
-}
-
 external JSStringImpl jsStringFromDartString(String s);
 
 WasmExternRef newObjectRaw() => JS<WasmExternRef>('() => ({})');
@@ -359,14 +350,6 @@ Future<T> externPromiseToFuture<T>(WasmExternRef? jsPromise) {
   return completer.future;
 }
 
-// Currently, `allowInterop` returns a Function type. This is unfortunate for
-// Dart2wasm because it means arbitrary Dart functions can flow to JS util
-// calls. Our only solutions is to cache every function called with
-// `allowInterop` and to replace them with the wrapped variant when they flow
-// to JS.
-// NOTE: We are not currently replacing functions returned from JS.
-final Map<Function, JSValue> functionToJSWrapper = Map.identity();
-
 WasmExternRef jsArrayBufferFromDartByteBuffer(ByteBuffer buffer) {
   ByteData byteData = ByteData.view(buffer);
   WasmExternRef? dataView = jsDataViewFromDartByteData(
@@ -408,20 +391,9 @@ WasmExternRef? jsifyRaw(Object? o) {
     if (o is Float64List) return jsFloat64ArrayFromDartFloat64List(o);
     if (o is js_types.JSDataViewImpl) return jsifyJSDataViewImpl(o);
     if (o is ByteData) return jsifyByteData(o);
-  } else if (o is List<Object?>) {
-    // TODO(srujzs): Once `package:js` support is fully removed, we should
-    // remove this as it'll be dead code. `jsify` will convert iterables
-    // differently, and `dart:js_interop` `external` conversions shouldn't come
-    // across this code.
-    return _jsifyRawList(o);
   } else if (o is ByteBuffer) {
     if (o is js_types.JSArrayBufferImpl) return jsifyJSArrayBufferImpl(o);
     return jsArrayBufferFromDartByteBuffer(o);
-  } else if (o is Function) {
-    // TODO(srujzs): Once `package:js` support is fully removed, we should
-    // remove this to unify with the JS backends, which don't do this
-    // conversion.
-    return jsifyFunction(o);
   } else {
     return jsObjectFromDartObject(o);
   }
@@ -496,15 +468,6 @@ WasmExternRef jsifyJSArrayBufferImpl(js_types.JSArrayBufferImpl o) =>
 @pragma('wasm:prefer-inline')
 WasmExternRef jsifyByteData(ByteData o) =>
     jsDataViewFromDartByteData(o, o.lengthInBytes);
-
-@pragma('wasm:prefer-inline')
-WasmExternRef jsifyFunction(Function o) {
-  assert(
-    functionToJSWrapper.containsKey(o),
-    'Must call `allowInterop` on functions before they flow to JS',
-  );
-  return functionToJSWrapper[o]!.toExternRef;
-}
 
 bool isWasmGCStruct(WasmExternRef? ref) => ref.internalize()?.isObject ?? false;
 
@@ -709,16 +672,6 @@ List<Object?> toDartList(WasmExternRef? ref) => List<Object?>.generate(
 List<Object?>? toDartNullableList(WasmExternRef? ref) {
   if (ref.isNull || isJSUndefined(ref)) return null;
   return toDartList(ref);
-}
-
-// These two trivial helpers are needed to work around an issue with tearing off
-// functions that take / return [WasmExternRef].
-bool _isDartFunctionWrapped<F extends Function>(F f) =>
-    functionToJSWrapper.containsKey(f);
-
-F _wrapDartFunction<F extends Function>(F f, WasmExternRef ref) {
-  functionToJSWrapper[f] = JSValue(ref);
-  return f;
 }
 
 /// Takes a [codeTemplate] string which must represent a valid JS function, and

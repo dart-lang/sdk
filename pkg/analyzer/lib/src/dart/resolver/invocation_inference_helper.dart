@@ -176,16 +176,16 @@ class InvocationInferenceHelper {
   }
 
   /// Returns the constructor of an extension that is denoted by `C.named`,
-  /// where [qualifier] is `C`, a class, enum, mixin, or extension type, or a
+  /// where [typeElement] is `C`, a class, enum, mixin, or extension type, or a
   /// type alias of one, that doesn't declare the constructor [constructorName]
   /// itself.
   ///
   /// The type parameters to infer are those of the extension.
   ConstructorElementToInfer? extensionConstructorToInfer({
-    required ConstructorQualifierImpl qualifier,
+    required Element? typeElement,
     required Token? constructorName,
   }) {
-    var namespace = StaticNamespace.of(qualifier.element);
+    var namespace = StaticNamespace.of(typeElement);
     if (namespace is! InterfaceStaticNamespace) return null;
 
     var result = _typeAnalyzer.staticExtensionResolver.lookupConstructor(

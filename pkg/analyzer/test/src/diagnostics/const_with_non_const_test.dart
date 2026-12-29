@@ -179,6 +179,20 @@ V1: InstanceCreationExpression
 ''');
   }
 
+  test_nonConst_factory_dotShorthand_extension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+A f() => const .named();
+//       ^^^^^
+// [diag.constWithNonConst] The constructor being called isn't a const constructor.
+''');
+  }
+
   test_nonConst_factory_extension() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

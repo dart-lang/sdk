@@ -16,6 +16,62 @@ main() {
 
 @reflectiveTest
 class AmbiguousStaticExtensionMemberTest extends PubPackageResolutionTest {
+  test_constructor_dotShorthandInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+C f() => .foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
+  test_constructor_dotShorthandInvocation_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C();
+}
+
+extension E1 on C {
+  const factory foo() = C;
+}
+
+extension E2 on C {
+  const factory foo() = C;
+}
+
+C f() => const .foo();
+//              ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
+  test_constructor_dotShorthandTearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  factory foo() => throw 0;
+}
+
+extension E2 on C {
+  factory foo() => throw 0;
+}
+
+bool f(C c) => c == .foo;
+//                   ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
   test_constructor_mixin() async {
     await resolveTestCodeWithDiagnostics(r'''
 mixin C {}
@@ -309,6 +365,26 @@ void f() {
 ''');
   }
 
+  test_constructorAndGetter_dotShorthandInvocation_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C();
+}
+
+extension E1 on C {
+  const factory foo() = C;
+}
+
+extension E2 on C {
+  static int get foo => 0;
+}
+
+C f() => const .foo();
+//              ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
   test_constructorAndGetter_explicitConst() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -434,6 +510,26 @@ void f() {
 ''');
   }
 
+  test_constructorAndMethod_dotShorthandInvocation_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C();
+}
+
+extension E1 on C {
+  const factory foo() = C;
+}
+
+extension E2 on C {
+  static void foo() {}
+}
+
+C f() => const .foo();
+//              ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+''');
+  }
+
   test_constructorAndMethod_explicitConst() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -556,6 +652,26 @@ void f() {
 //  ^^^
 // [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
 }
+''');
+  }
+
+  test_constructorAndSetter_dotShorthandInvocation_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  const C();
+}
+
+extension E1 on C {
+  const factory foo() = C;
+}
+
+extension E2 on C {
+  static set foo(int _) {}
+}
+
+C f() => const .foo();
+//              ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
 ''');
   }
 
@@ -862,6 +978,24 @@ void f() {
 //  ^^^
 // [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
 }
+''');
+  }
+
+  test_method_dotShorthandInvocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  static C foo() => throw 0;
+}
+
+extension E2 on C {
+  static C foo() => throw 0;
+}
+
+C f() => .foo();
+//        ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
 ''');
   }
 

@@ -106,6 +106,20 @@ void testValidation() {
   expectValidationError([
     '-ninvalid-vm-android-simarm',
   ], 'The named configuration "invalid-vm-android-simarm" is invalid.');
+  expectValidationError([
+    '-ninvalid-vm-linux-ia32',
+  ], 'The named configuration "invalid-vm-linux-ia32" is invalid.');
+
+  // Don't allow removed ia32 target architecture.
+  expectValidationError([
+    '--arch=ia32',
+  ], '"ia32" is not an allowed value for option "--arch".');
+  expectValidationError([
+    '-aia32',
+  ], '"ia32" is not an allowed value for option "-a".');
+  expectValidationError([
+    '--arch=x64,ia32',
+  ], '"ia32" is not an allowed value for option "--arch".');
 }
 
 void testSelectors() {

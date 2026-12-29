@@ -840,9 +840,9 @@ class DebugInformationEntry {
 
     if (tag == _Tag.compile_unit) return null;
 
-    final filename = lineNumberProgram.filename(address)!;
-    final line = lineNumberProgram.lineNumber(address)!;
-    final column = lineNumberProgram.column(address)!;
+    final filename = lineNumberProgram.filename(address) ?? '<unknown file>';
+    final line = lineNumberProgram.lineNumber(address) ?? 0;
+    final column = lineNumberProgram.column(address) ?? 0;
     return [
       DartCallInfo(
           function: debugInfo.nameOfOrigin(abstractOrigin ?? -1),
@@ -1737,6 +1737,7 @@ class LineNumberProgram {
   }
 
   bool containsKey(int address) {
+    if (calculatedMatrix.isEmpty) return false;
     assert(calculatedMatrix.last.endSequence);
     return address >= calculatedMatrix.first.address &&
         address < calculatedMatrix.last.address;

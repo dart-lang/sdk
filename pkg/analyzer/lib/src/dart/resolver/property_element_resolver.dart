@@ -300,6 +300,17 @@ class PropertyElementResolver with ScopeHelpers {
         return ExecutableTearOffResolutionImpl(element: element);
       }
 
+      var extensionConstructor = _typeAnalyzer.inferenceHelper
+          .extensionConstructorToInfer(
+            typeElement: declaration,
+            constructorName: node.name,
+          );
+      if (extensionConstructor != null) {
+        return ExecutableTearOffResolutionImpl(
+          element: extensionConstructor.element,
+        );
+      }
+
       // Didn't find any constructor tearoffs, look for static getters.
       var result = _resolveTargetInterfaceElement(
         typeReference: declaration,
@@ -1863,8 +1874,7 @@ class PropertyElementResolver with ScopeHelpers {
           memberName,
         );
         // `C.named` is a constructor tear-off, so it is not resolved here. But a
-        // constructor is found for the dot shorthand `.named`, which is not
-        // supported yet, and for `C.named += 1`.
+        // constructor is found for `C.named += 1`.
         if (extensionResult case FoundStaticExtensionResult(element: var found)
             when found is! ConstructorElementImpl) {
           element = found;

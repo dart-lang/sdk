@@ -4,6 +4,7 @@
 
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer_testing/package_config_file_builder.dart';
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
@@ -773,6 +774,106 @@ void f() {
 ''');
   }
 
+  test_dotShorthandInvocation_extensionConstructor_deprecatedClass() async {
+    newAnalysisOptionsYamlFile(
+      aaaPackageRootPath,
+      analysisOptionsContent(experimentalFeatures: experimentalFeatures),
+    );
+
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+@deprecated
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.named());
+//     ^^^^^^
+// [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandInvocation_extensionConstructor_deprecatedExtension() async {
+    newAnalysisOptionsYamlFile(
+      aaaPackageRootPath,
+      analysisOptionsContent(experimentalFeatures: experimentalFeatures),
+    );
+
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {}
+
+@deprecated
+extension E on A {
+  factory named() => throw 0;
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.named());
+}
+''');
+  }
+
+  test_dotShorthandInvocation_extensionMember_deprecatedClass() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+@deprecated
+class A {}
+
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.foo());
+//     ^^^^
+// [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandInvocation_extensionMember_deprecatedExtension() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {}
+
+@deprecated
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.foo());
+}
+''');
+  }
+
   test_dotShorthandPropertyAccess() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 class A {
@@ -888,6 +989,52 @@ void f() {
   wantA(.x);
 //      ^^
 // [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandPropertyAccess_extensionMember_deprecatedClass() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+@deprecated
+class A {}
+
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.bar);
+//     ^^^^
+// [diag.deprecatedMemberUseImplicitType] The implicitly referenced type 'A' is deprecated and shouldn't be used.
+}
+''');
+  }
+
+  test_dotShorthandPropertyAccess_extensionMember_deprecatedExtension() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {}
+
+@deprecated
+extension E on A {
+  static A foo() => A();
+  static A get bar => A();
+}
+
+void useA(A _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f() {
+  useA(.bar);
 }
 ''');
   }

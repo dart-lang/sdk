@@ -1,6 +1,7 @@
 {
   "configurations": {
     "invalid-vm-android-simarm": {},
+    "invalid-vm-linux-ia32": {},
     "valid-dart2js-chrome": {},
     "valid-dart2js-safari": {},
     "vm-aot": {

@@ -2196,6 +2196,18 @@ void f() {
 ''');
   }
 
+  test_extension_private_isUsed_onDeclaration_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension _E on A {
+  factory named() => throw 0;
+}
+
+A f() => .named();
+''');
+  }
+
   test_extension_unnamed_getter_isUsed_objectPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f(Object? x) {

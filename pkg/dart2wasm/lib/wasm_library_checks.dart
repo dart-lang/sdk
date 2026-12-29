@@ -663,15 +663,16 @@ mixin _SimdVerifierMixin on _BaseVerifier {
       if (laneConstant is IntConstant) {
         final value = laneConstant.value;
         if (value < min || value > max) {
+          final expr = _currentConstantExpression!;
           _diagnosticReporter.report(
             diag.wasmConstantLaneOutOfRange.withArguments(
               name: field.name.text,
               value: value,
               size: size,
             ),
-            _currentConstantExpression!.fileOffset,
+            expr.fileOffset,
             1,
-            _currentMember?.fileUri,
+            _currentMember?.fileUri ?? expr.location?.file,
           );
         }
       }

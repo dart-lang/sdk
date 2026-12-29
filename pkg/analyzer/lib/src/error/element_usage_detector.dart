@@ -704,7 +704,8 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     DotShorthandConstructorInvocation2 node,
   ) {
     var element = node.element;
-    if (element?.enclosingElement2 case var interfaceElement?) {
+    if (_implicitDeclaration(element, node.shorthandContext)
+        case var interfaceElement?) {
       checkUsage(
         interfaceElement,
         node,
@@ -725,7 +726,8 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
         element,
       _ => null,
     };
-    if (element?.enclosingElement2 case var interfaceElement?) {
+    if (_implicitDeclaration(element, node.shorthandContext)
+        case var interfaceElement?) {
       // A dot-shorthand method invocation contains an implicit reference to
       // the interface on which the static method was declared.
       checkUsage(
@@ -825,7 +827,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
     // The omitted qualifier also refers to the enclosing declaration.
     if (node is DotShorthandNameExpression) {
       checkUsage(
-        element?.enclosingElement2,
+        _implicitDeclaration(element, node.shorthandContext),
         node,
         usageRange: _rangeBetween(node.period, node.name),
         usageKind: ElementUsageKind.implicitTypeReference,
@@ -906,6 +908,21 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
       target,
       usageRange: _assignmentTargetRange(target),
     );
+  }
+
+  /// The declaration that a dot shorthand for [element] implicitly references,
+  /// as `C` for `.foo`, which is the same as `C.foo`. It is different from the
+  /// enclosing declaration, if an extension on `C` declares `foo`.
+  Element? _implicitDeclaration(
+    Element? element,
+    DotShorthandContextResolution? context,
+  ) {
+    var enclosingElement = element?.enclosingElement2;
+    if (enclosingElement is ExtensionElement &&
+        context is ValidDotShorthandContextResolution) {
+      return context.declaration;
+    }
+    return enclosingElement;
   }
 
   void _invocationArguments(Element? element, ArgumentList arguments) {

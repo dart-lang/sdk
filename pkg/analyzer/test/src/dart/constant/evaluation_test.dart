@@ -160,6 +160,32 @@ const int x = 'foo';
 ''');
   }
 
+  test_dotShorthand_constructor_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {
+  final T t;
+  const A(this.t);
+}
+
+extension E<V> on A<V, V> {
+  const factory named(V v) = A<V, V>;
+}
+
+const A<int, int> x = .named(0);
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+A<int, int>
+  t: int 0
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: int}
+    positionalArguments
+      0: int 0
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_dotShorthand_enum_simple() async {
     var result = await resolveTestCodeWithDiagnostics('''
 enum E { v1, v2 }

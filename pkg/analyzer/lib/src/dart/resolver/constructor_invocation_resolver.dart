@@ -7,6 +7,7 @@ import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/dart/resolver/invocation_inferrer.dart';
+import 'package:analyzer/src/dart/resolver/static_extension_resolver.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/type_instantiation_target.dart';
@@ -50,14 +51,23 @@ class ConstructorInvocationResolver {
             when element.isAccessibleIn(_typeAnalyzer.definingLibrary)) {
           node.element = element;
         } else {
-          _typeAnalyzer.diagnosticReporter.report(
-            diag.constWithUndefinedConstructor
-                .withArguments(
-                  className: declaration.displayName,
-                  constructorName: node.name.lexeme,
-                )
-                .at(node.name),
-          );
+          var extensionResult = _typeAnalyzer.staticExtensionResolver
+              .lookupConstructor(declaration, node.name.lexeme);
+          switch (extensionResult) {
+            case FoundStaticExtensionResult(:var element):
+              node.element = element;
+            case AmbiguousStaticExtensionResult(:var diagnostic):
+              _typeAnalyzer.diagnosticReporter.report(diagnostic.at(node.name));
+            case NotFoundStaticExtensionResult():
+              _typeAnalyzer.diagnosticReporter.report(
+                diag.constWithUndefinedConstructor
+                    .withArguments(
+                      className: declaration.displayName,
+                      constructorName: node.name.lexeme,
+                    )
+                    .at(node.name),
+              );
+          }
         }
       }
 
@@ -129,7 +139,7 @@ class ConstructorInvocationResolver {
     TypeImpl? extendedType;
     if (elementToInfer == null) {
       elementToInfer = inferenceHelper.extensionConstructorToInfer(
-        qualifier: qualifier,
+        typeElement: qualifier.element,
         constructorName: constructorReference.selector?.name2,
       );
       if (elementToInfer != null) {
@@ -202,6 +212,11 @@ class ConstructorInvocationResolver {
           typeElement: declaration,
           constructorName: node.name,
           definingLibrary: _typeAnalyzer.definingLibrary,
+        );
+    elementToInfer ??= _typeAnalyzer.inferenceHelper
+        .extensionConstructorToInfer(
+          typeElement: declaration,
+          constructorName: node.name,
         );
     var target = elementToInfer == null
         ? null

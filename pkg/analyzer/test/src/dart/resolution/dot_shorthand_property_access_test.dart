@@ -2424,6 +2424,86 @@ V1: DotShorthandPropertyAccess
 ''');
   }
 
+  test_tearOff_constructor_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E on A {
+  factory named() => throw 0;
+}
+
+bool f(A a) => a == .named;
+''');
+
+    var node = result.findNode.singleDotShorthandNameExpression;
+    assertResolvedNodeText(node, r'''
+DotShorthandNameExpression
+  period: .
+  name: named
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  resolution: ExecutableTearOffResolution
+    element: <testLibrary>::@extension::E::@constructor::named
+    type: A Function()
+  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other
+  staticType: A Function()
+V1: DotShorthandPropertyAccess
+  period: .
+  propertyName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A Function()
+  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other
+  staticType: A Function()
+''');
+  }
+
+  test_tearOff_constructor_extension_generic_call() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<V, V> {
+  factory named(V v) => throw 0;
+}
+
+A<int, int> f() => .named.call(0);
+''');
+
+    var node = result.findNode.singleDotShorthandNameExpression;
+    assertResolvedNodeText(node, r'''
+DotShorthandNameExpression
+  period: .
+  name: named
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: <testLibrary>::@class::A
+  resolution: ExecutableTearOffResolution
+    element: <testLibrary>::@extension::E::@constructor::named
+    type: A<V, V> Function<V>(V)
+  staticType: A<V, V> Function<V>(V)
+V1: DotShorthandPropertyAccess
+  period: .
+  propertyName: SimpleIdentifier
+    token: named
+    element: <testLibrary>::@extension::E::@constructor::named
+    staticType: A<V, V> Function<V>(V)
+  staticType: A<V, V> Function<V>(V)
+''');
+  }
+
+  test_tearOff_constructor_extension_typeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+A f() => .named<int>.call();
+//             ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'A.named', and type parameters can't be applied to dot shorthand constructor invocations.
+''');
+  }
+
   test_tearOff_constructor_generic() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C<T> {

@@ -29,6 +29,7 @@ const packageVersion = '$version';
     'compile',
     'js',
     '-O1',
+    '--csp',
     '--no-source-maps',
     '-o',
     'lib/src/injected/client.js',
