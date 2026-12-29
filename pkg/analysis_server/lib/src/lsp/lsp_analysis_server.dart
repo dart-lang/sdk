@@ -316,28 +316,20 @@ class LspAnalysisServer extends AnalysisServer {
     }
   }
 
-  /// The socket from which messages are being read has been closed.
-  void done() {}
-
-  /// Fetches the configuration from the client (if supported) and then sends
-  /// register/unregister requests for any supported/enabled dynamic
-  /// registrations.
+  /// Sends register/unregister requests for any supported/enabled dynamic
+  /// registrations, because client config can affect capabilities.
+  ///
+  /// Registrations don't depend on the analysis contexts, so they are sent without
+  /// waiting for the contexts to be built.
   @override
-  Future<void> fetchClientConfiguration(
-    String reason, {
-    bool forceRefreshRoots = false,
-  }) async {
-    await super.fetchClientConfiguration(
-      reason,
-      forceRefreshRoots: forceRefreshRoots,
-    );
-
-    // Client config can affect capabilities, so this should only be done after
-    // we have the initial/updated config.
-    // Don't await this because it involves sending requests to the client (for
-    // config) that should not stop/delay initialization.
+  void afterClientConfigurationFetched() {
+    // Don't await this because it involves sending requests to the client that
+    // should not stop/delay initialization.
     unawaited(capabilitiesComputer.performDynamicRegistration());
   }
+
+  /// The socket from which messages are being read has been closed.
+  void done() {}
 
   @override
   FutureOr<void> handleAnalysisStatusChange(

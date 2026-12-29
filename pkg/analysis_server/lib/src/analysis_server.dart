@@ -571,6 +571,15 @@ abstract class AnalysisServer {
   UserPromptSender? get userPromptSender =>
       supportsShowMessageRequest ? showUserPrompt : null;
 
+  /// Called by [fetchClientConfiguration] after any new configuration is stored
+  /// in [lspClientConfiguration], and before the work that it requires, such as
+  /// rebuilding analysis contexts.
+  ///
+  /// Also called if there is no new configuration, because the client does not
+  /// support fetching it, or sent an invalid response.
+  @protected
+  void afterClientConfigurationFetched() {}
+
   void afterContextsCreated() {
     _byteStore.startPeriod('contexts created', isMilestone: true);
     _isFirstAnalysisSinceContextsBuilt = true;
@@ -748,6 +757,8 @@ abstract class AnalysisServer {
         );
       }
     }
+
+    afterClientConfigurationFetched();
 
     if (shouldRefreshRoots) {
       await refreshAnalysisRoots(reason, forceRebuild: shouldReanalyze);
