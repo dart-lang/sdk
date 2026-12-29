@@ -78,19 +78,22 @@ class IncludesTypeParametersNonCovariantly
   bool visitFunctionType(FunctionType node) {
     if (node.returnType.accept(this)) return true;
     Variance oldVariance = _variance;
-    _variance = Variance.invariant;
-    for (StructuralParameter parameter in node.typeParameters) {
-      if (parameter.bound.accept(this)) return true;
+    try {
+      _variance = Variance.invariant;
+      for (StructuralParameter parameter in node.typeParameters) {
+        if (parameter.bound.accept(this)) return true;
+      }
+      _variance = Variance.contravariant.combine(oldVariance);
+      for (DartType parameter in node.positionalParameters) {
+        if (parameter.accept(this)) return true;
+      }
+      for (NamedType parameter in node.namedParameters) {
+        if (parameter.type.accept(this)) return true;
+      }
+      return false;
+    } finally {
+      _variance = oldVariance;
     }
-    _variance = Variance.contravariant.combine(oldVariance);
-    for (DartType parameter in node.positionalParameters) {
-      if (parameter.accept(this)) return true;
-    }
-    for (NamedType parameter in node.namedParameters) {
-      if (parameter.type.accept(this)) return true;
-    }
-    _variance = oldVariance;
-    return false;
   }
 
   @override
@@ -107,14 +110,17 @@ class IncludesTypeParametersNonCovariantly
   @override
   bool visitInterfaceType(InterfaceType node) {
     Variance oldVariance = _variance;
-    for (int i = 0; i < node.typeArguments.length; i++) {
-      _variance = node.classNode.typeParameters[i].variance.combine(
-        oldVariance,
-      );
-      if (node.typeArguments[i].accept(this)) return true;
+    try {
+      for (int i = 0; i < node.typeArguments.length; i++) {
+        _variance = node.classNode.typeParameters[i].variance.combine(
+          oldVariance,
+        );
+        if (node.typeArguments[i].accept(this)) return true;
+      }
+      return false;
+    } finally {
+      _variance = oldVariance;
     }
-    _variance = oldVariance;
-    return false;
   }
 
   @override
