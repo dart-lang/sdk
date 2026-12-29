@@ -1,0 +1,11 @@
+class Box<T, in U> {
+  void afterFunctionParam(covariant void Function(U) callback, T value) {}
+  void afterInterfaceParam(covariant Contravariant<U> container, T value) {}
+  void afterInvariantInterfaceParam( Invariant<T> container, void Function(T) callback, ) {}
+  void afterNamedFunctionParam( covariant void Function({required U item}) callback, T value, ) {}
+  void beforeFunctionParam(T value, covariant void Function(U) callback) {}
+}
+
+class Contravariant<in T> {}
+
+class Invariant<inout T> {}

@@ -1,0 +1,14 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class Legacy<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Legacy<self::Legacy::T%>
+    ;
+  method afterFunctionBound(covariant-by-class <X extends self::Legacy::T% = dynamic>() → void first, (self::Legacy::T%) → void second) → void
+    ;
+  method afterTypeParamBoundToParam<covariant-by-class X extends <Y extends self::Legacy::T% = dynamic>() → void>((self::Legacy::T%) → void second) → void
+    ;
+  method afterTypeParamBoundToBound<covariant-by-class X extends <Y extends self::Legacy::T% = dynamic>() → void, Z extends (self::Legacy::T%) → void>() → void
+    ;
+}

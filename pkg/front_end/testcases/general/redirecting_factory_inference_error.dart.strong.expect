@@ -1,0 +1,84 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:11:28: Error: The constructor function type 'D1<dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+//  - 'D1' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//  - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//   factory C.toFewer(X x) = D1;
+//                            ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:12:27: Error: The constructor function type 'D3<dynamic, dynamic, dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+//  - 'D3' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//  - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//   factory C.toMore(X x) = D3;
+//                           ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:13:35: Error: The constructor function type 'D1<dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+//  - 'D1' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//  - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//   factory C.toFewerFactory(X x) = D1.redirecting;
+//                                   ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:14:34: Error: The constructor function type 'D3<dynamic, dynamic, dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+//  - 'D3' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//  - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+//   factory C.toMoreFactory(X x) = D3.redirecting;
+//                                  ^
+//
+import self as self;
+import "dart:core" as core;
+
+class C<X extends core::Object? = dynamic, Y extends core::Object? = dynamic> extends core::Object {
+  constructor •() → self::C<self::C::X%, self::C::Y%>
+    : super core::Object::•()
+    ;
+  static factory toFewer<X extends core::Object? = dynamic, Y extends core::Object? = dynamic>(self::C::toFewer::X% x) → self::C<self::C::toFewer::X%, self::C::toFewer::Y%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:11:28: Error: The constructor function type 'D1<dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+ - 'D1' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+ - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+  factory C.toFewer(X x) = D1;
+                           ^";
+  static factory toMore<X extends core::Object? = dynamic, Y extends core::Object? = dynamic>(self::C::toMore::X% x) → self::C<self::C::toMore::X%, self::C::toMore::Y%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:12:27: Error: The constructor function type 'D3<dynamic, dynamic, dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+ - 'D3' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+ - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+  factory C.toMore(X x) = D3;
+                          ^";
+  static factory toFewerFactory<X extends core::Object? = dynamic, Y extends core::Object? = dynamic>(self::C::toFewerFactory::X% x) → self::C<self::C::toFewerFactory::X%, self::C::toFewerFactory::Y%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:13:35: Error: The constructor function type 'D1<dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+ - 'D1' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+ - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+  factory C.toFewerFactory(X x) = D1.redirecting;
+                                  ^";
+  static factory toMoreFactory<X extends core::Object? = dynamic, Y extends core::Object? = dynamic>(self::C::toMoreFactory::X% x) → self::C<self::C::toMoreFactory::X%, self::C::toMoreFactory::Y%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_inference_error.dart:14:34: Error: The constructor function type 'D3<dynamic, dynamic, dynamic> Function()' isn't a subtype of 'C<X, Y> Function(X)'.
+ - 'D3' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+ - 'C' is from 'pkg/front_end/testcases/general/redirecting_factory_inference_error.dart'.
+  factory C.toMoreFactory(X x) = D3.redirecting;
+                                 ^";
+}
+class D1<X extends core::Object? = dynamic> extends self::C<self::D1::X%, core::int> {
+  constructor •() → self::D1<self::D1::X%>
+    : super self::C::•()
+    ;
+  static factory redirecting<X extends core::Object? = dynamic>() → self::D1<self::D1::redirecting::X%> /* redirection-target: self::E1::•<self::D1::redirecting::X%>*/
+    return new self::E1::•<self::D1::redirecting::X%>();
+}
+class E1<X extends core::Object? = dynamic> extends self::D1<self::E1::X%> {
+  synthetic constructor •() → self::E1<self::E1::X%>
+    : super self::D1::•()
+    ;
+}
+class D3<X extends core::Object? = dynamic, Y extends core::Object? = dynamic, Z extends core::Object? = dynamic> extends self::C<self::D3::X%, self::D3::Y%> {
+  constructor •() → self::D3<self::D3::X%, self::D3::Y%, self::D3::Z%>
+    : super self::C::•()
+    ;
+  static factory redirecting<X extends core::Object? = dynamic, Y extends core::Object? = dynamic, Z extends core::Object? = dynamic>() → self::D3<self::D3::redirecting::X%, self::D3::redirecting::Y%, self::D3::redirecting::Z%> /* redirection-target: self::E3::•<self::D3::redirecting::X%, self::D3::redirecting::Y%, self::D3::redirecting::Z%>*/
+    return new self::E3::•<self::D3::redirecting::X%, self::D3::redirecting::Y%, self::D3::redirecting::Z%>();
+}
+class E3<X extends core::Object? = dynamic, Y extends core::Object? = dynamic, Z extends core::Object? = dynamic> extends self::D3<self::E3::X%, self::E3::Y%, self::E3::Z%> {
+  synthetic constructor •() → self::E3<self::E3::X%, self::E3::Y%, self::E3::Z%>
+    : super self::D3::•()
+    ;
+}

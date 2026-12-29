@@ -1,0 +1,24 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class Contravariant<contravariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Contravariant<self::Contravariant::T%>
+    : super core::Object::•()
+    ;
+}
+class Invariant<invariant T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Invariant<self::Invariant::T%>
+    : super core::Object::•()
+    ;
+}
+class Box<T extends core::Object? = dynamic, contravariant U extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::Box<self::Box::T%, self::Box::U%>
+    : super core::Object::•()
+    ;
+  method afterFunctionParam(covariant-by-declaration covariant-by-class (self::Box::U%) → void callback, covariant-by-class self::Box::T% value) → void {}
+  method afterNamedFunctionParam(covariant-by-declaration covariant-by-class ({required item: self::Box::U%}) → void callback, covariant-by-class self::Box::T% value) → void {}
+  method afterInterfaceParam(covariant-by-declaration covariant-by-class self::Contravariant<self::Box::U%> container, covariant-by-class self::Box::T% value) → void {}
+  method afterInvariantInterfaceParam(covariant-by-class self::Invariant<self::Box::T%> container, (self::Box::T%) → void callback) → void {}
+  method beforeFunctionParam(covariant-by-class self::Box::T% value, covariant-by-declaration covariant-by-class (self::Box::U%) → void callback) → void {}
+}

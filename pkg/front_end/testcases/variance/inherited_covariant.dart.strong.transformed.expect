@@ -166,11 +166,11 @@ abstract class InSub<contravariant T extends core::Object? = dynamic> extends co
   method method(covariant-by-declaration covariant-by-class (self::InSub::T%) → void callback) → void {}
   method named({covariant-by-declaration covariant-by-class (self::InSub::T%) →? void value = #C1}) → void {}
   set setter(covariant-by-declaration covariant-by-class (self::InSub::T%) → void callback) → void {}
-  operator []=(covariant-by-declaration covariant-by-class (self::InSub::T%) → void index, covariant-by-declaration (self::InSub::T%) → void value) → void {}
+  operator []=(covariant-by-declaration covariant-by-class (self::InSub::T%) → void index, covariant-by-declaration covariant-by-class (self::InSub::T%) → void value) → void {}
   abstract get abstractField() → (self::InSub::T%) → void;
   abstract set abstractField(covariant-by-declaration synthesized (self::InSub::T%) → void #externalFieldValue) → void;
   method notCovariant(covariant-by-class (self::InSub::T%) → void callback) → void {}
-  erroneous method partial(covariant-by-declaration covariant-by-class (self::InSub::T%) → void first, (self::InSub::T%) → void second) → void {}
+  erroneous method partial(covariant-by-declaration covariant-by-class (self::InSub::T%) → void first, covariant-by-class (self::InSub::T%) → void second) → void {}
 }
 abstract class PrimaryBase extends core::Object {
   synthetic constructor •() → self::PrimaryBase

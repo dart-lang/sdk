@@ -279,15 +279,16 @@ class FactoryEncoding implements InferredTypeListener {
         );
       }
 
+      FunctionType targetType = redirectionTarget.function!.computeFunctionType(
+        Nullability.nonNullable,
+      );
       typeArguments = inferrer.inferRedirectingFactoryTypeArguments(
         typeContext: _procedure.function.returnType,
         redirectingFactoryFunction: _procedure.function,
         fileUri: _fragment.fileUri,
         fileOffset: _fragment.fullNameOffset,
         target: redirectionTarget,
-        targetType: redirectionTarget.function!.computeFunctionType(
-          Nullability.nonNullable,
-        ),
+        targetType: targetType,
       );
       if (typeArguments == null) {
         assert(
@@ -298,7 +299,7 @@ class FactoryEncoding implements InferredTypeListener {
         );
         // Use 'dynamic' for recovery.
         typeArguments = new DartTypeList.filledWithDynamic(
-          declarationBuilder.typeParametersCount,
+          targetType.typeParameters.length,
         );
       }
 

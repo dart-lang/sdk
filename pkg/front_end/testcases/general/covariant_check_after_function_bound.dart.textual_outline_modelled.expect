@@ -1,0 +1,13 @@
+class Legacy<T> {
+  void afterFunctionBound(
+    void Function<X extends T>() first,
+    void Function(T) second,
+  ) {}
+  void afterTypeParamBoundToBound<
+    X extends void Function<Y extends T>(),
+    Z extends void Function(T)
+  >() {}
+  void afterTypeParamBoundToParam<X extends void Function<Y extends T>()>(
+    void Function(T) second,
+  ) {}
+}
