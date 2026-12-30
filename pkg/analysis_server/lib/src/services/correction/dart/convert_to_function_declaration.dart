@@ -7,6 +7,7 @@ import 'package:analysis_server_plugin/edit/dart/correction_producer.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
@@ -94,18 +95,28 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
         replaceWithNewLine(r, before: ';');
       }
 
+      var initializerTypeParameters = initializer is FunctionExpression
+          ? initializer.typeParameters?.typeParameters
+                .map((tp) => tp.declaredFragment!.element)
+                .toList()
+          : null;
+
       DartType? returnType;
       List<FormalParameterElement?>? parameterList;
-      if (type case NamedType(
-        element: TypeAliasElement(:FunctionType aliasedType),
-      )) {
-        returnType = aliasedType.returnType;
-        parameterList = aliasedType.formalParameters;
-      } else if (type is GenericFunctionType) {
-        returnType = type.returnType?.type;
-        parameterList = type.parameters.parameters
-            .map((node) => node.declaredFragment!.element)
-            .toList();
+      if (type?.type case FunctionType functionType) {
+        if (initializerTypeParameters != null &&
+            functionType.typeParameters.isNotEmpty &&
+            functionType.typeParameters.length ==
+                initializerTypeParameters.length) {
+          functionType = functionType.instantiate([
+            for (var tp in initializerTypeParameters)
+              tp.instantiate(nullabilitySuffix: NullabilitySuffix.none),
+          ]);
+        }
+        returnType = type is GenericFunctionType && type.returnType == null
+            ? null
+            : functionType.returnType;
+        parameterList = functionType.formalParameters;
       } else if (initializer case FunctionExpression(
         declaredFragment: ExecutableFragment(:var element),
         :var body,
@@ -122,9 +133,16 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
         }
       }
 
-      if (builder.canWriteType(returnType, offset: node.offset)) {
+      if (builder.canWriteType(
+        returnType,
+        offset: node.offset,
+        typeParametersInScope: initializerTypeParameters,
+      )) {
         builder.addInsertion(node.offset, (builder) {
-          builder.writeType(returnType);
+          builder.writeType(
+            returnType,
+            typeParametersInScope: initializerTypeParameters,
+          );
           builder.write(' ');
         });
       }
@@ -138,13 +156,34 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
             if (parameter.isExplicitlyTyped) {
               continue;
             }
-            var staticParameterType = staticParameters[index]?.type;
+            FormalParameterElement? staticParameter;
+            if (parameter.isNamed) {
+              var name = parameter.name?.lexeme;
+              for (var p in staticParameters) {
+                if (p != null && p.isNamed && p.name == name) {
+                  staticParameter = p;
+                  break;
+                }
+              }
+            } else if (index < staticParameters.length &&
+                !(staticParameters[index]?.isNamed ?? false)) {
+              staticParameter = staticParameters[index];
+            }
+            var staticParameterType = staticParameter?.type;
+            var targetOffset = parameter.name?.offset;
+            if (targetOffset == null) {
+              continue;
+            }
             if (builder.canWriteType(
               staticParameterType,
-              offset: parameter.offset,
+              offset: targetOffset,
+              typeParametersInScope: initializerTypeParameters,
             )) {
-              builder.addInsertion(parameter.offset, (builder) {
-                builder.writeType(staticParameterType);
+              builder.addInsertion(targetOffset, (builder) {
+                builder.writeType(
+                  staticParameterType,
+                  typeParametersInScope: initializerTypeParameters,
+                );
                 builder.write(' ');
               });
             }
