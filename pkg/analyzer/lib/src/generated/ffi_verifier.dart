@@ -124,10 +124,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitCallInvocation(covariant CallInvocationImpl node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = node.resolution?.element;
     if (element is InternalMethodElement) {
       var enclosingElement = element.enclosingElement2;
       if (enclosingElement.isAllocatorExtension &&
@@ -1301,10 +1298,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     var castElement = switch (parent) {
       ReceiverMethodInvocation(:var name, :var resolution)
           when name.lexeme == 'cast' =>
-        switch (resolution) {
-          ExecutableInvocationResolution(:var element) => element,
-          _ => null,
-        },
+        resolution?.element,
       _ => null,
     };
     if (castElement is MethodElement &&
@@ -2619,10 +2613,7 @@ extension on MethodElement {
 extension on NamedFunctionInvocation {
   /// Calls an external function annotated with `@Native(isLeaf: true)`.
   bool get isNativeLeafInvocation {
-    var element = switch (resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = resolution?.element;
     return switch (element) {
       TopLevelFunctionElement element => element.isNativeLeaf,
       MethodElement element => element.isNativeLeaf,

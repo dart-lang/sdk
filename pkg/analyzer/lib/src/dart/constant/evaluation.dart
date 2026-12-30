@@ -2400,10 +2400,7 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   }
 
   Constant _visitNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = node.resolution?.element;
     if (element is TopLevelFunctionElementImpl && element.isDartCoreIdentical) {
       var arguments = node.argumentList.arguments2;
       var leftArgument = evaluateConstant(arguments[0]);

@@ -294,7 +294,7 @@ class _Collector {
   void _namedFunctionInvocation(NamedFunctionInvocation node) {
     var arguments = node.argumentList.arguments2;
     if (arguments.length == 2) {
-      if (node.resolution case ExecutableInvocationResolution(:var element)) {
+      if (node.resolution?.element case var element?) {
         if (element is TopLevelFunctionElement && element.isDartCoreIdentical) {
           collect(arguments[0]);
           collect(arguments[1]);

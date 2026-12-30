@@ -1479,12 +1479,11 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         receiver: SuperReference(),
         :var name,
         :var argumentList,
-        resolution: ExecutableInvocationResolution(:var element),
+        resolution: InvocationResolution(:MethodElement element),
       )) {
         var classElement = element.enclosingElement2;
         return name.lexeme == MethodElement.NO_SUCH_METHOD_METHOD_NAME &&
             argumentList.arguments2.length == 1 &&
-            element is MethodElement &&
             classElement is ClassElement &&
             !classElement.isDartCoreObject;
       }

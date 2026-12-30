@@ -369,9 +369,8 @@ extension InvocationResolutionExtension on InvocationResolution {
   ///
   /// The recovery element need not be invocable.
   Element? get elementOrRecovery => switch (this) {
-    ExecutableInvocationResolution(:var element) => element,
     InvalidInvocationResolution(:var recoveryElement) => recoveryElement,
-    _ => null,
+    _ => element,
   };
 }
 

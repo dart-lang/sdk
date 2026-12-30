@@ -41,7 +41,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
 
   @override
   void visitCallInvocation(CallInvocation node) {
-    if (node.resolution case ExecutableInvocationResolution(:var element)) {
+    if (node.resolution?.element case var element?) {
       usedElements.addElement(element);
     }
     super.visitCallInvocation(node);
@@ -461,7 +461,7 @@ class GatherUsedLocalElementsVisitor extends UnifyingAstVisitor2<void> {
   }
 
   void _recordNamedFunctionInvocation(NamedFunctionInvocation node) {
-    if (node.resolution case ExecutableInvocationResolution(:var element)) {
+    if (node.resolution?.element case var element?) {
       _useIdentifierElement(element);
       _addParametersForArguments(node.argumentList);
     }

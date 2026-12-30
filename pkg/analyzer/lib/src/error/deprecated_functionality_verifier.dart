@@ -109,11 +109,8 @@ class DeprecatedFunctionalityVerifier {
   }
 
   void namedFunctionInvocation(NamedFunctionInvocation node) {
-    var method = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
-    if (method is! ExecutableElement || method is LocalFunctionElement) return;
+    var method = node.resolution?.element;
+    if (method == null || method is LocalFunctionElement) return;
     _checkForDeprecatedOptional(
       element: method,
       argumentList: node.argumentList,

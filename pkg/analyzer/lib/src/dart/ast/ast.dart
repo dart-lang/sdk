@@ -15928,14 +15928,11 @@ final class DotShorthandInvocationImpl extends InvocationExpressionImpl
   @override
   SimpleIdentifierImpl get memberName {
     if (_dotShorthandMethodInvocation case var origin?) {
-      _memberName.element = switch (origin.resolution) {
-        ExecutableInvocationResolutionImpl(:var element) => element,
-        _ => null,
-      };
-      _memberName.setPseudoExpressionStaticType(switch (origin.resolution) {
-        ExecutableInvocationResolutionImpl(:var element) => element.type,
-        _ => origin.staticInvokeType,
-      });
+      var element = origin.resolution?.element;
+      _memberName.element = element;
+      _memberName.setPseudoExpressionStaticType(
+        element?.type ?? origin.staticInvokeType,
+      );
     }
     return _memberName;
   }
@@ -18469,6 +18466,7 @@ final class EnumDeclarationImpl extends CompilationUnitMemberImpl
 abstract final class ExecutableInvocationResolution
     implements StaticInvocationResolution {
   /// The selected executable after receiver and type substitution.
+  @override
   ExecutableElement get element;
 
   @override
@@ -26552,10 +26550,7 @@ final class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
       _v1ProjectionOrigin.correspondingParameter;
 
   @override
-  ExecutableElement? get element => switch (_v1ProjectionOrigin.resolution) {
-    ExecutableInvocationResolutionImpl(:var element) => element,
-    _ => null,
-  };
+  ExecutableElement? get element => _v1ProjectionOrigin.resolution?.element;
 
   @DoNotGenerate(reason: 'Delegates to the canonical V2 origin')
   @override
@@ -35908,12 +35903,23 @@ sealed class InvocationExpressionImpl extends ExpressionImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvocationResolution {
+  /// The selected executable, including any substitution for this occurrence,
+  /// or `null` if the invocation does not select an executable.
+  ///
+  /// Dynamic invocations, invocations of values of function types or of the
+  /// type `Function`, and invalid resolutions return `null`. Recovery elements
+  /// are excluded.
+  ExecutableElement? get element;
+
   /// The type produced if the invocation executes.
   DartType get type;
 }
 
 sealed class InvocationResolutionImpl implements InvocationResolution {
   const new();
+
+  @override
+  InternalExecutableElement? get element => null;
 
   @override
   TypeImpl get type;

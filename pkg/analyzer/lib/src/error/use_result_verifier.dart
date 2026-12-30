@@ -15,7 +15,7 @@ class UseResultVerifier {
   new(this._diagnosticReporter);
 
   void checkCallInvocation(CallInvocation node) {
-    if (node.resolution case ExecutableInvocationResolution(:var element)) {
+    if (node.resolution?.element case var element?) {
       _check(node, element);
     }
   }
@@ -30,7 +30,7 @@ class UseResultVerifier {
   }
 
   void checkNamedFunctionInvocation(NamedFunctionInvocation node) {
-    if (node.resolution case ExecutableInvocationResolution(:var element)) {
+    if (node.resolution?.element case var element?) {
       _check(node, element, nameToken: node.name);
     }
   }

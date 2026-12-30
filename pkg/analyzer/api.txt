@@ -2763,6 +2763,7 @@ package:analyzer/dart/ast/ast.dart:
     typeArgumentTypes (getter: List<DartType>?)
     typeArguments (getter: TypeArgumentList?)
   InvocationResolution (class extends Object, abstract, final, experimental):
+    element (getter: ExecutableElement?)
     type (getter: DartType)
   IsExpression (class extends Object implements Expression, abstract, final):
     expression (getter: Expression)
