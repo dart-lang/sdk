@@ -1976,6 +1976,486 @@ void useConstructor() {
 ''');
   }
 
+  test_ConstructorElement_extension_annotation() async {
+    var result = await _indexTestCode(r'''
+import 'test.dart' as p;
+
+class A {
+  const A.own();
+}
+
+extension E on A {
+  const factory () = A.own;
+  const factory named() = A.own;
+}
+
+typedef X = A;
+
+@A()
+@A.new()
+@A.named()
+@E.new()
+@E.named()
+@X()
+@X.new()
+@X.named()
+@p.A()
+@p.A.new()
+@p.A.named()
+@p.E.new()
+@p.E.named()
+@p.X()
+@p.X.new()
+@p.X.named()
+void f() {}
+''');
+
+    assertElementsIndexText(
+      result,
+      {
+        'new': result.findElement.unnamedConstructor('E'),
+        'named': result.findElement.constructor('named'),
+      },
+      r'''
+import 'test.dart' as p;
+
+class A {
+  const A.own();
+}
+
+extension E on A {
+  const factory () = A.own;
+  const factory named() = A.own;
+}
+
+typedef X = A;
+
+@A()
+  ^0 new IS_INVOKED_BY qualified
+@A.new()
+  ^^^^ new IS_INVOKED_BY qualified
+@A.named()
+  ^^^^^^ named IS_INVOKED_BY qualified
+@E.new()
+  ^^^^ new IS_INVOKED_BY qualified
+@E.named()
+  ^^^^^^ named IS_INVOKED_BY qualified
+@X()
+  ^0 new IS_INVOKED_BY qualified
+@X.new()
+  ^^^^ new IS_INVOKED_BY qualified
+@X.named()
+  ^^^^^^ named IS_INVOKED_BY qualified
+@p.A()
+    ^0 new IS_INVOKED_BY qualified
+@p.A.new()
+    ^^^^ new IS_INVOKED_BY qualified
+@p.A.named()
+    ^^^^^^ named IS_INVOKED_BY qualified
+@p.E.new()
+    ^^^^ new IS_INVOKED_BY qualified
+@p.E.named()
+    ^^^^^^ named IS_INVOKED_BY qualified
+@p.X()
+    ^0 new IS_INVOKED_BY qualified
+@p.X.new()
+    ^^^^ new IS_INVOKED_BY qualified
+@p.X.named()
+    ^^^^^^ named IS_INVOKED_BY qualified
+void f() {}
+''',
+    );
+  }
+
+  test_ConstructorElement_extension_generic() async {
+    var result = await _indexTestCode(r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<List<U>> {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+typedef X<T> = A<T>;
+
+void useConstructor() {
+  A();
+  A.named();
+  A<List<int>>();
+  A<List<int>>.new;
+  A<List<int>>.named();
+  A<List<int>>.named;
+  E.named();
+  E<int>.new();
+  E<int>.named();
+  E<int>.named;
+  X<List<int>>();
+  X<List<int>>.named();
+  X<List<int>>.named;
+}
+''');
+
+    assertElementsIndexText(
+      result,
+      {
+        'new': result.findElement.unnamedConstructor('E'),
+        'named': result.findElement.constructor('named'),
+      },
+      r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<List<U>> {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+typedef X<T> = A<T>;
+
+void useConstructor() {
+  A();
+   ^0 new IS_INVOKED_BY qualified
+  A.named();
+   ^^^^^^ named IS_INVOKED_BY qualified
+  A<List<int>>();
+              ^0 new IS_INVOKED_BY qualified
+  A<List<int>>.new;
+              ^^^^ new IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A<List<int>>.named();
+              ^^^^^^ named IS_INVOKED_BY qualified
+  A<List<int>>.named;
+              ^^^^^^ named IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.named();
+   ^^^^^^ named IS_INVOKED_BY qualified
+  E<int>.new();
+        ^^^^ new IS_INVOKED_BY qualified
+  E<int>.named();
+        ^^^^^^ named IS_INVOKED_BY qualified
+  E<int>.named;
+        ^^^^^^ named IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X<List<int>>();
+              ^0 new IS_INVOKED_BY qualified
+  X<List<int>>.named();
+              ^^^^^^ named IS_INVOKED_BY qualified
+  X<List<int>>.named;
+              ^^^^^^ named IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+}
+''',
+    );
+  }
+
+  test_ConstructorElement_extension_named() async {
+    var result = await _indexTestCode(r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A.foo;
+  factory A.toExtension() = E.foo;
+  factory A.toTypeAlias() = X.foo;
+}
+
+extension E on A {
+  factory foo() => A.own();
+  factory toClass() = A.foo;
+  factory toExtension() = E.foo;
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A.foo();
+  A.foo;
+  E.foo();
+  E.foo;
+  X.foo();
+  X.foo;
+  p.A.foo();
+  p.A.foo;
+  p.E.foo();
+  p.E.foo;
+  p.X.foo();
+  p.X.foo;
+  A a = .foo();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+}
+''');
+
+    var element = result.findElement.constructor('foo');
+
+    assertElementIndexText(result, element, r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A.foo;
+                         ^^^^ IS_REFERENCED_BY qualified
+  factory A.toExtension() = E.foo;
+                             ^^^^ IS_REFERENCED_BY qualified
+  factory A.toTypeAlias() = X.foo;
+                             ^^^^ IS_REFERENCED_BY qualified
+}
+
+extension E on A {
+  factory foo() => A.own();
+  factory toClass() = A.foo;
+                       ^^^^ IS_REFERENCED_BY qualified
+  factory toExtension() = E.foo;
+                           ^^^^ IS_REFERENCED_BY qualified
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A.foo();
+   ^^^^ IS_INVOKED_BY qualified
+  A.foo;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.foo();
+   ^^^^ IS_INVOKED_BY qualified
+  E.foo;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X.foo();
+   ^^^^ IS_INVOKED_BY qualified
+  X.foo;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.A.foo();
+     ^^^^ IS_INVOKED_BY qualified
+  p.A.foo;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.E.foo();
+     ^^^^ IS_INVOKED_BY qualified
+  p.E.foo;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.X.foo();
+     ^^^^ IS_INVOKED_BY qualified
+  p.X.foo;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .foo();
+         ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_ConstructorElement_extension_unnamed() async {
+    var result = await _indexTestCode(r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A;
+  factory A.toClassNew() = A.new;
+  factory A.toExtension() = E.new;
+  factory A.toTypeAlias() = X;
+}
+
+extension E on A {
+  factory () => A.own();
+  factory toClass() = A;
+  factory toExtension() = E.new;
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A();
+  A.new();
+  A.new;
+  E.new();
+  E.new;
+  X();
+  X.new();
+  X.new;
+  p.A();
+  p.A.new();
+  p.A.new;
+  p.E.new();
+  p.E.new;
+  p.X();
+  p.X.new();
+  p.X.new;
+  A a = .new();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+
+    assertElementIndexText(result, element, r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A;
+                         ^0 IS_REFERENCED_BY qualified
+  factory A.toClassNew() = A.new;
+                            ^^^^ IS_REFERENCED_BY qualified
+  factory A.toExtension() = E.new;
+                             ^^^^ IS_REFERENCED_BY qualified
+  factory A.toTypeAlias() = X;
+                             ^0 IS_REFERENCED_BY qualified
+}
+
+extension E on A {
+  factory () => A.own();
+  factory toClass() = A;
+                       ^0 IS_REFERENCED_BY qualified
+  factory toExtension() = E.new;
+                           ^^^^ IS_REFERENCED_BY qualified
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A();
+   ^0 IS_INVOKED_BY qualified
+  A.new();
+   ^^^^ IS_INVOKED_BY qualified
+  A.new;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.new();
+   ^^^^ IS_INVOKED_BY qualified
+  E.new;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X();
+   ^0 IS_INVOKED_BY qualified
+  X.new();
+   ^^^^ IS_INVOKED_BY qualified
+  X.new;
+   ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.A();
+     ^0 IS_INVOKED_BY qualified
+  p.A.new();
+     ^^^^ IS_INVOKED_BY qualified
+  p.A.new;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.E.new();
+     ^^^^ IS_INVOKED_BY qualified
+  p.E.new;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.X();
+     ^0 IS_INVOKED_BY qualified
+  p.X.new();
+     ^^^^ IS_INVOKED_BY qualified
+  p.X.new;
+     ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .new();
+         ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_ConstructorElement_extension_unnamedExtension() async {
+    var result = await _indexTestCode(r'''
+class A {
+  A.own();
+}
+
+class B {
+  B.own();
+}
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+extension on B {
+  factory () => B.own();
+  factory named() => B.own();
+}
+
+void useConstructor() {
+  A();
+  A.named();
+  A.named;
+  B();
+  B.named();
+  B.named;
+  A a = .named();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  B b = .named();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+  A c = .named.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'c' isn't used.
+  B d = .named.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'd' isn't used.
+}
+''');
+    var [extensionA, extensionB] = result.findElement.libraryElement.extensions;
+
+    assertElementsIndexText(
+      result,
+      {
+        'A.new': extensionA.constructors[0],
+        'A.named': extensionA.constructors[1],
+        'B.new': extensionB.constructors[0],
+        'B.named': extensionB.constructors[1],
+      },
+      r'''
+class A {
+  A.own();
+}
+
+class B {
+  B.own();
+}
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+extension on B {
+  factory () => B.own();
+  factory named() => B.own();
+}
+
+void useConstructor() {
+  A();
+   ^0 A.new IS_INVOKED_BY qualified
+  A.named();
+   ^^^^^^ A.named IS_INVOKED_BY qualified
+  A.named;
+   ^^^^^^ A.named IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  B();
+   ^0 B.new IS_INVOKED_BY qualified
+  B.named();
+   ^^^^^^ B.named IS_INVOKED_BY qualified
+  B.named;
+   ^^^^^^ B.named IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .named();
+         ^^^^^ A.named IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  B b = .named();
+         ^^^^^ B.named IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A c = .named.call();
+         ^^^^^ A.named IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
+  B d = .named.call();
+         ^^^^^ B.named IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
+}
+''',
+    );
+  }
+
   test_ConstructorElement_extensionType_annotation() async {
     var result = await _indexTestCode(r'''
 import 'test.dart' as p;
@@ -2495,6 +2975,68 @@ void f() {
   test_ExtensionElement_emptyBody() async {
     await _indexTestCode(r'''
 extension E on int;
+''');
+  }
+
+  test_ExtensionElement_reference_constructor() async {
+    var result = await _indexTestCode(r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A.own();
+  factory A.toExtension() = E.foo;
+}
+
+extension E<T> on A<T> {
+  factory foo() => A.own();
+}
+
+void f() {
+  A.foo();
+  A.foo;
+  E.foo();
+  E.foo;
+  E<int>.foo();
+  E<int>.foo;
+  p.E.foo();
+  p.E.foo;
+  p.E<int>.foo();
+}
+''');
+
+    var element = result.findElement.extension_('E');
+
+    assertElementIndexText(result, element, r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A.own();
+  factory A.toExtension() = E.foo;
+                            ^ IS_REFERENCED_BY
+}
+
+extension E<T> on A<T> {
+  factory foo() => A.own();
+}
+
+void f() {
+  A.foo();
+  A.foo;
+  E.foo();
+  ^ IS_REFERENCED_BY
+  E.foo;
+  ^ IS_REFERENCED_BY
+  E<int>.foo();
+  ^ IS_REFERENCED_BY
+  E<int>.foo;
+  ^ IS_REFERENCED_BY
+  p.E.foo();
+    ^ IS_REFERENCED_BY qualified
+  p.E.foo;
+    ^ IS_REFERENCED_BY qualified
+  p.E<int>.foo();
+    ^ IS_REFERENCED_BY qualified
+}
 ''');
   }
 
@@ -3767,6 +4309,148 @@ void useField(int a) {
     );
   }
 
+  test_FieldElement_ofExtension_static_fieldDeclaration() async {
+    var result = await _indexTestCode(r'''
+class A {}
+
+extension E on A {
+  static A? foo;
+  static void useField() {
+    foo;
+    foo = null;
+  }
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+  A.foo = null;
+  A.foo ??= A();
+  E.foo;
+  E.foo = null;
+  E.foo ??= A();
+  X.foo;
+  X.foo = null;
+  A? a = .foo;
+//   ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+}
+''');
+
+    var field = result.findElement.field('foo');
+
+    assertElementsIndexText(
+      result,
+      {'field': field, 'getter': field.getter!, 'setter': field.setter!},
+      r'''
+class A {}
+
+extension E on A {
+  static A? foo;
+  static void useField() {
+    foo;
+    ^^^ getter IS_INVOKED_BY
+    foo = null;
+    ^^^ setter IS_INVOKED_BY
+  }
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  A.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  A.foo ??= A();
+    ^^^ getter IS_INVOKED_BY qualified
+    ^^^ setter IS_INVOKED_BY qualified
+  E.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  E.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  E.foo ??= A();
+    ^^^ getter IS_INVOKED_BY qualified
+    ^^^ setter IS_INVOKED_BY qualified
+  X.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  X.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  A? a = .foo;
+          ^^^ getter IS_INVOKED_BY qualified
+}
+''',
+    );
+  }
+
+  test_FieldElement_ofExtension_static_getterSetterDeclarations() async {
+    var result = await _indexTestCode(r'''
+class A {}
+
+extension E on A {
+  static A? get foo => null;
+  static set foo(A? _) {}
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+  A.foo = null;
+  A.foo ??= A();
+  E.foo;
+  E.foo = null;
+  E.foo ??= A();
+  X.foo;
+  X.foo = null;
+  A? a = .foo;
+//   ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+}
+''');
+
+    var field = result.findElement.field('foo');
+
+    assertElementsIndexText(
+      result,
+      {'field': field, 'getter': field.getter!, 'setter': field.setter!},
+      r'''
+class A {}
+
+extension E on A {
+  static A? get foo => null;
+  static set foo(A? _) {}
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  A.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  A.foo ??= A();
+    ^^^ getter IS_INVOKED_BY qualified
+    ^^^ setter IS_INVOKED_BY qualified
+  E.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  E.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  E.foo ??= A();
+    ^^^ getter IS_INVOKED_BY qualified
+    ^^^ setter IS_INVOKED_BY qualified
+  X.foo;
+    ^^^ getter IS_INVOKED_BY qualified
+  X.foo = null;
+    ^^^ setter IS_INVOKED_BY qualified
+  A? a = .foo;
+          ^^^ getter IS_INVOKED_BY qualified
+}
+''',
+    );
+  }
+
   test_FieldElement_ofExtensionType_static_fieldDeclaration() async {
     var result = await _indexTestCode('''
 /// [foo] and [A.foo]
@@ -3878,6 +4562,69 @@ void f() {
 }
 """);
     // No exceptions.
+  }
+
+  test_FormalParameterElement_ofConstructor_extension_optionalNamed() async {
+    var result = await _indexTestCode(r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<U> {
+  factory foo({U? test}) {
+    test;
+    return A.own();
+  }
+  factory bar({U? test}) = E<U>.foo;
+}
+
+typedef X<T> = A<T>;
+
+void f() {
+  A.foo(test: 0);
+  A<int>.foo(test: 0);
+  E.foo(test: 0);
+  E<int>.foo(test: 0);
+  X.foo(test: 0);
+  A<int> a = .foo(test: 0);
+//       ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+}
+''');
+
+    var element = result.findElement.constructor('foo').parameter('test');
+
+    assertElementIndexText(result, element, r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<U> {
+  factory foo({U? test}) {
+    test;
+    ^^^^ IS_READ_BY
+    return A.own();
+  }
+  factory bar({U? test}) = E<U>.foo;
+}
+
+typedef X<T> = A<T>;
+
+void f() {
+  A.foo(test: 0);
+        ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+  A<int>.foo(test: 0);
+             ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+  E.foo(test: 0);
+        ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+  E<int>.foo(test: 0);
+             ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+  X.foo(test: 0);
+        ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+  A<int> a = .foo(test: 0);
+                  ^^^^ IS_REFERENCED_BY_NAMED_ARGUMENT qualified
+}
+''');
   }
 
   test_FormalParameterElement_ofConstructor_primary_optionalNamed() async {
@@ -5764,6 +6511,53 @@ void useFoo() {
     ^^^ IS_INVOKED_BY qualified
   E.foo;
     ^^^ IS_REFERENCED_BY qualified
+}
+''');
+  }
+
+  test_MethodElement_normal_ofExtension_named_static_onDeclaration() async {
+    var result = await _indexTestCode(r'''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+typedef X = A;
+
+void useFoo() {
+  A.foo();
+  A.foo;
+  X.foo();
+  X.foo;
+  A a = .foo();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+}
+''');
+
+    var element = result.findElement.method('foo');
+
+    assertElementIndexText(result, element, r'''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+typedef X = A;
+
+void useFoo() {
+  A.foo();
+    ^^^ IS_INVOKED_BY qualified
+  A.foo;
+    ^^^ IS_REFERENCED_BY qualified
+  X.foo();
+    ^^^ IS_INVOKED_BY qualified
+  X.foo;
+    ^^^ IS_REFERENCED_BY qualified
+  A a = .foo();
+         ^^^ IS_INVOKED_BY qualified
 }
 ''');
   }
