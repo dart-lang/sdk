@@ -96,6 +96,19 @@ void f() {
 ''');
   }
 
+  test_extension() async {
+    await resolveTestCodeWithDiagnostics('''
+extension E<T> on Future<T> {
+  factory value([T? value]) => throw 0;
+}
+
+void f() {
+  E<int>.value();
+  E<int>.value(null);
+}
+''');
+  }
+
   test_null() async {
     await resolveTestCodeWithDiagnostics('''
 void foo() => Future<int>.value(null);
