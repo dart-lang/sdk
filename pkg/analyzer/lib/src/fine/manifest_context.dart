@@ -409,7 +409,15 @@ class MatchContext {
   }
 }
 
-extension on Element {
+extension FineElementExtension on Element {
+  /// Whether this is a member of an extension without a name. Library manifests
+  /// don't include such extensions, so their members have no IDs.
+  bool get isMemberOfUnnamedExtension {
+    var enclosingElement = enclosingElement2;
+    return enclosingElement is ExtensionElement &&
+        enclosingElement.name == null;
+  }
+
   /// The enclosing element of this element, as used by manifests.
   ///
   /// This is [enclosingElement2], except for a member for a combined member

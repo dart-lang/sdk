@@ -1794,8 +1794,6 @@ class LibraryManifestPrinter extends ManifestPrinter {
                   sink.writelnWithIndent('$index = formalParameter $rawIndex');
                 case ManifestAstElementKind.importPrefix:
                   sink.writelnWithIndent('$index = importPrefix');
-                case ManifestAstElementKind.methodOfUnnamedExtension:
-                  sink.writelnWithIndent('$index = methodOfUnnamedExtension');
                 case ManifestAstElementKind.typeParameter:
                   sink.writelnWithIndent('$index = typeParameter $rawIndex');
                 case ManifestAstElementKind.regular:
@@ -1814,8 +1812,12 @@ class LibraryManifestPrinter extends ManifestPrinter {
     if (target != null) {
       sink.writelnWithIndent('redirectedConstructor');
       sink.withIndent(() {
-        _writelnNamedElement('element', target.element);
-        _writeNamedType('returnType', target.returnType);
+        if (target.element case var element?) {
+          _writelnNamedElement('element', element);
+        } else {
+          sink.writelnWithIndent('element: <null>');
+        }
+        _writeTypeList('typeArguments', target.typeArguments);
       });
     }
   }
