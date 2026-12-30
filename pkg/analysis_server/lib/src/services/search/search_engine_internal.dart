@@ -202,19 +202,7 @@ class SearchEngineImpl implements SearchEngine {
 
 class SearchMatchImpl implements SearchMatch {
   @override
-  final String file;
-
-  @override
-  final Source librarySource;
-
-  @override
-  final Source unitSource;
-
-  @override
-  final LibraryElement libraryElement;
-
-  @override
-  final Element element;
+  final Fragment fragment;
 
   @override
   final bool isResolved;
@@ -229,16 +217,29 @@ class SearchMatchImpl implements SearchMatch {
   final SourceRange sourceRange;
 
   new(
-    this.file,
-    this.librarySource,
-    this.unitSource,
-    this.libraryElement,
-    this.element,
+    this.fragment,
     this.isResolved,
     this.isQualified,
     this.kind,
     this.sourceRange,
   );
+
+  @override
+  Element get element => fragment.element;
+
+  @override
+  String get file => unitSource.fullName;
+
+  @override
+  LibraryElement get libraryElement => _libraryFragment.element;
+
+  @override
+  Source get librarySource => libraryElement.firstFragment.source;
+
+  @override
+  Source get unitSource => _libraryFragment.source;
+
+  LibraryFragment get _libraryFragment => fragment.libraryFragment!;
 
   @override
   String toString() {
@@ -260,33 +261,22 @@ class SearchMatchImpl implements SearchMatch {
   }
 
   static SearchMatchImpl forElement(Element element) {
-    // Although we use the element for the result, we use nonSynthetic for
-    // everything related to the location.
-    var nonSynthetic = element.nonSynthetic;
-    var firstFragment = nonSynthetic.firstFragment;
-    var libraryFragment = firstFragment.libraryFragment!;
+    // Although we use the element for the result, we use nonSynthetic for the
+    // range, because a field that is induced by a declaring formal parameter
+    // does not have its own name offset.
+    var nameFragment = element.nonSynthetic.firstFragment;
     return SearchMatchImpl(
-      libraryFragment.source.fullName,
-      libraryFragment.element.firstFragment.source,
-      libraryFragment.source,
-      libraryFragment.element,
-      element,
+      element.firstFragment,
       true,
       true,
       MatchKind.DECLARATION,
-      SourceRange(firstFragment.nameOffset!, firstFragment.name!.length),
+      SourceRange(nameFragment.nameOffset!, nameFragment.name!.length),
     );
   }
 
   static SearchMatchImpl forSearchResult(SearchResult result) {
-    var firstFragment = result.enclosingFragment;
-    var libraryFragment = firstFragment.libraryFragment!;
     return SearchMatchImpl(
-      libraryFragment.source.fullName,
-      libraryFragment.element.firstFragment.source,
-      libraryFragment.source,
-      libraryFragment.element,
-      result.enclosingFragment.element,
+      result.enclosingFragment,
       result.isResolved,
       result.isQualified,
       toMatchKind(result.kind),

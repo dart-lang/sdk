@@ -266,7 +266,7 @@ Location? newLocation_fromFragment(engine.Fragment? fragment) {
 
 /// Create a Location based on an [engine.SearchMatch].
 Location newLocation_fromMatch(engine.SearchMatch match) {
-  var libraryFragment = _getUnitElement(match.element);
+  var libraryFragment = match.fragment.libraryFragment!;
   return _locationForArgs(libraryFragment, match.sourceRange);
 }
 
@@ -297,7 +297,7 @@ OverriddenMember newOverriddenMember_fromEngine(engine.Element member) {
 SearchResult newSearchResult_fromMatch(engine.SearchMatch match) {
   var kind = newSearchResultKind_fromEngine(match.kind);
   var location = newLocation_fromMatch(match);
-  var path = _computePath(match.element);
+  var path = _computePath(match.fragment);
   return SearchResult(location, kind, !match.isResolved, path);
 }
 
@@ -335,26 +335,15 @@ SourceEdit newSourceEdit_range(
   return SourceEdit(range.offset, range.length, replacement, id: id);
 }
 
-List<Element> _computePath(engine.Element element) {
+List<Element> _computePath(engine.Fragment fragment) {
   var path = <Element>[];
-  for (var fragment in element.firstFragment.withAncestors) {
-    if (fragment is engine.LibraryFragment) {
-      path.add(convertLibraryFragment(fragment as LibraryFragmentImpl));
+  for (var current in fragment.withAncestors) {
+    if (current is engine.LibraryFragment) {
+      path.add(convertLibraryFragment(current as LibraryFragmentImpl));
     }
-    path.add(convertElement(fragment.element));
+    path.add(convertElement(current.element));
   }
   return path;
-}
-
-engine.LibraryFragment _getUnitElement(engine.Element element) {
-  if (element is engine.LibraryElement) {
-    return element.firstFragment;
-  }
-  var fragment = element.firstFragment.libraryFragment;
-  if (fragment == null) {
-    throw StateError('No unit: $element');
-  }
-  return fragment;
 }
 
 /// Returns a new [Location] based on a source [range] with a [libraryFragment].
