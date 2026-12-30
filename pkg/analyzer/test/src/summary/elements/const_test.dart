@@ -3157,8 +3157,8 @@ library
                       rightParenthesis: ) @81
                     shorthandContext: InvalidDotShorthandContextResolution
                     resolution: InvalidInvocationResolution
+                      recoveryElement: <null>
                       type: InvalidType
-                      recovery: <null>
                     staticType: InvalidType
                 rightParenthesis: ) @82
               staticType: A<InvalidType>
@@ -3654,8 +3654,8 @@ library
                       rightParenthesis: ) @81
                     shorthandContext: InvalidDotShorthandContextResolution
                     resolution: InvalidInvocationResolution
+                      recoveryElement: <null>
                       type: InvalidType
-                      recovery: <null>
                     staticType: InvalidType
                 rightParenthesis: ) @82
               staticType: A<InvalidType>

@@ -1513,8 +1513,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   correspondingParameter: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
@@ -1555,8 +1555,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   correspondingParameter: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
@@ -1705,8 +1705,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other
   staticType: InvalidType
 V1: DotShorthandInvocation
@@ -1748,8 +1748,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other
   staticType: InvalidType
 V1: DotShorthandInvocation
@@ -3112,8 +3112,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -3153,8 +3153,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: MissingDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .

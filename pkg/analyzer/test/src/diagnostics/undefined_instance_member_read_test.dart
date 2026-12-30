@@ -445,8 +445,8 @@ CascadeSection
       leftParenthesis: (
       rightParenthesis: )
     resolution: InvalidInvocationResolution
+      recoveryElement: <null>
       type: InvalidType
-      recovery: <null>
     staticType: InvalidType
 ''');
   }
@@ -798,8 +798,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -1004,8 +1004,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -2126,8 +2126,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -2180,8 +2180,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -2841,8 +2841,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier

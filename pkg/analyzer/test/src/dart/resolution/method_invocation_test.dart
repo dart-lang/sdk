@@ -2927,12 +2927,10 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@class::foo
+      package:test/b.dart::@function::foo
     type: InvalidType
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@class::foo
-        package:test/b.dart::@function::foo
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3043,11 +3041,10 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@function::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function(int)
       type: void
@@ -3099,11 +3096,10 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@class::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@class::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function()
       type: void
@@ -3157,11 +3153,10 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@function::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function(String)
       type: void
@@ -3223,11 +3218,10 @@ UnqualifiedFunctionInvocation
           substitution: {T: int}
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@function::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function({int? test})
       type: void
@@ -3293,11 +3287,10 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@getter::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@getter::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function(int)
       type: void
@@ -3358,11 +3351,10 @@ ImportPrefixedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@function::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function(int)
       type: void
@@ -3427,11 +3419,10 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
     type: void
-    candidates
-      candidate: multiplyDefinedElement
-        package:test/a.dart::@function::foo
-        package:test/b.dart::@function::foo
     recovery: FunctionCallInvocationResolution
       invokeType: void Function()
       type: void
@@ -3540,10 +3531,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: dynamic
     type: InvalidType
-    candidates
-      candidate: dynamic
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3585,10 +3574,8 @@ ImportPrefixedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: package:test/a.dart::@typeAlias::A
     type: InvalidType
-    candidates
-      candidate: package:test/a.dart::@typeAlias::A
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -3634,10 +3621,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@class::C::@getter::call
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@class::C::@getter::call
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -3679,10 +3664,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@class::C::@setter::call
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@class::C::@setter::call
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -3715,10 +3698,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: Never
     type: InvalidType
-    candidates
-      candidate: Never
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4006,8 +3987,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -4089,8 +4070,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: PrefixedIdentifier
@@ -4140,8 +4121,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -4188,8 +4169,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: PropertyAccess
@@ -4230,10 +4211,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@typeAlias::A
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@typeAlias::A
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4265,10 +4244,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: #E0 T
     type: InvalidType
-    candidates
-      candidate: #E0 T
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4398,10 +4375,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibraryFragment>::@prefix::foo
     type: InvalidType
-    candidates
-      candidate: <testLibraryFragment>::@prefix::foo
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4439,9 +4414,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@class::A::@getter::foo
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@class::A::@getter::foo
     recovery: ExecutableInvocationResolution
       element: <testLibrary>::@class::A::@getter::foo
       invokeType: T Function() Function()
@@ -4498,9 +4472,8 @@ ReceiverMethodInvocation
         correspondingParameter: <null>
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@class::A::@method::foo
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@class::A::@method::foo
     recovery: ExecutableInvocationResolution
       element: <testLibrary>::@class::A::@method::foo
       invokeType: T Function()
@@ -4559,9 +4532,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@class::A::@method::foo
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@class::A::@method::foo
     recovery: ExecutableInvocationResolution
       element: <testLibrary>::@class::A::@method::foo
       invokeType: InvalidType Function()
@@ -4608,9 +4580,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@extension::E::@method::foo
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@extension::E::@method::foo
     recovery: ExecutableInvocationResolution
       element: <testLibrary>::@extension::E::@method::foo
       invokeType: T Function()
@@ -4656,8 +4627,8 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4705,8 +4676,8 @@ ImportPrefixedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4752,10 +4723,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibrary>::@setter::foo
     type: InvalidType
-    candidates
-      candidate: <testLibrary>::@setter::foo
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -4798,8 +4767,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4851,8 +4820,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4909,8 +4878,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4968,8 +4937,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5025,8 +4994,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -5079,8 +5048,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5126,8 +5095,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: IntegerLiteral
@@ -5181,8 +5150,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5231,8 +5200,8 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -5276,8 +5245,8 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -5318,8 +5287,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: NullLiteral
@@ -5379,8 +5348,8 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -5511,8 +5480,8 @@ ImportPrefixedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5565,8 +5534,8 @@ UnqualifiedFunctionInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -5790,8 +5759,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5829,8 +5798,8 @@ CascadeMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   operator: ..
@@ -5871,8 +5840,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -8343,8 +8312,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9040,8 +9009,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9091,8 +9060,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9666,8 +9635,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9881,8 +9850,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SuperExpression
@@ -10920,8 +10889,8 @@ CallInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -11189,8 +11158,8 @@ CallInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -11628,8 +11597,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -11673,8 +11642,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -11717,8 +11686,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -12478,10 +12447,8 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <testLibraryFragment>::@prefix::math
     type: InvalidType
-    candidates
-      candidate: <testLibraryFragment>::@prefix::math
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -15825,8 +15792,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SuperExpression
@@ -15878,8 +15845,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SuperExpression
@@ -15932,8 +15899,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SuperExpression
@@ -16002,8 +15969,8 @@ UnqualifiedFunctionInvocation
         staticType: List<int>
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   methodName: SimpleIdentifier

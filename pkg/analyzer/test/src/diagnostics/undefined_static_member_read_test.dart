@@ -1146,8 +1146,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: <testLibrary>::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -1185,8 +1185,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: <testLibrary>::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -2041,8 +2041,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -2085,8 +2085,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -2913,8 +2913,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: InvalidDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -4861,8 +4861,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4911,8 +4911,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4961,8 +4961,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5005,8 +5005,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5049,8 +5049,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5093,8 +5093,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5137,8 +5137,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5181,8 +5181,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5225,8 +5225,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5269,8 +5269,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5314,8 +5314,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5359,8 +5359,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5403,8 +5403,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5447,8 +5447,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5491,8 +5491,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5535,8 +5535,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5579,8 +5579,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5623,8 +5623,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5667,8 +5667,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -5718,8 +5718,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: PrefixedIdentifier
@@ -5777,8 +5777,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: PrefixedIdentifier
@@ -5841,8 +5841,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -5911,8 +5911,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -5981,8 +5981,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6051,8 +6051,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6121,8 +6121,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6191,8 +6191,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6261,8 +6261,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6331,8 +6331,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -6393,8 +6393,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6443,8 +6443,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6493,8 +6493,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6543,8 +6543,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6593,8 +6593,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6637,8 +6637,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -6681,8 +6681,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -8968,8 +8968,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: <testLibrary>::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -9318,8 +9318,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9366,8 +9366,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9417,8 +9417,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -9466,8 +9466,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -10087,8 +10087,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: package:test/a.dart::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -10168,8 +10168,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -10219,8 +10219,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -10351,8 +10351,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: package:test/a.dart::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -10396,8 +10396,8 @@ DotShorthandMethodInvocation
     rightParenthesis: )
   shorthandContext: InvalidDotShorthandContextResolution
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   correspondingParameter: package:test/a.dart::@function::g::@formalParameter::c
   staticType: InvalidType
 V1: DotShorthandInvocation
@@ -10635,8 +10635,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -10825,8 +10825,8 @@ DotShorthandMethodInvocation
   shorthandContext: ValidDotShorthandContextResolution
     declaration: <testLibrary>::@class::C
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: DotShorthandInvocation
   period: .
@@ -11013,8 +11013,8 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
