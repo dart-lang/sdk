@@ -92539,6 +92539,153 @@ const a = A.named();
     );
   }
 
+  test_manifest_constInitializer_constructorName_named_extension() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+const a = E.named();
+const b = A();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    declaredGetters
+      a: #M4
+      b: #M5
+    declaredVariables
+      a: #M6
+      b: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      E: #M2
+      a: #M4
+      b: #M5
+    exportedExtensions: #M2
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  factory named() => const A();
+}
+
+const a = E.named();
+const b = A();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M9(new)
+    declaredGetters
+      a: #M4
+      b: #M5
+    declaredVariables
+      a: #M10(new)
+      b: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      E: #M2
+      a: #M4
+      b: #M5
+    exportedExtensions: #M2
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorName_named_extension_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+const a = E.named();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      E: #M2
+    exportedExtensions: #M2
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M5
+    declaredVariables
+      a: #M6
+    exportMapId: #M7
+    exportMap
+      a: #M5
+''',
+      updatedCode: r'''
+import 'a.dart';
+const a = E.named();
+const b = E.named();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2(new)
+    declaredGetters
+      a: #M5
+      b: #M8(new)
+    declaredVariables
+      a: #M6
+      b: #M9(new)
+    exportMapId: #M10(new)
+    exportMap
+      a: #M5
+      b: #M8(new)
+''',
+    );
+  }
+
   test_manifest_constInitializer_constructorName_named_generic() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
@@ -92706,6 +92853,73 @@ const a = A();
     exportMap
       A: #M0
       a: #M3
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorTearOff_named_extension_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+const a = E.named;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      E: #M2
+    exportedExtensions: #M2
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M5
+    declaredVariables
+      a: #M6
+    exportMapId: #M7
+    exportMap
+      a: #M5
+''',
+      updatedCode: r'''
+import 'a.dart';
+const a = E.named;
+const b = E.named;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2(new)
+    declaredGetters
+      a: #M5
+      b: #M8(new)
+    declaredVariables
+      a: #M6
+      b: #M9(new)
+    exportMapId: #M10(new)
+    exportMap
+      a: #M5
+      b: #M8(new)
 ''',
     );
   }
@@ -96623,6 +96837,158 @@ mixin M {
     exportMap
       A: #M11(new)
       M: #M8
+''',
+    );
+  }
+
+  test_manifest_extension_constructor() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar(int a) => throw 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M8(new)
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+    );
+  }
+
+  test_manifest_extension_constructor_idChangesWithContainer() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on B {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M8(new)
+        declaredConstructors
+          foo: #M9(new)
+          bar: #M10(new)
+    exportMapId: #M11(new)
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M8(new)
+    exportedExtensions: #M8(new)
 ''',
     );
   }

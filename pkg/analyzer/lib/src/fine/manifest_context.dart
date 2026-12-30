@@ -507,15 +507,13 @@ extension LinkedElementFactoryExtension on LinkedElementFactory {
         if (topLevelItem.getDeclaredMethodId(memberName) case var result?) {
           return result;
         }
+      case ConstructorElement():
+        return topLevelItem.getConstructorId(memberName)!;
     }
 
-    // If we get here, the top-level container is not [ExtensionElement].
-    // So, it must be [InterfaceElement].
+    // All members of an extension are declared, so their IDs are already
+    // returned. Only an interface has members that are not declared.
     topLevelItem as InterfaceItemIds;
-
-    if (element is ConstructorElement) {
-      return topLevelItem.getConstructorId(memberName)!;
-    }
 
     // In rare cases the member is not declared by the element, but added
     // to the interface as a result of top-merge.
