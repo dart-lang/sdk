@@ -9082,6 +9082,44 @@ void f(p) {
     );
   }
 
+  test_usedName_qualified_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await _indexTestCode(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+  p.foo;
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    assertNamesIndexText(
+      result,
+      {'foo'},
+      r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+    ^^^ IS_INVOKED_BY qualified
+  p.foo;
+}
+''',
+    );
+  }
+
   test_usedName_qualified_resolved() async {
     var result = await _indexTestCode('''
 class C {
@@ -9141,6 +9179,44 @@ void f(p) {
     ^ x IS_READ_WRITTEN_BY qualified
   p.x();
     ^ x IS_INVOKED_BY qualified
+}
+''',
+    );
+  }
+
+  test_usedName_unqualified_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await _indexTestCode(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+  foo;
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    assertNamesIndexText(
+      result,
+      {'foo'},
+      r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+  ^^^ IS_INVOKED_BY
+  foo;
 }
 ''',
     );

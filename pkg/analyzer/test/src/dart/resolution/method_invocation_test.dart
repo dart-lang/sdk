@@ -2899,6 +2899,118 @@ V1: MethodInvocation
 ''');
   }
 
+  test_error_ambiguousImport_class_topFunction() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class foo {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.invocationOfNonFunction] 'foo' isn't a function.
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: multiplyDefinedElement
+        package:test/a.dart::@class::foo
+        package:test/b.dart::@function::foo
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@class::foo
+      package:test/b.dart::@function::foo
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_error_ambiguousImport_getter_topFunction() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void Function(int) get foo => throw 0;
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo(int _) {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo(0);
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleCallInvocation;
+    assertResolvedNodeText(node, r'''
+CallInvocation
+  receiver: UnqualifiedNameExpression
+    name: foo
+    resolution: InvalidNamedReadResolution
+      recoveryElement: multiplyDefinedElement
+        package:test/a.dart::@getter::foo
+        package:test/b.dart::@function::foo
+    staticType: void Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <null-name>@null
+        staticType: int
+    rightParenthesis: )
+  resolution: FunctionTypeInvocationResolution
+    invokeType: void Function(int)
+    type: void
+  staticType: void
+V1: FunctionExpressionInvocation
+  function: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@getter::foo
+      package:test/b.dart::@function::foo
+    staticType: void Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: <null-name>@null
+        staticType: int
+    rightParenthesis: )
+  element: <null>
+  staticInvokeType: void Function(int)
+  staticType: void
+''');
+  }
+
   test_error_ambiguousImport_topFunction() async {
     newFile('$testPackageLibPath/a.dart', r'''
 void foo(int _) {}
@@ -2956,6 +3068,120 @@ V1: MethodInvocation
         staticType: int
     rightParenthesis: )
   staticInvokeType: void Function(int)
+  staticType: void
+''');
+  }
+
+  test_error_ambiguousImport_topFunction_class() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+class foo {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: void
+    candidates
+      candidate: multiplyDefinedElement
+        package:test/a.dart::@function::foo
+        package:test/b.dart::@class::foo
+    recovery: FunctionCallInvocationResolution
+      invokeType: void Function()
+      type: void
+  staticType: void
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@class::foo
+    staticType: void Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: void Function()
+  staticType: void
+''');
+  }
+
+  test_error_ambiguousImport_topFunction_differentSignatures() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo(String _) {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo(int _) {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo(0);
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+//    ^
+// [diag.argumentTypeNotAssignable] The argument type 'int' can't be assigned to the parameter type 'String'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: void
+    candidates
+      candidate: multiplyDefinedElement
+        package:test/a.dart::@function::foo
+        package:test/b.dart::@function::foo
+    recovery: FunctionCallInvocationResolution
+      invokeType: void Function(String)
+      type: void
+  staticType: void
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
+    staticType: void Function(String)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(String)
   staticType: void
 ''');
   }
@@ -3035,6 +3261,67 @@ V1: MethodInvocation
 ''');
   }
 
+  test_error_ambiguousImport_topFunction_getter() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo(int _) {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void Function(int) get foo => throw 0;
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo(0);
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: void
+    candidates
+      candidate: multiplyDefinedElement
+        package:test/a.dart::@function::foo
+        package:test/b.dart::@getter::foo
+    recovery: FunctionCallInvocationResolution
+      invokeType: void Function(int)
+      type: void
+  staticType: void
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@getter::foo
+    staticType: void Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(int)
+  staticType: void
+''');
+  }
+
   test_error_ambiguousImport_topFunction_prefixed() async {
     newFile('$testPackageLibPath/a.dart', r'''
 void foo(int _) {}
@@ -3102,6 +3389,77 @@ V1: MethodInvocation
     rightParenthesis: )
   staticInvokeType: void Function(int)
   staticType: void
+''');
+  }
+
+  test_error_ambiguousImport_topFunction_typeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo<T extends num>() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo<T>() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo<String>();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: String
+        element: dart:core::@class::String
+        type: String
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: void
+    candidates
+      candidate: multiplyDefinedElement
+        package:test/a.dart::@function::foo
+        package:test/b.dart::@function::foo
+    recovery: FunctionCallInvocationResolution
+      invokeType: void Function()
+      type: void
+  staticType: void
+  typeArgumentTypes
+    String
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
+    staticType: void Function()
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: String
+        element: dart:core::@class::String
+        type: String
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: void Function()
+  staticType: void
+  typeArgumentTypes
+    String
 ''');
   }
 
