@@ -58,6 +58,30 @@ void f() {
 }
 ''');
   }
+
+  Future<void> test_late_declaration_list() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = () {}, v2 = () {};
+
+  void f() {
+    v1();
+    v2();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  void v1() {}
+  void v2() {}
+
+  void f() {
+    v1();
+    v2();
+  }
+}
+''');
+  }
 }
 
 @reflectiveTest
@@ -244,6 +268,152 @@ void f() {
     () => 0;
   }
   v1();
+}
+''');
+  }
+
+  Future<void> test_late_classField() async {
+    await resolveTestCode('''
+class F {
+  late final v = () => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  int v() => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+  }
+
+  Future<void> test_late_classField_static() async {
+    await resolveTestCode('''
+class F {
+  static late final v = () => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  static int v() => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+  }
+
+  Future<void> test_late_classField_typed() async {
+    await resolveTestCode('''
+class F {
+  late final int Function(String) v = (s) => s.length;
+
+  void f() {
+    v('');
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  int v(String s) => s.length;
+
+  void f() {
+    v('');
+  }
+}
+''');
+  }
+
+  Future<void> test_late_declaration_different() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = 1, v2 = () {}, v3 = '';
+
+  void f() {
+    v1;
+    v2();
+    v3;
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  late final v1 = 1;
+  void v2() {}
+  late final v3 = '';
+
+  void f() {
+    v1;
+    v2();
+    v3;
+  }
+}
+''');
+  }
+
+  Future<void> test_late_declaration_firstIsFunction() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = () {}, v2 = 1;
+
+  void f() {
+    v1();
+    v2;
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  void v1() {}
+  late final v2 = 1;
+
+  void f() {
+    v1();
+    v2;
+  }
+}
+''');
+  }
+
+  Future<void> test_late_localVariable() async {
+    await resolveTestCode('''
+void f() {
+  late var v = () {};
+  v();
+}
+''');
+    await assertHasFix('''
+void f() {
+  void v() {}
+  v();
+}
+''');
+  }
+
+  Future<void> test_late_topLevel() async {
+    await resolveTestCode('''
+late final v = () => 42;
+
+void f() {
+  v();
+}
+''');
+    await assertHasFix('''
+int v() => 42;
+
+void f() {
+  v();
 }
 ''');
   }

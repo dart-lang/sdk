@@ -37,6 +37,7 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
 
     var parent = node.parent;
     if (parent is! VariableDeclarationList) return;
+    var lateKeyword = parent.lateKeyword;
     var keyword = parent.keyword;
     var type = parent.type;
 
@@ -76,6 +77,9 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
       }
 
       if (previous == null) {
+        if (lateKeyword != null) {
+          builder.addDeletion(range.startStart(lateKeyword, lateKeyword.next!));
+        }
         if (keyword != null) {
           builder.addDeletion(range.startStart(keyword, keyword.next!));
         }
@@ -154,6 +158,9 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
           replaceWithNewLine(r);
         } else {
           var replacement = '';
+          if (lateKeyword != null) {
+            replacement += '$lateKeyword ';
+          }
           if (keyword != null) {
             replacement += '$keyword ';
           }
