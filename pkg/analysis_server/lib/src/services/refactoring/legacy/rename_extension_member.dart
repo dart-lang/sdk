@@ -183,8 +183,8 @@ class _ExtensionMemberValidator {
     var localElementMap = <LibraryFragment, List<LocalElement>>{};
     var visibleRangeMap = <LocalElement, SourceRange>{};
 
-    Future<List<LocalElement>> getLocalElements(Element element) async {
-      var unitFragment = element.firstFragment.libraryFragment;
+    Future<List<LocalElement>> getLocalElements(Fragment fragment) async {
+      var unitFragment = fragment.libraryFragment;
       if (unitFragment == null) {
         return const [];
       }
@@ -192,7 +192,7 @@ class _ExtensionMemberValidator {
       var localElements = localElementMap[unitFragment];
 
       if (localElements == null) {
-        var result = await sessionHelper.getResolvedUnitByElement(element);
+        var result = await sessionHelper.getResolvedUnitByFragment(fragment);
         if (result == null) {
           return const [];
         }
@@ -216,7 +216,7 @@ class _ExtensionMemberValidator {
         continue;
       }
       // Check local elements that might shadow the reference.
-      var localElements = await getLocalElements(match.element);
+      var localElements = await getLocalElements(match.fragment);
       for (var localElement in localElements) {
         var elementRange = visibleRangeMap[localElement];
         if (elementRange != null &&

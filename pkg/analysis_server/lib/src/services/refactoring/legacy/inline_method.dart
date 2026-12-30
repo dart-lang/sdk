@@ -702,7 +702,9 @@ class _ReferenceProcessor {
     refElement = reference.element;
 
     // prepare CorrectionUtils
-    var result = await ref.sessionHelper.getResolvedUnitByElement(refElement);
+    var result = await ref.sessionHelper.getResolvedUnitByFragment(
+      reference.fragment,
+    );
     _refUtils = CorrectionUtils(result!);
 
     // prepare node and environment

@@ -129,6 +129,46 @@ class A {
     expect(refactoring.isDeclaration, isTrue);
   }
 
+  Future<void> test_augmentationInPart() async {
+    var a = '$testPackageLibPath/a.dart';
+    await indexUnit(a, '''
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    print(test(1));
+  }
+}
+''');
+    await indexTestUnit(r'''
+part 'a.dart';
+
+int ^test(int a) => a + 2;
+
+class A {
+  void foo();
+}
+''');
+    _createRefactoring();
+    // validate change
+    await _assertSuccessfulRefactoring(r'''
+part 'a.dart';
+
+class A {
+  void foo();
+}
+''');
+    assertFileChangeResult(a, '''
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    print(1 + 2);
+  }
+}
+''');
+  }
+
   Future<void> test_bad_async_intoSyncStar() async {
     await indexTestUnit(r'''
 import 'dart:async';

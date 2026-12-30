@@ -74,6 +74,39 @@ extension E on int {
   }
 
   Future<void>
+  test_checkFinalConditions_shadowed_byLocalVariable_augmentationInPart() async {
+    var a = convertPath('$testPackageLibPath/a.dart');
+    await indexUnit(a, '''
+part of 'test.dart';
+
+augment extension E {
+  augment void foo() {
+    var newName;
+    test();
+  }
+}
+''');
+    await indexTestUnit('''
+part 'a.dart';
+
+extension E on int {
+  void test() {}
+  void foo();
+}
+''');
+    createRenameRefactoringAtString('test() {}');
+    // check status
+    refactoring.newName = 'newName';
+    var status = await refactoring.checkFinalConditions();
+    assertRefactoringStatus(
+      status,
+      RefactoringProblemSeverity.ERROR,
+      expectedMessage: "Usage of renamed method will be shadowed by local variable 'newName'.",
+    );
+    expect(status.problem!.location!.file, a);
+  }
+
+  Future<void>
   test_checkFinalConditions_shadowed_byLocalVariable_inExtension() async {
     await indexTestUnit('''
 extension E on int {

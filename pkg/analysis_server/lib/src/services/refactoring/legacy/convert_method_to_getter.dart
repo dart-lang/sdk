@@ -149,12 +149,11 @@ class ConvertMethodToGetterRefactoringImpl extends RefactoringImpl
     var matches = await searchEngine.searchReferences(element);
     var references = getSourceReferences(matches);
     for (var reference in references) {
-      var refElement = reference.element;
       var refRange = reference.range;
       // prepare invocation
 
-      var resolvedUnit = await sessionHelper.getResolvedUnitByElement(
-        refElement,
+      var resolvedUnit = await sessionHelper.getResolvedUnitByFragment(
+        reference.fragment,
       );
       var refUnit = resolvedUnit?.unit;
       if (refUnit == null) continue;

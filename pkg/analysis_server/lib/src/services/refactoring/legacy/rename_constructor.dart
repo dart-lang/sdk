@@ -197,8 +197,8 @@ class RenameConstructorRefactoringImpl extends RenameRefactoringImpl {
     if (reference.file == resolvedUnit.path) {
       unit = resolvedUnit.unit;
     } else {
-      var unitResult = await sessionHelper.getResolvedUnitByElement(
-        reference.element,
+      var unitResult = await sessionHelper.getResolvedUnitByFragment(
+        reference.fragment,
       );
       if (unitResult == null) return null;
       unit = unitResult.unit;

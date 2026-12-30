@@ -100,6 +100,9 @@ class SourceReference {
   /// The full path of the file containing the match.
   String get file => _match.file;
 
+  /// The innermost fragment containing the match.
+  Fragment get fragment => _match.fragment;
+
   @override
   int get hashCode {
     var hash = file.hashCode;
