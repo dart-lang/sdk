@@ -295,6 +295,185 @@ void f() {
     await _checkRanges(content);
   }
 
+  Future<void> test_declaration_class_augmentation() async {
+    var otherContent = '''
+part of 'main.dart';
+
+augment class [!A!] {}
+''';
+
+    var mainContent = '''
+part 'other.dart';
+
+class /*[0*/A^/*0]*/ {}
+
+void f(/*[1*/A/*1]*/ a) {}
+''';
+
+    await _checkRanges(
+      mainContent,
+      otherContent: otherContent,
+      includeDeclarations: true,
+    );
+  }
+
+  Future<void> test_declaration_constructor_implicit() async {
+    var mainContent = '''
+class /*[0*/A/*0]*/ {}
+
+final a = /*[1*/A^/*1]*/();
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_enum_values() async {
+    var mainContent = '''
+enum /*[0*/E/*0]*/ { v }
+
+final a = E./*[1*/val^ues/*1]*/;
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_field_augmentedByGetterSetter() async {
+    var otherContent = '''
+part of 'main.dart';
+
+augment abstract class A {
+  augment int get /*[0*/foo/*0]*/ => 0;
+  augment set /*[1*/foo/*1]*/(int _) {}
+}
+''';
+
+    var mainContent = '''
+part 'other.dart';
+
+abstract class A {
+  abstract int /*[0*/f^oo/*0]*/;
+}
+
+void f(A a) {
+  a./*[1*/foo/*1]*/;
+}
+''';
+
+    await _checkRanges(
+      mainContent,
+      otherContent: otherContent,
+      includeDeclarations: true,
+    );
+  }
+
+  Future<void>
+  test_declaration_field_declaringFormalParameter_augmentedByGetter() async {
+    var mainContent = '''
+class A(final int /*[0*/fo^o/*0]*/);
+
+augment class A {
+  @deprecated
+  augment int get /*[1*/foo/*1]*/;
+}
+
+void f(A a) {
+  a./*[2*/foo/*2]*/;
+}
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_getter_augmentedByField() async {
+    var mainContent = '''
+abstract class A {
+  int get /*[0*/fo^o/*0]*/;
+}
+
+augment abstract class A {
+  augment abstract final int /*[1*/foo/*1]*/;
+}
+
+void f(A a) {
+  a./*[2*/foo/*2]*/;
+}
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_getterSetter() async {
+    var mainContent = '''
+class A {
+  int get /*[0*/foo/*0]*/ => 0;
+  set /*[1*/fo^o/*1]*/(int _) {}
+}
+
+void f(A a) {
+  a./*[2*/foo/*2]*/;
+}
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_getterSetter_augmentation() async {
+    var otherContent = '''
+part of 'main.dart';
+
+augment class A {
+  augment int get /*[0*/foo/*0]*/ => 0;
+  augment set /*[1*/foo/*1]*/(int _) {}
+}
+''';
+
+    var mainContent = '''
+part 'other.dart';
+
+class A {
+  int get /*[0*/f^oo/*0]*/;
+  set /*[1*/foo/*1]*/(int _);
+}
+
+void f(A a) {
+  a./*[2*/foo/*2]*/;
+}
+''';
+
+    await _checkRanges(
+      mainContent,
+      otherContent: otherContent,
+      includeDeclarations: true,
+    );
+  }
+
+  Future<void> test_declaration_getterSetter_topLevel() async {
+    var mainContent = '''
+int get /*[0*/foo/*0]*/ => 0;
+set /*[1*/foo/*1]*/(int _) {}
+
+void f() {
+  /*[2*/f^oo/*2]*/;
+}
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
+  Future<void> test_declaration_setter() async {
+    var mainContent = '''
+class A {
+  set /*[0*/fo^o/*0]*/(int _) {}
+}
+
+void f(A a) {
+  a./*[1*/foo/*1]*/ = 0;
+}
+''';
+
+    await _checkRanges(mainContent, includeDeclarations: true);
+  }
+
   Future<void> test_field_decalaration_getterSetter() async {
     var content = '''
 class MyClass {
@@ -741,7 +920,14 @@ class Aaa^<T> {}
   }) async {
     var mainCode = TestCode.parse(mainContent);
     var otherCode = otherContent != null ? TestCode.parse(otherContent) : null;
-    var otherFileUri = toUri(join(projectFolderPath, 'lib', 'other.dart'));
+    var otherFilePath = join(projectFolderPath, 'lib', 'other.dart');
+    var otherFileUri = toUri(otherFilePath);
+
+    // Create both files first, because they can reference each other.
+    newFile(mainFilePath, mainCode.code);
+    if (otherCode != null) {
+      newFile(otherFilePath, otherCode.code);
+    }
 
     await initialize();
     await openFile(mainFileUri, mainCode.code);

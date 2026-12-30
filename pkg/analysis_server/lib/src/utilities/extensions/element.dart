@@ -43,6 +43,33 @@ extension ElementExtensions on Element {
     _ => baseElement,
   };
 
+  /// The fragments that declare this element in source.
+  ///
+  /// If this is a field or a top-level variable, includes explicit
+  /// declarations of its getter and setter. There can be some even when the
+  /// variable is declared, because they can augment the accessors that are
+  /// induced by the variable.
+  ///
+  /// If this element is not declared in source, returns the fragments of the
+  /// element that causes it to exist, such as the class for its implicit
+  /// default constructor.
+  List<Fragment> get declarationFragments {
+    if (this case PropertyInducingElement variable) {
+      // Induced fragments don't have names in source.
+      bool isExplicit(Fragment fragment) => fragment.nameOffset != null;
+
+      return [
+        // For example, a declaring formal parameter.
+        if (!variable.isOriginDeclaration && !variable.isOriginGetterSetter)
+          ...variable.nonSynthetic.fragments,
+        ...variable.fragments.where(isExplicit),
+        ...?variable.getter?.fragments.where(isExplicit),
+        ...?variable.setter?.fragments.where(isExplicit),
+      ];
+    }
+    return nonSynthetic.fragments;
+  }
+
   /// Whether this element, the enclosing class (if there is one), or
   /// the enclosing library, has been annotated with the `@Deprecated()`
   /// annotation.
