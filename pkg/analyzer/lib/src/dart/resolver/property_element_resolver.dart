@@ -30,6 +30,7 @@ import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/error/lookup_failure_reporter.dart';
 import 'package:analyzer/src/generated/scope_helpers.dart';
 import 'package:analyzer/src/generated/super_context.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/src/utilities/extensions/object.dart';
 
 class PropertyElementResolver with ScopeHelpers {
@@ -1469,14 +1470,6 @@ class PropertyElementResolver with ScopeHelpers {
     return null;
   }
 
-  /// Returns [element] if it is accessible in [_definingLibrary], or `null`.
-  T? _ifAccessible<T extends ExecutableElement>(T? element) {
-    if (element != null && element.isAccessibleIn(_definingLibrary)) {
-      return element;
-    }
-    return null;
-  }
-
   TypeImpl? _namedReadType(Element? element) {
     return switch (element) {
       InternalVariableElement() => element.type,
@@ -1552,13 +1545,13 @@ class PropertyElementResolver with ScopeHelpers {
     ConstructorElementImpl? constructor;
     switch (declaration) {
       case ExtensionElementImpl():
-        constructor = _ifAccessible(
-          declaration.getNamedConstructor(name.lexeme),
-        );
+        constructor = declaration
+            .getNamedConstructor(name.lexeme)
+            ?.ifAccessibleIn(_definingLibrary);
       case InterfaceElementImpl():
-        constructor = _ifAccessible(
-          declaration.getNamedConstructor(name.lexeme),
-        );
+        constructor = declaration
+            .getNamedConstructor(name.lexeme)
+            ?.ifAccessibleIn(_definingLibrary);
         constructor ??= _typeAnalyzer.staticExtensionResolver
             .lookupConstructor(onDeclaration, name.lexeme)
             .tryCast<FoundStaticExtensionResult<ConstructorElementImpl>>()
@@ -1754,9 +1747,9 @@ class PropertyElementResolver with ScopeHelpers {
     DartType? getType;
     var isReadFailure = false;
     if (hasRead) {
-      var element = _ifAccessible(
-        extension.getGetter(memberName) ?? extension.getMethod(memberName),
-      );
+      var element =
+          (extension.getGetter(memberName) ?? extension.getMethod(memberName))
+              ?.ifAccessibleIn(_definingLibrary);
       if (element != null && element.isStatic) {
         readElement = element;
         getType = element.returnType2;
@@ -1782,13 +1775,16 @@ class PropertyElementResolver with ScopeHelpers {
     ExecutableElement? writeElement;
     ExecutableElement? writeElementRecovery;
     if (hasWrite) {
-      var element = _ifAccessible(extension.getSetter(memberName));
+      var element = extension
+          .getSetter(memberName)
+          ?.ifAccessibleIn(_definingLibrary);
       if (element != null && element.isStatic) {
         writeElement = element;
       } else {
         // Recovery, use the instance setter, or try to use getter.
         writeElementRecovery =
-            element ?? _ifAccessible(extension.getGetter(memberName));
+            element ??
+            extension.getGetter(memberName)?.ifAccessibleIn(_definingLibrary);
         // The read is evaluated first, so a failed read takes precedence.
         if (!isReadFailure &&
             !_reportWriteOfConstructor(extension, propertyName)) {
@@ -1900,8 +1896,10 @@ class PropertyElementResolver with ScopeHelpers {
     var isReadFailure = false;
     if (hasRead) {
       ExecutableElement? element =
-          _ifAccessible(typeReference.getGetter(memberName)) ??
-          _ifAccessible(typeReference.getMethod(memberName));
+          typeReference
+              .getGetter(memberName)
+              ?.ifAccessibleIn(_definingLibrary) ??
+          typeReference.getMethod(memberName)?.ifAccessibleIn(_definingLibrary);
 
       // If `C` doesn't declare the static member `foo`, an extension on `C`
       // can. An instance member of `C` doesn't hide it; a static member or
@@ -1957,9 +1955,9 @@ class PropertyElementResolver with ScopeHelpers {
     ExecutableElement? writeElement;
     ExecutableElement? writeElementRecovery;
     if (hasWrite) {
-      ExecutableElement? element = _ifAccessible(
-        typeReference.getSetter(memberName),
-      );
+      ExecutableElement? element = typeReference
+          .getSetter(memberName)
+          ?.ifAccessibleIn(_definingLibrary);
 
       // The same for the setter, which can be declared by another extension.
       StaticExtensionResult? extensionResult;
@@ -1985,7 +1983,10 @@ class PropertyElementResolver with ScopeHelpers {
       } else {
         // Recovery, use the instance setter, or try to use getter.
         writeElementRecovery =
-            element ?? _ifAccessible(typeReference.getGetter(memberName));
+            element ??
+            typeReference
+                .getGetter(memberName)
+                ?.ifAccessibleIn(_definingLibrary);
         // The read is evaluated first, so a failed read takes precedence.
         if (!isReadFailure &&
             !_reportWriteOfConstructor(

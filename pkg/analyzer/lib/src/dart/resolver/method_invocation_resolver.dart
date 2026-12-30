@@ -28,6 +28,7 @@ import 'package:analyzer/src/error/lookup_failure_reporter.dart';
 import 'package:analyzer/src/generated/inference_log.dart';
 import 'package:analyzer/src/generated/scope_helpers.dart';
 import 'package:analyzer/src/generated/super_context.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 
 class MethodInvocationResolver with ScopeHelpers {
   /// The type analyzer driving this participant.
@@ -845,13 +846,10 @@ class MethodInvocationResolver with ScopeHelpers {
       EmptyStaticNamespace() => null,
       InvalidStaticNamespace() => null,
     };
-    var element =
+    InternalExecutableElement? element =
         (declaration?.getGetter(name.lexeme) ??
                 declaration?.getMethod(name.lexeme))
-            as InternalExecutableElement?;
-    if (element != null && !element.isAccessibleIn(_definingLibrary)) {
-      element = null;
-    }
+            ?.ifAccessibleIn(_definingLibrary);
 
     // If `C` doesn't declare the static member `foo`, an extension on `C` can.
     // An instance member of `C` doesn't hide it; a static member or constructor

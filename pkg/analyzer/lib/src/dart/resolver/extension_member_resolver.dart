@@ -21,6 +21,7 @@ import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/generated/inference_log.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 
 class ExtensionMemberResolver {
@@ -163,14 +164,9 @@ class ExtensionMemberResolver {
       getter = element.getMethod('[]');
       setter = element.getMethod('[]=');
     } else {
-      getter = element.getGetter(name) ?? element.getMethod(name);
-      setter = element.getSetter(name);
-      if (getter != null && !getter.isAccessibleIn(library)) {
-        getter = null;
-      }
-      if (setter != null && !setter.isAccessibleIn(library)) {
-        setter = null;
-      }
+      getter = (element.getGetter(name) ?? element.getMethod(name))
+          ?.ifAccessibleIn(library);
+      setter = element.getSetter(name)?.ifAccessibleIn(library);
     }
 
     if (getter == null && setter == null) {

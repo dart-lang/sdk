@@ -109,6 +109,13 @@ extension Element2Extension on Element {
   }
 }
 
+extension ElementIfAccessibleExtension<T extends Element> on T {
+  /// This element, if it is accessible in the [library], otherwise `null`.
+  T? ifAccessibleIn(LibraryElement library) {
+    return isAccessibleIn(library) ? this : null;
+  }
+}
+
 extension ExecutableElement2OrMemberExtension on InternalExecutableElement {
   ExecutableFragmentImpl get declarationImpl => baseElement.firstFragment;
 

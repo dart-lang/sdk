@@ -83,6 +83,7 @@ import 'package:analyzer/src/generated/super_context.dart';
 import 'package:analyzer/src/generated/utilities_dart.dart';
 import 'package:analyzer/src/generated/variable_type_provider.dart';
 import 'package:analyzer/src/util/ast_data_extractor.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 
 /// Function determining which source files should have inference logging
 /// enabled.
@@ -5522,15 +5523,12 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     }
     if (interfaceElement != null) {
       element =
-          interfaceElement.getGetter(head.name.lexeme) ??
-          interfaceElement.getMethod(head.name.lexeme);
-      if (element != null && !element.isAccessibleIn(definingLibrary)) {
-        element = null;
-      }
-      constructor = interfaceElement.getNamedConstructor(head.name.lexeme);
-      if (constructor != null && !constructor.isAccessibleIn(definingLibrary)) {
-        constructor = null;
-      }
+          (interfaceElement.getGetter(head.name.lexeme) ??
+                  interfaceElement.getMethod(head.name.lexeme))
+              ?.ifAccessibleIn(definingLibrary);
+      constructor = interfaceElement
+          .getNamedConstructor(head.name.lexeme)
+          ?.ifAccessibleIn(definingLibrary);
 
       // `.foo()` is the same as `C.foo()`: if `C` doesn't declare the static
       // member or constructor `foo`, an extension on `C` can, see
