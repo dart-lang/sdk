@@ -7,23 +7,23 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/resolver/static_namespace.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
-import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/utilities/extensions/element.dart';
 import 'package:analyzer/src/utilities/extensions/string.dart';
 
-/// Several accessible extensions declare the name.
+/// Several accessible extensions declare the name. The [elements] are their
+/// static members or constructors.
 final class AmbiguousStaticExtensionResult({
   required final String name,
-  required final List<ExtensionElementImpl> extensions,
+  required final List<InternalExecutableElement> elements,
 }) extends StaticExtensionResult<Never> {
   diag.LocatableDiagnostic get diagnostic {
     return diag.ambiguousStaticExtensionMember
         .withArguments(
           name: name,
-          extensions: extensions
-              .map((extension) => extension.displayString())
-              .quotedAndCommaSeparatedWithAnd,
+          extensions:
+              elements.extensionDescriptions.quotedAndCommaSeparatedWithAnd,
         )
-        .withContextMessages(convertTypeNames(<Object>[...extensions]));
+        .withContextMessages(elements.ambiguousExtensionContextMessages);
   }
 }
 
@@ -171,25 +171,20 @@ class StaticExtensionResolver(final LibraryFragmentImpl _libraryFragment) {
     required InternalExecutableElement? Function(ExtensionElementImpl)
     getElement,
   }) {
-    var declaringExtensions = <ExtensionElementImpl>[];
-    InternalExecutableElement? element;
+    var elements = <InternalExecutableElement>[];
     for (var extension in extensions) {
-      if (getElement(extension) case var extensionElement?) {
-        declaringExtensions.add(extension);
-        element = extensionElement;
+      if (getElement(extension) case var element?) {
+        elements.add(element);
         // The import is used even if the name is ambiguous.
         _libraryFragment.scope.notifyExtensionUsed(extension);
       }
     }
 
-    if (element == null) return const NotFoundStaticExtensionResult();
-    if (declaringExtensions.length == 1) {
-      return FoundStaticExtensionResult(element);
+    if (elements.isEmpty) return const NotFoundStaticExtensionResult();
+    if (elements.length == 1) {
+      return FoundStaticExtensionResult(elements.single);
     }
-    return AmbiguousStaticExtensionResult(
-      name: name,
-      extensions: declaringExtensions,
-    );
+    return AmbiguousStaticExtensionResult(name: name, elements: elements);
   }
 }
 

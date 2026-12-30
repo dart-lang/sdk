@@ -299,12 +299,12 @@ void main() {
   [].named;
 }
 
-/*[0*//*0]*/extension<T> on List<T> {
-  Iterable<T> get named => throw 0;
+extension<T> on List<T> {
+  Iterable<T> get /*[0*/named/*0]*/ => throw 0;
 }
 
-/*[1*//*1]*/extension<T> on List<T> {
-  T? named(String? name) => throw 0;
+extension<T> on List<T> {
+  T? /*[1*/named/*1]*/(String? name) => throw 0;
 }
 ''');
     newFile(mainFilePath, code.code);
@@ -318,9 +318,15 @@ void main() {
 
     expect(diagnostic.relatedInformation, hasLength(2));
     var [related1, related2] = diagnostic.relatedInformation!;
-    expect(related1.message, contains('<unnamed extension> is defined in'));
+    expect(
+      related1.message,
+      contains("The declaration in 'extension<T> on List<T>' is here."),
+    );
     expect(related1.location.range, code.ranges[0].range);
-    expect(related2.message, contains('<unnamed extension> is defined in'));
+    expect(
+      related2.message,
+      contains("The declaration in 'extension<T> on List<T>' is here."),
+    );
     expect(related2.location.range, code.ranges[1].range);
   }
 
@@ -772,10 +778,7 @@ void f(dynamic a) => a.foo();
       var diagnostics = await diagnosticsUpdate;
       expect(diagnostics, hasLength(1));
       var diagnostic = diagnostics!.first;
-      expect(
-        diagnostic.message.asString,
-        contains("Undefined name 'Bad'"),
-      );
+      expect(diagnostic.message.asString, contains("Undefined name 'Bad'"));
     }
 
     // Closing the file should remove the diagnostics.

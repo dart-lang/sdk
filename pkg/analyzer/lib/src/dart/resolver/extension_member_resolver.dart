@@ -115,27 +115,31 @@ class ExtensionMemberResolver {
     }
 
     // The most specific extension is ambiguous.
-    if (mostSpecific.length == 2) {
+    var members = mostSpecific.map((extension) {
+      return name.isSetter
+          ? extension.setter ?? extension.getter!
+          : extension.getter ?? extension.setter!;
+    }).toList();
+    var descriptions = members.extensionDescriptions;
+    if (descriptions.length == 2) {
       _diagnosticReporter.report(
         diag.ambiguousExtensionMemberAccessTwo
             .withArguments(
               name: name.name,
-              firstExtension: mostSpecific[0].extension,
-              secondExtension: mostSpecific[1].extension,
+              firstExtension: descriptions[0],
+              secondExtension: descriptions[1],
             )
+            .withContextMessages(members.ambiguousExtensionContextMessages)
             .at(nameEntity),
       );
     } else {
-      var extensions = mostSpecific.map((e) => e.extension).toList();
       _diagnosticReporter.report(
         diag.ambiguousExtensionMemberAccessThreeOrMore
             .withArguments(
               name: name.name,
-              extensions: extensions
-                  .map((extension) => extension.displayString())
-                  .quotedAndCommaSeparatedWithAnd,
+              extensions: descriptions.quotedAndCommaSeparatedWithAnd,
             )
-            .withContextMessages(convertTypeNames(<Object>[...extensions]))
+            .withContextMessages(members.ambiguousExtensionContextMessages)
             .at(nameEntity),
       );
     }

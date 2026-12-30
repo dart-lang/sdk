@@ -129,6 +129,27 @@ extension ExecutableElement2OrMemberExtension on InternalExecutableElement {
   }
 }
 
+/// Members that have the same name, and are declared by different extensions,
+/// so that a reference to this name is ambiguous.
+extension ExtensionMembersExtension on List<InternalExecutableElement> {
+  /// Context messages pointing at each of these members.
+  List<DiagnosticMessageImpl> get ambiguousExtensionContextMessages {
+    return [
+      for (var member in this)
+        ?member.contextMessageAt(
+          "The declaration in '${member.enclosingElement2!.displayString()}' "
+          "is here.",
+        ),
+    ];
+  }
+
+  /// The descriptions of the extensions that declare these members, such as
+  /// `extension E on int`.
+  List<String> get extensionDescriptions {
+    return [for (var member in this) member.enclosingElement2!.displayString()];
+  }
+}
+
 extension FormalParameterElementExtension on FormalParameterElement {
   void appendToWithoutDelimiters(
     StringBuffer buffer, {

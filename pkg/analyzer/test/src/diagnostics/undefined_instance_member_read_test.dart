@@ -1156,16 +1156,20 @@ class C {}
 
 extension E1 on C {
   int get foo => 0;
+//        ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
 }
 
 extension E2 on C {
   int get foo => 0;
+//        ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
 }
 
 void f(C c) {
   c.foo;
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
 }
 ''');
 
