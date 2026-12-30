@@ -157,6 +157,66 @@ f() {
 ''');
   }
 
+  test_enum_default() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+
+  const E.named();
+}
+
+void f() {
+  E();
+//^
+// [diag.newWithUndefinedConstructorDefault] The class 'E' doesn't have an unnamed constructor.
+}
+''');
+  }
+
+  test_enum_named() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+
+  const E.named();
+}
+
+void f() {
+  new E.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructor] The class 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_enum_named_noConstructors() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E { v }
+
+void f() {
+  new E.foo();
+//      ^^^
+// [diag.newWithUndefinedConstructor] The class 'E' doesn't have a constructor named 'foo'.
+}
+''');
+  }
+
+  test_enum_unnamedViaNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v.named();
+
+  const E.named();
+}
+
+void f() {
+  E.new();
+//  ^^^
+// [diag.newWithUndefinedConstructorDefault] The class 'E' doesn't have an unnamed constructor.
+}
+''');
+  }
+
   test_extension_named_explicitNew() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

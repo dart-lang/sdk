@@ -6917,7 +6917,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
     var element = qualifier.type?.element;
-    if (element is EnumElement || element is MixinElement) {
+    if (element is MixinElement) {
       // We have already reported the error.
       return;
     }
