@@ -5632,7 +5632,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
             name: head.name,
             foundInstead:
                 element ??
-                declaration.getMemberForFailedLookup(
+                declaration.getMemberForFailedStaticRead(
                   Name(definingLibrary.uri, head.name.lexeme),
                 ),
           );

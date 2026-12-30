@@ -918,7 +918,7 @@ class MethodInvocationResolver with ScopeHelpers {
         _lookupFailureReporter.reportReadFailure(
           domain: StaticLookupDomain(declaration),
           name: name,
-          foundInstead: declaration.getMemberForFailedLookup(
+          foundInstead: declaration.getMemberForFailedStaticRead(
             Name(_definingLibraryUri, name.lexeme),
           ),
         );

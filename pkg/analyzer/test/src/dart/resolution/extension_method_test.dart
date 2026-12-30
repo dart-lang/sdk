@@ -4648,6 +4648,52 @@ V1: PrefixedIdentifier
 ''');
   }
 
+  test_static_getter_success_privateConstructorInClass_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+extension E on C {
+  static int get _foo => 0;
+}
+
+void f() {
+  C._foo;
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: C
+    element: package:test/a.dart::@class::C
+  operator: .
+  name: _foo
+  resolution: GetterInvocationResolution
+    element: <testLibrary>::@extension::E::@getter::_foo
+    type: int
+  staticType: int
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: C
+    element: package:test/a.dart::@class::C
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: _foo
+    element: <testLibrary>::@extension::E::@getter::_foo
+    staticType: int
+  element: <testLibrary>::@extension::E::@getter::_foo
+  staticType: int
+''');
+  }
+
   test_static_getter_success_privateGetterInClass_otherLibrary() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class C {
@@ -5614,6 +5660,59 @@ V1: MethodInvocation
     rightParenthesis: )
   staticInvokeType: void Function()
   staticType: void
+''');
+  }
+
+  test_static_method_success_privateConstructorInClass_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+extension E on C {
+  static int _foo() => 0;
+}
+
+void f() {
+  C._foo();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: C
+    element: package:test/a.dart::@class::C
+  operator: .
+  name: _foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@extension::E::@method::_foo
+    invokeType: int Function()
+    type: int
+  staticType: int
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: C
+    element: package:test/a.dart::@class::C
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: _foo
+    element: <testLibrary>::@extension::E::@method::_foo
+    staticType: int Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: int Function()
+  staticType: int
 ''');
   }
 

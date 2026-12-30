@@ -1732,7 +1732,7 @@ class PropertyElementResolver with ScopeHelpers {
           name: propertyName,
           foundInstead:
               element ??
-              extension.getMemberForFailedLookup(
+              extension.getMemberForFailedStaticRead(
                 Name(_definingLibrary.uri, memberName),
               ),
           position: readPosition,
@@ -1899,7 +1899,7 @@ class PropertyElementResolver with ScopeHelpers {
           name: propertyName,
           foundInstead:
               element ??
-              typeReference.getMemberForFailedLookup(
+              typeReference.getMemberForFailedStaticRead(
                 Name(_definingLibrary.uri, memberName),
               ),
           position: readPosition,

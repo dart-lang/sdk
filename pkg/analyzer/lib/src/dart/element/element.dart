@@ -5688,6 +5688,26 @@ sealed class InstanceElementImpl extends ElementImpl
     }
   }
 
+  /// The same as [getMemberForFailedLookup], for a read of [name] as a static
+  /// member, as in `C.foo` or `C.foo()`.
+  ///
+  /// This can also be a private constructor that this declares in another
+  /// library.
+  @trackedIndirectly
+  ExecutableElementImpl? getMemberForFailedStaticRead(Name name) {
+    var member = getMemberForFailedLookup(name);
+    if (member != null || name.isPublic || library.uri == name.libraryUri) {
+      return member;
+    }
+    var self = this;
+    switch (self) {
+      case ExtensionElementImpl():
+        return self.getNamedConstructor(name.name);
+      case InterfaceElementImpl():
+        return self.getNamedConstructor(name.name);
+    }
+  }
+
   @override
   @trackedDirectly
   MethodElementImpl? getMethod(String name) {

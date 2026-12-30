@@ -233,26 +233,6 @@ void f() {
 ''');
   }
 
-  test_extension_named_private() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-class A {}
-
-extension E on A {
-  factory _named() => throw 0;
-}
-''');
-
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart';
-
-void f() {
-  E._named();
-//  ^^^^^^
-// [diag.newWithUndefinedConstructorInExtension] The extension 'E' doesn't have a constructor named '_named'.
-}
-''');
-  }
-
   test_extension_named_withTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<U> {}

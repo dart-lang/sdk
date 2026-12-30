@@ -1283,7 +1283,7 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   bool _hasConstructor(StaticNamespace namespace, String name) {
     switch (namespace) {
       case InterfaceStaticNamespace(:var interface, :var onDeclaration):
-        if (interface.getNamedConstructor(name) != null) return true;
+        if (_isAccessible(interface.getNamedConstructor(name))) return true;
         var result = _staticExtensionResolver.lookupConstructor(
           onDeclaration,
           name,
@@ -1291,11 +1291,16 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
         return result is FoundStaticExtensionResult;
       case ExtensionStaticNamespace(:var element):
         return _staticExtensionsEnabled &&
-            element.getNamedConstructor(name) != null;
+            _isAccessible(element.getNamedConstructor(name));
       case EmptyStaticNamespace():
       case InvalidStaticNamespace():
         return false;
     }
+  }
+
+  /// Whether [constructor] is found, and is not private in another library.
+  bool _isAccessible(ConstructorElementImpl? constructor) {
+    return constructor != null && constructor.isAccessibleIn(_libraryElement);
   }
 
   /// Whether [node] is a name that resolves to an import prefix.
