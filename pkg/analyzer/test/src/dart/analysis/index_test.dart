@@ -913,6 +913,9 @@ void useConstructor() {
   A a = .foo();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -939,6 +942,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -959,6 +964,9 @@ void useConstructor() {
   A a = .foo();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -984,6 +992,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1008,6 +1018,9 @@ void useConstructor() {
   A a = .foo();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1038,6 +1051,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1060,6 +1075,9 @@ void useConstructor() {
   B b = .foo();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+  B c = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'c' isn't used.
 }
 ''');
 
@@ -1087,6 +1105,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   B b = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  B c = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1108,6 +1128,9 @@ void useConstructor() {
   A a = .new();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1133,6 +1156,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1228,6 +1253,9 @@ void useConstructor() {
   A a = .new();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1254,6 +1282,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1303,6 +1333,9 @@ void useConstructor() {
   A a = .new();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1328,6 +1361,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1352,6 +1387,9 @@ void useConstructor() {
   A a = .new();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1382,6 +1420,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1403,6 +1443,9 @@ void useConstructor() {
   A a = .new();
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -1429,6 +1472,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1578,6 +1623,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1602,6 +1652,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1630,6 +1682,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1653,6 +1710,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1682,6 +1741,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .foo.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1706,6 +1770,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .foo.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1733,6 +1799,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1758,6 +1829,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1786,6 +1859,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1812,6 +1890,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1839,6 +1919,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1864,6 +1949,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1892,6 +1979,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1918,6 +2010,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -1946,6 +2040,11 @@ void useConstructor() {
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
 //       ^^^
 // [diag.invalidReferenceToGenerativeEnumConstructor] Generative enum constructors can only be used to create an enum constant.
+  E b = .new.call();
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
+//      ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
 ''');
 
@@ -1972,6 +2071,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  E b = .new.call();
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2512,6 +2613,9 @@ void useConstructor() {
   A a = .foo(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2534,6 +2638,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2551,6 +2657,9 @@ void useConstructor() {
   A a = .foo(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2572,6 +2681,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2590,6 +2701,9 @@ void useConstructor() {
   A a = .foo(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .foo.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2612,6 +2726,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .foo.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2630,6 +2746,9 @@ void useConstructor() {
   A a = .new(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2652,6 +2771,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2669,6 +2790,9 @@ void useConstructor() {
   A a = .new(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2690,6 +2814,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2708,6 +2834,9 @@ void useConstructor() {
   A a = .new(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2730,6 +2859,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2748,6 +2879,9 @@ void useConstructor() {
   A a = .new(0);
 //  ^
 // [diag.unusedLocalVariable] The value of the local variable 'a' isn't used.
+  A b = .new.call(0);
+//  ^
+// [diag.unusedLocalVariable] The value of the local variable 'b' isn't used.
 }
 ''');
 
@@ -2770,6 +2904,8 @@ void useConstructor() {
    ^^^^ IS_REFERENCED_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ IS_INVOKED_BY_DOT_SHORTHANDS_CONSTRUCTOR qualified
+  A b = .new.call(0);
+         ^^^ IS_REFERENCED_BY_DOT_SHORTHAND_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
