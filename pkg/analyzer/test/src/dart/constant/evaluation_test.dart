@@ -9037,6 +9037,104 @@ C<int>
 ''');
   }
 
+  test_redirectingFactoryConstructor_chain_typeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+  const factory A.named() = B<List<int>>.named;
+}
+
+class B<T> extends A {
+  const B();
+  const factory B.named() = C<T>;
+}
+
+class C<U> extends B<U> {
+  final Type f;
+  const C() : f = U;
+}
+
+const x = A.named();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+C<List<int>>
+  (super): B<List<int>>
+    (super): A
+      constructorInvocation
+        constructor: <testLibrary>::@class::A::@constructor::new
+    constructorInvocation
+      constructor: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::B::@constructor::new
+        substitution: {T: List<int>}
+  f: Type
+    toTypeValue: List<int>
+    toTypeValueNotExtensionTypeErased: List<int>
+  constructorInvocation
+    constructor: <testLibrary>::@class::A::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_class_otherTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  const A();
+  const factory A.named() = B<String>;
+}
+
+class B<U> extends A<Never> {
+  final Type f;
+  const B() : f = U;
+}
+
+const x = A<int>.named();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+B<String>
+  (super): A<Never>
+    constructorInvocation
+      constructor: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::A::@constructor::new
+        substitution: {T: Never}
+  f: Type
+    toTypeValue: String
+    toTypeValueNotExtensionTypeErased: String
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@class::A::@constructor::named
+      substitution: {T: int}
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_class_toGenericClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A();
+  const factory A.named() = B<int>;
+}
+
+class B<T> extends A {
+  final Type f;
+  const B() : f = T;
+}
+
+const x = A.named();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+B<int>
+  (super): A
+    constructorInvocation
+      constructor: <testLibrary>::@class::A::@constructor::new
+  f: Type
+    toTypeValue: int
+    toTypeValueNotExtensionTypeErased: int
+  constructorInvocation
+    constructor: <testLibrary>::@class::A::@constructor::named
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
   test_redirectingFactoryConstructor_extension_generic() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class A<U> {
@@ -9084,6 +9182,62 @@ A
     positionalArguments
       0: int 0
   variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_extension_otherTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  const A();
+}
+
+class B<U> extends A<int> {
+  final Type f;
+  const B() : f = U;
+}
+
+extension E<V> on A<int> {
+  const factory named() = B<V>;
+}
+
+const x = E<String>.named();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+B<String>
+  (super): A<int>
+    constructorInvocation
+      constructor: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::A::@constructor::new
+        substitution: {T: int}
+  f: Type
+    toTypeValue: String
+    toTypeValueNotExtensionTypeErased: String
+  constructorInvocation
+    constructor: SubstitutedConstructorElementImpl
+      baseElement: <testLibrary>::@extension::E::@constructor::named
+      substitution: {V: String}
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_redirectingFactoryConstructor_extensionType_toGeneric() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+extension type const A(Type it) {
+  const factory A.named() = B<int>.named;
+}
+
+extension type const B<T>._(Type it) implements A {
+  const B.named() : it = T;
+}
+
+const x = A.named();
+''');
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+Type
+  toTypeValue: int
+  toTypeValueNotExtensionTypeErased: int
+  variable: <testLibrary>::@topLevelVariable::x
+  typeNotExtensionTypeErased: B<int>
 ''');
   }
 

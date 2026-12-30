@@ -329,18 +329,12 @@ class ConstantEvaluationEngine {
     ConstantVisitor constantVisitor, {
     ConstructorInvocationDataImpl? invocation,
   }) {
-    List<TypeImpl>? typeArguments;
-    if (constructor.returnType2 case InterfaceTypeImpl returnType) {
-      typeArguments = returnType.typeArguments;
-    }
-
     var result = _ConstructorInvocationEvaluator.evaluate(
       this,
       _declaredVariables,
       library,
       node,
       constructor,
-      typeArguments,
       arguments,
       constantVisitor,
       invocation: invocation,
@@ -380,7 +374,6 @@ class ConstantEvaluationEngine {
   Constant evaluateConstructorCall(
     LibraryElementImpl library,
     AstNode node,
-    List<TypeImpl>? typeArguments,
     List<Argument> arguments,
     InternalConstructorElement constructor,
     ConstantVisitor constantVisitor, {
@@ -393,7 +386,6 @@ class ConstantEvaluationEngine {
       library,
       node,
       constructor,
-      typeArguments,
       arguments,
       constantVisitor,
       invocation: invocation,
@@ -2937,8 +2929,6 @@ class _ConstructorInvocationEvaluator {
   /// The type of the object that [_constructor] creates.
   final InterfaceTypeImpl definingType;
 
-  final List<TypeImpl>? _typeArguments;
-
   final ConstructorInvocationDataImpl _invocation;
 
   final List<DartObjectImpl> _argumentValues;
@@ -2965,8 +2955,7 @@ class _ConstructorInvocationEvaluator {
     this._library,
     this._errorNode,
     this._constructor,
-    this.definingType,
-    this._typeArguments, {
+    this.definingType, {
     required this._argumentValues,
     required this._argumentValueMap,
     required this._argumentNodeMap,
@@ -3316,7 +3305,6 @@ class _ConstructorInvocationEvaluator {
           var result = _evaluationEngine.evaluateConstructorCall(
             _library,
             _errorNode,
-            _typeArguments,
             initializer.argumentList.arguments2,
             constructor,
             _initializerVisitor,
@@ -3509,7 +3497,6 @@ class _ConstructorInvocationEvaluator {
         var evaluationResult = _evaluationEngine.evaluateConstructorCall(
           _library,
           _errorNode,
-          superclass.typeArguments,
           superArguments ?? const [],
           superConstructor,
           _initializerVisitor,
@@ -3588,10 +3575,8 @@ class _ConstructorInvocationEvaluator {
   void _checkTypeParameters() {
     var typeParameters =
         _constructor.baseElement.enclosingElement2.typeParameters;
-    var typeArguments = _typeArguments;
-    if (typeParameters.isNotEmpty &&
-        typeArguments != null &&
-        typeParameters.length == typeArguments.length) {
+    var typeArguments = definingType.typeArguments;
+    if (typeParameters.length == typeArguments.length) {
       for (int i = 0; i < typeParameters.length; i++) {
         var typeParameter = typeParameters[i];
         var typeArgument = typeArguments[i];
@@ -3631,7 +3616,6 @@ class _ConstructorInvocationEvaluator {
     LibraryElementImpl library,
     AstNode node,
     InternalConstructorElement constructor,
-    List<TypeImpl>? typeArguments,
     List<Argument> arguments,
     ConstantVisitor constantVisitor, {
     ConstructorInvocationDataImpl? invocation,
@@ -3793,7 +3777,6 @@ class _ConstructorInvocationEvaluator {
       evaluationEngine.configuration.errorNode(node),
       constructor,
       definingType,
-      typeArguments,
       argumentValues: invocationPositionalValues,
       argumentValueMap: redirectionResult.argumentValueMap,
       argumentNodeMap: redirectionResult.argumentNodeMap,
