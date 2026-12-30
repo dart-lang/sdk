@@ -414,6 +414,28 @@ class B {
 ''');
   }
 
+  test_method_staticAccess() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @protected
+  void foo() {}
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart';
+
+void f() {
+  A.foo();
+//  ^^^
+// [diag.staticAccessToInstanceMember] Instance member 'foo' can't be accessed using static access.
+// [diag.invalidUseOfProtectedMember] The member 'foo' can only be used within instance members of subclasses of 'A'.
+}
+''');
+  }
+
   test_method_subclass() async {
     // https://github.com/dart-lang/linter/issues/257
     await resolveTestCodeWithDiagnostics(r'''

@@ -7,10 +7,12 @@ import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(InvalidUseOfInternalMemberTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -358,6 +360,30 @@ int b = a() + 1;
 ''');
   }
 
+  test_outsidePackage_function_ambiguousImport() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@internal
+void foo() {}
+''');
+
+    newFile('$fooPackageRootPath/lib/src/b.dart', r'''
+void foo() {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart';
+import 'package:foo/src/b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:foo/src/a.dart' and 'package:foo/src/b.dart'.
+}
+''');
+  }
+
   test_outsidePackage_function_generic() async {
     newFile('$fooPackageRootPath/lib/src/a.dart', '''
 import 'package:meta/meta.dart';
@@ -536,6 +562,28 @@ import 'package:foo/src/a.dart';
 int a = C().m<void>();
 //          ^
 // [diag.invalidUseOfInternalMember] The member 'm' can only be used within its package.
+''');
+  }
+
+  test_outsidePackage_method_staticAccess() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @internal
+  void foo() {}
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart';
+
+void f() {
+  A.foo();
+//  ^^^
+// [diag.staticAccessToInstanceMember] Instance member 'foo' can't be accessed using static access.
+// [diag.invalidUseOfInternalMember] The member 'foo' can only be used within its package.
+}
 ''');
   }
 
@@ -924,6 +972,28 @@ void f() {
 ''');
   }
 
+  test_outsidePackage_topLevelSetter_invocation() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@internal
+set foo(int _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart';
+
+class A {
+  void f() {
+    foo();
+//  ^^^
+// [diag.undefinedUnqualifiedNameReadSetterOnly] There's a setter 'foo', but no getter.
+// [diag.invalidUseOfInternalMember] The member 'foo' can only be used within its package.
+  }
+}
+''');
+  }
+
   test_outsidePackage_typedef() async {
     newFile('$fooPackageRootPath/lib/src/a.dart', '''
 import 'package:meta/meta.dart';
@@ -936,6 +1006,71 @@ import 'package:foo/src/a.dart';
 
 t func = () {};
 // [diag.invalidUseOfInternalMember][column 1][length 1] The member 't' can only be used within its package.
+''');
+  }
+
+  test_outsidePackage_typedef_ambiguousImport_invocation() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@internal
+typedef T = void Function();
+''');
+
+    newFile('$fooPackageRootPath/lib/src/b.dart', r'''
+typedef T = void Function();
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart';
+import 'package:foo/src/b.dart';
+
+void f() {
+  T();
+//^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.ambiguousImport] The name 'T' is defined in the libraries 'package:foo/src/a.dart' and 'package:foo/src/b.dart'.
+}
+''');
+  }
+
+  test_outsidePackage_typedef_invocation() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@internal
+typedef T = void Function();
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart';
+
+void f() {
+  T();
+//^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.invalidUseOfInternalMember] The member 'T' can only be used within its package.
+}
+''');
+  }
+
+  test_outsidePackage_typedef_invocation_importPrefix() async {
+    newFile('$fooPackageRootPath/lib/src/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@internal
+typedef T = void Function();
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:foo/src/a.dart' as p;
+
+void f() {
+  p.T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.invalidUseOfInternalMember] The member 'T' can only be used within its package.
+}
 ''');
   }
 
