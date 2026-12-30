@@ -16,6 +16,7 @@ import 'package:kernel/core_types.dart';
 import 'await_transformer.dart' as await_transformer;
 import 'compiler_options.dart';
 import 'deferred_load/dominators.dart';
+import 'deferred_load/merge_parts.dart';
 import 'deferred_load/partition.dart';
 import 'io_util.dart';
 import 'modules.dart';
@@ -65,7 +66,7 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
       constraints = Parser().read(json);
     }
 
-    final partition = partitionAppplication(
+    final rawPartition = partitionAppplication(
       coreTypes,
       component,
       classHierarchy,
@@ -75,6 +76,15 @@ class DeferredLoadingModuleStrategy extends ModuleStrategy {
       constraints: constraints,
       translatorOptions: options.translatorOptions,
     );
+    final minPartSize = options.translatorOptions.minDeferredModuleSize;
+    final partition = minPartSize != null
+        ? mergeParts(
+            rawPartition,
+            minPartSize: minPartSize,
+            maxLoadBloatPercent:
+                options.translatorOptions.maxDeferredModuleBloatPercent,
+          )
+        : rawPartition;
 
     final builder = ModuleMetadataBuilder(options);
     final moduleMetadata = <Part, ModuleMetadata>{};

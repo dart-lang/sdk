@@ -161,8 +161,30 @@ class WasmCompilerOptions {
           "--enable-deferred-loading",
         );
       }
+      if (translatorOptions.minDeferredModuleSize != null) {
+        throw ArgumentError(
+          "--min-deferred-module-size can only be used with "
+          "--enable-deferred-loading",
+        );
+      }
+      if (translatorOptions.maxDeferredModuleBloatPercentOverride != null) {
+        throw ArgumentError(
+          "--max-deferred-module-bloat-percent can only be used with "
+          "--enable-deferred-loading",
+        );
+      }
     } else if (useLoadIds && deferredMapUri == null) {
       throw ArgumentError("--use-load-ids requires --deferred-map");
+    }
+
+    if (translatorOptions.minDeferredModuleSize case final size?
+        when size < 0) {
+      throw ArgumentError("--min-deferred-module-size must be non-negative");
+    }
+    if (translatorOptions.maxDeferredModuleBloatPercent < 0) {
+      throw ArgumentError(
+        "--max-deferred-module-bloat-percent must be non-negative",
+      );
     }
 
     if (translatorOptions.standalone) {

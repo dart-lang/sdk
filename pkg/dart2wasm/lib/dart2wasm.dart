@@ -199,6 +199,16 @@ final List<Option> options = [
     (o, value) => o.translatorOptions.minSharedStringLength = value,
     defaultsTo: "${_d.translatorOptions.minSharedStringLength}",
   ),
+  IntOption(
+    "min-deferred-module-size",
+    (o, value) => o.translatorOptions.minDeferredModuleSize = value,
+  ),
+  IntOption(
+    "max-deferred-module-bloat-percent",
+    (o, value) =>
+        o.translatorOptions.maxDeferredModuleBloatPercentOverride = value,
+    defaultsTo: "${_d.translatorOptions.maxDeferredModuleBloatPercent}",
+  ),
   Flag(
     "enable-multi-module-stress-test-mode",
     (o, value) => o.translatorOptions.enableMultiModuleStressTestMode = value,

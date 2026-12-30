@@ -102,8 +102,9 @@ class Partitioning {
   final Map<Reference, Part> referenceToPart;
   final Map<Constant, Part> constantToPart;
   final Map<LibraryDependency, Set<Part>> deferredImportToParts;
-  // Maps each deferred import to a dedicated [Part] which is only used for that
-  // import.
+  // Maps each deferred import to a [Part] guaranteed to be loaded by (or
+  // before) that import. Before part merging, this is a dedicated [Part] used
+  // only for that import.
   //
   // NOTE: Only non-leaves in the dominator tree are guaranteed to have one.
   final Map<LibraryDependency, Part> deferredImportPart;
@@ -758,13 +759,6 @@ class _Algorithm {
       }
     });
 
-    final deferredInputLoadingList = <LibraryDependency, Set<Part>>{};
-    for (final part in parts) {
-      for (final deferredImport in part.imports) {
-        (deferredInputLoadingList[deferredImport] ??= {}).add(part);
-      }
-    }
-
     final deferredImportPart = <LibraryDependency, Part>{};
     dominators.root.visitDFS((node) {
       if (node.children.isEmpty) return;
@@ -775,19 +769,10 @@ class _Algorithm {
       deferredImportPart[prefix] = part;
     });
 
-    // Now we can prune the load lists: If a parent is guaranteed to have loaded
-    // a part, then there's no need to include that part in a child's load list.
-    final alreadyLoaded = <LibraryDependency, Set<Part>>{};
-    dominators.root.visitDFS((node) {
-      final thisPrefix = node.prefix;
-      final thisLoadList = deferredInputLoadingList[thisPrefix] ?? {};
-      final dominatorPrefix = node.dominator?.prefix;
-      final dominatorLoadList = alreadyLoaded[dominatorPrefix] ?? <Part>{};
-      alreadyLoaded[thisPrefix] = {...dominatorLoadList, ...thisLoadList};
-      thisLoadList.removeAll(dominatorLoadList);
-    });
-
-    deferredInputLoadingList.remove(rootImport);
+    final deferredInputLoadingList = computeDeferredImportToParts(
+      parts,
+      dominators,
+    );
 
     return Partitioning(
       rootPart,
@@ -947,6 +932,34 @@ class _WorkQueue<K extends DenseId> {
     _pendingWork[object] = null;
     return (object, importSet);
   }
+}
+
+/// Builds dominator-pruned deferred load lists for [parts]: if a dominating
+/// import is guaranteed to have already loaded a part, that part is removed
+/// from the dominated import's load list.
+Map<LibraryDependency, Set<Part>> computeDeferredImportToParts(
+  List<Part> parts,
+  Dominators dominators,
+) {
+  final deferredImportToParts = <LibraryDependency, Set<Part>>{};
+  for (final part in parts) {
+    for (final deferredImport in part.imports) {
+      (deferredImportToParts[deferredImport] ??= {}).add(part);
+    }
+  }
+
+  final alreadyLoaded = <LibraryDependency, Set<Part>>{};
+  dominators.root.visitDFS((node) {
+    final thisPrefix = node.prefix;
+    final thisLoadList = deferredImportToParts[thisPrefix] ?? {};
+    final dominatorPrefix = node.dominator?.prefix;
+    final dominatorLoadList = alreadyLoaded[dominatorPrefix] ?? const {};
+    alreadyLoaded[thisPrefix] = {...dominatorLoadList, ...thisLoadList};
+    thisLoadList.removeAll(dominatorLoadList);
+  });
+
+  deferredImportToParts.remove(dominators.root.prefix);
+  return deferredImportToParts;
 }
 
 extension on LibraryDependency {
