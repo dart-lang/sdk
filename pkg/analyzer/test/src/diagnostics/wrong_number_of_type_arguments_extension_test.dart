@@ -95,7 +95,7 @@ void f() {
 }
 ''');
 
-    var node = result.findNode.extensionOverride2('E<int>');
+    var node = result.findNode.extensionOverride('E<int>');
     assertResolvedNodeText(node, r'''
 ExtensionOverride2
   name: E
@@ -149,7 +149,7 @@ void f() {
 }
 ''');
 
-    var node = result.findNode.extensionOverride2('E<bool>');
+    var node = result.findNode.extensionOverride('E<bool>');
     assertResolvedNodeText(node, r'''
 ExtensionOverride2
   name: E
@@ -190,7 +190,7 @@ void f() {
 }
 ''');
 
-    var node = result.findNode.extensionOverride2('E<bool, int>');
+    var node = result.findNode.extensionOverride('E<bool, int>');
     assertResolvedNodeText(node, r'''
 ExtensionOverride2
   name: E
