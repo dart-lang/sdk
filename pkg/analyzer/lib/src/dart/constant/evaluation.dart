@@ -911,6 +911,15 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
   Constant visitFunctionInstantiation(
     covariant FunctionInstantiationImpl node,
   ) {
+    // For example, constructors can't have type arguments, as in `C.new<int>`.
+    if (node.staticType is InvalidType) {
+      return InvalidConstant.forEntity(
+        entity: node,
+        locatableDiagnostic: diag.invalidConstant,
+        avoidReporting: true,
+      );
+    }
+
     return _evaluateFunctionInstantiation(node.operand, node.typeArguments);
   }
 

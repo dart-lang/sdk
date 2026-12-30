@@ -222,6 +222,39 @@ main() {
 ''');
   }
 
+  test_messageText_constructorTearoff_const() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+class B {}
+
+const A<int> a = A.new<int>;
+//                    ^^^^^
+// [diag.wrongNumberOfTypeArgumentsConstructor] The constructor 'A.new' doesn't have type parameters.
+const B b = B.new<int>;
+//               ^^^^^
+// [diag.wrongNumberOfTypeArgumentsConstructor] The constructor 'B.new' doesn't have type parameters.
+''');
+  }
+
+  test_messageText_constructorTearoff_const_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+class B {}
+
+const A<int> a1 = .new<int>;
+//                    ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'A.new', and type parameters can't be applied to dot shorthand constructor invocations.
+const A<int> a2 = .new<int, String>;
+//                    ^^^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'A.new', and type parameters can't be applied to dot shorthand constructor invocations.
+const B b = .new<int>;
+//              ^^^^^
+// [diag.wrongNumberOfTypeArgumentsDotShorthandConstructor] The dot shorthand resolves to the constructor 'B.new', and type parameters can't be applied to dot shorthand constructor invocations.
+''');
+  }
+
   test_messageText_constructorTearoff_extension() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
