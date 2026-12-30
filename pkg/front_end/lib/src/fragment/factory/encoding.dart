@@ -342,6 +342,12 @@ class FactoryEncoding implements InferredTypeListener {
       RedirectingFactoryTarget redirectingFactoryTarget =
           redirectionTarget.function.redirectingFactoryTarget!;
       if (tearOffTypeArguments != null) {
+        if (tearOffTypeArguments.length !=
+            redirectionTarget.function.typeParameters.length) {
+          // The error is reported in [checkRedirectingFactory].
+          redirectionTarget = null;
+          break;
+        }
         Substitution substitution = Substitution.fromPairs(
           redirectionTarget.function.typeParameters,
           tearOffTypeArguments,

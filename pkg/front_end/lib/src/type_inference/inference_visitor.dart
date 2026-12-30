@@ -2689,7 +2689,17 @@ class InferenceVisitorImpl extends InferenceVisitorBase
   }) {
     Expression replacementNode;
 
-    RedirectionTarget redirectionTarget = _getRedirectionTarget(target);
+    RedirectionTarget? redirectionTarget = _getRedirectionTarget(target);
+    if (redirectionTarget == null) {
+      assert(
+        libraryBuilder.loader.assertProblemReportedElsewhere(
+          "InferenceVisitorImpl._resolveRedirectingFactoryTarget",
+          expectedPhase: CompilationPhaseForProblemReporting.outline,
+        ),
+      );
+      return new InvalidExpression("Erroneous redirecting factory")
+        ..fileOffset = fileOffset;
+    }
     Member resolvedTarget = redirectionTarget.target;
     if (redirectionTarget.typeArguments.any((type) => type is UnknownType)) {
       return null;
@@ -2879,7 +2889,13 @@ class InferenceVisitorImpl extends InferenceVisitorBase
     }
   }
 
-  RedirectionTarget _getRedirectionTarget(Procedure factory) {
+  /// Follows redirections of the [factory] to the effective target, or to a
+  /// factory that is marked as erroneous.
+  ///
+  /// Returns `null` if the redirections are cyclic, or have a wrong number of
+  /// type arguments. Both are errors, but the factories are not marked yet when
+  /// top-level variables are inferred.
+  RedirectionTarget? _getRedirectionTarget(Procedure factory) {
     List<DartType> typeArguments = new List<DartType>.generate(
       factory.function.typeParameters.length,
       (int i) {
@@ -2890,9 +2906,8 @@ class InferenceVisitorImpl extends InferenceVisitorBase
       growable: true,
     );
 
-    // Cyclic factories are detected earlier, so we're guaranteed to
-    // reach either a non-redirecting factory or an error eventually.
     Member target = factory;
+    Set<Member>? seenTargets;
     for (;;) {
       RedirectingFactoryTarget? redirectingFactoryTarget =
           target.function?.redirectingFactoryTarget;
@@ -2900,6 +2915,7 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           redirectingFactoryTarget.isError) {
         return new RedirectionTarget(target, typeArguments);
       }
+      if (!(seenTargets ??= {}).add(target)) return null;
       Member nextMember = redirectingFactoryTarget.target!;
       _ensureLoaded(nextMember);
       List<DartType>? nextTypeArguments =
@@ -2919,6 +2935,10 @@ class InferenceVisitorImpl extends InferenceVisitorBase
         typeArguments = <DartType>[];
       }
       target = nextMember;
+      List<TypeParameter> typeParameters = target is Constructor
+          ? target.enclosingClass.typeParameters
+          : target.function!.typeParameters;
+      if (typeArguments.length != typeParameters.length) return null;
     }
   }
 
