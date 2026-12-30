@@ -131,14 +131,9 @@ class ExtensionMemberResolver {
         diag.ambiguousExtensionMemberAccessThreeOrMore
             .withArguments(
               name: name.name,
-              extensions: mostSpecific.map((e) {
-                var name = e.extension.name;
-                if (name != null) {
-                  return "extension '$name'";
-                }
-                var type = e.extendedType.getDisplayString();
-                return "unnamed extension on '$type'";
-              }).commaSeparatedWithAnd,
+              extensions: extensions
+                  .map((extension) => extension.displayString())
+                  .quotedAndCommaSeparatedWithAnd,
             )
             .withContextMessages(convertTypeNames(<Object>[...extensions]))
             .at(nameEntity),

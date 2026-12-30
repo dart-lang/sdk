@@ -30,7 +30,7 @@ extension E2 on C {
 
 C f() => .foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -50,7 +50,7 @@ extension E2 on C {
 
 C f() => const .foo();
 //              ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -68,7 +68,7 @@ extension E2 on C {
 
 bool f(C c) => c == .foo;
 //                   ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -87,7 +87,7 @@ extension E2 on C {
 void f() {
   C();
 //^
-// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -109,7 +109,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -131,7 +131,7 @@ extension E2 on C {
 void f() {
   const C.foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -153,7 +153,7 @@ extension E2 on C {
 void f() {
   new C.foo();
 //      ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -164,7 +164,7 @@ class C {
   C.other();
   factory C.redirected() = C.foo;
 //                           ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 
 extension E1 on C {
@@ -198,7 +198,7 @@ extension E2 on B<C> {
 extension E3 on A {
   factory redirected() = B.foo;
 //                         ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on B<C>' and 'extension E2 on B<C>'.
 }
 ''');
   }
@@ -226,7 +226,7 @@ extension E2 on B<C> {
 extension E3 on A {
   factory redirected() = X.foo;
 //                         ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on B<C>' and 'extension E2 on B<C>'.
 }
 ''');
   }
@@ -254,7 +254,7 @@ extension E2 on B<C, int> {
 extension E3 on A {
   factory redirected() = X.foo;
 //                         ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on B<C, int>' and 'extension E2 on B<C, int>'.
 }
 ''');
   }
@@ -274,7 +274,7 @@ extension E2 on C {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -294,7 +294,7 @@ extension E2 on C {
 void f() {
   C<int>.foo;
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -316,7 +316,7 @@ extension E2 on C {
 void f() {
   C();
 //^
-// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -338,7 +338,7 @@ extension E2 on C {
 void f() {
   C.new();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'new' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -360,7 +360,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -381,7 +381,7 @@ extension E2 on C {
 
 C f() => const .foo();
 //              ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -402,7 +402,7 @@ extension E2 on C {
 void f() {
   const C.foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -424,7 +424,7 @@ extension E2 on C {
 void f() {
   new C.foo();
 //      ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -435,7 +435,7 @@ class C {
   C.other();
   factory C.redirected() = C.foo;
 //                           ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 
 extension E1 on C {
@@ -463,7 +463,7 @@ extension E2 on C {
 void f() {
   C<int>.foo;
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -483,7 +483,7 @@ extension E2 on C {
 void f() {
   C<int>.foo();
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -505,7 +505,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -526,7 +526,7 @@ extension E2 on C {
 
 C f() => const .foo();
 //              ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -547,7 +547,7 @@ extension E2 on C {
 void f() {
   const C.foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -569,7 +569,7 @@ extension E2 on C {
 void f() {
   new C.foo();
 //      ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -580,7 +580,7 @@ class C {
   C.other();
   factory C.redirected() = C.foo;
 //                           ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 
 extension E1 on C {
@@ -608,7 +608,7 @@ extension E2 on C {
 void f() {
   C<int>.foo;
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -628,7 +628,7 @@ extension E2 on C {
 void f() {
   C<int>.foo();
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -650,7 +650,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -671,7 +671,7 @@ extension E2 on C {
 
 C f() => const .foo();
 //              ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -692,7 +692,7 @@ extension E2 on C {
 void f() {
   const C.foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -714,7 +714,7 @@ extension E2 on C {
 void f() {
   new C.foo();
 //      ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -725,7 +725,7 @@ class C {
   C.other();
   factory C.redirected() = C.foo;
 //                           ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 
 extension E1 on C {
@@ -753,7 +753,7 @@ extension E2 on C {
 void f() {
   C<int>.foo;
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -773,7 +773,7 @@ extension E2 on C {
 void f() {
   C<int>.foo();
 //       ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2 on C<dynamic>'.
 }
 ''');
   }
@@ -793,7 +793,7 @@ extension E2 on C {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -813,7 +813,7 @@ extension E2 on C {
 void f() {
   C.foo += 1;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -837,7 +837,7 @@ import 'a.dart' as p;
 void f() {
   p.C.foo;
 //    ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -865,10 +865,39 @@ import 'b.dart' as b;
 void f() {
   int.foo;
 //    ^^^
-// [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'foo' is declared by more than one extension: extension 'E' and extension 'E'.
+// [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'foo' is declared by more than one extension: 'extension E on int' and 'extension E on int'.
 }
 ''',
     });
+  }
+
+  test_getter_sameNames_differentExtendedTypes() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C<T> {}
+
+extension E on C<int> {
+  static int get foo => 0;
+}
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+import 'a.dart';
+
+extension E on C<String> {
+  static int get foo => 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart' as b;
+
+void f() {
+  C.foo;
+//  ^^^
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E on C<int>' and 'extension E on C<String>'.
+}
+''');
   }
 
   test_getter_threeExtensions() async {
@@ -890,7 +919,7 @@ extension E3 on C {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1', extension 'E2', and extension 'E3'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C', 'extension E2 on C', and 'extension E3 on C'.
 }
 ''');
   }
@@ -912,7 +941,7 @@ extension E2<T> on C<T> {
 void f() {
   X.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C<dynamic>' and 'extension E2<T> on C<T>'.
 }
 ''');
   }
@@ -934,7 +963,7 @@ extension on C<int> {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E' and unnamed extension on 'C<int>'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E on C<dynamic>' and 'extension on C<int>'.
 }
 ''');
   }
@@ -954,7 +983,7 @@ extension E2 on C {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -976,7 +1005,7 @@ extension E2 on C {
 void f() {
   C.foo += 1;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -995,7 +1024,7 @@ extension E2 on C {
 
 C f() => .foo();
 //        ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 ''');
   }
 
@@ -1014,7 +1043,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -1036,7 +1065,7 @@ extension E2 on C {
 void f() {
   C.foo();
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -1056,7 +1085,7 @@ extension E2 on C {
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -1076,7 +1105,7 @@ extension E2 on C {
 void f() {
   C.foo = 0;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }
@@ -1097,7 +1126,7 @@ extension E2 on C {
 void f() {
   C.foo += 1;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }

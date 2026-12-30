@@ -475,7 +475,7 @@ import 'c.dart';
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
 ''');
   }

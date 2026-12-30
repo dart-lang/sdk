@@ -385,7 +385,7 @@ extension E3 on int { void foo() {} }
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessThreeOrMore] A member named 'foo' is defined in extension 'E1', extension 'E2', and extension 'E3', and none are more specific.
+// [diag.ambiguousExtensionMemberAccessThreeOrMore] A member named 'foo' is defined in 'extension E1 on int', 'extension E2 on int', and 'extension E3 on int', and none are more specific.
 }
 ''');
   }
@@ -428,7 +428,7 @@ import 'three.dart';
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessThreeOrMore][context 1][context 2] A member named 'foo' is defined in extension 'E', extension 'E', and extension 'E1', and none are more specific.
+// [diag.ambiguousExtensionMemberAccessThreeOrMore][context 1][context 2] A member named 'foo' is defined in 'extension E on int', 'extension E on int', and 'extension E1 on int', and none are more specific.
 }
 ''',
     });

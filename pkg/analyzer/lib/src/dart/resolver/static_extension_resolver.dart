@@ -19,11 +19,9 @@ final class AmbiguousStaticExtensionResult({
     return diag.ambiguousStaticExtensionMember
         .withArguments(
           name: name,
-          extensions: extensions.map((extension) {
-            if (extension.name case var name?) return "extension '$name'";
-            var extendedType = extension.extendedType.getDisplayString();
-            return "unnamed extension on '$extendedType'";
-          }).commaSeparatedWithAnd,
+          extensions: extensions
+              .map((extension) => extension.displayString())
+              .quotedAndCommaSeparatedWithAnd,
         )
         .withContextMessages(convertTypeNames(<Object>[...extensions]));
   }
