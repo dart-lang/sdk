@@ -828,9 +828,9 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   String get displayName {
-    var className = enclosingElement2.name ?? '<null>';
     var name = this.name ?? '<null>';
-    return '$className.$name';
+    var enclosingName = enclosingElement2.name;
+    return enclosingName != null ? '$enclosingName.$name' : name;
   }
 
   @Deprecated('Use enclosingElement2 instead')
@@ -1218,9 +1218,8 @@ class ConstructorFragmentImpl extends ExecutableFragmentImpl
 
   @override
   String get displayName {
-    var className = enclosingFragment.name ?? '<null>';
-    var name = this.name;
-    return '$className.$name';
+    var enclosingName = enclosingFragment.name;
+    return enclosingName != null ? '$enclosingName.$name' : name;
   }
 
   @override

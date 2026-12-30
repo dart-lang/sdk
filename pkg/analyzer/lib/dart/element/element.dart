@@ -234,10 +234,13 @@ abstract class ConstructorElement implements ExecutableElement {
   @override
   ConstructorElement get baseElement;
 
-  /// The name of the enclosing interface followed by `.` and [name].
+  /// The name of the enclosing declaration followed by `.` and [name].
   ///
   /// For example, `A.new` for an unnamed constructor and `A.named` for a named
   /// constructor.
+  ///
+  /// If the enclosing declaration doesn't have a name, as in an unnamed
+  /// extension, this is just [name].
   @override
   String get displayName;
 
