@@ -100,6 +100,18 @@ class ReplaceTopBottomTest extends AbstractTypeSystemTest {
     _check(parseType('F<dynamic>'), 'Never Function(Never)');
   }
 
+  test_recordType() {
+    _check(parseType('(int,)'), '(int,)');
+    _check(parseType('(dynamic, int)'), '(Never, int)');
+    _check(parseType('({Object? f1, int f2})'), '({Never f1, int f2})');
+    _check(parseType('(void,)?'), '(Never,)?');
+    _check(parseType('(List<dynamic>,)'), '(List<Never>,)');
+
+    // Contravariant.
+    _check(parseType('void Function((Never,))'), 'Never Function((Object?,))');
+    _check(parseType('int Function((dynamic,))'), 'int Function((dynamic,))');
+  }
+
   void _check(TypeImpl type, String expectedStr) {
     var result = typeSystem.replaceTopAndBottom(type);
     expect('$result', expectedStr);

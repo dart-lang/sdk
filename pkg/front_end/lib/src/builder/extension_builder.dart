@@ -20,9 +20,6 @@ abstract class ExtensionBuilder implements DeclarationBuilder {
   /// members are returned as the [MemberLookupResult.getable] and
   /// [MemberLookupResult.setable], respectively.
   MemberLookupResult? lookupExtensionMemberByName(Name name);
-
-  /// Looks up the constructor by [name].
-  MemberLookupResult? lookupConstructor(Name name);
 }
 
 abstract class ExtensionBuilderImpl extends DeclarationBuilderImpl

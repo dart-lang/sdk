@@ -447,27 +447,29 @@ void f() {
   }
 
   test_library_extension_static_ambiguous() async {
-    newFile('$testPackageLibPath/a.dart', r'''
+    await resolveFilesWithDiagnostics({
+      getFile('$testPackageLibPath/a.dart'): r'''
 class C {}
-''');
-
-    newFile('$testPackageLibPath/b.dart', r'''
+''',
+      getFile('$testPackageLibPath/b.dart'): r'''
 import 'a.dart';
 
 extension E1 on C {
   static int get foo => 0;
+//               ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
 }
-''');
-
-    newFile('$testPackageLibPath/c.dart', r'''
+''',
+      getFile('$testPackageLibPath/c.dart'): r'''
 import 'a.dart';
 
 extension E2 on C {
   static int get foo => 0;
+//               ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
 }
-''');
-
-    await resolveTestCodeWithDiagnostics(r'''
+''',
+      testFile: r'''
 import 'a.dart';
 import 'b.dart';
 import 'c.dart';
@@ -475,9 +477,10 @@ import 'c.dart';
 void f() {
   C.foo;
 //  ^^^
-// [diag.ambiguousStaticExtensionMember] The name 'foo' is declared by more than one extension: extension 'E1' and extension 'E2'.
+// [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'foo' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
 }
-''');
+''',
+    });
   }
 
   test_library_extension_static_field() async {

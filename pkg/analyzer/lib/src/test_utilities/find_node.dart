@@ -475,7 +475,7 @@ class FindNode2 extends _FindNodeBase {
     return _node(search, (n) => n is ExtensionDeclaration2);
   }
 
-  ExtensionOverride2 extensionOverride2(String search) {
+  ExtensionOverride2 extensionOverride(String search) {
     return _node(search, (n) => n is ExtensionOverride2);
   }
 

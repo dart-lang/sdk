@@ -8,23 +8,41 @@ class A extends core::Object {
 }
 extension E on self::A {
   static factory named = self::E|constructor#named;
+  static factory tearoff named = self::E|constructor#_#named#tearOff;
   static factory • = self::E|constructor#;
+  static factory tearoff • = self::E|constructor#_#new#tearOff;
   static factory redirecting1 = self::E|constructor#redirecting1;
+  static factory tearoff redirecting1 = self::E|constructor#_#redirecting1#tearOff;
   static factory redirecting2 = self::E|constructor#redirecting2;
+  static factory tearoff redirecting2 = self::E|constructor#_#redirecting2#tearOff;
   static factory redirecting3 = self::E|constructor#redirecting3;
+  static factory tearoff redirecting3 = self::E|constructor#_#redirecting3#tearOff;
   static factory redirecting4 = self::E|constructor#redirecting4;
+  static factory tearoff redirecting4 = self::E|constructor#_#redirecting4#tearOff;
 }
-static extension-member factory E|constructor#named() → self::A
+static extension-member method E|constructor#named() → self::A
   ;
-static extension-member factory E|constructor#() → self::A
-  ;
-static extension-member factory E|constructor#redirecting1() → self::A /* redirection-target: self::A::generative */
-  return new self::A::generative();
-static extension-member factory E|constructor#redirecting2() → self::A /* redirection-target: self::E|constructor#named */
+static extension-member synthetic method E|constructor#_#named#tearOff() → self::A
   return self::E|constructor#named();
-static extension-member factory E|constructor#redirecting3() → self::A /* redirection-target: self::E|constructor# */
+static extension-member method E|constructor#() → self::A
+  ;
+static extension-member synthetic method E|constructor#_#new#tearOff() → self::A
   return self::E|constructor#();
-static extension-member factory E|constructor#redirecting4() → self::A /* redirection-target: self::E|constructor#redirecting1 */
+static extension-member method E|constructor#redirecting1() → self::A /* redirection-target: self::A::generative */
+  return new self::A::generative();
+static extension-member synthetic method E|constructor#_#redirecting1#tearOff() → self::A
+  return new self::A::generative();
+static extension-member method E|constructor#redirecting2() → self::A /* redirection-target: self::E|constructor#named */
+  return self::E|constructor#named();
+static extension-member synthetic method E|constructor#_#redirecting2#tearOff() → self::A
+  return self::E|constructor#named();
+static extension-member method E|constructor#redirecting3() → self::A /* redirection-target: self::E|constructor# */
+  return self::E|constructor#();
+static extension-member synthetic method E|constructor#_#redirecting3#tearOff() → self::A
+  return self::E|constructor#();
+static extension-member method E|constructor#redirecting4() → self::A /* redirection-target: self::E|constructor#redirecting1 */
   return self::E|constructor#redirecting1();
+static extension-member synthetic method E|constructor#_#redirecting4#tearOff() → self::A
+  return new self::A::generative();
 static method test() → dynamic
   ;

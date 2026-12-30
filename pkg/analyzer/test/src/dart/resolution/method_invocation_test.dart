@@ -3165,6 +3165,91 @@ V1: MethodInvocation
 ''');
   }
 
+  test_error_invocationOfNonFunction_dynamic() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  dynamic();
+//^^^^^^^
+// [diag.invocationOfNonFunction] 'dynamic' isn't a function.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: dynamic
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: dynamic
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: dynamic
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_error_invocationOfNonFunction_importPrefix_typeAlias() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+typedef A = void Function();
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as prefix;
+
+void f() {
+  prefix.A();
+//       ^
+// [diag.invocationOfNonFunction] 'A' isn't a function.
+}
+''');
+
+    var node = result.findNode.singleImportPrefixedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+ImportPrefixedFunctionInvocation
+  importPrefix: ImportPrefixReference
+    name: prefix
+    period: .
+    element: <testLibraryFragment>::@prefix::prefix
+  name: A
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: package:test/a.dart::@typeAlias::A
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: prefix
+    element: <testLibraryFragment>::@prefix::prefix
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
   test_error_invocationOfNonFunction_interface_hasCall_field() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
@@ -3250,6 +3335,41 @@ V1: FunctionExpressionInvocation
     leftParenthesis: (
     rightParenthesis: )
   element: <null>
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_error_invocationOfNonFunction_never() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  Never();
+//^^^^^
+// [diag.invocationOfNonFunction] 'Never' isn't a function.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: Never
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: Never
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: Never
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
   staticInvokeType: InvalidType
   staticType: InvalidType
 ''');
@@ -3733,6 +3853,78 @@ V1: FunctionExpressionInvocation
 ''');
   }
 
+  test_error_invocationOfNonFunction_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+typedef A = void Function();
+
+void f() {
+  A();
+//^
+// [diag.invocationOfNonFunction] 'A' isn't a function.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: A
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: <testLibrary>::@typeAlias::A
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: A
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_error_invocationOfNonFunction_typeParameter() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f<T>() {
+  T();
+//^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: T
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: #E0 T
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: T
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
   test_error_prefixIdentifierNotFollowedByDot() async {
     newFile('$testPackageLibPath/a.dart', r'''
 void foo() {}
@@ -3982,6 +4174,59 @@ V1: MethodInvocation
 ''');
   }
 
+  test_error_staticAccessToInstanceMember_class_method_unresolvedReturnType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  Unresolved foo() => throw 0;
+//^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+}
+
+void f() {
+  A.foo();
+//  ^^^
+// [diag.staticAccessToInstanceMember] Instance member 'foo' can't be accessed using static access.
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: A
+    element: <testLibrary>::@class::A
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: <testLibrary>::@class::A::@method::foo
+    recovery: ExecutableInvocationResolution
+      element: <testLibrary>::@class::A::@method::foo
+      invokeType: InvalidType Function()
+      type: InvalidType
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: A
+    element: <testLibrary>::@class::A
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
   test_error_staticAccessToInstanceMember_extension_genericMethod_topLevel() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E<T> on List<T> {
@@ -4122,6 +4367,45 @@ V1: MethodInvocation
         literal: 0
         correspondingParameter: <null>
         staticType: int
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_error_undefinedFunction_topLevelSetter_inClass() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+set foo(int _) {}
+
+class A {
+  void f() {
+    foo();
+//  ^^^
+// [diag.undefinedUnqualifiedNameReadSetterOnly] There's a setter 'foo', but no getter.
+  }
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    candidates
+      candidate: <testLibrary>::@setter::foo
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
     rightParenthesis: )
   staticInvokeType: InvalidType
   staticType: InvalidType
@@ -6134,6 +6418,51 @@ V1: MethodInvocation
 ''');
   }
 
+  test_hasReceiver_functionTyped_unresolvedReturnType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f(Unresolved Function() a) {
+//     ^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+  a.call();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: a
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::a
+      type: InvalidType Function()
+    staticType: InvalidType Function()
+  operator: .
+  name: call
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: FunctionCallInvocationResolution
+    invokeType: InvalidType Function()
+    type: InvalidType
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: a
+    element: <testLibrary>::@function::f::@formalParameter::a
+    staticType: InvalidType Function()
+  operator: .
+  methodName: SimpleIdentifier
+    token: call
+    element: <null>
+    staticType: InvalidType Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType Function()
+  staticType: InvalidType
+''');
+  }
+
   test_hasReceiver_importPrefix_topFunction() async {
     newFile('$testPackageLibPath/a.dart', r'''
 T foo<T extends num>(T a, T b) => a;
@@ -6799,6 +7128,77 @@ V1: MethodInvocation
 ''');
   }
 
+  test_hasReceiver_instance_method_generic_inferredInvalidType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  T foo<T>(T t) => t;
+}
+
+void f(A a) {
+  a.foo(unresolved);
+//      ^^^^^^^^^^
+// [diag.undefinedUnqualifiedNameReadNotFound] Undefined name 'unresolved'.
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: a
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::a
+      type: A
+    staticType: A
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      UnqualifiedNameExpression
+        name: unresolved
+        resolution: InvalidNamedReadResolution
+          recoveryElement: <null>
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::A::@method::foo::@formalParameter::t
+          substitution: {T: InvalidType}
+        staticType: InvalidType
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@class::A::@method::foo
+    invokeType: InvalidType Function(InvalidType)
+    type: InvalidType
+  staticType: InvalidType
+  typeArgumentTypes
+    InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: a
+    element: <testLibrary>::@function::f::@formalParameter::a
+    staticType: A
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: T Function<T>(T)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      SimpleIdentifier
+        token: unresolved
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <testLibrary>::@class::A::@method::foo::@formalParameter::t
+          substitution: {T: InvalidType}
+        element: <null>
+        staticType: InvalidType
+    rightParenthesis: )
+  staticInvokeType: InvalidType Function(InvalidType)
+  staticType: InvalidType
+  typeArgumentTypes
+    InvalidType
+''');
+  }
+
   test_hasReceiver_instance_method_issue30552() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 abstract class I1 {
@@ -6860,6 +7260,56 @@ V1: MethodInvocation
     rightParenthesis: )
   staticInvokeType: void Function(Object)
   staticType: void
+''');
+  }
+
+  test_hasReceiver_instance_method_unresolvedReturnType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  Unresolved foo() => throw 0;
+//^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+}
+
+void f(A a) {
+  a.foo();
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: a
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::a
+      type: A
+    staticType: A
+  operator: .
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@class::A::@method::foo
+    invokeType: InvalidType Function()
+    type: InvalidType
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: a
+    element: <testLibrary>::@function::f::@formalParameter::a
+    staticType: A
+  operator: .
+  methodName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@class::A::@method::foo
+    staticType: InvalidType Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType Function()
+  staticType: InvalidType
 ''');
   }
 
@@ -12156,6 +12606,41 @@ V1: MethodInvocation
     rightParenthesis: )
   staticInvokeType: void Function(int)
   staticType: void
+''');
+  }
+
+  test_noReceiver_topFunction_unresolvedReturnType() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+Unresolved foo() => throw 0;
+// [diag.undefinedClass][column 1][length 10] Undefined class 'Unresolved'.
+
+void f() {
+  foo();
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    assertResolvedNodeText(node, r'''
+UnqualifiedFunctionInvocation
+  name: foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: ExecutableInvocationResolution
+    element: <testLibrary>::@function::foo
+    invokeType: InvalidType Function()
+    type: InvalidType
+  staticType: InvalidType
+V1: MethodInvocation
+  methodName: SimpleIdentifier
+    token: foo
+    element: <testLibrary>::@function::foo
+    staticType: InvalidType Function()
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType Function()
+  staticType: InvalidType
 ''');
   }
 

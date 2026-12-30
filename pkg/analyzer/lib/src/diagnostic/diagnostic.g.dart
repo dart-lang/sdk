@@ -351,13 +351,13 @@ ambiguousExtensionMemberAccessThreeOrMore = DiagnosticWithArguments(
 
 /// Parameters:
 /// String name: the name of the member
-/// Element firstExtension: the name of the first declaring extension
-/// Element secondExtension: the names of the second declaring extension
+/// String firstExtension: the description of the first declaring extension
+/// String secondExtension: the description of the second declaring extension
 const DiagnosticWithArguments<
   LocatableDiagnostic Function({
     required String name,
-    required Element firstExtension,
-    required Element secondExtension,
+    required String firstExtension,
+    required String secondExtension,
   })
 >
 ambiguousExtensionMemberAccessTwo = DiagnosticWithArguments(
@@ -374,8 +374,8 @@ ambiguousExtensionMemberAccessTwo = DiagnosticWithArguments(
   withArguments: _withArgumentsAmbiguousExtensionMemberAccessTwo,
   expectedTypes: [
     ExpectedType.string,
-    ExpectedType.element,
-    ExpectedType.element,
+    ExpectedType.string,
+    ExpectedType.string,
   ],
 );
 
@@ -20199,8 +20199,8 @@ LocatableDiagnostic _withArgumentsAmbiguousExtensionMemberAccessThreeOrMore({
 
 LocatableDiagnostic _withArgumentsAmbiguousExtensionMemberAccessTwo({
   required String name,
-  required Element firstExtension,
-  required Element secondExtension,
+  required String firstExtension,
+  required String secondExtension,
 }) {
   return LocatableDiagnosticImpl(diag.ambiguousExtensionMemberAccessTwo, [
     name,

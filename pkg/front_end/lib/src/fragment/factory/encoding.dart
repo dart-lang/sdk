@@ -104,7 +104,9 @@ class FactoryEncoding implements InferredTypeListener {
     _procedure =
         extern.createProcedure(
             dummyName,
-            nameScheme.isExtensionTypeMember
+            // Factories of extensions and extension types are members of the
+            // library, so they are encoded as static methods.
+            nameScheme.isExtensionTypeMember || nameScheme.isExtensionMember
                 ? ProcedureKind.Method
                 : ProcedureKind.Factory,
             extern.createFunctionNode(
@@ -129,14 +131,19 @@ class FactoryEncoding implements InferredTypeListener {
     nameScheme
         .getConstructorMemberName(name, isTearOff: false)
         .attachMember(_procedure);
-    _tearOff = createFactoryTearOffProcedure(
-      nameScheme.getConstructorMemberName(name, isTearOff: true),
-      libraryBuilder,
-      _fragment.fileUri,
-      _fragment.fullNameOffset,
-      factoryReferences?.tearOffReference,
-      forceCreateLowering: nameScheme.isExtensionTypeMember,
-    )?..isExtensionTypeMember = nameScheme.isExtensionTypeMember;
+    _tearOff =
+        createFactoryTearOffProcedure(
+            nameScheme.getConstructorMemberName(name, isTearOff: true),
+            libraryBuilder,
+            _fragment.fileUri,
+            _fragment.fullNameOffset,
+            factoryReferences?.tearOffReference,
+            forceCreateLowering:
+                nameScheme.isExtensionTypeMember ||
+                nameScheme.isExtensionMember,
+          )
+          ?..isExtensionMember = nameScheme.isExtensionMember
+          ..isExtensionTypeMember = nameScheme.isExtensionTypeMember;
     returnType.registerInferredTypeListener(this);
 
     _procedure.function.asyncMarker = _asyncModifier.kind;
@@ -205,10 +212,7 @@ class FactoryEncoding implements InferredTypeListener {
             ? BuiltMemberKind.ExtensionTypeRedirectingFactory
             : BuiltMemberKind.ExtensionTypeFactory;
       } else if (factoryBuilder.isExtensionMember) {
-        // TODO(cstefantsova): Support extension redirecting factories.
-        kind = _redirectionTarget != null
-            ? BuiltMemberKind.ExtensionFactory
-            : BuiltMemberKind.ExtensionFactory;
+        kind = BuiltMemberKind.ExtensionFactory;
       } else {
         kind = _redirectionTarget != null
             ? BuiltMemberKind.RedirectingFactory
@@ -317,6 +321,19 @@ class FactoryEncoding implements InferredTypeListener {
           new RedirectingFactoryTarget(redirectionTarget, typeArguments);
     }
 
+    // Infer the rest of the chain. If type arguments of this target are
+    // written, nothing above has done it. But type arguments of the effective
+    // target, here and in invocations, are computed from all targets.
+    MemberLookupResult? immediateTarget = _redirectionTarget.target;
+    if (immediateTarget != null && !immediateTarget.isInvalidLookup) {
+      if (immediateTarget.getable case SourceFactoryBuilder targetBuilder) {
+        targetBuilder.inferRedirectionTarget(
+          classHierarchy,
+          delayedDefaultValueCloners,
+        );
+      }
+    }
+
     List<DartType>? tearOffTypeArguments = typeArguments;
     Set<Procedure> seenTargets = {};
     while (redirectionTarget is Procedure &&
@@ -329,6 +346,12 @@ class FactoryEncoding implements InferredTypeListener {
       RedirectingFactoryTarget redirectingFactoryTarget =
           redirectionTarget.function.redirectingFactoryTarget!;
       if (tearOffTypeArguments != null) {
+        if (tearOffTypeArguments.length !=
+            redirectionTarget.function.typeParameters.length) {
+          // The error is reported in [checkRedirectingFactory].
+          redirectionTarget = null;
+          break;
+        }
         Substitution substitution = Substitution.fromPairs(
           redirectionTarget.function.typeParameters,
           tearOffTypeArguments,
@@ -346,7 +369,8 @@ class FactoryEncoding implements InferredTypeListener {
     if (redirectionTarget is Constructor ||
         redirectionTarget is Procedure &&
             (redirectionTarget.isFactory ||
-                redirectionTarget.isExtensionTypeMember)) {
+                redirectionTarget.isExtensionTypeMember ||
+                redirectionTarget.isExtensionMember)) {
       // Coverage-ignore(suite): Not run.
       tearOffTypeArguments ??= [];
       if (_tearOff != null) {
@@ -648,9 +672,8 @@ class FactoryEncoding implements InferredTypeListener {
     bool redirectingTargetParentIsEnum = redirectionTargetParent is ClassBuilder
         ? redirectionTargetParent.isEnum
         : false;
-    if (!((factoryBuilder.classBuilder?.cls.isEnum ?? false) &&
-        (redirectionTargetBuilder is ConstructorBuilder) &&
-        redirectingTargetParentIsEnum)) {
+    if (redirectionTargetBuilder is! ConstructorBuilder ||
+        !redirectingTargetParentIsEnum) {
       // Check whether [redirecteeType] <: [factoryType].
       FunctionType factoryTypeWithoutTypeParameters =
           factoryType.withoutTypeParameters;

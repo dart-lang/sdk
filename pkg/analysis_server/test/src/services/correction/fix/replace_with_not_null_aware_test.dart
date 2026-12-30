@@ -117,6 +117,107 @@ class ReplaceWithNotNullAwareTest extends FixProcessorForBuiltInDiagnosticTest {
   @override
   FixKind get kind => DartFixKind.replaceWithNotNullAware;
 
+  Future<void> test_constructor_invocation() async {
+    await resolveTestCode('''
+class A {
+  A.named();
+}
+
+void f() {
+  A?.named();
+}
+''');
+    await assertHasFix('''
+class A {
+  A.named();
+}
+
+void f() {
+  A.named();
+}
+''');
+  }
+
+  Future<void> test_constructor_invocation_extension() async {
+    await resolveTestCode('''
+class A {}
+
+extension E on A {
+  factory named() => A();
+}
+
+void f() {
+  E?.named();
+}
+''');
+    await assertHasFix('''
+class A {}
+
+extension E on A {
+  factory named() => A();
+}
+
+void f() {
+  E.named();
+}
+''');
+  }
+
+  Future<void> test_constructor_invocation_new() async {
+    await resolveTestCode('''
+class A {}
+
+void f() {
+  A?.new();
+}
+''');
+    await assertHasFix('''
+class A {}
+
+void f() {
+  A.new();
+}
+''');
+  }
+
+  Future<void> test_constructor_tearOff() async {
+    await resolveTestCode('''
+class A {
+  A.named();
+}
+
+void f() {
+  A?.named;
+}
+''');
+    await assertHasFix('''
+class A {
+  A.named();
+}
+
+void f() {
+  A.named;
+}
+''');
+  }
+
+  Future<void> test_constructor_tearOff_new() async {
+    await resolveTestCode('''
+class A {}
+
+void f() {
+  A?.new;
+}
+''');
+    await assertHasFix('''
+class A {}
+
+void f() {
+  A.new;
+}
+''');
+  }
+
   Future<void> test_getter_cascade() async {
     await resolveTestCode('''
 void f(String s) {

@@ -508,6 +508,19 @@ class D() extends C {
 ''');
   }
 
+  test_argumentOmitted_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+Unresolved f([@Deprecated.optional() int? p]) => throw 0;
+// [diag.undefinedClass][column 1][length 10] Undefined class 'Unresolved'.
+
+void g() {
+  f();
+//^
+// [diag.deprecatedOptional] Omitting an argument for the 'p' parameter is deprecated.
+}
+''');
+  }
+
   test_noAnnotation() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f([int? p]) {}

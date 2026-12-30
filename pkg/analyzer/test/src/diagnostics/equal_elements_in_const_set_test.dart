@@ -17,6 +17,16 @@ class EqualElementsInConstSetTest extends PubPackageResolutionTest
     with EqualElementsInConstSetTestCases {}
 
 mixin EqualElementsInConstSetTestCases on PubPackageResolutionTest {
+  test_const_constructorTearOff_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+const Set<Object> x = {Object.new, .new};
+//                     ^^^^^^^^^^
+// [context 1] The first element with this value.
+//                                 ^^^^
+// [diag.equalElementsInConstSet][context 1] Two elements in a constant set literal can't be equal.
+''');
+  }
+
   test_const_entry() async {
     await resolveTestCodeWithDiagnostics(r'''
 var c = const {1, 2, 1};

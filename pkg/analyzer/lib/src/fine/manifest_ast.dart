@@ -22,7 +22,6 @@ enum ManifestAstElementKind {
   dynamic_,
   formalParameter,
   importPrefix,
-  methodOfUnnamedExtension,
   never_,
   typeParameter,
   regular,
@@ -55,7 +54,10 @@ enum ManifestAstElementKind {
 ///
 /// In addition we record all referenced elements.
 class ManifestNode {
-  /// Whether the encoded AST node has only nodes that we support.
+  /// Whether the encoded AST node has only nodes that we support, and does not
+  /// reference members of unnamed extensions, which have no IDs.
+  ///
+  /// If not, it does not match any node.
   final bool isValid;
 
   /// The concatenated lexemes of all tokens.
@@ -564,13 +566,12 @@ class _ElementCollector extends UnifyingAstVisitor2<void> {
         kind = ManifestAstElementKind.importPrefix;
         rawIndex = 0;
       default:
-        if (element.isMethodOfUnnamedExtension) {
-          kind = ManifestAstElementKind.methodOfUnnamedExtension;
-          rawIndex = 0;
-        } else {
-          kind = ManifestAstElementKind.regular;
-          rawIndex = map[element] ??= map.length;
+        if (element.isMemberOfUnnamedExtension) {
+          isValid = false;
+          return;
         }
+        kind = ManifestAstElementKind.regular;
+        rawIndex = map[element] ??= map.length;
     }
 
     var index = kind.encodeRawIndex(rawIndex);
@@ -635,18 +636,5 @@ extension ManifestNodeOrNullExtension on ManifestNode? {
 
   void writeOptional(BinaryWriter writer) {
     writer.writeOptionalObject(this, (it) => it.write(writer));
-  }
-}
-
-extension _ElementExtension on Element? {
-  bool get isMethodOfUnnamedExtension {
-    var self = this;
-    return self is ExecutableElement &&
-        self.enclosingElement2.isUnnamedExtension;
-  }
-
-  bool get isUnnamedExtension {
-    var self = this;
-    return self is ExtensionElement && self.name == null;
   }
 }

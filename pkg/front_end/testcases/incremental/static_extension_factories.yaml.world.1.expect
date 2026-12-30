@@ -1,0 +1,44 @@
+main = main::main;
+library from "org-dartlang-test:///lib.dart" as lib {
+
+  class A<T extends dart.core::Object? = dynamic> extends dart.core::Object {
+    final field lib::A::T% value;
+    constructor of(initializing-formal lib::A::T% value) → lib::A<lib::A::T%>
+      : lib::A::value = value, super dart.core::Object::•()
+      ;
+  }
+  extension E<T extends dart.core::num> on lib::A<T?> {
+    static factory • = lib::E|constructor#;
+    static factory tearoff • = lib::E|constructor#_#new#tearOff;
+    static factory named = lib::E|constructor#named;
+    static factory tearoff named = lib::E|constructor#_#named#tearOff;
+    static factory redirecting = lib::E|constructor#redirecting;
+    static factory tearoff redirecting = lib::E|constructor#_#redirecting#tearOff;
+    static factory _private = lib::E|constructor#_private;
+    static factory tearoff _private = lib::E|constructor#_#_private#tearOff;
+  }
+  static extension-member method E|constructor#<T extends dart.core::num>() → lib::A<lib::E|constructor#::T?>
+    return new lib::A::of<lib::E|constructor#::T?>(null);
+  static extension-member synthetic method E|constructor#_#new#tearOff<T extends dart.core::num>() → lib::A<lib::E|constructor#_#new#tearOff::T?>
+    return lib::E|constructor#<lib::E|constructor#_#new#tearOff::T>();
+  static extension-member method E|constructor#named<T extends dart.core::num>(lib::E|constructor#named::T value) → lib::A<lib::E|constructor#named::T?>
+    return new lib::A::of<lib::E|constructor#named::T?>(value);
+  static extension-member synthetic method E|constructor#_#named#tearOff<T extends dart.core::num>(lib::E|constructor#_#named#tearOff::T value) → lib::A<lib::E|constructor#_#named#tearOff::T?>
+    return lib::E|constructor#named<lib::E|constructor#_#named#tearOff::T>(value);
+  static extension-member method E|constructor#redirecting<T extends dart.core::num>(lib::E|constructor#redirecting::T value) → lib::A<lib::E|constructor#redirecting::T?> /* redirection-target: lib::A::of<lib::E|constructor#redirecting::T?>*/
+    return new lib::A::of<lib::E|constructor#redirecting::T?>(value);
+  static extension-member synthetic method E|constructor#_#redirecting#tearOff<T extends dart.core::num>(lib::E|constructor#_#redirecting#tearOff::T value) → lib::A<lib::E|constructor#_#redirecting#tearOff::T?>
+    return new lib::A::of<lib::E|constructor#_#redirecting#tearOff::T?>(value);
+  static extension-member method E|constructor#_private<T extends dart.core::num>() → lib::A<lib::E|constructor#_private::T?>
+    return new lib::A::of<lib::E|constructor#_private::T?>(null);
+  static extension-member synthetic method E|constructor#_#_private#tearOff<T extends dart.core::num>() → lib::A<lib::E|constructor#_#_private#tearOff::T?>
+    return lib::E|constructor#_private<lib::E|constructor#_#_private#tearOff::T>();
+}
+library from "org-dartlang-test:///main.dart" as main {
+
+  import "org-dartlang-test:///lib.dart";
+
+  static method main() → dynamic {
+    lib::E|constructor#<dart.core::num>();
+  }
+}

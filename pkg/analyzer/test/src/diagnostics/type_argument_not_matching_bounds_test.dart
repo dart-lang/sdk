@@ -1792,6 +1792,38 @@ G<int Function(Inv<Object?>)>? g;
 ''');
   }
 
+  test_superBounded_recordType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends (num, {num f})> {}
+A<(dynamic, {Object? f})>? a;
+''');
+  }
+
+  test_superBounded_recordType_contravariant() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends void Function((num,))> {}
+A<void Function((Never,))>? a;
+''');
+  }
+
+  test_superBounded_recordType_fBounded() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends (A<T>?,)> {}
+A<(dynamic,)>? a;
+A? b;
+''');
+  }
+
+  test_superBounded_recordType_notTop() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T extends (num, num)> {}
+A<(dynamic, String)>? a;
+// [context 1][column 1][length 21] The inverted type 'A<(Never, String)>' is also not regular-bounded, so the type is not well-bounded.
+//^^^^^^^^^^^^^^^^^
+// [diag.typeArgumentNotMatchingBounds][context 1] '(Never, String)' doesn't conform to the bound '(num, num)' of the type parameter 'T'.
+''');
+  }
+
   test_typeArgumentList() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

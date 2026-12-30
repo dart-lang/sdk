@@ -290,6 +290,28 @@ class B extends A {
 ''');
   }
 
+  test_method_staticAccess() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @visibleForTesting
+  void foo() {}
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart';
+
+void f() {
+  A.foo();
+//  ^^^
+// [diag.staticAccessToInstanceMember] Instance member 'foo' can't be accessed using static access.
+// [diag.invalidUseOfVisibleForTestingMember] The member 'foo' can only be used within 'package:test/lib1.dart' or a test.
+}
+''');
+  }
+
   test_methodInExtensionType() async {
     newFile('$testPackageLibPath/lib1.dart', r'''
 import 'package:meta/meta.dart';
@@ -478,6 +500,52 @@ void g() {
 ''');
   }
 
+  test_topLevelFunction_ambiguousImport() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+@visibleForTesting
+void foo() {}
+''');
+
+    newFile('$testPackageLibPath/lib2.dart', r'''
+void foo() {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart';
+import 'lib2.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'.
+}
+''');
+  }
+
+  test_topLevelSetter_invocation() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+@visibleForTesting
+set foo(int _) {}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart';
+
+class A {
+  void f() {
+    foo();
+//  ^^^
+// [diag.undefinedUnqualifiedNameReadSetterOnly] There's a setter 'foo', but no getter.
+// [diag.invalidUseOfVisibleForTestingMember] The member 'foo' can only be used within 'package:test/lib1.dart' or a test.
+  }
+}
+''');
+  }
+
   test_topLevelVariable() async {
     newFile('$testPackageLibPath/lib1.dart', r'''
 import 'package:meta/meta.dart';
@@ -491,6 +559,46 @@ void f() {
   a;
 //^
 // [diag.invalidUseOfVisibleForTestingMember] The member 'a' can only be used within 'package:test/lib1.dart' or a test.
+}
+''');
+  }
+
+  test_typedef_invocation() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+@visibleForTesting
+typedef T = void Function();
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart';
+
+void f() {
+  T();
+//^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.invalidUseOfVisibleForTestingMember] The member 'T' can only be used within 'package:test/lib1.dart' or a test.
+}
+''');
+  }
+
+  test_typedef_invocation_importPrefix() async {
+    newFile('$testPackageLibPath/lib1.dart', r'''
+import 'package:meta/meta.dart';
+
+@visibleForTesting
+typedef T = void Function();
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'lib1.dart' as p;
+
+void f() {
+  p.T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.invalidUseOfVisibleForTestingMember] The member 'T' can only be used within 'package:test/lib1.dart' or a test.
 }
 ''');
   }

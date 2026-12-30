@@ -1,0 +1,35 @@
+class C<T> {
+  C();
+  const C.constant();
+  const factory C.constCycle1() = C<T>.constCycle2;
+  const factory C.constCycle2() = C<T>.constCycle1;
+  factory C.cycle1() = C<T>.cycle2;
+  factory C.cycle2() = C<T>.cycle1;
+  factory C.redirecting() = C<T>;
+  factory C.toCycle() = C<T>.cycle1;
+  factory C.toWrongCount() = C<T>.wrongCount;
+  factory C.wrongCount() = C<T, int>.redirecting;
+  factory C.wrongCountOfConstructor() = C<T, int>;
+}
+
+class D {
+  D();
+  factory D.redirecting() = D;
+  factory D.wrongCount() = D<int>.redirecting;
+}
+
+const constCycle = C<int>.constCycle1();
+
+test() {}
+
+var cycle = C<int>.cycle1();
+
+var toCycle = C<int>.toCycle();
+
+var toWrongCount = C<int>.toWrongCount();
+
+var wrongCount = C<int>.wrongCount();
+
+var wrongCountNotGeneric = D.wrongCount();
+
+var wrongCountOfConstructor = C<int>.wrongCountOfConstructor();

@@ -712,6 +712,11 @@ class TypeSystemImpl implements TypeSystem {
       return const <TypeImpl>[];
     }
 
+    // The context can reference the type parameters that are inferred, as in
+    // `class A<T> { A<T> Function() get f => A.new; }`.
+    var fresh = getFreshTypeParameters(fnType.typeParameters);
+    fnType = fresh.applyToFunctionType(fnType);
+
     inferenceLogWriter?.enterGenericInference(fnType.typeParameters, fnType);
     // Create a TypeSystem that will allow certain type parameters to be
     // inferred. It will optimistically assume these type parameters can be

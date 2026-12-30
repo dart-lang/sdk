@@ -35,6 +35,9 @@ class NullSafeApiVerifier {
     var type = constructor.returnType2;
     if (type is! InterfaceTypeImpl) return;
 
+    // An extension on `Future` can also declare the constructor `value`.
+    if (constructor.enclosingElement2 != type.element) return;
+
     var isFutureValue = type.isDartAsyncFuture && constructor.name == 'value';
 
     if (isFutureValue) {

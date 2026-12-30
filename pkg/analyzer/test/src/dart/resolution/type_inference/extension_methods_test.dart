@@ -1018,7 +1018,7 @@ f(String s) {
 // [diag.extensionOverrideArgumentNotAssignable] The type of the argument to the extension override 'String' isn't assignable to the extended type 'num'.
 }
 ''');
-    var override = result.findNode.extensionOverride2('E(s)');
+    var override = result.findNode.extensionOverride('E(s)');
     assertElementTypes(override.typeArgumentTypes, ['num']);
     assertType(override.extendedType, 'num');
   }

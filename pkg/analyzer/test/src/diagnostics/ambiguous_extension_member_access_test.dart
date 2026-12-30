@@ -22,15 +22,19 @@ class A {}
 
 extension E1 on A {
   int call() => 0;
+//    ^^^^
+// [context 1] The declaration in 'extension E1 on A' is here.
 }
 
 extension E2 on A {
   int call() => 0;
+//    ^^^^
+// [context 2] The declaration in 'extension E2 on A' is here.
 }
 
 int f(A a) => a();
 //            ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'call' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'call' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
 ''');
   }
 
@@ -40,18 +44,22 @@ class C {}
 
 extension E1 on C {
   int get foo => 0;
+//        ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
   set foo(int value) {}
 }
 
 extension E2 on C {
   int get foo => 0;
+//        ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
   set foo(int value) {}
 }
 
 void f(C x) {
   x..foo += 1;
 //   ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
 }
 ''');
   }
@@ -60,16 +68,20 @@ void f(C x) {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int {
   void get a => 1;
+//         ^
+// [context 1] The declaration in 'extension E1 on int' is here.
 }
 
 extension E2 on int {
   void get a => 2;
+//         ^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0.a;
 //  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
 
@@ -141,16 +153,20 @@ V1: PropertyAccess
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E on int {
   int get a => 1;
+//        ^
+// [context 1] The declaration in 'extension E on int' is here.
 }
 
 extension E2 on int {
   void a() {}
+//     ^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0.a;
 //  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'a' is defined in 'extension E on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'a' is defined in 'extension E on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
 
@@ -182,16 +198,20 @@ V1: PropertyAccess
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E on int {
   int get a => 1;
+//        ^
+// [context 1] The declaration in 'extension E on int' is here.
 }
 
 extension E2 on int {
   set a(int v) { }
+//    ^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0.a;
 //  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'a' is defined in 'extension E on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'a' is defined in 'extension E on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
 
@@ -222,12 +242,16 @@ V1: PropertyAccess
   test_method_conflict_conflict_notSpecific() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int { void foo() {} }
+//                         ^^^
+// [context 1] The declaration in 'extension E1 on int' is here.
 extension E2 on int { void foo() {} }
+//                         ^^^
+// [context 2] The declaration in 'extension E2 on int' is here.
 extension E on int? { void foo() {} }
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
   }
@@ -239,13 +263,13 @@ void f() {
     await resolveFilesWithDiagnostics({
       one: '''
 extension E on int { void foo() {} }
-//        ^
-// [context 1] E is defined in /home/test/lib/one.dart
+//                        ^^^
+// [context 1] The declaration in 'extension E on int' is here.
 ''',
       two: '''
 extension E on int { void foo() {} }
-//        ^
-// [context 2] E is defined in /home/test/lib/two.dart
+//                        ^^^
+// [context 2] The declaration in 'extension E on int' is here.
 ''',
       testFile: '''
 // ignore_for_file: unused_import
@@ -254,7 +278,7 @@ import 'two.dart';
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E on int (where E is defined in /home/test/lib/one.dart)' and 'extension E on int (where E is defined in /home/test/lib/two.dart)', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E on int' and 'extension E on int', and neither is more specific.
 }
 ''',
     });
@@ -266,16 +290,18 @@ void f() {
 void f(Iterable<void> p) {
   p.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension on Iterable<InvalidType> (where <unnamed extension> is defined in /home/test/lib/test.dart)' and 'extension on Iterable<InvalidType> (where <unnamed extension> is defined in /home/test/lib/test.dart)', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension on Iterable<InvalidType>' and 'extension on Iterable<InvalidType>', and neither is more specific.
 }
 extension on Iterable<Undef1> { void foo() {} }
-// [context 1][column 1][length 0] <unnamed extension> is defined in /home/test/lib/test.dart
 //                    ^^^^^^
 // [diag.nonTypeAsTypeArgument] The name 'Undef1' isn't a type, so it can't be used as a type argument.
+//                                   ^^^
+// [context 1] The declaration in 'extension on Iterable<InvalidType>' is here.
 extension on Iterable<Undef2> { void foo() {} }
-// [context 2][column 1][length 0] <unnamed extension> is defined in /home/test/lib/test.dart
 //                    ^^^^^^
 // [diag.nonTypeAsTypeArgument] The name 'Undef2' isn't a type, so it can't be used as a type argument.
+//                                   ^^^
+// [context 2] The declaration in 'extension on Iterable<InvalidType>' is here.
 ''');
   }
 
@@ -293,12 +319,16 @@ void f() {
   test_method_conflict_notSpecific_conflict() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int { void foo() {} }
+//                         ^^^
+// [context 1] The declaration in 'extension E1 on int' is here.
 extension E on int? { void foo() {} }
 extension E2 on int { void foo() {} }
+//                         ^^^
+// [context 2] The declaration in 'extension E2 on int' is here.
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
   }
@@ -318,16 +348,20 @@ void f() {
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int {
   void a() {}
+//     ^
+// [context 1] The declaration in 'extension E1 on int' is here.
 }
 
 extension E2 on int {
   void a() {}
+//     ^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0.a();
 //  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
 
@@ -367,11 +401,15 @@ V1: MethodInvocation
     await resolveTestCodeWithDiagnostics(r'''
 extension E on int? { void foo() {} }
 extension E1 on int { void foo() {} }
+//                         ^^^
+// [context 1] The declaration in 'extension E1 on int' is here.
 extension E2 on int { void foo() {} }
+//                         ^^^
+// [context 2] The declaration in 'extension E2 on int' is here.
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
   }
@@ -380,12 +418,18 @@ void f() {
     await resolveTestCodeWithDiagnostics(r'''
 extension E on int? { void foo() {} }
 extension E1 on int { void foo() {} }
+//                         ^^^
+// [context 1] The declaration in 'extension E1 on int' is here.
 extension E2 on int { void foo() {} }
+//                         ^^^
+// [context 2] The declaration in 'extension E2 on int' is here.
 extension E3 on int { void foo() {} }
+//                         ^^^
+// [context 3] The declaration in 'extension E3 on int' is here.
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessThreeOrMore] A member named 'foo' is defined in extension 'E1', extension 'E2', and extension 'E3', and none are more specific.
+// [diag.ambiguousExtensionMemberAccessThreeOrMore][context 1][context 2][context 3] A member named 'foo' is defined in 'extension E1 on int', 'extension E2 on int', and 'extension E3 on int', and none are more specific.
 }
 ''');
   }
@@ -409,16 +453,18 @@ void f() {
     await resolveFilesWithDiagnostics({
       one: '''
 extension E on int { void foo() {} }
-//        ^
-// [context 1] E is defined in /home/test/lib/one.dart
+//                        ^^^
+// [context 1] The declaration in 'extension E on int' is here.
 ''',
       two: '''
 extension E on int { void foo() {} }
-//        ^
-// [context 2] E is defined in /home/test/lib/two.dart
+//                        ^^^
+// [context 2] The declaration in 'extension E on int' is here.
 ''',
       three: '''
 extension E1 on int { void foo() {} }
+//                         ^^^
+// [context 3] The declaration in 'extension E1 on int' is here.
 ''',
       testFile: '''
 // ignore_for_file: unused_import
@@ -428,7 +474,7 @@ import 'three.dart';
 void f() {
   0.foo();
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessThreeOrMore][context 1][context 2] A member named 'foo' is defined in extension 'E', extension 'E', and extension 'E1', and none are more specific.
+// [diag.ambiguousExtensionMemberAccessThreeOrMore][context 1][context 2][context 3] A member named 'foo' is defined in 'extension E on int', 'extension E on int', and 'extension E1 on int', and none are more specific.
 }
 ''',
     });
@@ -442,10 +488,14 @@ class SubTarget<T> extends Target<T> {}
 
 extension E1 on SubTarget<Object> {
   int get foo => 0;
+//        ^^^
+// [context 1] The declaration in 'extension E1 on SubTarget<Object>' is here.
 }
 
 extension E2<T> on Target<T> {
   int get foo => 0;
+//        ^^^
+// [context 2] The declaration in 'extension E2<T> on Target<T>' is here.
 }
 
 f(SubTarget<num> t) {
@@ -454,7 +504,7 @@ f(SubTarget<num> t) {
   // Neither is a subtype of the other, so the resolution is ambiguous.
   t.foo;
 //  ^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'foo' is defined in 'extension E1 on SubTarget<Object>' and 'extension E2<T> on Target<T>', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on SubTarget<Object>' and 'extension E2<T> on Target<T>', and neither is more specific.
 }
 ''');
   }
@@ -465,15 +515,19 @@ class A {}
 
 extension E1 on A {
   A operator +(A a) => a;
+//           ^
+// [context 1] The declaration in 'extension E1 on A' is here.
 }
 
 extension E2 on A {
   A operator +(A a) => a;
+//           ^
+// [context 2] The declaration in 'extension E2 on A' is here.
 }
 
 A f(A a) => a + a;
 //          ^^^^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named '+' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '+' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
 ''');
   }
 
@@ -483,16 +537,20 @@ class A {}
 
 extension E1 on A {
   A operator +(_) => this;
+//           ^
+// [context 1] The declaration in 'extension E1 on A' is here.
 }
 
 extension E2 on A {
   A operator +(_) => this;
+//           ^
+// [context 2] The declaration in 'extension E2 on A' is here.
 }
 
 void f(A a) {
   a += 0;
 //  ^^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named '+' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '+' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
 }
 ''');
   }
@@ -503,15 +561,19 @@ class A {}
 
 extension E1 on A {
   int operator [](int i) => 0;
+//             ^^
+// [context 1] The declaration in 'extension E1 on A' is here.
 }
 
 extension E2 on A {
   int operator [](int i) => 0;
+//             ^^
+// [context 2] The declaration in 'extension E2 on A' is here.
 }
 
 int f(A a) => a[0];
 //            ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named '[]' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '[]' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
 ''');
   }
 
@@ -519,16 +581,20 @@ int f(A a) => a[0];
     await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int {
   int operator[](int index) => 0;
+//            ^^
+// [context 1] The declaration in 'extension E1 on int' is here.
 }
 
 extension E2 on int {
   void operator[]=(int index, int value) {}
+//             ^^^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0[1] += 2;
 //^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named '[]' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '[]' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
   }
@@ -539,15 +605,19 @@ class A {}
 
 extension E1 on A {
   int operator -() => 0;
+//             ^
+// [context 1] The declaration in 'extension E1 on A' is here.
 }
 
 extension E2 on A {
   int operator -() => 0;
+//             ^
+// [context 2] The declaration in 'extension E2 on A' is here.
 }
 
 int f(A a) => -a;
 //             ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'unary-' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'unary-' is defined in 'extension E1 on A' and 'extension E2 on A', and neither is more specific.
 ''');
   }
 
@@ -555,16 +625,20 @@ int f(A a) => -a;
     var result = await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int {
   set a(x) {}
+//    ^
+// [context 1] The declaration in 'extension E1 on int' is here.
 }
 
 extension E2 on int {
   set a(x) {}
+//    ^
+// [context 2] The declaration in 'extension E2 on int' is here.
 }
 
 f() {
   0.a = 3;
 //  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
 }
 ''');
 
@@ -619,15 +693,19 @@ class C extends A implements B {}
 
 extension on List<A> {
   int call() => 0;
+//    ^^^^
+// [context 1] The declaration in 'extension on List<A>' is here.
 }
 
 extension on List<B> {
   int call() => 0;
+//    ^^^^
+// [context 2] The declaration in 'extension on List<B>' is here.
 }
 
 int f(List<C> x) => x();
 //                  ^
-// [diag.ambiguousExtensionMemberAccessTwo] A member named 'call' is defined in 'extension on List<A>' and 'extension on List<B>', and neither is more specific.
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'call' is defined in 'extension on List<A>' and 'extension on List<B>', and neither is more specific.
 
 // Additional calls to avoid UNUSED_ELEMENT
 int g(List<A> x) => x();

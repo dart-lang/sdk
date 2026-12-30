@@ -28732,6 +28732,7 @@ var b = B();
           B
             requestedConstructors
               new: <null>
+        exportedExtensions: []
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38394,6 +38395,224 @@ extension E on Object {
             requestedDeclaredMethods
               foo: #M5(new)
         exportedExtensions: #M0
+[status] idle
+[future] getErrors T2
+  ErrorsResult #3
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+    );
+  }
+
+  test_dependency_extension_it_add_usedMemberName_topLevelInference() async {
+    // The type inference of `x` caches the accessible extensions.
+    await _runChangeScenarioTA(
+      initialA: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+''',
+      testCode: r'''
+import 'a.dart';
+final x = 0.foo;
+void f() {
+  0.bar();
+}
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+    exportMapId: #M3
+    exportMap
+      E1: #M0
+    exportedExtensions: #M0
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      x: #M4
+    declaredFunctions
+      f: #M5
+    declaredVariables
+      x: #M6
+    exportMapId: #M7
+    exportMap
+      f: #M5
+      x: #M4
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M3
+        instances
+          E1
+            requestedDeclaredFields
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              foo: <null>
+        exportedExtensions: #M0
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+    errors
+      49 +3 UNDEFINED_INSTANCE_MEMBER_READ
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M8
+        exportMapId: #M3
+        instances
+          E1
+            requestedDeclaredFields
+              bar: <null>
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              bar: <null>
+              foo: <null>
+        exportedExtensions: #M0
+[status] idle
+[future] getErrors T1
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      49 +3 UNDEFINED_INSTANCE_MEMBER_READ
+''',
+      updatedA: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+extension E2 on int {
+  void bar() {}
+}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H2(new)
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+      E2: #M9(new)
+        declaredMethods
+          bar: #M10(new)
+    exportMapId: #M11(new)
+    exportMap
+      E1: #M0
+      E2: #M9(new)
+    exportedExtensions: #M0 #M9(new)
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  exportedExtensionsMismatch
+    libraryUri: package:test/a.dart
+    expectedIds: #M0
+    actualIds: #M0 #M9(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      x: #M4
+    declaredFunctions
+      f: #M5
+    declaredVariables
+      x: #M6
+    exportMapId: #M7
+    exportMap
+      f: #M5
+      x: #M4
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M11(new)
+        instances
+          E1
+            requestedDeclaredFields
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              foo: <null>
+          E2
+            requestedDeclaredFields
+              foo: <null>
+            requestedDeclaredMethods
+              foo: <null>
+        exportedExtensions: #M0 #M9(new)
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  exportedExtensionsMismatch
+    libraryUri: package:test/a.dart
+    expectedIds: #M0
+    actualIds: #M0 #M9(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #2
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M8
+        exportMapId: #M11(new)
+        instances
+          E1
+            requestedDeclaredFields
+              bar: <null>
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              bar: <null>
+              foo: <null>
+          E2
+            requestedDeclaredFields
+              bar: <null>
+              foo: <null>
+            requestedDeclaredMethods
+              bar: #M10(new)
+              foo: <null>
+        exportedExtensions: #M0 #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3
@@ -74265,6 +74484,298 @@ enum E2 implements A {
     );
   }
 
+  test_manifest_class_constructor_redirectedConstructor_factory_targetExtension_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+extension E on A {
+  factory bar1() => throw 0;
+  factory bar2() => throw 0;
+}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+
+class B implements A {
+  factory B.foo1() = E.bar1;
+  factory B.foo2() = A.bar1;
+  factory B.foo3() = A.bar1;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          bar1: #M3
+          bar2: #M4
+    exportMapId: #M5
+    exportMap
+      A: #M0
+      E: #M2
+    exportedExtensions: #M2
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredClasses
+      B: #M6
+        declaredConstructors
+          foo1: #M7
+          foo2: #M8
+          foo3: #M9
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      B: #M6
+''',
+      updatedCode: r'''
+import 'a.dart';
+
+class B implements A {
+  factory B.foo1() = E.bar1;
+  factory B.foo2() = A.bar1;
+  factory B.foo3() = A.bar2;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2(new)
+    declaredClasses
+      B: #M6
+        declaredConstructors
+          foo1: #M7
+          foo2: #M8
+          foo3: #M12(new)
+        interface: #M10
+    exportMapId: #M11
+    exportMap
+      B: #M6
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_targetExtension_typeArgument() async {
+    configuration.withElementManifests = true;
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  factory A.foo1() = E<int>.bar;
+  factory A.foo2() = E<int>.bar;
+}
+
+extension E<T> on A {
+  factory bar() => throw 0;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, E, bar) <null>
+                typeArguments
+                  int @ dart:core
+          foo2: #M2
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, E, bar) <null>
+                typeArguments
+                  int @ dart:core
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        typeParameters
+          #0 covariant
+            bound: <null>
+        extendedType: A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: isFactory isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      E: #M4
+    exportedExtensions: #M4
+''',
+      updatedCode: r'''
+class A {
+  factory A.foo1() = E<int>.bar;
+  factory A.foo2() = E<String>.bar;
+}
+
+extension E<T> on A {
+  factory bar() => throw 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, E, bar) <null>
+                typeArguments
+                  int @ dart:core
+          foo2: #M7(new)
+              flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, E, bar) <null>
+                typeArguments
+                  String @ dart:core
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        typeParameters
+          #0 covariant
+            bound: <null>
+        extendedType: A @ package:test/test.dart
+        declaredConstructors
+          bar: #M5
+              flags: isFactory isOriginDeclaration isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      E: #M4
+    exportedExtensions: #M4
+''',
+    );
+  }
+
+  test_manifest_class_constructor_redirectedConstructor_factory_targetExtension_unnamed() async {
+    configuration.withElementManifests = true;
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+  const factory A.foo1() = A.bar;
+  const factory A.foo2() = A;
+}
+
+class B extends A {
+  const B();
+}
+
+extension on A {
+  const factory bar() = A;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M1
+              flags: isConst isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: <null>
+          foo2: #M2
+              flags: isConst isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, A, new) <null>
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        supertype: A @ package:test/test.dart
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      B: #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+  const factory A.foo1() = A.bar;
+  const factory A.foo2() = A;
+}
+
+class B extends A {
+  const B();
+}
+
+extension on A {
+  const factory bar() = B;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        flags: isSimplyBounded
+        supertype: Object @ dart:core
+        declaredConstructors
+          foo1: #M7(new)
+              flags: isConst isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: <null>
+          foo2: #M2
+              flags: isConst isFactory isOriginDeclaration isRedirecting isSimplyBounded
+              functionType: FunctionType
+                returnType: A @ package:test/test.dart
+              redirectedConstructor
+                element: (package:test/test.dart, interfaceConstructor, A, new) <null>
+        interface: #M3
+      B: #M4
+        flags: isSimplyBounded
+        supertype: A @ package:test/test.dart
+        interface: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      B: #M4
+''',
+    );
+  }
+
   test_manifest_class_constructor_redirectedConstructor_factory_typeAlias() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
@@ -74374,7 +74885,7 @@ class B<T> implements A {
                 returnType: A @ package:test/test.dart
               redirectedConstructor
                 element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
-                returnType: B @ package:test/test.dart
+                typeArguments
                   int @ dart:core
           foo2: #M2
               flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
@@ -74382,7 +74893,7 @@ class B<T> implements A {
                 returnType: A @ package:test/test.dart
               redirectedConstructor
                 element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
-                returnType: B @ package:test/test.dart
+                typeArguments
                   int @ dart:core
         interface: #M3
       B: #M4
@@ -74431,7 +74942,7 @@ class B<T> implements A {
                 returnType: A @ package:test/test.dart
               redirectedConstructor
                 element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
-                returnType: B @ package:test/test.dart
+                typeArguments
                   int @ dart:core
           foo2: #M9(new)
               flags: isFactory isOriginDeclaration isRedirecting isSimplyBounded
@@ -74439,7 +74950,7 @@ class B<T> implements A {
                 returnType: A @ package:test/test.dart
               redirectedConstructor
                 element: (package:test/test.dart, interfaceConstructor, B, bar) <null>
-                returnType: B @ package:test/test.dart
+                typeArguments
                   String @ dart:core
         interface: #M3
       B: #M4
@@ -91982,7 +92493,7 @@ const b = 0 + a;
             [0] (dart:core, instanceMethod, num, +) #M2
           elementIndexList
             0 = null
-            7 = element 0
+            6 = element 0
     exportMapId: #M3
     exportMap
       b: #M0
@@ -92020,9 +92531,9 @@ const b = 0 + a;
             [1] (package:test/test.dart, topLevelVariable, a) <null>
             [2] (dart:core, instanceMethod, num, +) #M2
           elementIndexList
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
     exportMapId: #M8(new)
     exportMap
       a: #M4(new)
@@ -92068,9 +92579,9 @@ const b = 1 + a;
             [1] (package:test/test.dart, topLevelVariable, a) <null>
             [2] (dart:core, instanceMethod, num, +) #M4
           elementIndexList
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
     exportMapId: #M5
     exportMap
       a: #M0
@@ -92098,7 +92609,7 @@ const b = 1 + a;
             [0] (dart:core, instanceMethod, num, +) #M4
           elementIndexList
             0 = null
-            7 = element 0
+            6 = element 0
     exportMapId: #M8(new)
     exportMap
       b: #M6(new)
@@ -92320,6 +92831,153 @@ const a = A.named();
     );
   }
 
+  test_manifest_constInitializer_constructorName_named_extension() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+
+const a = E.named();
+const b = A();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    declaredGetters
+      a: #M4
+      b: #M5
+    declaredVariables
+      a: #M6
+      b: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      E: #M2
+      a: #M4
+      b: #M5
+    exportedExtensions: #M2
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  factory named() => const A();
+}
+
+const a = E.named();
+const b = A();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M9(new)
+    declaredGetters
+      a: #M4
+      b: #M5
+    declaredVariables
+      a: #M10(new)
+      b: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      E: #M2
+      a: #M4
+      b: #M5
+    exportedExtensions: #M2
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorName_named_extension_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+const a = E.named();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      E: #M2
+    exportedExtensions: #M2
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M5
+    declaredVariables
+      a: #M6
+    exportMapId: #M7
+    exportMap
+      a: #M5
+''',
+      updatedCode: r'''
+import 'a.dart';
+const a = E.named();
+const b = E.named();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2(new)
+    declaredGetters
+      a: #M5
+      b: #M8(new)
+    declaredVariables
+      a: #M6
+      b: #M9(new)
+    exportMapId: #M10(new)
+    exportMap
+      a: #M5
+      b: #M8(new)
+''',
+    );
+  }
+
   test_manifest_constInitializer_constructorName_named_generic() async {
     await _runLibraryManifestScenario(
       initialCode: r'''
@@ -92487,6 +93145,73 @@ const a = A();
     exportMap
       A: #M0
       a: #M3
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorTearOff_named_extension_otherLibrary() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  const A();
+}
+
+extension E on A {
+  const factory named() = A;
+}
+''');
+
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+import 'a.dart';
+const a = E.named;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    exportMapId: #M4
+    exportMap
+      A: #M0
+      E: #M2
+    exportedExtensions: #M2
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      a: #M5
+    declaredVariables
+      a: #M6
+    exportMapId: #M7
+    exportMap
+      a: #M5
+''',
+      updatedCode: r'''
+import 'a.dart';
+const a = E.named;
+const b = E.named;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H2(new)
+    declaredGetters
+      a: #M5
+      b: #M8(new)
+    declaredVariables
+      a: #M6
+      b: #M9(new)
+    exportMapId: #M10(new)
+    exportMap
+      a: #M5
+      b: #M8(new)
 ''',
     );
   }
@@ -92670,8 +93395,8 @@ const a = -'' + 1;
             [0] (package:test/a.dart, instanceMethod, E, unary-) #M1
             [1] (dart:core, instanceMethod, num, +) #M5
           elementIndexList
-            7 = element 0
-            23 = element 1
+            6 = element 0
+            22 = element 1
     exportMapId: #M6
     exportMap
       a: #M3
@@ -92699,11 +93424,101 @@ const a = -'' + 2;
             [0] (package:test/a.dart, instanceMethod, E, unary-) #M1
             [1] (dart:core, instanceMethod, num, +) #M5
           elementIndexList
-            7 = element 0
-            23 = element 1
+            6 = element 0
+            22 = element 1
     exportMapId: #M6
     exportMap
       a: #M3
+''',
+    );
+  }
+
+  test_manifest_constInitializer_extensionUnnamed_constructor() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+class B extends A {
+  const B();
+}
+
+extension on A {
+  const factory named() = A;
+}
+
+const a = A.named();
+const b = A.named;
+const c = A();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredGetters
+      a: #M4
+      b: #M5
+      c: #M6
+    declaredVariables
+      a: #M7
+      b: #M8
+      c: #M9
+    exportMapId: #M10
+    exportMap
+      A: #M0
+      B: #M2
+      a: #M4
+      b: #M5
+      c: #M6
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+class B extends A {
+  const B();
+}
+
+extension on A {
+  const factory named() = B;
+}
+
+const a = A.named();
+const b = A.named;
+const c = A();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredGetters
+      a: #M4
+      b: #M5
+      c: #M6
+    declaredVariables
+      a: #M11(new)
+      b: #M12(new)
+      c: #M9
+    exportMapId: #M10
+    exportMap
+      A: #M0
+      B: #M2
+      a: #M4
+      b: #M5
+      c: #M6
 ''',
     );
   }
@@ -92733,14 +93548,8 @@ const b = 0.length + 1;
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
         constInitializer
-          tokenBuffer: 0.length+1
-          tokenLengthList: [1, 1, 6, 1, 1]
-          elements
-            [0] (dart:core, instanceMethod, num, +) #M2
-          elementIndexList
-            4 = methodOfUnnamedExtension
-            7 = element 0
-    exportMapId: #M3
+          isValid: false
+    exportMapId: #M2
     exportMap
       b: #M0
 ''',
@@ -92759,18 +93568,12 @@ const b = 0.length + 2;
         flags: isOriginVariable isSimplyBounded isStatic
         returnType: int @ dart:core
     declaredVariables
-      b: #M4(new)
+      b: #M3(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
         constInitializer
-          tokenBuffer: 0.length+2
-          tokenLengthList: [1, 1, 6, 1, 1]
-          elements
-            [0] (dart:core, instanceMethod, num, +) #M2
-          elementIndexList
-            4 = methodOfUnnamedExtension
-            7 = element 0
-    exportMapId: #M3
+          isValid: false
+    exportMapId: #M2
     exportMap
       b: #M0
 ''',
@@ -92802,14 +93605,8 @@ const a = -'' + 1;
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
         constInitializer
-          tokenBuffer: -''+1
-          tokenLengthList: [1, 2, 1, 1]
-          elements
-            [0] (dart:core, instanceMethod, num, +) #M2
-          elementIndexList
-            4 = methodOfUnnamedExtension
-            7 = element 0
-    exportMapId: #M3
+          isValid: false
+    exportMapId: #M2
     exportMap
       a: #M0
 ''',
@@ -92828,20 +93625,78 @@ const a = -'' + 2;
         flags: isOriginVariable isSimplyBounded isStatic
         returnType: int @ dart:core
     declaredVariables
-      a: #M4(new)
+      a: #M3(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
         constInitializer
-          tokenBuffer: -''+2
-          tokenLengthList: [1, 2, 1, 1]
-          elements
-            [0] (dart:core, instanceMethod, num, +) #M2
-          elementIndexList
-            4 = methodOfUnnamedExtension
-            7 = element 0
-    exportMapId: #M3
+          isValid: false
+    exportMapId: #M2
     exportMap
       a: #M0
+''',
+    );
+  }
+
+  test_manifest_constInitializer_extensionUnnamed_staticField() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {}
+
+extension on A {
+  static const foo = 0;
+}
+
+const a = A.foo;
+const b = 0;
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredGetters
+      a: #M2
+      b: #M3
+    declaredVariables
+      a: #M4
+      b: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      a: #M2
+      b: #M3
+''',
+      updatedCode: r'''
+class A {}
+
+extension on A {
+  static const foo = 1;
+}
+
+const a = A.foo;
+const b = 0;
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredGetters
+      a: #M2
+      b: #M3
+    declaredVariables
+      a: #M7(new)
+      b: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      a: #M2
+      b: #M3
 ''',
     );
   }
@@ -93022,7 +93877,7 @@ const a = 0 as core.int;
             [0] (dart:core, class_, int) #M2
           elementIndexList
             3 = importPrefix
-            7 = element 0
+            6 = element 0
     exportMapId: #M3
     exportMap
       a: #M0
@@ -93054,7 +93909,7 @@ const b = 0;
             [0] (dart:core, class_, int) #M2
           elementIndexList
             3 = importPrefix
-            7 = element 0
+            6 = element 0
       b: #M5(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
@@ -93544,7 +94399,7 @@ const a = identical(0, 1);
           elements
             [0] (dart:core, topLevelFunction, identical) #M2
           elementIndexList
-            7 = element 0
+            6 = element 0
     exportMapId: #M3
     exportMap
       a: #M0
@@ -93574,7 +94429,7 @@ const b = 0;
           elements
             [0] (dart:core, topLevelFunction, identical) #M2
           elementIndexList
-            7 = element 0
+            6 = element 0
       b: #M5(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
@@ -93656,7 +94511,7 @@ const x = foo;
           tokenBuffer: foo
           tokenLengthList: [3]
           elementIndexList
-            8 = multiplyDefined
+            7 = multiplyDefined
     exportMapId: #M8
     exportMap
       x: #M6
@@ -93688,7 +94543,7 @@ class A {}
           tokenBuffer: foo
           tokenLengthList: [3]
           elementIndexList
-            8 = multiplyDefined
+            7 = multiplyDefined
     exportMapId: #M11(new)
     exportMap
       A: #M9(new)
@@ -94163,9 +95018,9 @@ const d = prefix.A.b;
             [2] (package:test/a.dart, instanceField, A, a) #M1
           elementIndexList
             3 = importPrefix
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
       d: #M10
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
@@ -94178,9 +95033,9 @@ const d = prefix.A.b;
             [2] (package:test/a.dart, instanceField, A, b) #M2
           elementIndexList
             3 = importPrefix
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
     exportMapId: #M11
     exportMap
       c: #M7
@@ -94256,9 +95111,9 @@ class A {
             [2] (package:test/a.dart, instanceField, A, a) #M1
           elementIndexList
             3 = importPrefix
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
       d: #M13(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: int @ dart:core
@@ -94271,9 +95126,9 @@ class A {
             [2] (package:test/a.dart, instanceField, A, b) #M12(new)
           elementIndexList
             3 = importPrefix
-            7 = element 0
-            23 = element 1
-            39 = element 2
+            6 = element 0
+            22 = element 1
+            38 = element 2
     exportMapId: #M11
     exportMap
       c: #M7
@@ -94898,7 +95753,7 @@ const x = A;
           elements
             [0] (package:test/a.dart, typeAlias, A) #M0
           elementIndexList
-            7 = element 0
+            6 = element 0
     exportMapId: #M4
     exportMap
       x: #M2
@@ -94929,7 +95784,7 @@ const y = double;
           elements
             [0] (package:test/a.dart, typeAlias, A) #M0
           elementIndexList
-            7 = element 0
+            6 = element 0
       y: #M6(new)
         flags: hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer
         type: Type @ dart:core
@@ -94939,7 +95794,7 @@ const y = double;
           elements
             [0] (dart:core, class_, double) #M7(new)
           elementIndexList
-            7 = element 0
+            6 = element 0
     exportMapId: #M8(new)
     exportMap
       x: #M2
@@ -96404,6 +97259,158 @@ mixin M {
     exportMap
       A: #M11(new)
       M: #M8
+''',
+    );
+  }
+
+  test_manifest_extension_constructor() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar(int a) => throw 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M8(new)
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+    );
+  }
+
+  test_manifest_extension_constructor_idChangesWithContainer() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on A {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M4
+        declaredConstructors
+          foo: #M5
+          bar: #M6
+    exportMapId: #M7
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M4
+    exportedExtensions: #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+
+class B implements A {
+  const B();
+}
+
+extension E on B {
+  factory foo() => throw 0;
+  factory bar() => throw 0;
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+      B: #M2
+        interface: #M3
+    declaredExtensions
+      E: #M8(new)
+        declaredConstructors
+          foo: #M9(new)
+          bar: #M10(new)
+    exportMapId: #M11(new)
+    exportMap
+      A: #M0
+      B: #M2
+      E: #M8(new)
+    exportedExtensions: #M8(new)
 ''',
     );
   }
@@ -102636,10 +103643,10 @@ void foo() {}
               [0] (package:test/test.dart, class_, A) <null>
               [1] (package:test/test.dart, interfaceConstructor, A, new) <null>
             elementIndexList
-              7 = element 0
-              23 = element 1
+              6 = element 0
+              22 = element 1
               0 = null
-              6 = typeParameter 0
+              5 = typeParameter 0
         functionType: FunctionType
           returnType: void
     exportMapId: #M3
@@ -102679,10 +103686,10 @@ final b = 0;
               [0] (package:test/test.dart, class_, A) <null>
               [1] (package:test/test.dart, interfaceConstructor, A, new) <null>
             elementIndexList
-              7 = element 0
-              23 = element 1
+              6 = element 0
+              22 = element 1
               0 = null
-              6 = typeParameter 0
+              5 = typeParameter 0
         functionType: FunctionType
           returnType: void
     declaredVariables
@@ -102729,13 +103736,13 @@ void foo() {}
               [0] (package:test/test.dart, class_, A) <null>
               [1] (package:test/test.dart, interfaceConstructor, A, new) <null>
             elementIndexList
-              7 = element 0
-              23 = element 1
+              6 = element 0
+              22 = element 1
               0 = null
               0 = null
-              22 = typeParameter 1
-              22 = typeParameter 1
-              6 = typeParameter 0
+              21 = typeParameter 1
+              21 = typeParameter 1
+              5 = typeParameter 0
         functionType: FunctionType
           returnType: void
     exportMapId: #M3
@@ -102775,13 +103782,13 @@ final b = 0;
               [0] (package:test/test.dart, class_, A) <null>
               [1] (package:test/test.dart, interfaceConstructor, A, new) <null>
             elementIndexList
-              7 = element 0
-              23 = element 1
+              6 = element 0
+              22 = element 1
               0 = null
               0 = null
-              22 = typeParameter 1
-              22 = typeParameter 1
-              6 = typeParameter 0
+              21 = typeParameter 1
+              21 = typeParameter 1
+              5 = typeParameter 0
         functionType: FunctionType
           returnType: void
     declaredVariables

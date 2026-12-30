@@ -1,0 +1,28 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class A<T extends core::Object? = dynamic> extends core::Object {
+  constructor •() → self::A<self::A::T%>
+    ;
+  static synthetic method _#new#tearOff<T extends core::Object? = dynamic>() → self::A<self::A::_#new#tearOff::T%>
+    return new self::A::•<self::A::_#new#tearOff::T%>();
+  static factory first<T extends core::Object? = dynamic>() → self::A<self::A::first::T%> /* redirection-target: self::A::next<self::A::first::T%>*/
+    return self::A::next<self::A::first::T%>();
+  static synthetic method _#first#tearOff<T extends core::Object? = dynamic>() → self::A<self::A::_#first#tearOff::T%>
+    return new self::B::•<self::A::_#first#tearOff::T%>();
+  static factory next<T extends core::Object? = dynamic>() → self::A<self::A::next::T%> /* redirection-target: self::B::•<self::A::next::T%>*/
+    return new self::B::•<self::A::next::T%>();
+  static synthetic method _#next#tearOff<T extends core::Object? = dynamic>() → self::A<self::A::_#next#tearOff::T%>
+    return new self::B::•<self::A::_#next#tearOff::T%>();
+}
+class B<T extends core::Object? = dynamic> extends self::A<self::B::T%> {
+  synthetic constructor •() → self::B<self::B::T%>
+    ;
+  static synthetic method _#new#tearOff<T extends core::Object? = dynamic>() → self::B<self::B::_#new#tearOff::T%>
+    return new self::B::•<self::B::_#new#tearOff::T%>();
+}
+static method main() → dynamic
+  ;
+static method expect(dynamic expected, dynamic actual) → dynamic
+  ;

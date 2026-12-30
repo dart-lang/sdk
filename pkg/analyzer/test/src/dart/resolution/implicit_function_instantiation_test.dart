@@ -320,6 +320,37 @@ V1: FunctionReference
     );
   }
 
+  test_topLevelFunction_generic_context_enclosingFunction() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f<T>(T t) {
+  void Function(T) g = f;
+  g;
+}
+''');
+
+    var node = result.findNode.singleImplicitFunctionInstantiation;
+    assertResolvedNodeText(node, r'''
+ImplicitFunctionInstantiation
+  operand: UnqualifiedNameExpression
+    name: f
+    resolution: ExecutableTearOffResolution
+      element: <testLibrary>::@function::f
+      type: void Function<T>(T)
+    staticType: void Function<T>(T)
+  staticType: void Function(T)
+  typeArgumentTypes
+    T
+V1: FunctionReference
+  function: SimpleIdentifier
+    token: f
+    element: <testLibrary>::@function::f
+    staticType: void Function<T>(T)
+  staticType: void Function(T)
+  typeArgumentTypes
+    T
+''');
+  }
+
   test_topLevelFunction_generic_context_Function() async {
     var result = await resolveTestCodeWithDiagnostics('''
 T id<T>(T value) => value;

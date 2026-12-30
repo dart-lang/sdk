@@ -1013,7 +1013,10 @@ class BuilderFactory {
     FactoryReferences factoryReferences = new FactoryReferences(
       name: name,
       nameScheme: nameScheme,
-      indexedContainer: _indexedContainer,
+      // Factories of extensions are encoded as members of the library.
+      indexedContainer: _containerType == ContainerType.Extension
+          ? _indexedLibrary
+          : _indexedContainer,
       loader: _loader,
       declarationBuilder: _declarationBuilder,
     );

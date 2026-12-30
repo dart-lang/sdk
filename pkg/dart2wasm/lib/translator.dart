@@ -81,6 +81,8 @@ class TranslatorOptions {
   bool enableProtobufMixinTreeShaker = false;
   int inliningLimit = 0;
   int minSharedStringLength = 128;
+  int? minDeferredModuleSize;
+  int? maxDeferredModuleBloatPercentOverride;
   int? sharedMemoryMaxPages;
 
   /// Whether [value] can bypass deferred partitioning as a short JS string.
@@ -88,6 +90,9 @@ class TranslatorOptions {
       !standalone &&
       value.length < minSharedStringLength &&
       !_hasUnpairedSurrogate(value);
+
+  int get maxDeferredModuleBloatPercent =>
+      maxDeferredModuleBloatPercentOverride ?? 5;
 
   bool get inlining => inliningOverride ?? optimizationLevel >= 1;
   bool get minify => minifyOverride ?? optimizationLevel >= 2;

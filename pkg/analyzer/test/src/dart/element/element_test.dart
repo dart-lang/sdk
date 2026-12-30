@@ -21,6 +21,7 @@ import '../resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
+    defineReflectiveTests(ConstructorElementImplTest);
     defineReflectiveTests(ElementAnnotationImplTest);
     defineReflectiveTests(FieldElementImplTest);
     defineReflectiveTests(FunctionTypeImplTest);
@@ -31,6 +32,47 @@ main() {
     defineReflectiveTests(TypeParameterTypeImplTest);
     defineReflectiveTests(UpdateNodeTextExpectations);
   });
+}
+
+@reflectiveTest
+class ConstructorElementImplTest extends PubPackageResolutionTest {
+  test_displayName() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A();
+  A.named();
+}
+''');
+
+    var constructors = result.libraryElement.classes.single.constructors;
+    expect([for (var c in constructors) c.displayName], ['A.new', 'A.named']);
+
+    expect(
+      [for (var c in constructors) c.firstFragment.displayName],
+      ['A.new', 'A.named'],
+    );
+  }
+
+  test_displayName_unnamedExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension on A {
+  factory () => throw 0;
+  factory named() => throw 0;
+//        ^^^^^
+// [diag.unusedElement] The declaration 'named' isn't referenced.
+}
+''');
+
+    var constructors = result.libraryElement.extensions.single.constructors;
+    expect([for (var c in constructors) c.displayName], ['new', 'named']);
+
+    expect(
+      [for (var c in constructors) c.firstFragment.displayName],
+      ['new', 'named'],
+    );
+  }
 }
 
 @reflectiveTest

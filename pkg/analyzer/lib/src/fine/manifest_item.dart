@@ -4,9 +4,12 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/src/binary/binary_reader.dart';
 import 'package:analyzer/src/binary/binary_writer.dart';
 import 'package:analyzer/src/dart/element/element.dart';
+import 'package:analyzer/src/dart/element/member.dart';
+import 'package:analyzer/src/dart/element/type.dart';
 import 'package:analyzer/src/error/inference_error.dart';
 import 'package:analyzer/src/fine/lookup_name.dart';
 import 'package:analyzer/src/fine/manifest_ast.dart';
@@ -1265,38 +1268,49 @@ class ManifestMetadata {
 }
 
 /// The target of a redirecting constructor, with the type arguments of its
-/// class, such as `int` in `= B<int>.named`.
+/// class or extension, such as `int` in `= B<int>.named`.
 class ManifestRedirectedConstructor {
   /// The declaration of the target, without the type arguments.
-  final ManifestElement element;
+  ///
+  /// It is `null` if the target is declared by an unnamed extension. Members of
+  /// such extensions have no IDs, so we don't know whether the target is the
+  /// same, and it does not match any constructor.
+  final ManifestElement? element;
 
-  /// The return type of the target, with the type arguments.
-  final ManifestType returnType;
+  /// The type arguments of the class or extension that declares the target.
+  ///
+  /// The return type of the target is not enough. For `extension E<T> on A` it
+  /// is `A` for both `E<int>.named` and `E<String>.named`.
+  final List<ManifestType> typeArguments;
 
-  new({required this.element, required this.returnType});
+  new({required this.element, required this.typeArguments});
 
   factory encode(EncodeContext context, InternalConstructorElement element) {
     return ManifestRedirectedConstructor(
-      element: ManifestElement.encode(context, element),
-      returnType: element.returnType2.encode(context),
+      element: element.isMemberOfUnnamedExtension
+          ? null
+          : ManifestElement.encode(context, element),
+      typeArguments: _typeArgumentsOf(element).encode(context),
     );
   }
 
   factory read(BinaryReader reader) {
     return ManifestRedirectedConstructor(
-      element: ManifestElement.read(reader),
-      returnType: ManifestType.read(reader),
+      element: ManifestElement.readOptional(reader),
+      typeArguments: ManifestType.readList(reader),
     );
   }
 
   bool match(MatchContext context, InternalConstructorElement element) {
-    return this.element.match(context, element) &&
-        returnType.match(context, element.returnType2);
+    var selfElement = this.element;
+    return selfElement != null &&
+        selfElement.match(context, element) &&
+        typeArguments.match(context, _typeArgumentsOf(element));
   }
 
   void write(BinaryWriter writer) {
-    element.write(writer);
-    returnType.write(writer);
+    element.writeOptional(writer);
+    typeArguments.writeList(writer);
   }
 
   static ManifestRedirectedConstructor? encodeOptional(
@@ -1312,6 +1326,16 @@ class ManifestRedirectedConstructor {
     return reader.readOptionalObject(() {
       return ManifestRedirectedConstructor.read(reader);
     });
+  }
+
+  static List<TypeImpl> _typeArgumentsOf(InternalConstructorElement element) {
+    if (element is! SubstitutedConstructorElementImpl) return const [];
+    return [
+      for (var typeParameter in element.enclosingElement2.typeParameters)
+        element.substitution.substituteType(
+          typeParameter.instantiate(nullabilitySuffix: NullabilitySuffix.none),
+        ),
+    ];
   }
 }
 

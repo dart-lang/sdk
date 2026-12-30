@@ -434,6 +434,30 @@ var g = C<int>.new;
 ''');
   }
 
+  test_constructorTearoff_inferredTypeArgs_enclosingClass() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  late C<T> Function() f = C.new;
+}
+''');
+  }
+
+  test_constructorTearoff_inferredTypeArgs_enclosingClass_bound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T extends Comparable<T>> {
+  late C<T> Function() f = C.new;
+}
+''');
+  }
+
+  test_constructorTearoff_inferredTypeArgs_enclosingClass_dependentBound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C<T, U extends T> {
+  late C<T, U> Function() f = C.new;
+}
+''');
+  }
+
   test_constructorTearoff_withExplicitTypeArgs() async {
     await resolveTestCodeWithDiagnostics(r'''
 class C<T> {

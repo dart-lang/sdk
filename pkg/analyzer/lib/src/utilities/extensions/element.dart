@@ -109,6 +109,13 @@ extension Element2Extension on Element {
   }
 }
 
+extension ElementIfAccessibleExtension<T extends Element> on T {
+  /// This element, if it is accessible in the [library], otherwise `null`.
+  T? ifAccessibleIn(LibraryElement library) {
+    return isAccessibleIn(library) ? this : null;
+  }
+}
+
 extension ExecutableElement2OrMemberExtension on InternalExecutableElement {
   ExecutableFragmentImpl get declarationImpl => baseElement.firstFragment;
 
@@ -119,6 +126,27 @@ extension ExecutableElement2OrMemberExtension on InternalExecutableElement {
   DiagnosticMessageImpl? contextMessageAt(String message) {
     var element = nonSynthetic.baseElement as ElementImpl;
     return element.firstFragment.contextMessageAt(message);
+  }
+}
+
+/// Members that have the same name, and are declared by different extensions,
+/// so that a reference to this name is ambiguous.
+extension ExtensionMembersExtension on List<InternalExecutableElement> {
+  /// Context messages pointing at each of these members.
+  List<DiagnosticMessageImpl> get ambiguousExtensionContextMessages {
+    return [
+      for (var member in this)
+        ?member.contextMessageAt(
+          "The declaration in '${member.enclosingElement2!.displayString()}' "
+          "is here.",
+        ),
+    ];
+  }
+
+  /// The descriptions of the extensions that declare these members, such as
+  /// `extension E on int`.
+  List<String> get extensionDescriptions {
+    return [for (var member in this) member.enclosingElement2!.displayString()];
   }
 }
 

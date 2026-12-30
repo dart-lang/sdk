@@ -46,26 +46,6 @@ void f() {
 ''');
   }
 
-  test_extension_private() async {
-    newFile('$testPackageLibPath/a.dart', r'''
-class A {}
-
-extension E on A {
-  factory _named() => throw 0;
-}
-''');
-
-    await resolveTestCodeWithDiagnostics(r'''
-import 'a.dart';
-
-void f() {
-  E._named;
-//^^^^^^^^
-// [diag.classInstantiationAccessToUnknownMember] The class 'E' doesn't have a constructor named '_named'.
-}
-''');
-  }
-
   test_extension_staticMember() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}

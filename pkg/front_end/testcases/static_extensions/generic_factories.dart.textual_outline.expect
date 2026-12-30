@@ -1,0 +1,27 @@
+class Pair<S, T> {
+  final S first;
+  final T second;
+  new of(this.first, this.second);
+}
+
+extension E1<T> on Pair<T, List<T>> {
+  factory(T value) => new Pair.of(value, <T>[value]);
+  factory positional(T value, [T? other]) =>
+      new Pair.of(value, <T>[value, ?other]);
+  factory named(T value, {required T other}) =>
+      new Pair.of(value, <T>[value, other]);
+}
+
+class Box<T> {
+  final T value;
+  final String name;
+  new of(this.value, this.name);
+}
+
+extension E2<T extends num> on Box<T> {
+  factory bounded(T value) => new Box.of(value, '$T');
+}
+
+main() {}
+
+expect(expected, actual) {}

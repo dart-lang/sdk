@@ -1040,7 +1040,7 @@ class DartObjectImpl implements DartObject, Constant {
       FunctionState(
         functionState.element,
         typeArguments: typeArguments,
-        viaTypeAlias: functionState._viaTypeAlias,
+        viaTypeAlias: functionState.viaTypeAlias,
       ),
     );
   }
@@ -1389,7 +1389,9 @@ class FunctionState extends InstanceState {
   /// The element representing the function being modeled.
   final ExecutableElementImpl element;
 
-  final List<TypeImpl>? typeArguments;
+  /// The type arguments that are applied to the function, or an empty list if
+  /// it is not instantiated, or is not generic.
+  final List<TypeImpl> typeArguments;
 
   /// The type alias which was referenced when tearing off a constructor,
   /// if this function is a constructor tear-off, referenced via a type alias,
@@ -1399,11 +1401,11 @@ class FunctionState extends InstanceState {
   /// aliased class.
   ///
   /// Otherwise null.
-  final TypeAliasElementImpl? _viaTypeAlias;
+  final TypeAliasElementImpl? viaTypeAlias;
 
   /// Initialize a newly created state to represent the function with the given
   /// [element].
-  new(this.element, {this.typeArguments, this._viaTypeAlias});
+  new(this.element, {required this.typeArguments, required this.viaTypeAlias});
 
   @override
   int get hashCode => element.hashCode;
@@ -1419,15 +1421,11 @@ class FunctionState extends InstanceState {
     if (element != other.element) {
       return false;
     }
-    var typeArguments = this.typeArguments;
     var otherTypeArguments = other.typeArguments;
-    if (typeArguments == null || otherTypeArguments == null) {
-      return typeArguments == null && otherTypeArguments == null;
-    }
     if (typeArguments.length != otherTypeArguments.length) {
       return false;
     }
-    if (_viaTypeAlias != other._viaTypeAlias) {
+    if (viaTypeAlias != other.viaTypeAlias) {
       return false;
     }
     for (var i = 0; i < typeArguments.length; i++) {
@@ -1456,16 +1454,10 @@ class FunctionState extends InstanceState {
       if (element.baseElement != otherElement.baseElement) {
         return BoolState.FALSE_STATE;
       }
-      if (_viaTypeAlias != rightOperand._viaTypeAlias) {
+      if (viaTypeAlias != rightOperand.viaTypeAlias) {
         return BoolState.FALSE_STATE;
       }
-      var typeArguments = this.typeArguments;
       var otherTypeArguments = rightOperand.typeArguments;
-      if (typeArguments == null || otherTypeArguments == null) {
-        return BoolState.from(
-          typeArguments == null && otherTypeArguments == null,
-        );
-      }
       if (typeArguments.length != otherTypeArguments.length) {
         return BoolState.FALSE_STATE;
       }

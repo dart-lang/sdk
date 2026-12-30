@@ -26,12 +26,35 @@ class A<T> {
 ''');
   }
 
+  test_class_field_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static var foo = T();
+//                 ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+}
+''');
+  }
+
   test_class_getter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {
   static T? get foo => null;
 //       ^
 // [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+}
+''');
+  }
+
+  test_class_instanceMethod_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+  }
 }
 ''');
   }
@@ -199,6 +222,31 @@ V1: ConstructorReference
 ''');
   }
 
+  test_class_method_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+  }
+}
+''');
+  }
+
+  test_class_method_invocation_ofMethodTypeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {
+  static void foo<U>() {
+    U();
+//  ^
+// [diag.invocationOfNonFunction] 'U' isn't a function.
+  }
+}
+''');
+  }
+
   test_class_method_parameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {
@@ -241,6 +289,20 @@ enum E<T> {
 ''');
   }
 
+  test_enum_method_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E<T> {
+  v;
+  static void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+  }
+}
+''');
+  }
+
   test_expression_method() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {
@@ -263,6 +325,19 @@ extension E<T> on int {
 ''');
   }
 
+  test_extension_method_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension E<T> on List<T> {
+  static void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+  }
+}
+''');
+  }
+
   test_extension_method_return() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E<T> on int {
@@ -273,12 +348,38 @@ extension E<T> on int {
 ''');
   }
 
+  test_extensionType_method_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type E<T>(T it) {
+  static void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+  }
+}
+''');
+  }
+
   test_mixin_field() async {
     await resolveTestCodeWithDiagnostics(r'''
 mixin A<T> {
   static T? foo;
 //       ^
 // [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+}
+''');
+  }
+
+  test_mixin_method_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+mixin M<T> {
+  static void foo() {
+    T();
+//  ^
+// [diag.invocationOfNonFunction] 'T' isn't a function.
+// [diag.typeParameterReferencedByStatic] Static members can't reference type parameters of the class.
+  }
 }
 ''');
   }

@@ -83,6 +83,15 @@ void testOptions() {
   // --precompiled-cfe flag and alias.
   Expect.isTrue(parseConfiguration(['--precompiled-cfe']).precompiledCfe);
   Expect.isTrue(parseConfiguration(['--precompiled_cfe']).precompiledCfe);
+
+  // Expand --gen-snapshot-format=all.
+  configurations = parseConfigurations([
+    '--compiler=dartkp',
+    '--gen-snapshot-format=all',
+    '--system=win',
+    '--arch=x64',
+  ]);
+  Expect.equals(GenSnapshotFormat.names.length, configurations.length);
 }
 
 void testValidation() {
@@ -93,6 +102,9 @@ void testValidation() {
   expectValidationError([
     '--timeout=1,2',
   ], 'Integer value expected for option "--timeout".');
+  expectValidationError([
+    '--tasks=notint',
+  ], 'Integer value expected for option "--tasks".');
 
   expectValidationError([
     '--progress=unknown',
@@ -120,6 +132,11 @@ void testValidation() {
   expectValidationError([
     '--arch=x64,ia32',
   ], '"ia32" is not an allowed value for option "--arch".');
+
+  // Reject invalid selector regular expressions.
+  Expect.throws<OptionParseException>(
+    () => parseConfigurations(['language/[unclosed']),
+  );
 }
 
 void testSelectors() {

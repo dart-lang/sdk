@@ -1283,15 +1283,21 @@ class ScopeAnalyzer extends RecursiveAstVisitor2<void> {
   bool _hasConstructor(StaticNamespace namespace, String name) {
     switch (namespace) {
       case InterfaceStaticNamespace(:var interface, :var onDeclaration):
-        if (interface.getNamedConstructor(name) != null) return true;
+        var constructor = interface.getNamedConstructor(name);
+        if (constructor != null &&
+            constructor.isAccessibleIn(_libraryElement)) {
+          return true;
+        }
         var result = _staticExtensionResolver.lookupConstructor(
           onDeclaration,
           name,
         );
         return result is FoundStaticExtensionResult;
       case ExtensionStaticNamespace(:var element):
-        return _staticExtensionsEnabled &&
-            element.getNamedConstructor(name) != null;
+        if (!_staticExtensionsEnabled) return false;
+        var constructor = element.getNamedConstructor(name);
+        return constructor != null &&
+            constructor.isAccessibleIn(_libraryElement);
       case EmptyStaticNamespace():
       case InvalidStaticNamespace():
         return false;

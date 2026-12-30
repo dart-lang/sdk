@@ -105,6 +105,12 @@ class DartObjectPrinter {
     });
 
     _writeTypeArguments(state.typeArguments);
+
+    if (state.viaTypeAlias case var viaTypeAlias?) {
+      _sink.withIndent(() {
+        _elementPrinter.writeNamedElement2('viaTypeAlias', viaTypeAlias);
+      });
+    }
   }
 
   void _writeGenericState(DartType type, GenericState state) {

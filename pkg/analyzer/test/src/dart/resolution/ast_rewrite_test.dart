@@ -1089,7 +1089,7 @@ f(A a) {
   E<int>(a).foo();
 }
 ''');
-    var node = result.findNode.extensionOverride2('E<int>(a)');
+    var node = result.findNode.extensionOverride('E<int>(a)');
     assertResolvedNodeText(node, r'''
 ExtensionOverride2
   name: E
@@ -2001,7 +2001,7 @@ f(prefix.A a) {
   prefix.E<int>(a).foo();
 }
 ''');
-    var node = result.findNode.extensionOverride2('E<int>(a)');
+    var node = result.findNode.extensionOverride('E<int>(a)');
     assertResolvedNodeText(node, r'''
 ExtensionOverride2
   importPrefix: ImportPrefixReference
@@ -2212,7 +2212,7 @@ class C {}
 void f() {
   C.new = 1;
 //  ^^^
-// [diag.undefinedStaticMemberWriteNotFound] The class 'C' doesn't have a static setter named 'new'.
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'new' in the class 'C' can't be assigned to.
 }
 ''');
 

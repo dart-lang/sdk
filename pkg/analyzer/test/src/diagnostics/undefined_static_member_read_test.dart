@@ -36,40 +36,6 @@ void f() {
 ''');
   }
 
-  test_declaredInExtension_constructor() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class C {}
-
-extension E on C {
-  factory foo() => throw 0;
-}
-
-void f() {
-  C.foo += 1;
-//  ^^^
-// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
-}
-''');
-  }
-
-  test_declaredInExtension_constructorInClass() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class C {
-  C.foo();
-}
-
-extension E on C {
-  static int get foo => 0;
-}
-
-void f() {
-  C.foo += 1;
-//  ^^^
-// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
-}
-''');
-  }
-
   test_declaredInExtension_private() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}
@@ -10089,6 +10055,272 @@ V1: AssignmentExpression
   readType: InvalidType
   writeElement: <null>
   writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_dotShorthandMethodInvocation() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C _ = ._foo();
+//       ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleDotShorthandMethodInvocation;
+    assertResolvedNodeText(node, r'''
+DotShorthandMethodInvocation
+  period: .
+  name: _foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: package:test/a.dart::@class::C
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: DotShorthandInvocation
+  period: .
+  memberName: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_dotShorthandNameExpression() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C _ = ._foo;
+//       ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleDotShorthandNameExpression;
+    assertResolvedNodeText(node, r'''
+DotShorthandNameExpression
+  period: .
+  name: _foo
+  shorthandContext: ValidDotShorthandContextResolution
+    declaration: package:test/a.dart::@class::C
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: DotShorthandPropertyAccess
+  period: .
+  propertyName: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_invocation() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C._foo();
+//  ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: C
+    element: package:test/a.dart::@class::C
+  operator: .
+  name: _foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: C
+    element: package:test/a.dart::@class::C
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_invocation_extension() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {}
+
+extension E on C {
+  factory _foo() => C();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  E._foo();
+//  ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: StaticQualifier
+    name: E
+    element: package:test/a.dart::@extension::E
+  operator: .
+  name: _foo
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  resolution: InvalidInvocationResolution
+    type: InvalidType
+    recovery: <null>
+  staticType: InvalidType
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: E
+    element: package:test/a.dart::@extension::E
+    staticType: null
+  operator: .
+  methodName: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
+  argumentList: ArgumentList
+    leftParenthesis: (
+    rightParenthesis: )
+  staticInvokeType: InvalidType
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_propertyExtraction() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {
+  C._foo();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  C._foo;
+//  ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: C
+    element: package:test/a.dart::@class::C
+  operator: .
+  name: _foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: C
+    element: package:test/a.dart::@class::C
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_private_constructor_propertyExtraction_extension() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class C {}
+
+extension E on C {
+  factory _foo() => C();
+}
+''');
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+
+void f() {
+  E._foo;
+//  ^^^^
+// [diag.undefinedStaticMemberReadPrivate] The member '_foo' is declared in 'package:test/a.dart', but private names are visible only in their own library.
+}
+''');
+
+    var node = result.findNode.singleReceiverPropertyExtraction;
+    assertResolvedNodeText(node, r'''
+ReceiverPropertyExtraction
+  receiver: StaticQualifier
+    name: E
+    element: package:test/a.dart::@extension::E
+  operator: .
+  name: _foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: <null>
+  staticType: InvalidType
+V1: PrefixedIdentifier
+  prefix: SimpleIdentifier
+    token: E
+    element: package:test/a.dart::@extension::E
+    staticType: null
+  period: .
+  identifier: SimpleIdentifier
+    token: _foo
+    element: <null>
+    staticType: InvalidType
   element: <null>
   staticType: InvalidType
 ''');

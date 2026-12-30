@@ -61,6 +61,14 @@ class ReplaceWithNotNullAware extends ResolvedCorrectionProducer {
           builder.addDeletion(range.token(question));
         });
       }
+    } else if (node is ConstructorName) {
+      var period = node.period;
+      if (period != null) {
+        _newOperator = '.';
+        await builder.addDartFileEdit(file, (builder) {
+          builder.addSimpleReplacement(range.token(period), _newOperator);
+        });
+      }
     } else if (node is SpreadElement) {
       _newOperator = '...';
       await builder.addDartFileEdit(file, (builder) {

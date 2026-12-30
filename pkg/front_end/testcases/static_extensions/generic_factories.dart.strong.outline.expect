@@ -1,0 +1,48 @@
+library;
+import self as self;
+import "dart:core" as core;
+
+class Pair<S extends core::Object? = dynamic, T extends core::Object? = dynamic> extends core::Object {
+  final field self::Pair::S% first;
+  final field self::Pair::T% second;
+  constructor of(initializing-formal self::Pair::S% first, initializing-formal self::Pair::T% second) → self::Pair<self::Pair::S%, self::Pair::T%>
+    ;
+}
+class Box<T extends core::Object? = dynamic> extends core::Object {
+  final field self::Box::T% value;
+  final field core::String name;
+  constructor of(initializing-formal self::Box::T% value, initializing-formal core::String name) → self::Box<self::Box::T%>
+    ;
+}
+extension E1<T extends core::Object? = dynamic> on self::Pair<T%, core::List<T%>> {
+  static factory • = self::E1|constructor#;
+  static factory tearoff • = self::E1|constructor#_#new#tearOff;
+  static factory positional = self::E1|constructor#positional;
+  static factory tearoff positional = self::E1|constructor#_#positional#tearOff;
+  static factory named = self::E1|constructor#named;
+  static factory tearoff named = self::E1|constructor#_#named#tearOff;
+}
+extension E2<T extends core::num> on self::Box<T> {
+  static factory bounded = self::E2|constructor#bounded;
+  static factory tearoff bounded = self::E2|constructor#_#bounded#tearOff;
+}
+static extension-member method E1|constructor#<T extends core::Object? = dynamic>(self::E1|constructor#::T% value) → self::Pair<self::E1|constructor#::T%, core::List<self::E1|constructor#::T%>>
+  ;
+static extension-member synthetic method E1|constructor#_#new#tearOff<T extends core::Object? = dynamic>(self::E1|constructor#_#new#tearOff::T% value) → self::Pair<self::E1|constructor#_#new#tearOff::T%, core::List<self::E1|constructor#_#new#tearOff::T%>>
+  return self::E1|constructor#<self::E1|constructor#_#new#tearOff::T%>(value);
+static extension-member method E1|constructor#positional<T extends core::Object? = dynamic>(self::E1|constructor#positional::T% value, [self::E1|constructor#positional::T? other = null]) → self::Pair<self::E1|constructor#positional::T%, core::List<self::E1|constructor#positional::T%>>
+  ;
+static extension-member synthetic method E1|constructor#_#positional#tearOff<T extends core::Object? = dynamic>(self::E1|constructor#_#positional#tearOff::T% value, [self::E1|constructor#_#positional#tearOff::T? other]) → self::Pair<self::E1|constructor#_#positional#tearOff::T%, core::List<self::E1|constructor#_#positional#tearOff::T%>>
+  return self::E1|constructor#positional<self::E1|constructor#_#positional#tearOff::T%>(value, other);
+static extension-member method E1|constructor#named<T extends core::Object? = dynamic>(self::E1|constructor#named::T% value, {required self::E1|constructor#named::T% other}) → self::Pair<self::E1|constructor#named::T%, core::List<self::E1|constructor#named::T%>>
+  ;
+static extension-member synthetic method E1|constructor#_#named#tearOff<T extends core::Object? = dynamic>(self::E1|constructor#_#named#tearOff::T% value, {required self::E1|constructor#_#named#tearOff::T% other}) → self::Pair<self::E1|constructor#_#named#tearOff::T%, core::List<self::E1|constructor#_#named#tearOff::T%>>
+  return self::E1|constructor#named<self::E1|constructor#_#named#tearOff::T%>(value, other: other);
+static extension-member method E2|constructor#bounded<T extends core::num>(self::E2|constructor#bounded::T value) → self::Box<self::E2|constructor#bounded::T>
+  ;
+static extension-member synthetic method E2|constructor#_#bounded#tearOff<T extends core::num>(self::E2|constructor#_#bounded#tearOff::T value) → self::Box<self::E2|constructor#_#bounded#tearOff::T>
+  return self::E2|constructor#bounded<self::E2|constructor#_#bounded#tearOff::T>(value);
+static method main() → dynamic
+  ;
+static method expect(dynamic expected, dynamic actual) → dynamic
+  ;

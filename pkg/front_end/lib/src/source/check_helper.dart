@@ -387,7 +387,11 @@ extension CheckHelper on ProblemReporting {
     if (explicitOrInferredTypeArguments.isEmpty) {
       return;
     }
-    assert(factory.isFactory || factory.isExtensionTypeMember);
+    assert(
+      factory.isFactory ||
+          factory.isExtensionTypeMember ||
+          factory.isExtensionMember,
+    );
     DartType constructedType = Substitution.fromPairs(
       factory.function.typeParameters,
       explicitOrInferredTypeArguments,

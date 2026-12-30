@@ -7,10 +7,12 @@ import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(InferenceFailureOnInstanceCreationTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -246,6 +248,86 @@ void f() {
   A.named();
 //^^^^^^^
 // [diag.inferenceFailureOnInstanceCreation] The type argument(s) of the constructor 'A.named' can't be inferred.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_notGeneric_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<int>.named;
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withoutTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V> on A<V> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A.named;
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withTypeArguments() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object>.named;
+//^^^^^^^^^^^^^^^
+// [diag.inferenceFailureOnInstanceCreation] The type argument(s) of the constructor 'A.named' can't be inferred.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withTypeArguments_invalidReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<int>.named;
+//^^^^^^^^^^^^
+// [diag.extensionConstructorInvalidReturnType] The constructor of the extension creates 'A<List<dynamic>>', which isn't a subtype of 'A<int>'.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withTypeArguments_optionalTypeArgs() async {
+    writeTestPackageConfigWithMeta();
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A<T> {}
+
+@optionalTypeArgs
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object>.named;
 }
 ''');
   }

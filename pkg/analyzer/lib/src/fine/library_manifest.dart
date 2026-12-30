@@ -542,6 +542,27 @@ class LibraryManifestBuilder {
     });
   }
 
+  void _addInstanceElementConstructor({
+    required EncodeContext encodingContext,
+    required InstanceItem instanceItem,
+    required ConstructorElementImpl element,
+  }) {
+    var lookupName = element.lookupName?.asLookupName;
+    if (lookupName == null) {
+      return;
+    }
+
+    var item = _getOrBuildElementItem(element, () {
+      return ConstructorItem.fromElement(
+        id: ManifestItemId.generate(),
+        context: encodingContext,
+        element: element,
+      );
+    });
+
+    instanceItem.addDeclaredConstructor(lookupName, item);
+  }
+
   void _addInstanceElementField({
     required EncodeContext encodingContext,
     required InstanceItem instanceItem,
@@ -589,6 +610,14 @@ class LibraryManifestBuilder {
     required InstanceElementImpl instanceElement,
     required InstanceItem instanceItem,
   }) {
+    for (var constructor in instanceElement.constructors) {
+      _addInstanceElementConstructor(
+        encodingContext: encodingContext,
+        instanceItem: instanceItem,
+        element: constructor,
+      );
+    }
+
     for (var field in instanceElement.fields) {
       _addInstanceElementField(
         encodingContext: encodingContext,
@@ -664,27 +693,6 @@ class LibraryManifestBuilder {
     instanceItem.addDeclaredSetter(lookupName, item);
   }
 
-  void _addInterfaceElementConstructor({
-    required EncodeContext encodingContext,
-    required InterfaceItem interfaceItem,
-    required ConstructorElementImpl element,
-  }) {
-    var lookupName = element.lookupName?.asLookupName;
-    if (lookupName == null) {
-      return;
-    }
-
-    var item = _getOrBuildElementItem(element, () {
-      return ConstructorItem.fromElement(
-        id: ManifestItemId.generate(),
-        context: encodingContext,
-        element: element,
-      );
-    });
-
-    interfaceItem.addDeclaredConstructor(lookupName, item);
-  }
-
   void _addInterfaceElementMembers({
     required EncodeContext encodingContext,
     required InterfaceElementImpl instanceElement,
@@ -695,14 +703,6 @@ class LibraryManifestBuilder {
     if (instanceElement is ClassElementImpl &&
         instanceElement.isMixinApplication) {
       return;
-    }
-
-    for (var constructor in instanceElement.constructors) {
-      _addInterfaceElementConstructor(
-        encodingContext: encodingContext,
-        interfaceItem: interfaceItem,
-        element: constructor,
-      );
     }
 
     _addInstanceElementMembers(
@@ -1918,8 +1918,8 @@ class _LibraryMatch {
 
     _addMatchingElementItem(element, item, matchContext);
 
-    _matchInterfaceElementConstructors(
-      interfaceElement: element,
+    _matchInstanceElementConstructors(
+      instanceElement: element,
       item: item,
       matchContext: matchContext,
     );
@@ -1949,9 +1949,9 @@ class _LibraryMatch {
 
     _addMatchingElementItem(element, item, matchContext);
 
-    _matchInterfaceElementConstructors(
+    _matchInstanceElementConstructors(
       matchContext: matchContext,
-      interfaceElement: element,
+      instanceElement: element,
       item: item,
     );
 
@@ -1980,6 +1980,12 @@ class _LibraryMatch {
 
     _addMatchingElementItem(element, item, matchContext);
 
+    _matchInstanceElementConstructors(
+      matchContext: matchContext,
+      instanceElement: element,
+      item: item,
+    );
+
     _matchInstanceElementExecutables(
       matchContext: matchContext,
       element: element,
@@ -2005,9 +2011,9 @@ class _LibraryMatch {
 
     _addMatchingElementItem(element, item, matchContext);
 
-    _matchInterfaceElementConstructors(
+    _matchInstanceElementConstructors(
       matchContext: matchContext,
-      interfaceElement: element,
+      instanceElement: element,
       item: item,
     );
 
@@ -2018,6 +2024,49 @@ class _LibraryMatch {
     );
 
     return true;
+  }
+
+  bool _matchInstanceElementConstructor({
+    required InstanceElementImpl instanceElement,
+    required InstanceItem instanceItem,
+    required MatchContext instanceMatchContext,
+    required ConstructorElementImpl element,
+  }) {
+    var lookupName = element.lookupName?.asLookupName;
+    if (lookupName == null) {
+      return false;
+    }
+
+    var item = instanceItem.declaredConstructors[lookupName];
+    if (item == null) {
+      return false;
+    }
+
+    var matchContext = MatchContext(parent: instanceMatchContext);
+    if (!item.match(matchContext, element)) {
+      return false;
+    }
+
+    matchContext.elements.add(instanceElement);
+    _addMatchingElementItem(element, item, matchContext);
+    return true;
+  }
+
+  void _matchInstanceElementConstructors({
+    required MatchContext matchContext,
+    required InstanceElementImpl instanceElement,
+    required InstanceItem item,
+  }) {
+    for (var constructor in instanceElement.constructors) {
+      if (!_matchInstanceElementConstructor(
+        instanceElement: instanceElement,
+        instanceItem: item,
+        instanceMatchContext: matchContext,
+        element: constructor,
+      )) {
+        structureMismatched.add(constructor);
+      }
+    }
   }
 
   void _matchInstanceElementExecutables({
@@ -2172,49 +2221,6 @@ class _LibraryMatch {
     matchContext.elements.add(instanceElement);
     _addMatchingElementItem(element, item, matchContext);
     return true;
-  }
-
-  bool _matchInterfaceElementConstructor({
-    required InterfaceElementImpl interfaceElement,
-    required InterfaceItem interfaceItem,
-    required MatchContext interfaceMatchContext,
-    required ConstructorElementImpl element,
-  }) {
-    var lookupName = element.lookupName?.asLookupName;
-    if (lookupName == null) {
-      return false;
-    }
-
-    var item = interfaceItem.declaredConstructors[lookupName];
-    if (item == null) {
-      return false;
-    }
-
-    var matchContext = MatchContext(parent: interfaceMatchContext);
-    if (!item.match(matchContext, element)) {
-      return false;
-    }
-
-    matchContext.elements.add(interfaceElement);
-    _addMatchingElementItem(element, item, matchContext);
-    return true;
-  }
-
-  void _matchInterfaceElementConstructors({
-    required MatchContext matchContext,
-    required InterfaceElementImpl interfaceElement,
-    required InterfaceItem item,
-  }) {
-    for (var constructor in interfaceElement.constructors) {
-      if (!_matchInterfaceElementConstructor(
-        interfaceElement: interfaceElement,
-        interfaceItem: item,
-        interfaceMatchContext: matchContext,
-        element: constructor,
-      )) {
-        structureMismatched.add(constructor);
-      }
-    }
   }
 
   bool _matchLibraryMetadata() {

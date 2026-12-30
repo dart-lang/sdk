@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:front_end/src/base/problems.dart';
 import 'package:kernel/ast.dart';
 
 import '../base/lookup_result.dart';
@@ -34,6 +33,7 @@ class DillExtensionBuilder extends ExtensionBuilderImpl
   TypeBuilder? _onType;
 
   new(this.extension, this.libraryBuilder) {
+    Map<String, MemberLookupResult> constructors = {};
     Map<String, MemberLookupResult> content = {};
 
     bool isPrivateFromOtherLibrary(Member member) {
@@ -195,19 +195,31 @@ class DillExtensionBuilder extends ExtensionBuilderImpl
           }
           _memberBuilders.add(builder);
           break;
-        // Coverage-ignore(suite): Not run.
         case ExtensionMemberKind.Factory:
-          unhandled(
-            "ExtensionMemberKind.Factory",
-            "DillExtensionBuilder",
-            fileOffset,
-            fileUri,
+          Procedure procedure = descriptor.memberReference!.asProcedure;
+          Procedure tearOff = descriptor.tearOffReference!.asProcedure;
+          DillExtensionFactoryBuilder builder = new DillExtensionFactoryBuilder(
+            procedure,
+            tearOff,
+            descriptor,
+            libraryBuilder,
+            this,
           );
+          if (!isPrivateFromOtherLibrary(procedure)) {
+            assert(
+              !constructors.containsKey(name),
+              "Unexpected existing constructor ${constructors[name]}, "
+              "trying to add $builder.",
+            );
+            constructors[name] = builder;
+          }
+          _constructorBuilders.add(builder);
+          break;
       }
     }
 
     _nameSpace = new DillDeclarationNameSpace(
-      constructors: const {},
+      constructors: constructors,
       content: content,
     );
   }
@@ -288,9 +300,4 @@ class DillExtensionBuilder extends ExtensionBuilderImpl
   @override
   // Coverage-ignore(suite): Not run.
   bool get isMixinClass => false;
-
-  @override
-  MemberLookupResult? lookupConstructor(Name name) {
-    throw new UnimplementedError("DillExtensionBuilder.lookupConstructor");
-  }
 }

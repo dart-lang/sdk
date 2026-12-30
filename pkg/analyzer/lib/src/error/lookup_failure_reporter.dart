@@ -655,7 +655,14 @@ final class StaticLookupDomain extends LookupDomain {
 
   String get _containerKind => _displayKindOf(declaration);
 
-  String get _containerName => declaration.displayName;
+  String get _containerName {
+    var declaration = this.declaration;
+    // `C<int>.named` can be a constructor of an unnamed extension.
+    if (declaration is ExtensionElement && declaration.name == null) {
+      return '<unnamed extension>';
+    }
+    return declaration.displayName;
+  }
 
   @override
   LocatableDiagnostic _readFailure(
@@ -709,7 +716,10 @@ final class StaticLookupDomain extends LookupDomain {
           name: name,
           libraryUri: libraryUri,
         );
-      case _FoundDeclaration(element: ExecutableElement(isStatic: false)):
+      case _FoundDeclaration(
+        element: PropertyAccessorElement(isStatic: false) ||
+            MethodElement(isStatic: false),
+      ):
         return diag.staticAccessToInstanceMember.withArguments(name: name);
       case _FoundDeclaration(element: GetterElement(:var variable)):
         if (variable.isOriginGetterSetter) {

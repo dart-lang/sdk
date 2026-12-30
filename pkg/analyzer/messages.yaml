@@ -1084,8 +1084,8 @@ CompileTimeErrorCode:
     type: compileTimeError
     parameters:
       String name: the name of the member
-      Element firstExtension: the name of the first declaring extension
-      Element secondExtension: the names of the second declaring extension
+      String firstExtension: the description of the first declaring extension
+      String secondExtension: the description of the second declaring extension
     sharedName: ambiguousExtensionMemberAccess
     problemMessage: "A member named '#name' is defined in '#firstExtension' and '#secondExtension', and neither is more specific."
     correctionMessage: Try using an extension override to specify the extension you want to be chosen.

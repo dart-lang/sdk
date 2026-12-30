@@ -3340,7 +3340,7 @@ import 'a.dart';
 
 A f() => ._named();
 //        ^^^^^^
-// [diag.undefinedStaticMemberReadNotFoundDotShorthand] The context type 'A' doesn't have a static member or constructor named '_named'.
+// [diag.undefinedStaticMemberReadPrivate] The member '_named' is declared in 'package:test/a.dart', but private names are visible only in their own library.
 ''');
   }
 

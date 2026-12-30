@@ -11,6 +11,33 @@ import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 
 /// Reports, under `strict-inference`, that the type arguments for invoking or
+/// tearing off the [constructor] can't be inferred, unless the declaration of
+/// the constructor has `@optionalTypeArgs`.
+///
+/// The [qualifier] and [selector] are the class or extension, and the name of
+/// the constructor, as they are written.
+void reportConstructorInferenceFailure(
+  DiagnosticReporter diagnosticReporter, {
+  required SyntacticEntity entity,
+  required ConstructorQualifier qualifier,
+  required ConstructorSelector? selector,
+  required ConstructorElement constructor,
+}) {
+  if (_hasOptionalTypeArgs(constructor.enclosingElement2)) return;
+  var constructorName = [
+    if (qualifier.importPrefix case var importPrefix?)
+      '${importPrefix.name.lexeme}.',
+    qualifier.name.lexeme,
+    if (selector != null) '.${selector.name2.lexeme}',
+  ].join();
+  diagnosticReporter.report(
+    diag.inferenceFailureOnInstanceCreation
+        .withArguments(function: constructorName)
+        .at(entity),
+  );
+}
+
+/// Reports, under `strict-inference`, that the type arguments for invoking or
 /// instantiating the value of [expression] can't be inferred.
 ///
 /// For example `(m ?? n)()` and `g()()`, where [expression] is `m ?? n` and

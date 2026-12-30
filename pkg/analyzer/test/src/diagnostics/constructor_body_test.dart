@@ -1512,7 +1512,7 @@ extension on A {
   factory A() => throw 0;
 //        ^
 // [diag.extensionFactoryInvalidNameOnDeclaration] Factory constructors in extensions can't have the same name as the extended type.
-// [diag.unusedElement] The declaration '<null>.A' isn't referenced.
+// [diag.unusedElement] The declaration 'A' isn't referenced.
 }
 ''');
   }

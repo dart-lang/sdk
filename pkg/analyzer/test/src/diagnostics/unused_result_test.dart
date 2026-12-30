@@ -3168,6 +3168,25 @@ void main() {
 ''');
   }
 
+  test_target_method_unused_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+class A {
+  @useResult
+  Unresolved foo() => throw 0;
+//^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+}
+
+void main() {
+  A().foo();
+//    ^^^
+// [diag.unusedResult] The value of 'foo' should be used.
+}
+''');
+  }
+
   test_target_topLevelVariable_assigned() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';

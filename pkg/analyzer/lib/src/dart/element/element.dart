@@ -828,9 +828,9 @@ class ConstructorElementImpl extends ExecutableElementImpl
   @override
   @trackedIndirectly
   String get displayName {
-    var className = enclosingElement2.name ?? '<null>';
     var name = this.name ?? '<null>';
-    return '$className.$name';
+    var enclosingName = enclosingElement2.name;
+    return enclosingName != null ? '$enclosingName.$name' : name;
   }
 
   @Deprecated('Use enclosingElement2 instead')
@@ -1218,9 +1218,8 @@ class ConstructorFragmentImpl extends ExecutableFragmentImpl
 
   @override
   String get displayName {
-    var className = enclosingFragment.name ?? '<null>';
-    var name = this.name;
-    return '$className.$name';
+    var enclosingName = enclosingFragment.name;
+    return enclosingName != null ? '$enclosingName.$name' : name;
   }
 
   @override
@@ -5686,6 +5685,26 @@ sealed class InstanceElementImpl extends ElementImpl
       return getGetter(getterName) ??
           getMethod(getterName) ??
           getSetter(getterName);
+    }
+  }
+
+  /// The same as [getMemberForFailedLookup], for a read of [name] as a static
+  /// member, as in `C.foo` or `C.foo()`.
+  ///
+  /// This can also be a private constructor that this declares in another
+  /// library.
+  @trackedIndirectly
+  ExecutableElementImpl? getMemberForFailedStaticRead(Name name) {
+    var member = getMemberForFailedLookup(name);
+    if (member != null || name.isPublic || library.uri == name.libraryUri) {
+      return member;
+    }
+    var self = this;
+    switch (self) {
+      case ExtensionElementImpl():
+        return self.getNamedConstructor(name.name);
+      case InterfaceElementImpl():
+        return self.getNamedConstructor(name.name);
     }
   }
 

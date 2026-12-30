@@ -940,6 +940,8 @@ extension E<T> on A<List<T>> {
 
 void f() {
   E<int>.named = 0;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
 }
 ''');
 
@@ -2541,6 +2543,8 @@ extension E<V> on A<V, V> {
 
 void f() {
   A<num, int>.named = 0;
+//            ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
 }
 ''');
 

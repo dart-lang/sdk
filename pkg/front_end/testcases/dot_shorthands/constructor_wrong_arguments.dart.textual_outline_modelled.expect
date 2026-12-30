@@ -1,0 +1,24 @@
+class Class<T> {
+  const Class.named(T value);
+  const factory Class.redirecting(T value) = Class<T>.named;
+  const factory Class.redirectingNamed({required T value}) = Subclass<T>;
+}
+
+class Subclass<T> extends Class<T> {
+  const Subclass({required T value}) : super.named(value);
+}
+
+class WithInitializer {
+  const WithInitializer.named(int value) : next = value + 1;
+  final int next;
+}
+
+constructors() {}
+
+extension type const ExtensionType<T>(T value) {
+  const ExtensionType.named(T value) : this(value);
+}
+
+extensionTypes() {}
+
+redirectingFactories() {}

@@ -1417,11 +1417,14 @@ class _VerifyingVisitor extends RecursiveResultVisitor<void> {
         !(node.target.isConst &&
             node.target.isExternal &&
             node.target.kind == ProcedureKind.Factory) &&
-        !(node.target.isConst && node.target.isExtensionTypeMember)) {
+        !(node.target.isConst &&
+            (node.target.isExtensionTypeMember ||
+                node.target.isExtensionMember))) {
       problem(
         node,
         "Constant StaticInvocation of '${node.target}' that isn't"
-        " a const external factory or a const extension type constructor.",
+        " a const external factory, a const extension type constructor, or a"
+        " const extension factory.",
       );
     }
     if (afterConst && node.isConst && !inUnevaluatedConstant) {

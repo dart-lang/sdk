@@ -1,0 +1,81 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:9:25: Error: Enum factory constructors can't redirect to generative constructors.
+//   factory C.toNamed() = E.named;
+//                         ^
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:10:47: Error: Enum factory constructors can't redirect to generative constructors.
+//   factory C.toNamedWithParameter(int value) = E.named;
+//                                               ^
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:11:27: Error: Enum factory constructors can't redirect to generative constructors.
+//   factory C.toUnnamed() = E;
+//                           ^
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:22:25: Error: Enum factory constructors can't redirect to generative constructors.
+//   factory E.toNamed() = E.named;
+//                         ^
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:23:47: Error: Enum factory constructors can't redirect to generative constructors.
+//   factory E.toNamedWithParameter(int value) = E.named;
+//                                               ^
+//
+// pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:12:27: Error: The constructor function type 'E Function()' isn't a subtype of 'C Function()'.
+//  - 'E' is from 'pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart'.
+//  - 'C' is from 'pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart'.
+//   factory C.toFactory() = E.create;
+//                           ^
+//
+import self as self;
+import "dart:core" as core;
+
+abstract class C extends core::Object {
+  static factory toNamed() → self::C
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:9:25: Error: Enum factory constructors can't redirect to generative constructors.
+  factory C.toNamed() = E.named;
+                        ^";
+  static factory toNamedWithParameter(core::int value) → self::C
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:10:47: Error: Enum factory constructors can't redirect to generative constructors.
+  factory C.toNamedWithParameter(int value) = E.named;
+                                              ^";
+  static factory toUnnamed() → self::C
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:11:27: Error: Enum factory constructors can't redirect to generative constructors.
+  factory C.toUnnamed() = E;
+                          ^";
+  static factory toFactory() → self::C
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:12:27: Error: The constructor function type 'E Function()' isn't a subtype of 'C Function()'.
+ - 'E' is from 'pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart'.
+ - 'C' is from 'pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart'.
+  factory C.toFactory() = E.create;
+                          ^";
+}
+class E extends core::_Enum /*isEnum*/  {
+  enum-element static const field self::E element = const self::E::named(0, "element");
+  static const field core::List<self::E> values = const <self::E>[self::E::element];
+  const constructor •(core::int #index, core::String #name) → self::E
+    : super core::_Enum::•(#index, #name)
+    ;
+  const constructor named(core::int #index, core::String #name) → self::E
+    : super core::_Enum::•(#index, #name)
+    ;
+  method core::_enumToString() → core::String
+    return "E.${this.{core::_Enum::_name}{core::String}}";
+  static factory create() → self::E
+    ;
+  static factory toNamed() → self::E
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:22:25: Error: Enum factory constructors can't redirect to generative constructors.
+  factory E.toNamed() = E.named;
+                        ^";
+  static factory toNamedWithParameter(core::int value) → self::E
+    return invalid-expression "pkg/front_end/testcases/enhanced_enums/redirecting_to_enum_constructor.dart:23:47: Error: Enum factory constructors can't redirect to generative constructors.
+  factory E.toNamedWithParameter(int value) = E.named;
+                                              ^";
+}
+
+
+Extra constant evaluation status:
+Evaluated: ConstructorInvocation @ org-dartlang-testcase:///redirecting_to_enum_constructor.dart:16:11 -> InstanceConstant(const E{_Enum.index: 0, _Enum._name: "element"})
+Evaluated: ListLiteral @ org-dartlang-testcase:///redirecting_to_enum_constructor.dart:15:6 -> ListConstant(const <E>[const E{_Enum.index: 0, _Enum._name: "element"}])
+Extra constant evaluation: evaluated: 9, effectively constant: 2

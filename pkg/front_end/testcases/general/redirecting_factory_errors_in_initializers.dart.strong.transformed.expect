@@ -1,0 +1,109 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:11:11: Error: Cyclic definition of factory 'C.cycle1'.
+//   factory C.cycle1() = C<T>.cycle2;
+//           ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:12:11: Error: Cyclic definition of factory 'C.cycle2'.
+//   factory C.cycle2() = C<T>.cycle1;
+//           ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:14:17: Error: Cyclic definition of factory 'C.constCycle1'.
+//   const factory C.constCycle1() = C<T>.constCycle2;
+//                 ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:15:17: Error: Cyclic definition of factory 'C.constCycle2'.
+//   const factory C.constCycle2() = C<T>.constCycle1;
+//                 ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:18:28: Error: Expected 1 type arguments.
+//   factory C.wrongCount() = C<T, int>.redirecting;
+//                            ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:20:41: Error: Expected 1 type arguments.
+//   factory C.wrongCountOfConstructor() = C<T, int>;
+//                                         ^
+//
+// pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:27:28: Error: Expected 0 type arguments.
+//   factory D.wrongCount() = D<int>.redirecting;
+//                            ^
+//
+import self as self;
+import "dart:core" as core;
+
+class C<T extends core::Object? = dynamic> extends core::Object /*hasConstConstructor*/  {
+  constructor •() → self::C<self::C::T%>
+    : super core::Object::•()
+    ;
+  const constructor constant() → self::C<self::C::T%>
+    : super core::Object::•()
+    ;
+  static factory cycle1<T extends core::Object? = dynamic>() → self::C<self::C::cycle1::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:11:11: Error: Cyclic definition of factory 'C.cycle1'.
+  factory C.cycle1() = C<T>.cycle2;
+          ^";
+  static factory cycle2<T extends core::Object? = dynamic>() → self::C<self::C::cycle2::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:12:11: Error: Cyclic definition of factory 'C.cycle2'.
+  factory C.cycle2() = C<T>.cycle1;
+          ^";
+  static factory toCycle<T extends core::Object? = dynamic>() → self::C<self::C::toCycle::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:11:11: Error: Cyclic definition of factory 'C.cycle1'.
+  factory C.cycle1() = C<T>.cycle2;
+          ^";
+  static const factory constCycle1<T extends core::Object? = dynamic>() → self::C<self::C::constCycle1::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:14:17: Error: Cyclic definition of factory 'C.constCycle1'.
+  const factory C.constCycle1() = C<T>.constCycle2;
+                ^";
+  static const factory constCycle2<T extends core::Object? = dynamic>() → self::C<self::C::constCycle2::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:15:17: Error: Cyclic definition of factory 'C.constCycle2'.
+  const factory C.constCycle2() = C<T>.constCycle1;
+                ^";
+  static factory redirecting<T extends core::Object? = dynamic>() → self::C<self::C::redirecting::T%> /* redirection-target: self::C::•<self::C::redirecting::T%>*/
+    return new self::C::•<self::C::redirecting::T%>();
+  static factory wrongCount<T extends core::Object? = dynamic>() → self::C<self::C::wrongCount::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:18:28: Error: Expected 1 type arguments.
+  factory C.wrongCount() = C<T, int>.redirecting;
+                           ^";
+  static factory toWrongCount<T extends core::Object? = dynamic>() → self::C<self::C::toWrongCount::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:18:28: Error: Expected 1 type arguments.
+  factory C.wrongCount() = C<T, int>.redirecting;
+                           ^";
+  static factory wrongCountOfConstructor<T extends core::Object? = dynamic>() → self::C<self::C::wrongCountOfConstructor::T%>
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:20:41: Error: Expected 1 type arguments.
+  factory C.wrongCountOfConstructor() = C<T, int>;
+                                        ^";
+}
+class D extends core::Object {
+  constructor •() → self::D
+    : super core::Object::•()
+    ;
+  static factory redirecting() → self::D /* redirection-target: self::D::• */
+    return new self::D::•();
+  static factory wrongCount() → self::D
+    return invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:27:28: Error: Expected 0 type arguments.
+  factory D.wrongCount() = D<int>.redirecting;
+                           ^";
+}
+static field self::C<core::int> cycle = invalid-expression "Erroneous redirecting factory";
+static field self::C<core::int> toCycle = invalid-expression "Erroneous redirecting factory";
+static const field self::C<core::int> constCycle = invalid-expression "Erroneous redirecting factory";
+static field self::C<core::int> wrongCount = invalid-expression "Erroneous redirecting factory";
+static field self::C<core::int> toWrongCount = invalid-expression "Erroneous redirecting factory";
+static field self::C<core::int> wrongCountOfConstructor = invalid-expression "Erroneous redirecting factory";
+static field self::D wrongCountNotGeneric = invalid-expression "Erroneous redirecting factory";
+static method test() → dynamic {
+  invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:11:11: Error: Cyclic definition of factory 'C.cycle1'.
+  factory C.cycle1() = C<T>.cycle2;
+          ^";
+  invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:18:28: Error: Expected 1 type arguments.
+  factory C.wrongCount() = C<T, int>.redirecting;
+                           ^";
+  invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:18:28: Error: Expected 1 type arguments.
+  factory C.wrongCount() = C<T, int>.redirecting;
+                           ^";
+  invalid-expression "pkg/front_end/testcases/general/redirecting_factory_errors_in_initializers.dart:27:28: Error: Expected 0 type arguments.
+  factory D.wrongCount() = D<int>.redirecting;
+                           ^";
+}
