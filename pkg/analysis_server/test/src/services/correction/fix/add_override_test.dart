@@ -4,6 +4,7 @@
 
 import 'package:analysis_server/src/services/correction/fix.dart';
 import 'package:analyzer_plugin/utilities/fixes/fixes.dart';
+import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import 'fix_processor.dart';
@@ -11,6 +12,7 @@ import 'fix_processor.dart';
 void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(AddOverrideBulkTest);
+    defineReflectiveTests(AddOverrideMultiTest);
     defineReflectiveTests(AddOverrideTest);
   });
 }
@@ -19,6 +21,32 @@ void main() {
 class AddOverrideBulkTest extends BulkFixProcessorTest {
   @override
   String get lintCode => LintNames.annotate_overrides;
+
+  Future<void> test_multipleFields() async {
+    await resolveTestCode('''
+class A {
+  String get path => '';
+  String get absolutePath => '';
+}
+
+class B implements A {
+  final String path, absolutePath;
+  B(this.path, this.absolutePath);
+}
+''');
+    await assertHasFix('''
+class A {
+  String get path => '';
+  String get absolutePath => '';
+}
+
+class B implements A {
+  @override
+  final String path, absolutePath;
+  B(this.path, this.absolutePath);
+}
+''');
+  }
 
   Future<void> test_singleFile() async {
     await resolveTestCode('''
@@ -43,6 +71,40 @@ class B extends A {
   void a() {}
   @override
   void aa() {}
+}
+''');
+  }
+}
+
+@reflectiveTest
+class AddOverrideMultiTest extends FixInFileProcessorTest {
+  @override
+  List<String> get lintCodes => [LintNames.annotate_overrides];
+
+  Future<void> test_multipleFields() async {
+    await resolveTestCode('''
+class A {
+  String get path => '';
+  String get absolutePath => '';
+}
+
+class B implements A {
+  final String path, absolutePath;
+  B(this.path, this.absolutePath);
+}
+''');
+    var fixes = await getFixesForFirstError();
+    expect(fixes, hasLength(1));
+    assertProduces(fixes.first, '''
+class A {
+  String get path => '';
+  String get absolutePath => '';
+}
+
+class B implements A {
+  @override
+  final String path, absolutePath;
+  B(this.path, this.absolutePath);
 }
 ''');
   }
