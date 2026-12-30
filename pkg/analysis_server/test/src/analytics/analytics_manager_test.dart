@@ -439,24 +439,40 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
     ]);
   }
 
-  @FailingTest(reason: 'We are currently unable to send refactoring events')
   Future<void> test_server_request_editGetRefactoring() async {
     _defaultStartup();
-    var params = EditGetRefactoringParams(
+    var validateParams = EditGetRefactoringParams(
       RefactoringKind.RENAME,
       '',
       0,
       0,
       true,
     );
-    var request = Request(
+    var validateRequest = Request(
       '1',
       editRequestGetRefactoring,
-      params.toJson(clientUriConverter: null),
+      validateParams.toJson(clientUriConverter: null),
     );
-    manager.startedRequest(request: request, startTime: _now());
-    manager.startedGetRefactoring(params);
+    manager.startedRequest(request: validateRequest, startTime: _now());
+    manager.startedGetRefactoring(validateParams);
     manager.sentResponse(response: Response('1'));
+
+    var applyParams = EditGetRefactoringParams(
+      RefactoringKind.RENAME,
+      '',
+      0,
+      0,
+      false,
+    );
+    var applyRequest = Request(
+      '2',
+      editRequestGetRefactoring,
+      applyParams.toJson(clientUriConverter: null),
+    );
+    manager.startedRequest(request: applyRequest, startTime: _now());
+    manager.startedGetRefactoring(applyParams);
+    manager.sentResponse(response: Response('2'));
+
     await manager.shutdown();
     analytics.assertEvents([
       _ExpectedEvent.request(
@@ -464,8 +480,13 @@ class AnalyticsManagerTest with ResourceProviderMixin, ByteStoreTestMixin {
           'latency': _IsPercentiles(),
           'method': editRequestGetRefactoring,
           'duration': _IsPercentiles(),
-          editRequestGetRefactoringKind: '{"RENAME":1}',
         },
+      ),
+      _ExpectedEvent.commandExecuted(
+        eventData: {'count': 1, 'name': 'dart.refactor.rename.validate'},
+      ),
+      _ExpectedEvent.commandExecuted(
+        eventData: {'count': 1, 'name': 'dart.refactor.rename'},
       ),
     ]);
   }
