@@ -1,0 +1,300 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/general/issue65233.dart:137:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+//  - 'Future' is from 'dart:async'.
+//  - 'Object' is from 'dart:core'.
+// Try correcting the name to the name of an existing method, or defining a method named 'then'.
+//   c1.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+//             ^^^^
+//
+// pkg/front_end/testcases/general/issue65233.dart:139:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+//  - 'Future' is from 'dart:async'.
+//  - 'Object' is from 'dart:core'.
+// Try correcting the name to the name of an existing method, or defining a method named 'then'.
+//   c3.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+//             ^^^^
+//
+// pkg/front_end/testcases/general/issue65233.dart:141:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+//  - 'Future' is from 'dart:async'.
+//  - 'Object' is from 'dart:core'.
+// Try correcting the name to the name of an existing method, or defining a method named 'then'.
+//   c6.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+//             ^^^^
+//
+// pkg/front_end/testcases/general/issue65233.dart:143:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+//  - 'Future' is from 'dart:async'.
+//  - 'Object' is from 'dart:core'.
+// Try correcting the name to the name of an existing method, or defining a method named 'then'.
+//   f8.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+//             ^^^^
+//
+import self as self;
+import "dart:core" as core;
+import "dart:async" as asy;
+
+import "dart:async";
+
+abstract class A1 extends core::Object {
+  synthetic constructor •() → self::A1
+    : super core::Object::•()
+    ;
+  abstract get getter() → FutureOr<asy::Future<core::Object>>;
+  abstract method method() → FutureOr<asy::Future<core::Object>>;
+  abstract set setter(FutureOr<asy::Future<core::Object>>value) → void;
+}
+abstract class B1 extends core::Object {
+  synthetic constructor •() → self::B1
+    : super core::Object::•()
+    ;
+  abstract get getter() → asy::Future<core::Object>;
+  abstract method method() → asy::Future<core::Object>;
+  abstract set setter(asy::Future<core::Object> value) → void;
+}
+abstract class C1 extends core::Object implements self::A1, self::B1 {
+  synthetic constructor •() → self::C1
+    : super core::Object::•()
+    ;
+}
+abstract class D1 extends core::Object implements self::B1, self::A1 {
+  synthetic constructor •() → self::D1
+    : super core::Object::•()
+    ;
+}
+abstract class A2<X extends Null> extends core::Object {
+  synthetic constructor •() → self::A2<self::A2::X%>
+    : super core::Object::•()
+    ;
+  abstract get getter() → self::A2::X?;
+  abstract method method(covariant-by-class self::A2::X? x) → self::A2::X?;
+  abstract set setter(covariant-by-class self::A2::X? value) → void;
+}
+abstract class B2 extends core::Object {
+  synthetic constructor •() → self::B2
+    : super core::Object::•()
+    ;
+  abstract get getter() → Null;
+  abstract method method(Null x) → Null;
+  abstract set setter(Null value) → void;
+}
+abstract class C2<X extends Null> extends core::Object implements self::A2<self::C2::X%>, self::B2 {
+  synthetic constructor •() → self::C2<self::C2::X%>
+    : super core::Object::•()
+    ;
+}
+abstract class D2<X extends Null> extends core::Object implements self::B2, self::A2<self::D2::X%> {
+  synthetic constructor •() → self::D2<self::D2::X%>
+    : super core::Object::•()
+    ;
+  abstract forwarding-stub synthetic method method(covariant-by-class Null x) → Null;
+  abstract forwarding-stub synthetic set setter(covariant-by-class Null value) → void;
+}
+abstract class C3 extends core::Object implements self::A1, self::B1 {
+  synthetic constructor •() → self::C3
+    : super core::Object::•()
+    ;
+  abstract get getter() → FutureOr<asy::Future<core::Object>>;
+  abstract method method() → FutureOr<asy::Future<core::Object>>;
+  abstract set setter(FutureOr<asy::Future<core::Object>>value) → void;
+}
+abstract class D3 extends core::Object implements self::B1, self::A1 {
+  synthetic constructor •() → self::D3
+    : super core::Object::•()
+    ;
+  abstract get getter() → asy::Future<core::Object>;
+  abstract method method() → asy::Future<core::Object>;
+  abstract set setter(asy::Future<core::Object> value) → void;
+}
+abstract class A4 extends core::Object {
+  synthetic constructor •() → self::A4
+    : super core::Object::•()
+    ;
+  abstract method method(core::Object? x) → FutureOr<asy::Future<core::Object>>;
+}
+abstract class B4 extends core::Object {
+  synthetic constructor •() → self::B4
+    : super core::Object::•()
+    ;
+  abstract method method(covariant-by-declaration core::Object? x) → asy::Future<core::Object>;
+}
+abstract class C4 extends core::Object implements self::A4, self::B4 {
+  synthetic constructor •() → self::C4
+    : super core::Object::•()
+    ;
+  abstract forwarding-stub synthetic method method(covariant-by-declaration core::Object? x) → FutureOr<asy::Future<core::Object>>;
+}
+abstract class A5 extends core::Object {
+  synthetic constructor •() → self::A5
+    : super core::Object::•()
+    ;
+  abstract method method(dynamic x) → FutureOr<asy::Future<core::Object>>;
+}
+abstract class B5 extends core::Object {
+  synthetic constructor •() → self::B5
+    : super core::Object::•()
+    ;
+  abstract method method(core::Object? x) → FutureOr<asy::Future<core::Object>>;
+}
+abstract class C5 extends core::Object {
+  synthetic constructor •() → self::C5
+    : super core::Object::•()
+    ;
+  abstract method method(core::Object? x) → asy::Future<core::Object>;
+}
+abstract class D5 extends core::Object implements self::A5, self::B5, self::C5 {
+  synthetic constructor •() → self::D5
+    : super core::Object::•()
+    ;
+}
+abstract class L6 extends core::Object {
+  synthetic constructor •() → self::L6
+    : super core::Object::•()
+    ;
+  abstract get getter() → core::Object;
+}
+abstract class C6 extends core::Object implements self::L6, self::A1, self::B1 {
+  synthetic constructor •() → self::C6
+    : super core::Object::•()
+    ;
+  abstract synthetic member-signature get getter() → FutureOr<asy::Future<core::Object>>; -> self::A1::getter
+}
+abstract class D6 extends core::Object implements self::L6, self::B1, self::A1 {
+  synthetic constructor •() → self::D6
+    : super core::Object::•()
+    ;
+  abstract synthetic member-signature get getter() → asy::Future<core::Object>; -> self::B1::getter
+}
+abstract class A7 extends core::Object {
+  synthetic constructor •() → self::A7
+    : super core::Object::•()
+    ;
+  abstract method method(FutureOr<Never>x) → FutureOr<asy::Future<core::Object>>;
+}
+abstract class B7 extends core::Object {
+  synthetic constructor •() → self::B7
+    : super core::Object::•()
+    ;
+  abstract method method(asy::Future<Never> x) → asy::Future<core::Object>;
+}
+abstract class C7 extends core::Object implements self::A7, self::B7 {
+  synthetic constructor •() → self::C7
+    : super core::Object::•()
+    ;
+}
+abstract class CvModelMixin extends core::Object implements self::CvModel /*isMixinDeclaration*/  {
+  @#C1
+  method field<T extends core::Object? = dynamic>(core::String name) → self::CvField<self::CvModelMixin::field::T%>? {
+    return null;
+  }
+}
+class CvField<T extends core::Object? = dynamic> extends core::Object {
+  synthetic constructor •() → self::CvField<self::CvField::T%>
+    : super core::Object::•()
+    ;
+}
+abstract class CvModel extends core::Object {
+  synthetic constructor •() → self::CvModel
+    : super core::Object::•()
+    ;
+  abstract method field<T extends core::Object?>(core::String name) → self::CvField<self::CvModel::field::T%>?;
+}
+abstract class CvModelBase extends self::_CvModelBase&Object&CvModelMixin {
+  synthetic constructor •() → self::CvModelBase
+    : super self::_CvModelBase&Object&CvModelMixin::•()
+    ;
+}
+abstract class MyModel extends core::Object implements self::CvModel {
+  synthetic constructor •() → self::MyModel
+    : super core::Object::•()
+    ;
+}
+abstract class MyModelMixin extends core::Object implements self::MyModel /*isMixinDeclaration*/  {
+}
+abstract class MyModelBase extends self::_MyModelBase&CvModelBase&MyModelMixin implements self::MyModel {
+  synthetic constructor •() → self::MyModelBase
+    : super self::_MyModelBase&CvModelBase&MyModelMixin::•()
+    ;
+}
+abstract class _CvModelBase&Object&CvModelMixin extends core::Object implements self::CvModelMixin /*isAnonymousMixin,isEliminatedMixin,hasConstConstructor*/  {
+  const synthetic constructor •() → self::_CvModelBase&Object&CvModelMixin
+    : super core::Object::•()
+    ;
+  @#C1
+  method field<T extends core::Object? = dynamic>(core::String name) → self::CvField<self::_CvModelBase&Object&CvModelMixin::field::T%>? {
+    return null;
+  }
+}
+abstract class _MyModelBase&CvModelBase&MyModelMixin extends self::CvModelBase implements self::MyModelMixin /*isAnonymousMixin,isEliminatedMixin*/  {
+  synthetic constructor •() → self::_MyModelBase&CvModelBase&MyModelMixin
+    : super self::CvModelBase::•()
+    ;
+}
+extension type E8(self::A1 it) implements self::A1 {
+  abstract extension-type-member representation-field get it() → self::A1;
+  constructor • = self::E8|constructor#;
+  constructor tearoff • = self::E8|constructor#_#new#tearOff;
+}
+extension type F8(self::C1 it) implements self::E8 /* erasure=self::A1 */, self::B1 {
+  abstract extension-type-member representation-field get it() → self::C1;
+  constructor • = self::F8|constructor#;
+  constructor tearoff • = self::F8|constructor#_#new#tearOff;
+}
+extension type G8(self::C1 it) implements self::B1, self::E8 /* erasure=self::A1 */ {
+  abstract extension-type-member representation-field get it() → self::C1;
+  constructor • = self::G8|constructor#;
+  constructor tearoff • = self::G8|constructor#_#new#tearOff;
+}
+static extension-type-member method E8|constructor#(initializing-formal self::A1 it) → self::E8 /* erasure=self::A1 */ {
+  lowered final self::E8 /* erasure=self::A1 */ #this = it;
+  return #this;
+}
+static extension-type-member synthetic method E8|constructor#_#new#tearOff(self::A1 it) → self::E8 /* erasure=self::A1 */
+  return self::E8|constructor#(it);
+static extension-type-member method F8|constructor#(initializing-formal self::C1 it) → self::F8 /* erasure=self::C1 */ {
+  lowered final self::F8 /* erasure=self::C1 */ #this = it;
+  return #this;
+}
+static extension-type-member synthetic method F8|constructor#_#new#tearOff(self::C1 it) → self::F8 /* erasure=self::C1 */
+  return self::F8|constructor#(it);
+static extension-type-member method G8|constructor#(initializing-formal self::C1 it) → self::G8 /* erasure=self::C1 */ {
+  lowered final self::G8 /* erasure=self::C1 */ #this = it;
+  return #this;
+}
+static extension-type-member synthetic method G8|constructor#_#new#tearOff(self::C1 it) → self::G8 /* erasure=self::C1 */
+  return self::G8|constructor#(it);
+static method test(self::C1 c1, self::D1 d1, self::C3 c3, self::D3 d3, self::C6 c6, self::D6 d6, self::F8 /* erasure=self::C1 */ f8, self::G8 /* erasure=self::C1 */ g8) → dynamic {
+  invalid-expression "pkg/front_end/testcases/general/issue65233.dart:137:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+ - 'Future' is from 'dart:async'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'then'.
+  c1.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+            ^^^^" in c1.{self::A1::getter}{FutureOr<asy::Future<core::Object>>}{<unresolved>}.then((wildcard dynamic _#wc0#formal) → Null {});
+  d1.{self::B1::getter}{asy::Future<core::Object>}.{asy::Future::then}<Null>((wildcard core::Object _#wc1#formal) → Null {}){((core::Object) → FutureOr<Null>, {onError: core::Function?}) → asy::Future<Null>};
+  invalid-expression "pkg/front_end/testcases/general/issue65233.dart:139:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+ - 'Future' is from 'dart:async'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'then'.
+  c3.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+            ^^^^" in c3.{self::C3::getter}{FutureOr<asy::Future<core::Object>>}{<unresolved>}.then((wildcard dynamic _#wc2#formal) → Null {});
+  d3.{self::D3::getter}{asy::Future<core::Object>}.{asy::Future::then}<Null>((wildcard core::Object _#wc3#formal) → Null {}){((core::Object) → FutureOr<Null>, {onError: core::Function?}) → asy::Future<Null>};
+  invalid-expression "pkg/front_end/testcases/general/issue65233.dart:141:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+ - 'Future' is from 'dart:async'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'then'.
+  c6.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+            ^^^^" in c6.{self::C6::getter}{FutureOr<asy::Future<core::Object>>}{<unresolved>}.then((wildcard dynamic _#wc4#formal) → Null {});
+  d6.{self::D6::getter}{asy::Future<core::Object>}.{asy::Future::then}<Null>((wildcard core::Object _#wc5#formal) → Null {}){((core::Object) → FutureOr<Null>, {onError: core::Function?}) → asy::Future<Null>};
+  invalid-expression "pkg/front_end/testcases/general/issue65233.dart:143:13: Error: The method 'then' isn't defined for the type 'FutureOr<Future<Object>>'.
+ - 'Future' is from 'dart:async'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'then'.
+  f8.getter.then((_) {}); // Error: `then` isn't defined for `FutureOr`.
+            ^^^^" in f8.{self::A1::getter}{FutureOr<asy::Future<core::Object>>}{<unresolved>}.then((wildcard dynamic _#wc6#formal) → Null {});
+  g8.{self::B1::getter}{asy::Future<core::Object>}.{asy::Future::then}<Null>((wildcard core::Object _#wc7#formal) → Null {}){((core::Object) → FutureOr<Null>, {onError: core::Function?}) → asy::Future<Null>};
+}
+static method main() → dynamic {}
+
+constants  {
+  #C1 = core::_Override {}
+}

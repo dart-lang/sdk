@@ -428,8 +428,7 @@ class ExtensionTypeHierarchyNodeBuilder extends HierarchyNodeBuilder {
   ExtensionTypeHierarchyNode build() {
     Map<Class, Supertype> superclasses = {};
     Map<ExtensionTypeDeclaration, ExtensionType> superExtensionTypes = {};
-    List<ClassHierarchyNode>? superclassNodes;
-    List<ExtensionTypeHierarchyNode>? superExtensionTypeNodes;
+    List<Object>? directSuperNodes;
     int maxInheritancePath = 1;
 
     List<TypeBuilder>? directInterfaceBuilders = _ignoreFunction(
@@ -450,7 +449,7 @@ class ExtensionTypeHierarchyNodeBuilder extends HierarchyNodeBuilder {
           ClassHierarchyNode interfaceNode = _hierarchy.getNodeFromClass(
             directInterface.classNode,
           );
-          (superclassNodes ??= []).add(interfaceNode);
+          (directSuperNodes ??= []).add(interfaceNode);
 
           if (maxInheritancePath < interfaceNode.maxInheritancePath + 1) {
             maxInheritancePath = interfaceNode.maxInheritancePath + 1;
@@ -479,7 +478,7 @@ class ExtensionTypeHierarchyNodeBuilder extends HierarchyNodeBuilder {
               .getNodeFromExtensionType(
                 directInterface.extensionTypeDeclaration,
               );
-          (superExtensionTypeNodes ??= []).add(interfaceNode);
+          (directSuperNodes ??= []).add(interfaceNode);
 
           if (maxInheritancePath < interfaceNode.maxInheritancePath + 1) {
             maxInheritancePath = interfaceNode.maxInheritancePath + 1;
@@ -509,8 +508,7 @@ class ExtensionTypeHierarchyNodeBuilder extends HierarchyNodeBuilder {
       _extensionTypeBuilder,
       superclasses.values.toList(),
       superExtensionTypes.values.toList(),
-      superclassNodes,
-      superExtensionTypeNodes,
+      directSuperNodes,
       maxInheritancePath,
     );
   }
@@ -606,13 +604,14 @@ class ExtensionTypeHierarchyNode(
   /// [extensionTypeDeclarationBuilder] and its super extension types.
   final List<ExtensionType> superExtensionTypes,
 
-  /// The [ClassHierarchyNode]s for the direct superclasses of
-  /// [extensionTypeDeclarationBuilder].
-  final List<ClassHierarchyNode>? directSuperclassNodes,
-
-  /// The [ExtensionTypeHierarchyNode]s for the direct super extension types of
-  /// [extensionTypeDeclarationBuilder].
-  final List<ExtensionTypeHierarchyNode>? directSuperExtensionTypeNodes,
+  /// The hierarchy nodes for the direct superinterfaces of
+  /// [extensionTypeDeclarationBuilder], in the order they're declared.
+  ///
+  /// Each element is either a [ClassHierarchyNode] (for a class) or an
+  /// [ExtensionTypeHierarchyNode] (for an extension type). The order matters
+  /// when inherited member signatures can't be merged, since then the
+  /// signature of the first of them is used.
+  final List<Object>? directSuperNodes,
 
   /// The longest inheritance path from [extensionTypeDeclarationBuilder] to
   /// `Object`.

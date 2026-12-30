@@ -677,6 +677,35 @@ class C implements A, B {
     assertType(p.type, 'Object?');
   }
 
+  test_method_parameter_required_multiple_different_mergeUndefined() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The parameter types are mutual subtypes, but their NNBD_TOP_MERGE isn't
+    // defined, so the type from the first interface is used, as declared.
+    var result = await resolveTestCodeWithDiagnostics('''
+import 'dart:async';
+
+abstract class A {
+  void foo(FutureOr<Future<Object>> p);
+}
+
+abstract class B {
+  void foo(Future<Object> p);
+}
+
+abstract class C implements A, B {
+  void foo(p);
+}
+
+abstract class D implements B, A {
+  void foo(p);
+}
+''');
+    var pC = result.findElement.method('foo', of: 'C').formalParameters[0];
+    assertType(pC.type, 'FutureOr<Future<Object>>');
+    var pD = result.findElement.method('foo', of: 'D').formalParameters[0];
+    assertType(pD.type, 'Future<Object>');
+  }
+
   test_method_parameter_required_multiple_incompatible() async {
     var result = await resolveTestCodeWithDiagnostics('''
 class A {
@@ -830,6 +859,39 @@ class C implements A, B {
 ''');
     var foo = result.findElement.method('foo', of: 'C');
     assertType(foo.returnType2, 'Object?');
+  }
+
+  test_method_return_multiple_different_mergeUndefined() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The return types are mutual subtypes, but their NNBD_TOP_MERGE isn't
+    // defined, so the type from the first interface is used, as declared.
+    var result = await resolveTestCodeWithDiagnostics('''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo();
+}
+
+abstract class B {
+  Future<Object> foo();
+}
+
+abstract class C implements A, B {
+  foo();
+}
+
+abstract class D implements B, A {
+  foo();
+}
+''');
+    assertType(
+      result.findElement.method('foo', of: 'C').returnType2,
+      'FutureOr<Future<Object>>',
+    );
+    assertType(
+      result.findElement.method('foo', of: 'D').returnType2,
+      'Future<Object>',
+    );
   }
 
   test_method_return_multiple_different_void() async {

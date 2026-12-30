@@ -179,14 +179,15 @@ class _ClassInterfaceType {
     }
 
     var normType = _typeSystem.normalizeInterfaceType(type);
-    try {
-      _currentResult = _merge(_currentResult!, normType);
-    } catch (e) {
+    var merged = _merge(_currentResult!, normType);
+    if (merged != null) {
+      _currentResult = merged;
+    } else {
       _error = IncompatibleInterfacesClassHierarchyError(_currentResult!, type);
     }
   }
 
-  InterfaceTypeImpl _merge(InterfaceTypeImpl T1, InterfaceTypeImpl T2) {
+  InterfaceTypeImpl? _merge(InterfaceTypeImpl T1, InterfaceTypeImpl T2) {
     // Normally `Object?` cannot be a superinterface.
     // However, it can happen for extension types.
     if (_isDartCoreObject) {
@@ -200,7 +201,7 @@ class _ClassInterfaceType {
       }
     }
 
-    return _typeSystem.topMerge(T1, T2) as InterfaceTypeImpl;
+    return _typeSystem.topMerge(T1, T2) as InterfaceTypeImpl?;
   }
 }
 

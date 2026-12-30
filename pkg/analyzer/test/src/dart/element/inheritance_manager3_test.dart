@@ -1910,6 +1910,546 @@ abstract class X extends A implements B {}
     );
   }
 
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted() async {
+    // https://github.com/dart-lang/sdk/issues/51231
+    var result = await resolveTestCode('''
+mixin CvModelMixin implements CvModel {
+  @override
+  CvField<T>? field<T>(String name) {
+    return null;
+  }
+}
+
+class CvField<T> {}
+
+abstract class CvModel {
+  CvField<T>? field<T extends Object?>(String name);
+}
+
+abstract class CvModelBase with CvModelMixin {}
+
+abstract class MyModel implements CvModel {}
+
+mixin MyModelMixin implements MyModel {}
+
+abstract class MyModelBase extends CvModelBase
+    with MyModelMixin
+    implements MyModel {}
+''');
+
+    // The merged type is equal to the type of the first signature (an omitted
+    // bound is equal to `Object?`), so the first signature is used, as in the
+    // CFE.
+    _assertGetMember(
+      result: result,
+      className: 'MyModelBase',
+      name: 'field',
+      expected: 'CvModelMixin.field: CvField<T>? Function<T>(String)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_equalToFirst() async {
+    // The merged type `List<T> Function<T extends Object?>(Object?)` is equal
+    // to the type of `P.foo`, but not to that of `Q.foo`, when an omitted
+    // bound is treated as `Object?`. If it's equal to the type of the first
+    // signature, the first signature is used, with its default type
+    // arguments, as in the CFE.
+    var result = await resolveTestCode('''
+abstract class P {
+  List<T> foo<T>(Object? x);
+}
+
+abstract class Q {
+  List<T> foo<T extends Object?>(dynamic x);
+}
+
+abstract class PQ implements P, Q {}
+
+abstract class QP implements Q, P {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'PQ',
+      name: 'foo',
+      expected: 'P.foo: List<T> Function<T>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'QP',
+      name: 'foo',
+      expected: 'Q.foo: List<T> Function<T extends Object?>(Object?)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_equalTypes() async {
+    // `T Function<T>()` and `T Function<T extends Object?>()` are equal when
+    // an omitted bound is treated as `Object?`, so the first signature is
+    // used, with its default type arguments, as in the CFE.
+    var result = await resolveTestCode('''
+abstract class P {
+  T foo<T>();
+}
+
+abstract class Q {
+  T foo<T extends Object?>();
+}
+
+abstract class PQ implements P, Q {}
+
+abstract class QP implements Q, P {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'PQ',
+      name: 'foo',
+      expected: 'P.foo: T Function<T>()',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'QP',
+      name: 'foo',
+      expected: 'Q.foo: T Function<T extends Object?>()',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_merged() async {
+    // The other parameter types differ, so the types are merged, and the
+    // default type argument is `NNBD_TOP_MERGE(dynamic, Object?)`, which is
+    // `Object?`, in either order.
+    var result = await resolveTestCode('''
+abstract class P {
+  T foo<T>(dynamic x);
+}
+
+abstract class Q {
+  T foo<T extends Object?>(Object? x);
+}
+
+abstract class PQ implements P, Q {}
+
+abstract class QP implements Q, P {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'PQ',
+      name: 'foo',
+      expected: 'Q.foo: T Function<T extends Object?>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'QP',
+      name: 'foo',
+      expected: 'Q.foo: T Function<T extends Object?>(Object?)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_mergedDynamic() async {
+    // An omitted bound is merged with `dynamic` as `dynamic`, so the default
+    // type argument is `NNBD_TOP_MERGE(dynamic, dynamic)`, which is
+    // `dynamic`, as in the CFE.
+    var result = await resolveTestCode('''
+abstract class R {
+  T foo<T>(void x);
+}
+
+abstract class S {
+  T foo<T extends dynamic>(dynamic x);
+}
+
+abstract class RS implements R, S {}
+
+abstract class SR implements S, R {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'RS',
+      name: 'foo',
+      expected: 'R.foo: T Function<T extends dynamic>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'SR',
+      name: 'foo',
+      expected: 'S.foo: T Function<T extends dynamic>(Object?)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_sameAsDynamic() async {
+    // `T Function<T>()` and `T Function<T extends dynamic>()` are equal, so
+    // the first signature is used.
+    var result = await resolveTestCode('''
+abstract class R {
+  T foo<T>();
+}
+
+abstract class S {
+  T foo<T extends dynamic>();
+}
+
+abstract class RS implements R, S {}
+
+abstract class SR implements S, R {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'RS',
+      name: 'foo',
+      expected: 'R.foo: T Function<T>()',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'SR',
+      name: 'foo',
+      expected: 'S.foo: T Function<T extends dynamic>()',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_three() async {
+    // The merged type is `T Function<T extends Object?>(Object?)`. It's equal
+    // to the type of the first signature for `PQR` and `QPR`, so that
+    // signature is used. For `RPQ` it isn't, so the merged type is used,
+    // which is the type of `Q.foo`.
+    var result = await resolveTestCode('''
+abstract class P {
+  T foo<T>(Object? x);
+}
+
+abstract class Q {
+  T foo<T extends Object?>(Object? x);
+}
+
+abstract class R {
+  T foo<T extends Object?>(dynamic x);
+}
+
+abstract class PQR implements P, Q, R {}
+
+abstract class QPR implements Q, P, R {}
+
+abstract class RPQ implements R, P, Q {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'PQR',
+      name: 'foo',
+      expected: 'P.foo: T Function<T>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'QPR',
+      name: 'foo',
+      expected: 'Q.foo: T Function<T extends Object?>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'RPQ',
+      name: 'foo',
+      expected: 'Q.foo: T Function<T extends Object?>(Object?)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_typeParameterBoundOmitted_threeMerged() async {
+    // The merged type isn't equal to the type of `P.foo`, so the merged type
+    // is used, and the default type argument is the `NNBD_TOP_MERGE` of all
+    // three default type arguments, which is `Object?`.
+    //
+    // In the CFE it's `dynamic`, because the CFE ignores the default type
+    // argument of `R.foo`. This is a known difference; see
+    // `InheritanceManager3._combinedSignatureType`.
+    var result = await resolveTestCode('''
+abstract class P {
+  T foo<T>(dynamic x);
+}
+
+abstract class Q {
+  T foo<T>(Object? x);
+}
+
+abstract class R {
+  T foo<T extends Object?>(Object? x);
+}
+
+abstract class V {
+  T foo<T>(void x);
+}
+
+abstract class PQR implements P, Q, R {}
+
+abstract class PRV implements P, R, V {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'PQR',
+      name: 'foo',
+      expected: 'R.foo: T Function<T extends Object?>(Object?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'PRV',
+      name: 'foo',
+      expected: 'R.foo: T Function<T extends Object?>(Object?)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_getter_futureOr() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> get foo;
+}
+
+abstract class B {
+  Future<Object> get foo;
+}
+
+abstract class X implements A, B {}
+
+abstract class Y implements B, A {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function()',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'Y',
+      name: 'foo',
+      expected: 'B.foo: Future<Object> Function()',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_getter_typeParameter() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    var result = await resolveTestCode('''
+abstract class A<T extends Null> {
+  T? get foo;
+}
+
+abstract class B {
+  Null get foo;
+}
+
+abstract class X<T extends Null> implements A<T>, B {}
+
+abstract class Y<T extends Null> implements B, A<T> {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: T? Function()',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'Y',
+      name: 'foo',
+      expected: 'B.foo: Null Function()',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_lessSpecificFirst() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // `L.foo` isn't one of the most specific members, so the signature of the
+    // first of the most specific members is used.
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class L {
+  Object get foo;
+}
+
+abstract class A {
+  FutureOr<Future<Object>> get foo;
+}
+
+abstract class B {
+  Future<Object> get foo;
+}
+
+abstract class X implements L, A, B {}
+
+abstract class Y implements L, B, A {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function()',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'Y',
+      name: 'foo',
+      expected: 'B.foo: Future<Object> Function()',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_method() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A<T extends Null> {
+  FutureOr<Future<Object>> foo(T? x);
+}
+
+abstract class B {
+  Future<Object> foo(Null x);
+}
+
+abstract class X<T extends Null> implements A<T>, B {}
+
+abstract class Y<T extends Null> implements B, A<T> {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function(T?)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'Y',
+      name: 'foo',
+      expected: 'B.foo: Future<Object> Function(Null)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_method_asDeclared() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The signature of `A.foo` is used as declared, not normalized: the
+    // parameter type is `FutureOr<Never>`, not `Future<Never>`.
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo(FutureOr<Never> x);
+}
+
+abstract class B {
+  Future<Object> foo(Future<Never> x);
+}
+
+abstract class X implements A, B {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function(FutureOr<Never>)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_method_covariant() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The signature of `A.foo` is used, but the parameter is covariant,
+    // because it's covariant in `B.foo`.
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo(Object? x);
+}
+
+abstract class B {
+  Future<Object> foo(covariant Object? x);
+}
+
+abstract class X implements A, B {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function(Object?)',
+    );
+    var member = manager.getMember(
+      result.findElement.classOrMixin('X'),
+      Name(null, 'foo'),
+    )!;
+    expect(member.formalParameters[0].isCovariant, isTrue);
+  }
+
+  test_getMember_optIn_topMerge_undefined_method_threeWay() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // `A.foo` and `B.foo` can be merged, but the result can't be merged with
+    // `C.foo`. The partial merge is discarded, and the signature of `A.foo` is
+    // used as declared.
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo(dynamic x);
+}
+
+abstract class B {
+  FutureOr<Future<Object>> foo(Object? x);
+}
+
+abstract class C {
+  Future<Object> foo(Object? x);
+}
+
+abstract class X implements A, B, C {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo',
+      expected: 'A.foo: FutureOr<Future<Object>> Function(dynamic)',
+    );
+  }
+
+  test_getMember_optIn_topMerge_undefined_setter() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    var result = await resolveTestCode('''
+import 'dart:async';
+
+abstract class A {
+  set foo(FutureOr<Future<Object>> _);
+}
+
+abstract class B {
+  set foo(Future<Object> _);
+}
+
+abstract class X implements A, B {}
+
+abstract class Y implements B, A {}
+''');
+
+    _assertGetMember(
+      result: result,
+      className: 'X',
+      name: 'foo=',
+      expected: 'A.foo=: void Function(FutureOr<Future<Object>>)',
+    );
+    _assertGetMember(
+      result: result,
+      className: 'Y',
+      name: 'foo=',
+      expected: 'B.foo=: void Function(Future<Object>)',
+    );
+  }
+
   test_getMember_preferLatest_mixin() async {
     var result = await resolveTestCode('''
 class A {
@@ -3313,6 +3853,56 @@ conflicts
 ''');
   }
 
+  test_noDeclaration_implementClass_method2_mergeUndefined() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The return types are mutual subtypes, but their NNBD_TOP_MERGE isn't
+    // defined, so the signature of the first is used.
+    var library = await buildLibrary(r'''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo();
+}
+
+abstract class B {
+  Future<Object> foo();
+}
+
+abstract class C implements A, B {}
+
+extension type D(C it) implements A, B {}
+
+extension type E(C it) implements B, A {}
+''');
+
+    assertInterfaceText(library.getExtensionType('D')!, r'''
+map
+  foo: <testLibrary>::@class::A::@method::foo
+  it: <testLibrary>::@extensionType::D::@getter::it
+declared
+  it: <testLibrary>::@extensionType::D::@getter::it
+redeclared
+  foo
+    <testLibrary>::@class::A::@method::foo
+    <testLibrary>::@class::B::@method::foo
+inheritedMap
+  foo: <testLibrary>::@class::A::@method::foo
+''');
+    assertInterfaceText(library.getExtensionType('E')!, r'''
+map
+  foo: <testLibrary>::@class::B::@method::foo
+  it: <testLibrary>::@extensionType::E::@getter::it
+declared
+  it: <testLibrary>::@extensionType::E::@getter::it
+redeclared
+  foo
+    <testLibrary>::@class::B::@method::foo
+    <testLibrary>::@class::A::@method::foo
+inheritedMap
+  foo: <testLibrary>::@class::B::@method::foo
+''');
+  }
+
   test_noDeclaration_implementClass_method2_noConflict() async {
     var library = await buildLibrary(r'''
 class A {
@@ -3469,6 +4059,65 @@ inheritedMap
   it: SubstitutedGetterElementImpl
     baseElement: <testLibrary>::@extensionType::A::@getter::it
     substitution: {T: int}
+''');
+  }
+
+  test_noDeclaration_implementExtensionType_implementClass_method_mergeUndefined() async {
+    // https://github.com/dart-lang/sdk/issues/65233
+    // The return types are mutual subtypes, but their NNBD_TOP_MERGE isn't
+    // defined, so the signature from the first superinterface in declaration
+    // order is used, whether it's a class or an extension type.
+    var library = await buildLibrary(r'''
+import 'dart:async';
+
+abstract class A {
+  FutureOr<Future<Object>> foo();
+}
+
+abstract class B {
+  Future<Object> foo();
+}
+
+abstract class C implements A, B {}
+
+extension type D(A it) implements A {}
+
+extension type E(C it) implements D, B {}
+
+extension type F(C it) implements B, D {}
+''');
+
+    assertInterfaceText(library.getExtensionType('E')!, r'''
+map
+  foo: <testLibrary>::@class::A::@method::foo
+  it: <testLibrary>::@extensionType::E::@getter::it
+declared
+  it: <testLibrary>::@extensionType::E::@getter::it
+redeclared
+  foo
+    <testLibrary>::@class::A::@method::foo
+    <testLibrary>::@class::B::@method::foo
+  it
+    <testLibrary>::@extensionType::D::@getter::it
+inheritedMap
+  foo: <testLibrary>::@class::A::@method::foo
+  it: <testLibrary>::@extensionType::D::@getter::it
+''');
+    assertInterfaceText(library.getExtensionType('F')!, r'''
+map
+  foo: <testLibrary>::@class::B::@method::foo
+  it: <testLibrary>::@extensionType::F::@getter::it
+declared
+  it: <testLibrary>::@extensionType::F::@getter::it
+redeclared
+  foo
+    <testLibrary>::@class::B::@method::foo
+    <testLibrary>::@class::A::@method::foo
+  it
+    <testLibrary>::@extensionType::D::@getter::it
+inheritedMap
+  foo: <testLibrary>::@class::B::@method::foo
+  it: <testLibrary>::@extensionType::D::@getter::it
 ''');
   }
 

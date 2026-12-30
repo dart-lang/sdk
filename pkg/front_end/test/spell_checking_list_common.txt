@@ -804,6 +804,7 @@ deep
 default
 defaults
 defeating
+defect
 defensive
 defer
 deferred

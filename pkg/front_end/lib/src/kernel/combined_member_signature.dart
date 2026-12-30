@@ -261,25 +261,34 @@ abstract class CombinedMemberSignatureBase {
       DartType canonicalMemberType = _combinedMemberSignatureType =
           getMemberType(_canonicalMemberIndex!);
       if (_mutualSubtypes != null) {
-        _combinedMemberSignatureType = norm(
-          _coreTypes,
-          _combinedMemberSignatureType!,
-        );
+        DartType? mergedType = norm(_coreTypes, canonicalMemberType);
         for (int index in _mutualSubtypes!.values) {
           if (_canonicalMemberIndex != index) {
-            _combinedMemberSignatureType = nnbdTopMerge(
+            mergedType = nnbdTopMerge(
               _coreTypes,
-              _combinedMemberSignatureType!,
+              mergedType!,
               norm(_coreTypes, getMemberType(index)),
             );
-            assert(
-              _combinedMemberSignatureType != null,
-              "No combined member signature found for "
-              "${_mutualSubtypes!.values.map((int i) => getMemberType(i))} "
-              "for members ${members}",
-            );
+            if (mergedType == null) break;
           }
         }
+        // The member types are mutual subtypes, so the specification intends
+        // the NNBD_TOP_MERGE of their normal forms to exist. If it doesn't
+        // (see https://github.com/dart-lang/sdk/issues/65233), use the type of
+        // the canonical member, as declared.
+        //
+        // SPEC-DISCREPANCY (spec defect): the null safety specification says
+        // that it's a compile-time error if the NNBD_TOP_MERGE doesn't exist.
+        // But that can only happen because NORM doesn't always map mutual
+        // subtypes to the same type, as the specification claims it does
+        // (https://github.com/dart-lang/language/issues/4775,
+        // https://github.com/dart-lang/language/issues/4866,
+        // https://github.com/dart-lang/language/issues/4867). If NORM were
+        // fixed, the merge would exist and the program would be accepted, so
+        // accepting it matches what the specification intends. The choice of
+        // the canonical member's type is a stopgap: once NORM is fixed, the
+        // merged type may differ.
+        _combinedMemberSignatureType = mergedType ?? canonicalMemberType;
         _neededNnbdTopMerge =
             canonicalMemberType != _combinedMemberSignatureType;
       }

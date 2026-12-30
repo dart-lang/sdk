@@ -26,6 +26,9 @@ extension type ET1(self::B b) implements self::A {
 }
 extension type ET2(self::B b) implements self::ET1 /* erasure=self::B */, self::B {
   abstract extension-type-member representation-field get b() → self::B;
+  abstract synthetic member-signature operator ==(core::Object? other) → self::BoolET /* erasure=core::bool */; -> self::B::==
+  abstract synthetic member-signature get hashCode() → self::IntET /* erasure=core::int */; -> self::B::hashCode
+  abstract synthetic member-signature get runtimeType() → self::TypeET /* erasure=core::Type */; -> self::B::runtimeType
   constructor • = self::ET2|constructor#;
   constructor tearoff • = self::ET2|constructor#_#new#tearOff;
 }
