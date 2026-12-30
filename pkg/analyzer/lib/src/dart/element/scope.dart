@@ -427,6 +427,9 @@ class LibraryFragmentScope with _FileImportsScope implements Scope {
   /// The cached result for [accessibleExtensions].
   List<ExtensionElement>? _extensions;
 
+  final LibraryFragmentScopeRequirementState _requirementState =
+      LibraryFragmentScopeRequirementState();
+
   /// This field is set temporarily while resolving all files of a library.
   /// So, we can track which elements were actually returned, and which imports
   /// in which file (including enclosing files) provided these elements.
@@ -459,13 +462,14 @@ class LibraryFragmentScope with _FileImportsScope implements Scope {
 
   /// The extensions accessible within the file of this scope.
   List<ExtensionElement> get accessibleExtensions {
+    globalResultRequirements?.record_libraryFragmentScope_accessibleExtensions(
+      state: _requirementState,
+      importedLibraries: importedLibrariesContributingExtensions,
+    );
+
     if (_extensions case var extensions?) {
       return extensions;
     }
-
-    globalResultRequirements?.record_libraryFragmentScope_accessibleExtensions(
-      importedLibraries: importedLibrariesContributingExtensions,
-    );
 
     return _extensions = {
       ..._libraryFragment.library.libraryDeclarations.extensions,

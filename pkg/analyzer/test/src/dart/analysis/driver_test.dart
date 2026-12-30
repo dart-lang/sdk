@@ -28732,6 +28732,7 @@ var b = B();
           B
             requestedConstructors
               new: <null>
+        exportedExtensions: []
 [status] idle
 [future] getErrors T1
   ErrorsResult #1
@@ -38394,6 +38395,224 @@ extension E on Object {
             requestedDeclaredMethods
               foo: #M5(new)
         exportedExtensions: #M0
+[status] idle
+[future] getErrors T2
+  ErrorsResult #3
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+    );
+  }
+
+  test_dependency_extension_it_add_usedMemberName_topLevelInference() async {
+    // The type inference of `x` caches the accessible extensions.
+    await _runChangeScenarioTA(
+      initialA: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+''',
+      testCode: r'''
+import 'a.dart';
+final x = 0.foo;
+void f() {
+  0.bar();
+}
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+    exportMapId: #M3
+    exportMap
+      E1: #M0
+    exportedExtensions: #M0
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      x: #M4
+    declaredFunctions
+      f: #M5
+    declaredVariables
+      x: #M6
+    exportMapId: #M7
+    exportMap
+      f: #M5
+      x: #M4
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M3
+        instances
+          E1
+            requestedDeclaredFields
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              foo: <null>
+        exportedExtensions: #M0
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+    errors
+      49 +3 UNDEFINED_INSTANCE_MEMBER_READ
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M8
+        exportMapId: #M3
+        instances
+          E1
+            requestedDeclaredFields
+              bar: <null>
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              bar: <null>
+              foo: <null>
+        exportedExtensions: #M0
+[status] idle
+[future] getErrors T1
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      49 +3 UNDEFINED_INSTANCE_MEMBER_READ
+''',
+      updatedA: r'''
+extension E1 on int {
+  int get foo => 0;
+}
+extension E2 on int {
+  void bar() {}
+}
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H2(new)
+    declaredExtensions
+      E1: #M0
+        declaredFields
+          foo: #M1
+        declaredGetters
+          foo: #M2
+      E2: #M9(new)
+        declaredMethods
+          bar: #M10(new)
+    exportMapId: #M11(new)
+    exportMap
+      E1: #M0
+      E2: #M9(new)
+    exportedExtensions: #M0 #M9(new)
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  exportedExtensionsMismatch
+    libraryUri: package:test/a.dart
+    expectedIds: #M0
+    actualIds: #M0 #M9(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      x: #M4
+    declaredFunctions
+      f: #M5
+    declaredVariables
+      x: #M6
+    exportMapId: #M7
+    exportMap
+      f: #M5
+      x: #M4
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M11(new)
+        instances
+          E1
+            requestedDeclaredFields
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              foo: <null>
+          E2
+            requestedDeclaredFields
+              foo: <null>
+            requestedDeclaredMethods
+              foo: <null>
+        exportedExtensions: #M0 #M9(new)
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  exportedExtensionsMismatch
+    libraryUri: package:test/a.dart
+    expectedIds: #M0
+    actualIds: #M0 #M9(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[stream]
+  ResolvedUnitResult #2
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: exists isLibrary
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        libraryMetadataId: #M8
+        exportMapId: #M11(new)
+        instances
+          E1
+            requestedDeclaredFields
+              bar: <null>
+              foo: #M1
+            requestedDeclaredGetters
+              foo: #M2
+            requestedDeclaredSetters
+              foo=: <null>
+            requestedDeclaredMethods
+              bar: <null>
+              foo: <null>
+          E2
+            requestedDeclaredFields
+              bar: <null>
+              foo: <null>
+            requestedDeclaredMethods
+              bar: #M10(new)
+              foo: <null>
+        exportedExtensions: #M0 #M9(new)
 [status] idle
 [future] getErrors T2
   ErrorsResult #3

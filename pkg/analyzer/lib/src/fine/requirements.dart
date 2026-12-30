@@ -552,6 +552,27 @@ class LibraryExportRequirements {
   }
 }
 
+/// Remembers the [RequirementsManifest] into which the accessible extensions
+/// of a `LibraryFragmentScope` are already recorded, so that they are recorded
+/// once, and not for every request.
+class LibraryFragmentScopeRequirementState {
+  RequirementsManifest? _owner;
+
+  void _dispose() {
+    _owner = null;
+  }
+
+  /// Returns whether [owner] is new, so nothing is recorded into it yet.
+  bool _ensureFor(RequirementsManifest owner) {
+    if (identical(_owner, owner)) {
+      return false;
+    }
+    owner._libraryFragmentScopeStates.add(this);
+    _owner = owner;
+    return true;
+  }
+}
+
 class LibraryRequirements {
   /// Snapshot of [LibraryManifest.hashForRequirements] at recording.
   ///
@@ -927,6 +948,8 @@ class RequirementsManifest {
 
   final List<InstanceElementRequirementState> _instanceElementStates = [];
   final List<LibraryElementRequirementState> _libraryElementStates = [];
+  final List<LibraryFragmentScopeRequirementState> _libraryFragmentScopeStates =
+      [];
   final List<PrefixScopeRequirementState> _prefixScopeStates = [];
 
   new()
@@ -2465,8 +2488,13 @@ class RequirementsManifest {
   /// are requested, which means dependency on all extensions exported
   /// from [importedLibraries].
   void record_libraryFragmentScope_accessibleExtensions({
+    required LibraryFragmentScopeRequirementState state,
     required List<LibraryElementImpl> importedLibraries,
   }) {
+    if (!state._ensureFor(this)) {
+      return;
+    }
+
     for (var importedLibrary in importedLibraries) {
       if (importedLibrary.manifest?.ids case var manifest?) {
         var libraryRequirements = _getLibraryRequirements(importedLibrary);
@@ -2558,6 +2586,11 @@ class RequirementsManifest {
       state._dispose();
     }
     _libraryElementStates.clear();
+
+    for (var state in _libraryFragmentScopeStates) {
+      state._dispose();
+    }
+    _libraryFragmentScopeStates.clear();
 
     _recordPrefixScopeLookups();
     for (var state in _prefixScopeStates) {
