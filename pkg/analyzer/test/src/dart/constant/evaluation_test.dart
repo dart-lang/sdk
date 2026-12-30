@@ -2845,6 +2845,37 @@ bool true
 ''');
   }
 
+  test_visitConstructorTearOff_identical_dotShorthand() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+const Object a = Object.new;
+const Object b = .new;
+const x = identical(a, b);
+const y = a == b;
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'a'), r'''
+Object Function()
+  element: dart:core::@class::Object::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::a
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'b'), r'''
+Object Function()
+  element: dart:core::@class::Object::@constructor::new
+  variable: <testLibrary>::@topLevelVariable::b
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'x'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::x
+''');
+
+    assertDartObjectText(_topLevelVar(result, 'y'), r'''
+bool true
+  variable: <testLibrary>::@topLevelVariable::y
+''');
+  }
+
   test_visitConstructorTearOff_identical_explicitTypeArgs_differentClasses() async {
     var unitResult = await resolveTestCodeWithDiagnostics('''
 class C<T> {}

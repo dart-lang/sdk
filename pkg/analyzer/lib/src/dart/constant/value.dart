@@ -1389,7 +1389,9 @@ class FunctionState extends InstanceState {
   /// The element representing the function being modeled.
   final ExecutableElementImpl element;
 
-  final List<TypeImpl>? typeArguments;
+  /// The type arguments that are applied to the function, or an empty list if
+  /// it is not instantiated, or is not generic.
+  final List<TypeImpl> typeArguments;
 
   /// The type alias which was referenced when tearing off a constructor,
   /// if this function is a constructor tear-off, referenced via a type alias,
@@ -1403,7 +1405,7 @@ class FunctionState extends InstanceState {
 
   /// Initialize a newly created state to represent the function with the given
   /// [element].
-  new(this.element, {this.typeArguments, this._viaTypeAlias});
+  new(this.element, {required this.typeArguments, required this._viaTypeAlias});
 
   @override
   int get hashCode => element.hashCode;
@@ -1419,11 +1421,7 @@ class FunctionState extends InstanceState {
     if (element != other.element) {
       return false;
     }
-    var typeArguments = this.typeArguments;
     var otherTypeArguments = other.typeArguments;
-    if (typeArguments == null || otherTypeArguments == null) {
-      return typeArguments == null && otherTypeArguments == null;
-    }
     if (typeArguments.length != otherTypeArguments.length) {
       return false;
     }
@@ -1459,13 +1457,7 @@ class FunctionState extends InstanceState {
       if (_viaTypeAlias != rightOperand._viaTypeAlias) {
         return BoolState.FALSE_STATE;
       }
-      var typeArguments = this.typeArguments;
       var otherTypeArguments = rightOperand.typeArguments;
-      if (typeArguments == null || otherTypeArguments == null) {
-        return BoolState.from(
-          typeArguments == null && otherTypeArguments == null,
-        );
-      }
       if (typeArguments.length != otherTypeArguments.length) {
         return BoolState.FALSE_STATE;
       }

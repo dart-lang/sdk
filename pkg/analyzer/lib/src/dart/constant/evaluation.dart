@@ -2013,14 +2013,22 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       return DartObjectImpl(
         typeSystem,
         expression.typeOrThrow,
-        FunctionState(variableElement),
+        FunctionState(
+          variableElement,
+          typeArguments: const [],
+          viaTypeAlias: null,
+        ),
       );
     } else if (variableElement is ExecutableElementImpl) {
       if (variableElement.isStatic) {
         var rawType = DartObjectImpl(
           typeSystem,
           variableElement.type,
-          FunctionState(variableElement),
+          FunctionState(
+            variableElement,
+            typeArguments: const [],
+            viaTypeAlias: null,
+          ),
         );
         if (expression == null) {
           return InvalidConstant.forEntity(
@@ -2200,7 +2208,11 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
     return DartObjectImpl(
       typeSystem,
       type,
-      FunctionState(element.baseElement, typeArguments: typeArguments),
+      FunctionState(
+        element.baseElement,
+        typeArguments: typeArguments,
+        viaTypeAlias: null,
+      ),
     );
   }
 
