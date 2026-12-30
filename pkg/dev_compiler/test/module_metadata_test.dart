@@ -113,6 +113,21 @@ void main() {
 
       expect(newModule, null);
     });
+
+    test('read metadata with null fullDillUri', () {
+      var version = ModuleMetadataVersion.current.version;
+      var module = ModuleMetadata(
+        'module',
+        'closure',
+        'module.map',
+        'module.js',
+        null,
+        version: version,
+      );
+      var moduleJson = json.decode(json.encode(module)) as Map<String, dynamic>;
+      var newModule = ModuleMetadata.fromJson(moduleJson);
+      expect(newModule.fullDillUri, isNull);
+    });
   });
 }
 

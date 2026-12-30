@@ -934,9 +934,9 @@ class MiniJsParser {
     if (acceptCategory(HASH)) {
       return parseInterpolatedIdentifier();
     } else {
-      var id = Identifier(lastToken);
+      var token = lastToken;
       expectCategory(ALPHA);
-      return id;
+      return Identifier(token);
     }
   }
 
@@ -1320,28 +1320,14 @@ class MiniJsParser {
   ArrayBindingPattern parseArrayBindingPattern() {
     var variables = <DestructuredVariable>[];
     do {
-      late Identifier name;
-      BindingPattern? structure;
+      var name = parseIdentifier();
       Expression? defaultValue;
-
-      var declarator = parseVariableBinding();
-      if (declarator is Identifier) {
-        name = declarator;
-      } else if (declarator is BindingPattern) {
-        structure = declarator;
-      } else {
-        error('Unexpected LHS: $declarator');
-      }
 
       if (acceptString('=')) {
         defaultValue = parseExpression();
       }
       variables.add(
-        DestructuredVariable(
-          name: name,
-          structure: structure,
-          defaultValue: defaultValue,
-        ),
+        DestructuredVariable(name: name, defaultValue: defaultValue),
       );
     } while (acceptCategory(COMMA));
 
