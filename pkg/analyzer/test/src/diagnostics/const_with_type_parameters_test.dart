@@ -49,12 +49,12 @@ class A<T> {
 ''');
   }
 
-  test_defaultValue_noTypeVariableInferredFromParameter() async {
+  test_defaultValue_inferredFromParameter() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {
   void m([A<T> Function() fn = A.new]) {}
 //                             ^^^^^
-// [diag.invalidAssignment] A value of type 'A<dynamic> Function()' can't be assigned to a variable of type 'A<T> Function()'.
+// [diag.constWithTypeParametersFunctionTearoff] A constant function tearoff can't use a type parameter as a type argument.
 }
 ''');
   }
