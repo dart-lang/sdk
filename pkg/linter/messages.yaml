@@ -16167,8 +16167,8 @@ LinterLintCode:
   unnecessaryOverrides:
     type: lint
     parameters: none
-    problemMessage: "Unnecessary override."
-    correctionMessage: "Try adding behavior in the overriding member or removing the override."
+    problemMessage: "Unnecessary overriding member."
+    correctionMessage: "Try adding behavior in the overriding member or removing the member."
     state:
       stable: "2.0"
     categories: [style]

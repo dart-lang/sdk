@@ -439,7 +439,11 @@ class AnalyticsManager {
   /// Record data from the given [params].
   void startedGetRefactoring(EditGetRefactoringParams params) {
     var requestData = getRequestData(editRequestGetRefactoring);
-    requestData.addEnumValue(refactoringKindEnumKey, params.kind.name);
+    var name = 'dart.refactor.${params.kind.name.toLowerCase()}';
+    if (params.validateOnly) {
+      name = '$name.validate';
+    }
+    requestData.addEnumValue(refactoringKindEnumKey, name);
   }
 
   /// Record that the server started working on the give [request] at the given
@@ -821,10 +825,14 @@ class AnalyticsManager {
             );
           }
         }
-        // TODO(brianwilkerson): We don't appear to have an event defined that we
-        //  can use to send analytics about how often old-style refactorings are
-        //  being invoked.
-        // var refactoringMap = data.additionalEnumCounts[refactoringKindEnumKey];
+        var refactoringMap = data.additionalEnumCounts[refactoringKindEnumKey];
+        if (refactoringMap != null) {
+          for (var entry in refactoringMap.entries) {
+            analytics.send(
+              Event.commandExecuted(count: entry.value, name: entry.key),
+            );
+          }
+        }
       }
     }
   }

@@ -3554,17 +3554,16 @@ const LinterLintWithoutArguments unnecessaryNullInIfNullOperators =
     );
 
 /// No parameters.
-const LinterLintWithoutArguments unnecessaryOverrides =
-    LinterLintWithoutArguments(
-      name: 'unnecessary_overrides',
-      problemMessage: "Unnecessary override.",
-      correctionMessage:
-          "Try adding behavior in the overriding member or removing the "
-          "override.",
-      hasPublishedDocs: true,
-      uniqueName: 'unnecessary_overrides',
-      expectedTypes: [],
-    );
+const LinterLintWithoutArguments
+unnecessaryOverrides = LinterLintWithoutArguments(
+  name: 'unnecessary_overrides',
+  problemMessage: "Unnecessary overriding member.",
+  correctionMessage:
+      "Try adding behavior in the overriding member or removing the member.",
+  hasPublishedDocs: true,
+  uniqueName: 'unnecessary_overrides',
+  expectedTypes: [],
+);
 
 /// No parameters.
 const LinterLintWithoutArguments unnecessaryParenthesis =
