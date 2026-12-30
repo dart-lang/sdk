@@ -2054,6 +2054,25 @@ void f(A a) {
 ''');
   }
 
+  test_methodInvocation_unresolvedReturnType() async {
+    newFile('$aaaPackageRootPath/lib/a.dart', r'''
+class A {
+  @deprecated
+  Unresolved foo() => throw 0;
+}
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:aaa/a.dart';
+
+void f(A a) {
+  a.foo();
+//  ^^^
+// [diag.deprecatedMemberUse] 'foo' is deprecated and shouldn't be used.
+}
+''');
+  }
+
   test_methodInvocation_withMessage() async {
     newFile('$aaaPackageRootPath/lib/a.dart', r'''
 class A {

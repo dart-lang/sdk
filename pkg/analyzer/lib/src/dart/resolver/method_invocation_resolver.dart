@@ -810,12 +810,12 @@ class MethodInvocationResolver with ScopeHelpers {
               type: type,
             );
     }
-    if (target == null && !isFunctionInterfaceCall) {
+    var hasTarget = target != null || isFunctionInterfaceCall;
+    if (!hasTarget) {
       type = InvalidTypeImpl.instance;
       node.staticInvokeType = type;
     }
-    node.resolution =
-        candidate is MultiplyDefinedElement || type is InvalidTypeImpl
+    node.resolution = candidate is MultiplyDefinedElement || !hasTarget
         ? InvalidInvocationResolutionImpl(
             candidates: [?candidate],
             recovery: resolution,

@@ -2417,6 +2417,17 @@ main() {
 ''');
   }
 
+  test_functionLocal_isUsed_invocation_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f() {
+  Unresolved g() => throw 0;
+//^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+  g();
+}
+''');
+  }
+
   test_functionLocal_isUsed_reference() async {
     await resolveTestCodeWithDiagnostics(r'''
 main() {
@@ -2958,6 +2969,20 @@ class A {
 class B extends A {
   _m() {}
 }
+void f(A a) {
+  a._m();
+}
+''');
+  }
+
+  test_method_isUsed_invocation_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  Unresolved _m() => throw 0;
+//^^^^^^^^^^
+// [diag.undefinedClass] Undefined class 'Unresolved'.
+}
+
 void f(A a) {
   a._m();
 }
@@ -3628,6 +3653,17 @@ void main() {
     await resolveTestCodeWithDiagnostics(r'''
 void _m([int? a]) {}
 f() => _m(1);
+''');
+  }
+
+  test_parameter_isUsed_topLevel_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+Unresolved _f([int? a]) => throw 0;
+// [diag.undefinedClass][column 1][length 10] Undefined class 'Unresolved'.
+
+void f() {
+  _f(1);
+}
 ''');
   }
 
@@ -4602,6 +4638,17 @@ void _f() {}
     await resolveTestCodeWithDiagnostics(r'''
 _f() {}
 main() {
+  _f();
+}
+''');
+  }
+
+  test_topLevelFunction_isUsed_invocation_unresolvedReturnType() async {
+    await resolveTestCodeWithDiagnostics(r'''
+Unresolved _f() => throw 0;
+// [diag.undefinedClass][column 1][length 10] Undefined class 'Unresolved'.
+
+void f() {
   _f();
 }
 ''');
