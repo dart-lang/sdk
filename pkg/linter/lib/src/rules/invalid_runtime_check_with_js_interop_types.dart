@@ -329,12 +329,19 @@ class InvalidRuntimeCheckWithJSInteropTypes extends MultiAnalysisRule {
   ) {
     var visitor = _Visitor(this, context.typeSystem as TypeSystemImpl);
     registry.addAsExpression(this, visitor);
+    registry.addCastPattern(this, visitor);
     registry.addCatchClause(this, visitor);
+    registry.addDeclaredVariablePattern(this, visitor);
     registry.addDotShorthandConstructorInvocation(this, visitor);
     registry.addDotShorthandInvocation(this, visitor);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addIsExpression(this, visitor);
+    registry.addListPattern(this, visitor);
+    registry.addMapPattern(this, visitor);
     registry.addMethodInvocation(this, visitor);
+    registry.addObjectPattern(this, visitor);
+    registry.addRecordPattern(this, visitor);
+    registry.addWildcardPattern(this, visitor);
   }
 }
 
@@ -655,6 +662,11 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   }
 
   @override
+  void visitCastPattern(CastPattern node) {
+    _checkPattern(node, node.type.type, check: false);
+  }
+
+  @override
   void visitCatchClause(CatchClause node) {
     var catchType = node.exceptionType?.type;
     if (catchType == null) return;
@@ -666,6 +678,11 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
             diag.invalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType,
       );
     }
+  }
+
+  @override
+  void visitDeclaredVariablePattern(DeclaredVariablePattern node) {
+    _checkPattern(node, node.type?.type);
   }
 
   @override
@@ -705,8 +722,35 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   }
 
   @override
+  void visitListPattern(ListPattern node) {
+    _checkPattern(node, node.requiredType);
+  }
+
+  @override
+  void visitMapPattern(MapPattern node) {
+    _checkPattern(node, node.requiredType);
+  }
+
+  @override
   void visitMethodInvocation(MethodInvocation node) {
     _checkMethodInvocation(node, node.methodName.element);
+  }
+
+  @override
+  void visitObjectPattern(ObjectPattern node) {
+    _checkPattern(node, node.type.type);
+  }
+
+  @override
+  void visitRecordPattern(RecordPattern node) {
+    // A record pattern tests that the value is a record of its shape, but
+    // [RecordPattern] doesn't provide that type, so `Record` is used instead.
+    _checkPattern(node, typeSystem.typeProvider.recordType);
+  }
+
+  @override
+  void visitWildcardPattern(WildcardPattern node) {
+    _checkPattern(node, node.type?.type);
   }
 
   void _checkCollectionTypeTest(
@@ -804,6 +848,27 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
         node.staticType,
         collectionElement: collectionElement,
         check: name == 'whereType',
+      );
+    }
+  }
+
+  /// Reports if the type test that [node] does against [rightType] is invalid.
+  ///
+  /// If [check] is null, the type test is a check if [node] is in a matching
+  /// context (not in an irrefutable context).
+  void _checkPattern(DartPattern node, DartType? rightType, {bool? check}) {
+    var leftType = node.matchedValueType;
+    if (leftType == null || rightType == null) return;
+    var code = getInvalidJsInteropTypeTest(
+      leftType,
+      rightType,
+      check: check ?? _isInMatchingContext(node),
+    );
+    if (code != null) {
+      rule.reportAtNode(
+        node,
+        arguments: [leftType, rightType],
+        diagnosticCode: code,
       );
     }
   }
@@ -1112,6 +1177,19 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       result = result.bound;
     }
     return result;
+  }
+
+  /// Whether [pattern] is in a matching context, e.g. a `switch` case, instead
+  /// of a declaration or assignment.
+  static bool _isInMatchingContext(DartPattern pattern) {
+    var node = pattern.parent;
+    while (node is DartPattern ||
+        node is PatternField ||
+        node is MapPatternEntry ||
+        node is RestPatternElement) {
+      node = node!.parent;
+    }
+    return node is GuardedPattern;
   }
 
   /// Pairs up [left] and [right], with each pair in its own group.

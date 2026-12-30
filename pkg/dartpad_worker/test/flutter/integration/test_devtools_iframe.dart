@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:js_interop';
 
 import 'package:dartpad/dartpad.dart';
 import 'package:dartpad_worker/src/util/message_port.dart';
@@ -97,7 +98,9 @@ void main() {
       // hidden`, which causes Chromium to render-throttle rAF inside nested
       // cross-origin iframes and stalls DevTools' Flutter Web UI before the
       // Inspector mounts. Temporarily make the suite iframe visible.
-      if (web.window.frameElement case final web.HTMLElement outerFrame) {
+      final frameElement = web.window.frameElement;
+      if (frameElement.isA<web.HTMLElement>()) {
+        final outerFrame = frameElement as web.HTMLElement;
         final previousVisibility = outerFrame.style.visibility;
         outerFrame.style.visibility = 'visible';
         addTearDown(() => outerFrame.style.visibility = previousVisibility);

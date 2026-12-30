@@ -1247,6 +1247,65 @@ export 'dart:_js_annotations' show JS, staticInterop;
     );
   }
 
+  test_patternsAs() async {
+    await assertDiagnosticsFromMarkup(r'''
+      import 'dart:js_interop';
+
+      void test(List<String> strings, String string, JSAny jsAny, dynamic d) {
+        if (strings case /*[0*/var _ as List<JSString>/*0]*/) {}
+        var (/*[1*/_ as JSString/*1]*/,) = (string,);
+
+        if (jsAny case var _ as JSString) {}
+        var (JSString _,) = (d,);
+      }
+    ''');
+  }
+
+  test_patternsIs() async {
+    await assertDiagnosticsFromMarkup(r'''
+      import 'dart:js_interop';
+
+      extension type Window(JSObject _) implements JSObject {}
+
+      void test(
+        Object o,
+        JSAny jsAny,
+        JSObject jsObject,
+        List<Object> objects,
+        dynamic d,
+      ) {
+        // Declared variable pattern.
+        if (o case /*[0*/JSString s/*0]*/) print(s);
+        // Wildcard pattern.
+        if (o case /*[1*/JSString _/*1]*/) {}
+        // Object pattern.
+        if (o case /*[2*/JSArray()/*2]*/) {}
+        // List pattern.
+        if (o case /*[3*/<JSAny>[]/*3]*/) {}
+        // Map pattern.
+        if (o case /*[4*/<String, JSAny>{'k': _}/*4]*/) {}
+        // Subpattern within a list pattern.
+        if (objects case [/*[5*/JSString _/*5]*/]) {}
+        // List pattern with an inferred type, `List<Object?>`.
+        if (jsAny case /*[6*/[_]/*6]*/) {}
+        // Object pattern with a user interop type.
+        if (jsObject case /*[7*/Window()/*7]*/) {}
+        // Matching contexts check values of type `dynamic`.
+        switch (d) {
+          case /*[8*/JSString _/*8]*/:
+        }
+        // Record pattern.
+        if (jsAny case /*[9*/(_, _)/*9]*/) {}
+        // Positional and named record fields.
+        if ((1, jsAny) case (/*[10*/JSNumber _/*10]*/, /*[11*/JSString _/*11]*/)) {}
+        if ((a: 1, b: jsAny)
+            case (a: /*[12*/JSNumber _/*12]*/, b: /*[13*/JSString _/*13]*/)) {}
+
+        if (jsObject case JSAny _) {}
+      }
+    ''');
+  }
+
   test_staticInteropAs_js_type_as_static_interop_type() async {
     await _testCasts(
       [
