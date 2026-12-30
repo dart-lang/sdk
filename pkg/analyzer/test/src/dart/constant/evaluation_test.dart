@@ -557,6 +557,7 @@ const x = a == b;
     assertDartObjectText(_topLevelVar(result, 'a'), r'''
 A<int> Function<T>()
   element: <testLibrary>::@class::A::@constructor::new
+  viaTypeAlias: <testLibrary>::@typeAlias::X
   variable: <testLibrary>::@topLevelVariable::a
 ''');
 
@@ -565,6 +566,7 @@ A<int> Function()
   element: <testLibrary>::@class::A::@constructor::new
   typeArguments
     int
+  viaTypeAlias: <testLibrary>::@typeAlias::X
   variable: <testLibrary>::@topLevelVariable::b
 ''');
 
@@ -2617,6 +2619,7 @@ A<int?> Function()
   element: <testLibrary>::@class::A::@constructor::new
   typeArguments
     int?
+  viaTypeAlias: <testLibrary>::@typeAlias::X
   variable: <testLibrary>::@topLevelVariable::b
 ''');
 
@@ -2642,12 +2645,14 @@ const x = identical(a, b);
     assertDartObjectText(_topLevelVar(result, 'a'), r'''
 A<int> Function<T>()
   element: <testLibrary>::@class::A::@constructor::new
+  viaTypeAlias: <testLibrary>::@typeAlias::X
   variable: <testLibrary>::@topLevelVariable::a
 ''');
 
     assertDartObjectText(_topLevelVar(result, 'b'), r'''
 A<int> Function<T>()
   element: <testLibrary>::@class::A::@constructor::new
+  viaTypeAlias: <testLibrary>::@typeAlias::Y
   variable: <testLibrary>::@topLevelVariable::b
 ''');
 
@@ -2671,6 +2676,7 @@ const x = identical(a, b);
     assertDartObjectText(_topLevelVar(result, 'a'), r'''
 A<int> Function<T>()
   element: <testLibrary>::@class::A::@constructor::new
+  viaTypeAlias: <testLibrary>::@typeAlias::X
   variable: <testLibrary>::@topLevelVariable::a
 ''');
 

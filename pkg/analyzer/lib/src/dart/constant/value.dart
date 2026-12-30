@@ -1040,7 +1040,7 @@ class DartObjectImpl implements DartObject, Constant {
       FunctionState(
         functionState.element,
         typeArguments: typeArguments,
-        viaTypeAlias: functionState._viaTypeAlias,
+        viaTypeAlias: functionState.viaTypeAlias,
       ),
     );
   }
@@ -1401,11 +1401,11 @@ class FunctionState extends InstanceState {
   /// aliased class.
   ///
   /// Otherwise null.
-  final TypeAliasElementImpl? _viaTypeAlias;
+  final TypeAliasElementImpl? viaTypeAlias;
 
   /// Initialize a newly created state to represent the function with the given
   /// [element].
-  new(this.element, {required this.typeArguments, required this._viaTypeAlias});
+  new(this.element, {required this.typeArguments, required this.viaTypeAlias});
 
   @override
   int get hashCode => element.hashCode;
@@ -1425,7 +1425,7 @@ class FunctionState extends InstanceState {
     if (typeArguments.length != otherTypeArguments.length) {
       return false;
     }
-    if (_viaTypeAlias != other._viaTypeAlias) {
+    if (viaTypeAlias != other.viaTypeAlias) {
       return false;
     }
     for (var i = 0; i < typeArguments.length; i++) {
@@ -1454,7 +1454,7 @@ class FunctionState extends InstanceState {
       if (element.baseElement != otherElement.baseElement) {
         return BoolState.FALSE_STATE;
       }
-      if (_viaTypeAlias != rightOperand._viaTypeAlias) {
+      if (viaTypeAlias != rightOperand.viaTypeAlias) {
         return BoolState.FALSE_STATE;
       }
       var otherTypeArguments = rightOperand.typeArguments;
