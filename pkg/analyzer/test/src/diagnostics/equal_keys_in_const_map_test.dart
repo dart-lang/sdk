@@ -17,6 +17,16 @@ class EqualKeysInConstMapTest extends PubPackageResolutionTest
     with EqualKeysInConstMapTestCases {}
 
 mixin EqualKeysInConstMapTestCases on PubPackageResolutionTest {
+  test_const_constructorTearOff_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+const Map<Object, int> x = {Object.new: 0, .new: 1};
+//                          ^^^^^^^^^^
+// [context 1] The first key with this value.
+//                                         ^^^^
+// [diag.equalKeysInConstMap][context 1] Two keys in a constant map literal can't be equal.
+''');
+  }
+
   test_const_entry() async {
     await resolveTestCodeWithDiagnostics(r'''
 var c = const {1: null, 2: null, 1: null};
