@@ -39,6 +39,8 @@ class ReplaceTopBottomVisitor {
       return _interfaceType(type, variance);
     } else if (type is FunctionTypeImpl) {
       return _functionType(type, variance);
+    } else if (type is RecordTypeImpl) {
+      return _recordType(type, variance);
     }
     return type;
   }
@@ -107,6 +109,23 @@ class ReplaceTopBottomVisitor {
       element: type.element,
       nullabilitySuffix: type.nullabilitySuffix,
       typeArguments: newTypeArguments,
+    );
+  }
+
+  RecordTypeImpl _recordType(RecordTypeImpl type, Variance variance) {
+    return RecordTypeImpl(
+      positionalFields: [
+        for (var field in type.positionalFields)
+          RecordTypePositionalFieldImpl(type: process(field.type, variance)),
+      ],
+      namedFields: [
+        for (var field in type.namedFields)
+          RecordTypeNamedFieldImpl(
+            name: field.name,
+            type: process(field.type, variance),
+          ),
+      ],
+      nullabilitySuffix: type.nullabilitySuffix,
     );
   }
 
