@@ -20,6 +20,7 @@ import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/resolver/type_property_resolver.dart';
 import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
+import 'package:analyzer/src/error/lookup_failure_reporter.dart';
 import 'package:analyzer/src/generated/error_detection_helpers.dart';
 
 /// Helper for resolving V2 assignment expressions and their targets.
@@ -584,9 +585,11 @@ class AssignmentExpressionResolver {
         target.expression = _typeAnalyzer.popRewrite()!;
         target.read = const InvalidReadResolutionImpl();
         target.write = const InvalidWriteResolutionImpl();
+        // Don't also report the missing operator for `C<int>.named += 1`.
+        var isReported = _reportWriteOfConstructor(target);
         return InvalidReadWriteTarget(
           target: target,
-          expression: target.expression,
+          expression: isReported ? null : target.expression,
         );
     }
   }
@@ -756,6 +759,26 @@ class AssignmentExpressionResolver {
     }
     // - Otherwise, the type of `E` is `T`.
     return t;
+  }
+
+  /// Reports the write to a constructor, as in `C<int>.named = 0`.
+  ///
+  /// Returns `false` if the [target] is not a constructor. Then the parser has
+  /// already reported it as not assignable. Or it is `C<int>.foo`, without such
+  /// a constructor, which is reported when it is analyzed as an expression.
+  bool _reportWriteOfConstructor(InvalidExpressionAssignmentTargetImpl target) {
+    if (target.expression case ConstructorTearOffImpl(
+      :var selector,
+      :var element?,
+    )) {
+      _typeAnalyzer.lookupFailureReporter.reportWriteFailure(
+        domain: StaticLookupDomain(element.baseElement.enclosingElement2),
+        name: selector.name2,
+        foundInstead: element,
+      );
+      return true;
+    }
+    return false;
   }
 
   ({IndexReadResolutionImpl read, IndexWriteResolutionImpl write})?
@@ -945,6 +968,7 @@ class AssignmentExpressionResolver {
       target.expression = _typeAnalyzer.popRewrite()!;
     }
     target.write = const InvalidWriteResolutionImpl();
+    _reportWriteOfConstructor(target);
 
     _typeAnalyzer.analyzeExpression(
       node.value,
@@ -1017,8 +1041,11 @@ class AssignmentExpressionResolver {
 final class InvalidReadWriteTarget extends ReadWriteTargetResult {
   final AssignmentTargetImpl target;
 
-  /// The analyzed expression, if [target] is an
-  /// [InvalidExpressionAssignmentTargetImpl].
+  /// The analyzed expression, as `g()` in `g() += 1`. The operation can't write
+  /// to it, but still uses its type, for example to look up the operator.
+  ///
+  /// This is `null` if there is no type to use: for `super`, for an extension
+  /// override, and for a constructor, which is never an operand.
   final ExpressionImpl? expression;
 
   new({required this.target, required this.expression});

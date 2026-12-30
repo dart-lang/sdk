@@ -4003,6 +4003,687 @@ V1: AssignmentExpression
 ''');
   }
 
+  test_wrongKind_constructor_withTypeArguments_compoundAssignment() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C.named();
+}
+
+void f() {
+  C<int>.named += 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    read: InvalidReadResolution
+    write: InvalidWriteResolution
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  binaryOperator: add
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_directAssignment() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C.named();
+}
+
+void f() {
+  C<int>.named = 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_directAssignment_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E<T> on C<T> {
+  factory named() => C();
+}
+
+void f() {
+  E<int>.named = 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: E
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@extension::E
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: E
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@extension::E
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@extension::E::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::E::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_directAssignment_typeAlias() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C.named();
+}
+
+typedef A<T> = C<T>;
+
+void f() {
+  A<int>.named = 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: C<int>
+          alias: <testLibrary>::@typeAlias::A
+            typeArguments
+              int
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: A
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@typeAlias::A
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_directAssignment_unnamed() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+void f() {
+  C<int>.new = 1;
+//       ^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'new' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: new
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::new
+        substitution: {T: int}
+      staticType: C<int> Function()
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: new
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::new
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::new
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_directAssignment_unnamedExtension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension<T> on C<T> {
+  factory named() => C();
+}
+
+void f() {
+  C<int>.named = 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension '<unnamed extension>' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::#0::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    write: InvalidWriteResolution
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@extension::#0::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@extension::#0::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_ifNullAssignment() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C.named();
+}
+
+void f() {
+  C<int>.named ??= 1;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIfNullAssignment;
+    assertResolvedNodeText(node, r'''
+IfNullAssignment
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    read: InvalidReadResolution
+    write: InvalidWriteResolution
+  operator: ??=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: ??=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: C<int> Function()
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_withTypeArguments_increment() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {
+  C.named();
+}
+
+void f() {
+  C<int>.named++;
+//       ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIncrementOrDecrement;
+    assertResolvedNodeText(node, r'''
+IncrementOrDecrementExpression
+  target: InvalidExpressionAssignmentTarget
+    expression: ConstructorTearOff
+      qualifier: ConstructorQualifier
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: C<int>
+      selector: ConstructorSelector
+        period: .
+        name2: named
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+      staticType: C<int> Function()
+    read: InvalidReadResolution
+    write: InvalidWriteResolution
+  operator: ++
+  operation: increment
+  position: postfix
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: PostfixExpression
+  operand: ConstructorReference
+    constructorName: ConstructorName
+      type: NamedType
+        name: C
+        typeArguments: TypeArgumentList
+          leftBracket: <
+          arguments
+            NamedType
+              name: int
+              element: dart:core::@class::int
+              type: int
+          rightBracket: >
+        element: <testLibrary>::@class::C
+        type: null
+      period: .
+      name: SimpleIdentifier
+        token: named
+        element: SubstitutedConstructorElementImpl
+          baseElement: <testLibrary>::@class::C::@constructor::named
+          substitution: {T: int}
+        staticType: null
+      element: SubstitutedConstructorElementImpl
+        baseElement: <testLibrary>::@class::C::@constructor::named
+        substitution: {T: int}
+    staticType: C<int> Function()
+  operator: ++
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
   test_wrongKind_directAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C {
