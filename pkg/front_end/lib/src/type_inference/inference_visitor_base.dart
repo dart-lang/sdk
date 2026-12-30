@@ -4972,11 +4972,8 @@ abstract class InferenceVisitorBase implements InferenceVisitor {
     IncludesTypeParametersNonCovariantly checker =
         new IncludesTypeParametersNonCovariantly(
           enclosingTypeDeclaration.typeParameters,
-          // We are checking the returned type (field/getter type or return
-          // type of a method) and this is a covariant position.
-          initialVariance: Variance.covariant,
         );
-    return type.accept(checker);
+    return type.accept1(checker, Variance.covariant);
   }
 
   /// Determines the dispatch category of a [MethodInvocation] and returns a

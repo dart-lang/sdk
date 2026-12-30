@@ -39,116 +39,109 @@ import 'type_schema_environment.dart';
 
 /// Visitor to check whether a given type mentions any of a class's type
 /// parameters in a non-covariant fashion.
+///
+/// The visitor argument is the variance of the current position. Start with
+/// [Variance.contravariant] for parameter types and method type parameter
+/// bounds, or [Variance.covariant] for return types and representation types.
+/// Within a function type, type parameter bounds are [Variance.invariant].
 class IncludesTypeParametersNonCovariantly
-    with DartTypeVisitorExperimentExclusionMixin<bool>
-    implements DartTypeVisitor<bool> {
-  Variance _variance;
-
+    with DartTypeVisitor1ExperimentExclusionMixin<bool, Variance>
+    implements DartTypeVisitor1<bool, Variance> {
   final List<TypeParameter> _typeParametersToSearchFor;
 
-  new(this._typeParametersToSearchFor, {required Variance initialVariance})
-    : _variance = initialVariance;
+  new(this._typeParametersToSearchFor);
 
   @override
-  bool visitAuxiliaryType(AuxiliaryType node) {
+  bool visitAuxiliaryType(AuxiliaryType node, Variance variance) {
     throw new UnsupportedError(
       "Unsupported auxiliary type ${node} (${node.runtimeType}).",
     );
   }
 
   @override
-  bool visitDynamicType(DynamicType node) => false;
+  bool visitDynamicType(DynamicType node, Variance variance) => false;
 
   @override
-  bool visitExtensionType(ExtensionType node) => false;
+  bool visitExtensionType(ExtensionType node, Variance variance) => false;
 
   @override
-  bool visitNeverType(NeverType node) => false;
+  bool visitNeverType(NeverType node, Variance variance) => false;
 
   @override
-  bool visitInvalidType(InvalidType node) => false;
+  bool visitInvalidType(InvalidType node, Variance variance) => false;
 
   @override
-  bool visitNullType(NullType node) => false;
+  bool visitNullType(NullType node, Variance variance) => false;
 
   @override
-  bool visitVoidType(VoidType node) => false;
+  bool visitVoidType(VoidType node, Variance variance) => false;
 
   @override
-  bool visitFunctionType(FunctionType node) {
-    if (node.returnType.accept(this)) return true;
-    Variance oldVariance = _variance;
-    try {
-      _variance = Variance.invariant;
-      for (StructuralParameter parameter in node.typeParameters) {
-        if (parameter.bound.accept(this)) return true;
-      }
-      _variance = Variance.contravariant.combine(oldVariance);
-      for (DartType parameter in node.positionalParameters) {
-        if (parameter.accept(this)) return true;
-      }
-      for (NamedType parameter in node.namedParameters) {
-        if (parameter.type.accept(this)) return true;
-      }
-      return false;
-    } finally {
-      _variance = oldVariance;
+  bool visitFunctionType(FunctionType node, Variance variance) {
+    if (node.returnType.accept1(this, variance)) return true;
+    for (StructuralParameter parameter in node.typeParameters) {
+      if (parameter.bound.accept1(this, Variance.invariant)) return true;
     }
-  }
-
-  @override
-  bool visitRecordType(RecordType node) {
-    for (DartType parameter in node.positional) {
-      if (parameter.accept(this)) return true;
+    Variance parameterVariance = Variance.contravariant.combine(variance);
+    for (DartType parameter in node.positionalParameters) {
+      if (parameter.accept1(this, parameterVariance)) return true;
     }
-    for (NamedType parameter in node.named) {
-      if (parameter.type.accept(this)) return true;
+    for (NamedType parameter in node.namedParameters) {
+      if (parameter.type.accept1(this, parameterVariance)) return true;
     }
     return false;
   }
 
   @override
-  bool visitInterfaceType(InterfaceType node) {
-    Variance oldVariance = _variance;
-    try {
-      for (int i = 0; i < node.typeArguments.length; i++) {
-        _variance = node.classNode.typeParameters[i].variance.combine(
-          oldVariance,
-        );
-        if (node.typeArguments[i].accept(this)) return true;
-      }
-      return false;
-    } finally {
-      _variance = oldVariance;
+  bool visitRecordType(RecordType node, Variance variance) {
+    for (DartType parameter in node.positional) {
+      if (parameter.accept1(this, variance)) return true;
     }
+    for (NamedType parameter in node.named) {
+      if (parameter.type.accept1(this, variance)) return true;
+    }
+    return false;
   }
 
   @override
-  bool visitFutureOrType(FutureOrType node) {
-    return node.typeArgument.accept(this);
+  bool visitInterfaceType(InterfaceType node, Variance variance) {
+    for (int i = 0; i < node.typeArguments.length; i++) {
+      Variance argumentVariance = node.classNode.typeParameters[i].variance
+          .combine(variance);
+      if (node.typeArguments[i].accept1(this, argumentVariance)) return true;
+    }
+    return false;
+  }
+
+  @override
+  bool visitFutureOrType(FutureOrType node, Variance variance) {
+    return node.typeArgument.accept1(this, variance);
   }
 
   @override
   // Coverage-ignore(suite): Not run.
-  bool visitTypedefType(TypedefType node) {
-    return node.unalias.accept(this);
+  bool visitTypedefType(TypedefType node, Variance variance) {
+    return node.unalias.accept1(this, variance);
   }
 
   @override
-  bool visitTypeParameterType(TypeParameterType node) {
-    return !_variance.greaterThanOrEqual(node.parameter.variance) &&
+  bool visitTypeParameterType(TypeParameterType node, Variance variance) {
+    return !variance.greaterThanOrEqual(node.parameter.variance) &&
         _typeParametersToSearchFor.contains(node.parameter);
   }
 
   @override
-  bool visitStructuralParameterType(StructuralParameterType node) {
+  bool visitStructuralParameterType(
+    StructuralParameterType node,
+    Variance variance,
+  ) {
     return false;
   }
 
   @override
   // Coverage-ignore(suite): Not run.
-  bool visitIntersectionType(IntersectionType node) {
-    return node.left.accept(this);
+  bool visitIntersectionType(IntersectionType node, Variance variance) {
+    return node.left.accept1(this, variance);
   }
 }
 

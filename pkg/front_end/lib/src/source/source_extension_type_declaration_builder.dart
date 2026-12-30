@@ -468,14 +468,11 @@ class SourceExtensionTypeDeclarationBuilder
             TypeUse.fieldType,
           );
           if (typeParameters != null) {
-            IncludesTypeParametersNonCovariantly
-            checker = new IncludesTypeParametersNonCovariantly(
-              extensionTypeDeclaration.typeParameters,
-              // We are checking the returned type (field/getter type or return
-              // type of a method) and this is a covariant position.
-              initialVariance: Variance.covariant,
-            );
-            if (representationType.accept(checker)) {
+            IncludesTypeParametersNonCovariantly checker =
+                new IncludesTypeParametersNonCovariantly(
+                  extensionTypeDeclaration.typeParameters,
+                );
+            if (representationType.accept1(checker, Variance.covariant)) {
               libraryBuilder.addProblem2(
                 diag.nonCovariantTypeParameterInRepresentationType,
                 typeBuilder.uriOffset,

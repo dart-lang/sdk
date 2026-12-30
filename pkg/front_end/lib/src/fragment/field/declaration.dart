@@ -861,12 +861,9 @@ mixin FieldDeclarationMixin
         IncludesTypeParametersNonCovariantly needsCheckVisitor =
             new IncludesTypeParametersNonCovariantly(
               enclosingClass.typeParameters,
-              // We are checking the field type as if it is the type of the
-              // parameter of the implicit setter and this is a contravariant
-              // position.
-              initialVariance: Variance.contravariant,
             );
-        return type.accept(needsCheckVisitor);
+        // The field type is the parameter type of the implicit setter.
+        return type.accept1(needsCheckVisitor, Variance.contravariant);
       }
     }
     return false;

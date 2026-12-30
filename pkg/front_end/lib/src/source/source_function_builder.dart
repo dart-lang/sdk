@@ -37,9 +37,6 @@ void buildTypeParametersAndFormals(
   if (classTypeParameters != null && classTypeParameters.isNotEmpty) {
     needsCheckVisitor = new IncludesTypeParametersNonCovariantly(
       classTypeParameters,
-      // We are checking the parameter types which are in a
-      // contravariant position.
-      initialVariance: Variance.contravariant,
     );
   }
   if (declaredTypeParameters != null) {
@@ -47,7 +44,10 @@ void buildTypeParametersAndFormals(
       SourceNominalParameterBuilder t = declaredTypeParameters[i];
       TypeParameter parameter = t.parameter;
       if (needsCheckVisitor != null) {
-        if (parameter.bound.accept(needsCheckVisitor)) {
+        if (parameter.bound.accept1(
+          needsCheckVisitor,
+          Variance.contravariant,
+        )) {
           parameter.isCovariantByClass = true;
         }
       }
@@ -75,7 +75,7 @@ void buildTypeParametersAndFormals(
           .build(libraryBuilder)
           .functionParameter;
       if (needsCheckVisitor != null) {
-        if (parameter.type.accept(needsCheckVisitor)) {
+        if (parameter.type.accept1(needsCheckVisitor, Variance.contravariant)) {
           parameter.isCovariantByClass = true;
         }
       }
