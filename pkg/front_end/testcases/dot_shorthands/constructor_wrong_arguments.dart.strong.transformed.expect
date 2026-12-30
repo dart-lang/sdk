@@ -1,0 +1,132 @@
+library;
+//
+// Problems in library:
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:26:29: Error: Too few positional arguments: 1 required, 0 given.
+//   Class<int> tooFew = .named();
+//                             ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:27:40: Error: Too few positional arguments: 1 required, 0 given.
+//   Class<int> constTooFew = const .named();
+//                                        ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:28:51: Error: Too few positional arguments: 1 required, 0 given.
+//   WithInitializer initializerTooFew = const .named();
+//                                                   ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:32:35: Error: Too few positional arguments: 1 required, 0 given.
+//   Class<int> tooFew = .redirecting();
+//                                   ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:33:36: Error: Too many positional arguments: 1 allowed, but 2 found.
+// Try removing the extra positional arguments.
+//   Class<int> tooMany = .redirecting(0, 1);
+//                                    ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:34:46: Error: Too few positional arguments: 1 required, 0 given.
+//   Class<int> constTooFew = const .redirecting();
+//                                              ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:35:46: Error: Required named parameter 'value' must be provided.
+//   Class<int> missingNamed = .redirectingNamed();
+//                                              ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:36:59: Error: No named parameter with the name 'other'.
+//   Class<int> undefinedNamed = .redirectingNamed(value: 0, other: 1);
+//                                                           ^^^^^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:37:39: Error: The argument type 'String' can't be assigned to the parameter type 'int'.
+//   Class<int> wrongType = .redirecting('');
+//                                       ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:41:37: Error: Too few positional arguments: 1 required, 0 given.
+//   ExtensionType<int> tooFew = .named();
+//                                     ^
+//
+// pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:42:48: Error: Too few positional arguments: 1 required, 0 given.
+//   ExtensionType<int> constTooFew = const .named();
+//                                                ^
+//
+import self as self;
+import "dart:core" as core;
+
+class Class<T extends core::Object? = dynamic> extends core::Object /*hasConstConstructor*/  {
+  const constructor named(self::Class::T% value) → self::Class<self::Class::T%>
+    : super core::Object::•()
+    ;
+  static const factory redirecting<T extends core::Object? = dynamic>(self::Class::redirecting::T% value) → self::Class<self::Class::redirecting::T%> /* redirection-target: self::Class::named<self::Class::redirecting::T%>*/
+    return new self::Class::named<self::Class::redirecting::T%>(value);
+  static const factory redirectingNamed<T extends core::Object? = dynamic>({required self::Class::redirectingNamed::T% value}) → self::Class<self::Class::redirectingNamed::T%> /* redirection-target: self::Subclass::•<self::Class::redirectingNamed::T%>*/
+    return new self::Subclass::•<self::Class::redirectingNamed::T%>(value: value);
+}
+class Subclass<T extends core::Object? = dynamic> extends self::Class<self::Subclass::T%> /*hasConstConstructor*/  {
+  const constructor •({required self::Subclass::T% value}) → self::Subclass<self::Subclass::T%>
+    : super self::Class::named(value)
+    ;
+}
+class WithInitializer extends core::Object /*hasConstConstructor*/  {
+  final field core::int next;
+  const constructor named(core::int value) → self::WithInitializer
+    : self::WithInitializer::next = value.{core::num::+}(1){(core::num) → core::int}, super core::Object::•()
+    ;
+}
+extension type ExtensionType<T extends core::Object? = dynamic>(T% value) {
+  abstract extension-type-member representation-field get value() → T%;
+  constructor • = self::ExtensionType|constructor#;
+  constructor tearoff • = self::ExtensionType|constructor#_#new#tearOff;
+  constructor named = self::ExtensionType|constructor#named;
+  constructor tearoff named = self::ExtensionType|constructor#_#named#tearOff;
+}
+static extension-type-member const method ExtensionType|constructor#<T extends core::Object? = dynamic>(initializing-formal self::ExtensionType|constructor#::T% value) → self::ExtensionType<self::ExtensionType|constructor#::T%>% /* erasure=self::ExtensionType|constructor#::T%, declared=! */ {
+  lowered final self::ExtensionType<self::ExtensionType|constructor#::T%>% /* erasure=self::ExtensionType|constructor#::T%, declared=! */ #this = value;
+  return #this;
+}
+static extension-type-member synthetic method ExtensionType|constructor#_#new#tearOff<T extends core::Object? = dynamic>(self::ExtensionType|constructor#_#new#tearOff::T% value) → self::ExtensionType<self::ExtensionType|constructor#_#new#tearOff::T%>% /* erasure=self::ExtensionType|constructor#_#new#tearOff::T%, declared=! */
+  return self::ExtensionType|constructor#<self::ExtensionType|constructor#_#new#tearOff::T%>(value);
+static extension-type-member const method ExtensionType|constructor#named<T extends core::Object? = dynamic>(self::ExtensionType|constructor#named::T% value) → self::ExtensionType<self::ExtensionType|constructor#named::T%>% /* erasure=self::ExtensionType|constructor#named::T%, declared=! */ {
+  lowered final self::ExtensionType<self::ExtensionType|constructor#named::T%>% /* erasure=self::ExtensionType|constructor#named::T%, declared=! */ #this;
+  #this = self::ExtensionType|constructor#<self::ExtensionType|constructor#named::T%>(value);
+  return #this;
+}
+static extension-type-member synthetic method ExtensionType|constructor#_#named#tearOff<T extends core::Object? = dynamic>(self::ExtensionType|constructor#_#named#tearOff::T% value) → self::ExtensionType<self::ExtensionType|constructor#_#named#tearOff::T%>% /* erasure=self::ExtensionType|constructor#_#named#tearOff::T%, declared=! */
+  return self::ExtensionType|constructor#named<self::ExtensionType|constructor#_#named#tearOff::T%>(value);
+static method constructors() → dynamic {
+  self::Class<core::int> tooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:26:29: Error: Too few positional arguments: 1 required, 0 given.
+  Class<int> tooFew = .named();
+                            ^" in new self::Class::named();
+  self::Class<core::int> constTooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:27:40: Error: Too few positional arguments: 1 required, 0 given.
+  Class<int> constTooFew = const .named();
+                                       ^" in new self::Class::named();
+  self::WithInitializer initializerTooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:28:51: Error: Too few positional arguments: 1 required, 0 given.
+  WithInitializer initializerTooFew = const .named();
+                                                  ^" in new self::WithInitializer::named();
+}
+static method redirectingFactories() → dynamic {
+  self::Class<core::int> tooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:32:35: Error: Too few positional arguments: 1 required, 0 given.
+  Class<int> tooFew = .redirecting();
+                                  ^" in self::Class::redirecting();
+  self::Class<core::int> tooMany = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:33:36: Error: Too many positional arguments: 1 allowed, but 2 found.
+Try removing the extra positional arguments.
+  Class<int> tooMany = .redirecting(0, 1);
+                                   ^" in self::Class::redirecting(0, 1);
+  self::Class<core::int> constTooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:34:46: Error: Too few positional arguments: 1 required, 0 given.
+  Class<int> constTooFew = const .redirecting();
+                                             ^" in self::Class::redirecting();
+  self::Class<core::int> missingNamed = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:35:46: Error: Required named parameter 'value' must be provided.
+  Class<int> missingNamed = .redirectingNamed();
+                                             ^" in self::Class::redirectingNamed();
+  self::Class<core::int> undefinedNamed = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:36:59: Error: No named parameter with the name 'other'.
+  Class<int> undefinedNamed = .redirectingNamed(value: 0, other: 1);
+                                                          ^^^^^" in self::Class::redirectingNamed(value: 0, other: 1);
+  self::Class<core::int> wrongType = new self::Class::named<core::int>(invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:37:39: Error: The argument type 'String' can't be assigned to the parameter type 'int'.
+  Class<int> wrongType = .redirecting('');
+                                      ^" in "" as{TypeError} core::int);
+}
+static method extensionTypes() → dynamic {
+  self::ExtensionType<core::int>% /* erasure=core::int, declared=! */ tooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:41:37: Error: Too few positional arguments: 1 required, 0 given.
+  ExtensionType<int> tooFew = .named();
+                                    ^" in self::ExtensionType|constructor#named();
+  self::ExtensionType<core::int>% /* erasure=core::int, declared=! */ constTooFew = invalid-expression "pkg/front_end/testcases/dot_shorthands/constructor_wrong_arguments.dart:42:48: Error: Too few positional arguments: 1 required, 0 given.
+  ExtensionType<int> constTooFew = const .named();
+                                               ^" in self::ExtensionType|constructor#named();
+}

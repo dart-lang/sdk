@@ -14058,7 +14058,8 @@ class InferenceVisitorImpl extends InferenceVisitorBase
             result.named,
             node.arguments,
           ),
-          isConst: node.isConst,
+          // An invocation with wrong arguments can't be evaluated.
+          isConst: node.isConst && !result.isInapplicable,
         )..fileOffset = node.fileOffset;
         return new ExpressionInferenceResult(
           result.inferredType,
@@ -14098,7 +14099,9 @@ class InferenceVisitorImpl extends InferenceVisitorBase
           isConst: node.isConst,
           staticTarget: constructor,
         );
-        if (constructor.isRedirectingFactory) {
+        // If the arguments don't match the formal parameters, there are no
+        // type arguments to resolve the redirection with.
+        if (constructor.isRedirectingFactory && !result.isInapplicable) {
           expr = _resolveRedirectingFactoryTarget(
             target: constructor,
             explicitOrInferredTypeArguments: result.typeArguments,
@@ -14118,7 +14121,8 @@ class InferenceVisitorImpl extends InferenceVisitorBase
               result.named,
               node.arguments,
             ),
-            isConst: node.isConst,
+            // An invocation with wrong arguments can't be evaluated.
+            isConst: node.isConst && !result.isInapplicable,
           )..fileOffset = node.fileOffset;
         }
         return new ExpressionInferenceResult(
