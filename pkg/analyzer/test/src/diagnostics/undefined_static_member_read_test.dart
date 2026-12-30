@@ -36,40 +36,6 @@ void f() {
 ''');
   }
 
-  test_declaredInExtension_constructor() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class C {}
-
-extension E on C {
-  factory foo() => throw 0;
-}
-
-void f() {
-  C.foo += 1;
-//  ^^^
-// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
-}
-''');
-  }
-
-  test_declaredInExtension_constructorInClass() async {
-    await resolveTestCodeWithDiagnostics(r'''
-class C {
-  C.foo();
-}
-
-extension E on C {
-  static int get foo => 0;
-}
-
-void f() {
-  C.foo += 1;
-//  ^^^
-// [diag.undefinedStaticMemberReadNotFound] The class 'C' doesn't have a static member or constructor named 'foo'.
-}
-''');
-  }
-
   test_declaredInExtension_private() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class C {}

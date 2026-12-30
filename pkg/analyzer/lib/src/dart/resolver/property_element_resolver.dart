@@ -1539,6 +1539,43 @@ class PropertyElementResolver with ScopeHelpers {
     );
   }
 
+  /// Reports the write to the constructor [name], as in `C.named = 0` or
+  /// `C.named++`.
+  ///
+  /// Returns `false`, and reports nothing, if neither the [declaration] nor an
+  /// extension on the [onDeclaration] has such a constructor.
+  bool _reportWriteOfConstructor(
+    InstanceElementImpl declaration,
+    Token name, {
+    InterfaceElementImpl? onDeclaration,
+  }) {
+    ConstructorElementImpl? constructor;
+    switch (declaration) {
+      case ExtensionElementImpl():
+        constructor = _ifAccessible(
+          declaration.getNamedConstructor(name.lexeme),
+        );
+      case InterfaceElementImpl():
+        constructor = _ifAccessible(
+          declaration.getNamedConstructor(name.lexeme),
+        );
+        constructor ??= _typeAnalyzer.staticExtensionResolver
+            .lookupConstructor(onDeclaration, name.lexeme)
+            .tryCast<FoundStaticExtensionResult<ConstructorElementImpl>>()
+            ?.element;
+    }
+
+    if (constructor == null) {
+      return false;
+    }
+    _lookupFailureReporter.reportWriteFailure(
+      domain: StaticLookupDomain(constructor.enclosingElement2),
+      name: name,
+      foundInstead: constructor,
+    );
+    return true;
+  }
+
   PropertyElementResolverResult _resolveCascadeExpressionReceiver({
     required ExpressionImpl node,
     required ExpressionImpl target,
@@ -1727,16 +1764,18 @@ class PropertyElementResolver with ScopeHelpers {
         // An instance member is reported as found instead.
         isReadFailure = true;
         readElementRecovery = element;
-        _lookupFailureReporter.reportReadFailure(
-          domain: StaticLookupDomain(extension),
-          name: propertyName,
-          foundInstead:
-              element ??
-              extension.getMemberForFailedStaticRead(
-                Name(_definingLibrary.uri, memberName),
-              ),
-          position: readPosition,
-        );
+        if (!hasWrite || !_reportWriteOfConstructor(extension, propertyName)) {
+          _lookupFailureReporter.reportReadFailure(
+            domain: StaticLookupDomain(extension),
+            name: propertyName,
+            foundInstead:
+                element ??
+                extension.getMemberForFailedStaticRead(
+                  Name(_definingLibrary.uri, memberName),
+                ),
+            position: readPosition,
+          );
+        }
       }
     }
 
@@ -1751,7 +1790,8 @@ class PropertyElementResolver with ScopeHelpers {
         writeElementRecovery =
             element ?? _ifAccessible(extension.getGetter(memberName));
         // The read is evaluated first, so a failed read takes precedence.
-        if (!isReadFailure) {
+        if (!isReadFailure &&
+            !_reportWriteOfConstructor(extension, propertyName)) {
           _lookupFailureReporter.reportWriteFailure(
             domain: StaticLookupDomain(extension),
             name: propertyName,
@@ -1892,18 +1932,25 @@ class PropertyElementResolver with ScopeHelpers {
         // shorthand, so that the diagnostic says why it can't be used.
         isReadFailure = true;
         readElementRecovery = element;
-        _lookupFailureReporter.reportReadFailure(
-          domain: isDotShorthand
-              ? DotShorthandLookupDomain.declaration(typeReference)
-              : StaticLookupDomain(typeReference),
-          name: propertyName,
-          foundInstead:
-              element ??
-              typeReference.getMemberForFailedStaticRead(
-                Name(_definingLibrary.uri, memberName),
-              ),
-          position: readPosition,
-        );
+        if (!hasWrite ||
+            !_reportWriteOfConstructor(
+              typeReference,
+              propertyName,
+              onDeclaration: onDeclaration,
+            )) {
+          _lookupFailureReporter.reportReadFailure(
+            domain: isDotShorthand
+                ? DotShorthandLookupDomain.declaration(typeReference)
+                : StaticLookupDomain(typeReference),
+            name: propertyName,
+            foundInstead:
+                element ??
+                typeReference.getMemberForFailedStaticRead(
+                  Name(_definingLibrary.uri, memberName),
+                ),
+            position: readPosition,
+          );
+        }
       }
     }
 
@@ -1940,7 +1987,12 @@ class PropertyElementResolver with ScopeHelpers {
         writeElementRecovery =
             element ?? _ifAccessible(typeReference.getGetter(memberName));
         // The read is evaluated first, so a failed read takes precedence.
-        if (!isReadFailure) {
+        if (!isReadFailure &&
+            !_reportWriteOfConstructor(
+              typeReference,
+              propertyName,
+              onDeclaration: onDeclaration,
+            )) {
           _lookupFailureReporter.reportWriteFailure(
             domain: StaticLookupDomain(typeReference),
             name: propertyName,

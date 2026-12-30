@@ -2212,7 +2212,7 @@ class C {}
 void f() {
   C.new = 1;
 //  ^^^
-// [diag.undefinedStaticMemberWriteNotFound] The class 'C' doesn't have a static setter named 'new'.
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'new' in the class 'C' can't be assigned to.
 }
 ''');
 
