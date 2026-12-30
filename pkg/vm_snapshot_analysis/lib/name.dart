@@ -46,7 +46,7 @@ class Name {
     // Constructor names look like this 'new <ClassName>.<CtorName>' so
     // we need to concatenate the first two components back to form
     // the constructor name.
-    if (result.first.startsWith('new ')) {
+    if (result.length > 1 && result.first.startsWith('new ')) {
       result[0] = '${result[0]}${result[1]}';
       result.removeAt(1);
     }
@@ -63,7 +63,7 @@ class Name {
     // Constructor names look like this 'new <ClassName>.<CtorName>' so
     // we need to concatenate the first two components back to form
     // the constructor name.
-    if (result.first.startsWith('new ')) {
+    if (result.length > 1 && result.first.startsWith('new ')) {
       result[0] = '${result[0]}.${result[1]}';
       result.removeAt(1);
     }

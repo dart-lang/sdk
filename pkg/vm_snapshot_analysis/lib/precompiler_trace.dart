@@ -177,7 +177,10 @@ class CallGraph {
         predOf: (i) => nodes[i].pred.map((n) => n.id),
         handleEdge: (from, to) {});
     for (var i = 1; i < nodes.length; i++) {
-      nodes[dom[i]]._addDominatedBlock(nodes[i]);
+      final domIndex = dom[i];
+      if (domIndex != -1) {
+        nodes[domIndex]._addDominatedBlock(nodes[i]);
+      }
     }
   }
 }
