@@ -30,6 +30,18 @@ void f() {
 ''');
   }
 
+  test_factory_named_dotShorthandTearOff() async {
+    await resolveTestCodeWithDiagnostics('''
+enum E {
+  v;
+
+  factory E.named() => v;
+}
+
+E f() => .named.call();
+''');
+  }
+
   test_factory_unnamed() async {
     await resolveTestCodeWithDiagnostics('''
 enum E {
@@ -59,6 +71,20 @@ void f() {
 //^^^^^^^
 // [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
+''');
+  }
+
+  test_generative_named_dotShorthandTearOff() async {
+    await resolveTestCodeWithDiagnostics('''
+enum E<T> {
+  v<int>.named(0);
+
+  const E.named(T t);
+}
+
+E<int> f() => .named.call(0);
+//            ^^^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 ''');
   }
 
@@ -115,6 +141,20 @@ void f() {
 //^^^^^
 // [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 }
+''');
+  }
+
+  test_generative_unnamed_dotShorthandTearOff() async {
+    await resolveTestCodeWithDiagnostics('''
+enum E {
+  v();
+
+  const E();
+}
+
+E f() => .new.call();
+//       ^^^^
+// [diag.invalidReferenceToGenerativeEnumConstructorTearoff] Generative enum constructors can't be torn off.
 ''');
   }
 

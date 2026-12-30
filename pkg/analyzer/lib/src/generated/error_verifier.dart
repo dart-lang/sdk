@@ -828,6 +828,11 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   @override
   void visitDotShorthandNameExpression(DotShorthandNameExpression node) {
     _constArgumentsVerifier.checkNameExpression(node);
+    if (node.resolution case ExecutableTearOffResolution(
+      element: ConstructorElement constructor,
+    )) {
+      _checkForInvalidGenerativeConstructorReference(node, constructor);
+    }
     super.visitDotShorthandNameExpression(node);
   }
 
@@ -6166,7 +6171,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         constructorElement.isGenerative &&
         constructorElement.enclosingElement2 is EnumElement) {
       if (_currentLibrary.featureSet.isEnabled(Feature.enhanced_enums)) {
-        if (node is ConstructorTearOff) {
+        if (node is ConstructorTearOff || node is DotShorthandNameExpression) {
           diagnosticReporter.report(
             diag.invalidReferenceToGenerativeEnumConstructorTearoff.at(node),
           );
