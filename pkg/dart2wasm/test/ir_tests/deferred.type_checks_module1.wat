@@ -10,7 +10,7 @@
   (global $"\")\"" (import "M" "/") (ref $JSExternWrapper))
   (global $_InterfaceType (import "M" "&") (ref $_InterfaceType))
   (table $M.$ (import "M" "$") 674 funcref)
-  (table $M.% (import "M" "%") 20 funcref)
+  (table $M.% (import "M" "%") 21 funcref)
   (global $"\">.takeT(\"" (ref $JSExternWrapper) <...>)
   (global $"\"Foo<\"" (ref $JSExternWrapper) <...>)
   (elem $M.% <...>)
@@ -24,9 +24,9 @@
     local.get $var1
     global.get $"\")\""
     array.new_fixed $Array<Object?> 5
-    i32.const 15
+    i32.const 16
     call_indirect $M.% (param (ref $Array<Object?>)) (result (ref $JSExternWrapper))
-    i32.const 18
+    i32.const 19
     call_indirect $M.% (param (ref null $#Top))
     block $label0 (result i32)
       i32.const 0
@@ -48,7 +48,7 @@
       ref.null none
       global.get $_InterfaceType
       ref.null none
-      i32.const 19
+      i32.const 20
       call_indirect $M.% (param (ref $_Type) (ref null $_Environment) (ref $_Type) (ref null $_Environment)) (result i32)
       i32.const 1
       i32.ne
@@ -63,7 +63,7 @@
       unreachable
     end
     local.get $var0
-    i32.const 18
+    i32.const 19
     call_indirect $M.% (param (ref null $#Top))
   )
   (func $"Foo.takeT (checked entry)" (param $var0 (ref $Foo)) (param $var1 (ref $#Top))

@@ -228,10 +228,20 @@ void testCookieSameSite() {
   );
 }
 
+void testEmptyNameRejected() {
+  Expect.throwsFormatException(() => Cookie('', 'val'));
+  final cookie = Cookie('name', 'val');
+  Expect.throwsFormatException(() {
+    cookie.name = '';
+  });
+  Expect.equals('name', cookie.name);
+}
+
 void main() {
   testCookies();
   testValidateCookieWithDoubleQuotes();
   testValidatePath();
   testValidateDomain();
+  testEmptyNameRejected();
   testCookieSameSite();
 }

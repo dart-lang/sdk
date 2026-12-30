@@ -41,5 +41,19 @@ void main() {
       _checkStatement('var [x, y = []] = list;\n');
       _checkStatement('var {x, y = {x: y}} = obj;\n');
     });
+    test('reports MiniJsParserError on malformed identifiers and patterns', () {
+      expect(
+        () => MiniJsParser('class').expression(),
+        throwsA(isA<MiniJsParserError>()),
+      );
+      expect(
+        () => MiniJsParser('var {} = obj;').statement(),
+        throwsA(isA<MiniJsParserError>()),
+      );
+      expect(
+        () => MiniJsParser('var [[x]] = list;').statement(),
+        throwsA(isA<MiniJsParserError>()),
+      );
+    });
   });
 }

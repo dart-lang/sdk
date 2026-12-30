@@ -17,12 +17,12 @@ String truncateString(String s) {
   int index;
 
   index = s.indexOf('\n');
-  if (index >= 0) s = s.substring(index);
+  if (index >= 0) s = s.substring(0, index);
 
   index = s.indexOf('\r');
-  if (index >= 0) s = s.substring(index);
+  if (index >= 0) s = s.substring(0, index);
 
-  if (s.length > 30) s = s.substring(30);
+  if (s.length > 30) s = s.substring(0, 30);
   return s;
 }
 
@@ -202,10 +202,10 @@ class Table {
 
     final sb = StringBuffer();
     for (final row in _rows) {
-      for (int i = 0; i < row.length; ++i) {
-        row[i] = row[i].padRight(colSizes[i], ' ');
-      }
-      sb.writeln(row.join('  '));
+      final padded = [
+        for (int i = 0; i < row.length; ++i) row[i].padRight(colSizes[i], ' '),
+      ];
+      sb.writeln(padded.join('  '));
     }
     return sb.toString().trimRight();
   }

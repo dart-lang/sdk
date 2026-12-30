@@ -4982,10 +4982,41 @@ class StaticFieldInitializerCodeGenerator extends AstCodeGenerator {
     final flag = globalDefinition.initializedFlag;
 
     final local = b.addLocal(globalDefinition.type);
-    globalDefinition.write(translator, b, (b) {
+    if (field.isFinal) {
       translateExpression(field.initializer!, local.type);
-      b.local_tee(local);
-    });
+      b.local_set(local);
+
+      if (flag != null) {
+        translator.globals.readGlobal(b, flag);
+      } else {
+        globalDefinition.read(translator, b);
+        b.ref_is_null();
+        b.i32_eqz();
+      }
+      b.if_(const [], const []);
+      if (translator.options.omitErrorDetails) {
+        call(translator.throwLateErrorFieldADIWithoutDetails.reference);
+      } else {
+        final target = translator.throwLateErrorFieldADI.reference;
+        final signature = translator.signatureForDirectCall(target);
+        instantiateConstantBackendUse(
+          StringConstant(field.name.text),
+          signature.inputs.single,
+        );
+        call(target);
+      }
+      b.unreachable();
+      b.end();
+
+      globalDefinition.write(translator, b, (b) {
+        b.local_get(local);
+      });
+    } else {
+      globalDefinition.write(translator, b, (b) {
+        translateExpression(field.initializer!, local.type);
+        b.local_tee(local);
+      });
+    }
     b.local_get(local);
     translator.convertType(b, local.type, outputs.single);
     if (flag != null) {

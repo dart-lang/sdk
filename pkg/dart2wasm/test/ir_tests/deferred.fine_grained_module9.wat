@@ -17,9 +17,10 @@
   (global $".FooConstBase(" (import "" "FooConstBase(") (ref extern))
   (global $"\")\"" (import "M" "global6") (ref $JSExternWrapper))
   (global $"\"[]\"" (import "M" "global7") (ref $JSExternWrapper))
+  (global $.allFooConstants (import "" "allFooConstants") (ref extern))
   (global $FooConst0 (import "M" "global3") (ref $Object))
   (global $fooGlobal0 (import "M" "global4") (mut (ref null $#Top)))
-  (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 45 funcref)
+  (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 46 funcref)
   (table $M.dispatch0 (import "M" "dispatch0") 696 funcref)
   (global $"\"0\"" (ref $JSExternWrapper) <...>)
   (global $"\"1\"" (ref $JSExternWrapper) <...>)
@@ -60,6 +61,11 @@
     (i32.const 67)
     (i32.const 0)
     (global.get $".FooConstBase(")
+    (struct.new $JSExternWrapper))
+  (global $"\"allFooConstants\"" (ref $JSExternWrapper)
+    (i32.const 67)
+    (i32.const 0)
+    (global.get $.allFooConstants)
     (struct.new $JSExternWrapper))
   (global $"\"foo5Code(\"" (ref $JSExternWrapper) <...>)
   (global $1 (ref $BoxedInt) <...>)
@@ -186,7 +192,7 @@
     i32.const 20
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
     block $label1 (result (ref $#Top))
-      i32.const 39
+      i32.const 40
       call_indirect $M.cross-module-funcs-0 (result (ref null $#Top))
       br_on_non_null $label1
       global.get $1
@@ -197,14 +203,14 @@
       i64.eq
       select (ref $#Top)
       local.tee $var0
-      i32.const 40
+      i32.const 41
       call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
       local.get $var0
     end $label1
     i32.const 3
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
     block $label2 (result (ref $#Top))
-      i32.const 37
+      i32.const 38
       call_indirect $M.cross-module-funcs-0 (result (ref null $#Top))
       br_on_non_null $label2
       global.get $1
@@ -215,14 +221,14 @@
       i64.eq
       select (ref $#Top)
       local.tee $var0
-      i32.const 38
+      i32.const 39
       call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
       local.get $var0
     end $label2
     i32.const 12
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
     block $label3 (result (ref $#Top))
-      i32.const 35
+      i32.const 36
       call_indirect $M.cross-module-funcs-0 (result (ref null $#Top))
       br_on_non_null $label3
       global.get $1
@@ -233,14 +239,14 @@
       i64.eq
       select (ref $#Top)
       local.tee $var0
-      i32.const 36
+      i32.const 37
       call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
       local.get $var0
     end $label3
     i32.const 14
     call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
     block $label4 (result (ref $#Top))
-      i32.const 23
+      i32.const 24
       call_indirect $M.cross-module-funcs-0 (result (ref null $#Top))
       br_on_non_null $label4
       global.get $1
@@ -251,7 +257,7 @@
       i64.eq
       select (ref $#Top)
       local.tee $var0
-      i32.const 24
+      i32.const 25
       call_indirect $M.cross-module-funcs-0 (param (ref null $#Top))
       local.get $var0
     end $label4
@@ -262,19 +268,29 @@
       br_on_non_null $label5
       global.get $_InterfaceType
       global.get $FooConst0
-      i32.const 41
-      call_indirect $M.cross-module-funcs-0 (result (ref $Object))
       i32.const 42
       call_indirect $M.cross-module-funcs-0 (result (ref $Object))
       i32.const 43
       call_indirect $M.cross-module-funcs-0 (result (ref $Object))
       i32.const 44
       call_indirect $M.cross-module-funcs-0 (result (ref $Object))
+      i32.const 45
+      call_indirect $M.cross-module-funcs-0 (result (ref $Object))
       global.get $FooConst5
       array.new_fixed $Array<Object?> 6
       i32.const 22
       call_indirect $M.cross-module-funcs-0 (param (ref $_Type) (ref $Array<Object?>)) (result (ref $WasmListBase))
-      local.tee $var1
+      local.set $var1
+      global.get $allFooConstants
+      ref.is_null
+      i32.eqz
+      if
+        global.get $"\"allFooConstants\""
+        i32.const 23
+        call_indirect $M.cross-module-funcs-0 (param (ref $JSExternWrapper))
+        unreachable
+      end
+      local.get $var1
       global.set $allFooConstants
       local.get $var1
     end $label5

@@ -82,7 +82,7 @@ List<int> computeDominators({
 
   // Loop over the blocks in reverse preorder (not including the graph
   // entry).
-  for (var blockIndex = size - 1; blockIndex >= 1; --blockIndex) {
+  for (var blockIndex = N - 1; blockIndex >= 1; --blockIndex) {
     // Loop over the predecessors.
     final block = preorder[blockIndex];
     // Clear the immediately dominated blocks in case ComputeDominators is
@@ -91,6 +91,7 @@ List<int> computeDominators({
       // Look for the semidominator by ascending the semidominator path
       // starting from pred.
       final predIndex = preorderNumber[pred];
+      if (predIndex == -1) continue;
       var best = predIndex;
       if (predIndex > blockIndex) {
         compressPath(blockIndex, predIndex);
@@ -108,7 +109,7 @@ List<int> computeDominators({
   // 2. Compute the immediate dominators as the nearest common ancestor of
   // spanning tree parent and semidominator, for all blocks except the entry.
   final result = List<int>.filled(size, -1);
-  for (var blockIndex = 1; blockIndex < size; ++blockIndex) {
+  for (var blockIndex = 1; blockIndex < N; ++blockIndex) {
     var domIndex = idom[blockIndex];
     while (domIndex > semi[blockIndex]) {
       domIndex = idom[domIndex];

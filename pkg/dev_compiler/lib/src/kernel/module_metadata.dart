@@ -160,7 +160,7 @@ class ModuleMetadata {
       closureName = json['closureName'] as String,
       sourceMapUri = json['sourceMapUri'] as String,
       moduleUri = json['moduleUri'] as String,
-      fullDillUri = json['fullDillUri'] as String {
+      fullDillUri = json['fullDillUri'] as String? {
     if (!ModuleMetadataVersion.current.isCompatibleWith(version)) {
       throw Exception('Unsupported metadata version $version');
     }

@@ -440,8 +440,9 @@ class _BucketByPackage extends Bucketing {
 String packageOf(String lib) {
   if (lib.startsWith('package:')) {
     final separatorPos = lib.indexOf('/');
-    return lib.substring(0, separatorPos);
-  } else {
-    return lib;
+    if (separatorPos != -1) {
+      return lib.substring(0, separatorPos);
+    }
   }
+  return lib;
 }

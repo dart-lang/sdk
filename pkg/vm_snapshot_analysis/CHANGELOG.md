@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.7-wip
+
+- Fix bounds errors in `Name.components`, `Name.rawComponents`, `packageOf`,
+  and `CallGraph.computeDominators`.
+
 ## 0.7.6
 
 - Allow the old `'patched_class_'` field for `PatchClass` until we change the

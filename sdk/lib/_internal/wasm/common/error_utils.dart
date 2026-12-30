@@ -175,6 +175,12 @@ Never _throwLateErrorFieldADI(String fieldName) {
   throw LateError.fieldADI(fieldName);
 }
 
+@pragma("wasm:never-inline")
+Never _throwLateErrorFieldADIWithoutDetails() {
+  assert(omitErrorDetails);
+  throw _lateErrorFieldADI;
+}
+
 Never _throwLateErrorLocalADI(String fieldName) {
   if (omitErrorDetails) throw _lateErrorLocalADI;
   throw LateError.localADI(fieldName);

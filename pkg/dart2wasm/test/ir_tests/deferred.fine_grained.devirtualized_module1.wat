@@ -8,7 +8,7 @@
   (global $".Foo1.doitDispatch(" (import "" "Foo1.doitDispatch(") (ref extern))
   (global $".FooBase(" (import "" "FooBase(") (ref extern))
   (global $"\")\"" (import "M" "global2") (ref $JSExternWrapper))
-  (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 18 funcref)
+  (table $M.cross-module-funcs-0 (import "M" "cross-module-funcs-0") 19 funcref)
   (table $M.dispatch0 (import "M" "dispatch0") 678 funcref)
   (global $"\"Foo0.doitDispatch(\"" (ref $JSExternWrapper)
     (i32.const 67)

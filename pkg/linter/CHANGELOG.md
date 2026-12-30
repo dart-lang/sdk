@@ -41,6 +41,8 @@
 - update `invalid_runtime_check_with_js_interop_types` to report `is` checks
   against JS interop type arguments that the value's static type doesn't
   determine, e.g. `object is List<JSAny>`.
+- update `invalid_runtime_check_with_js_interop_types` to report invalid type
+  tests in patterns, e.g. `case JSString s` or `var _ as JSString`.
 - update `use_named_constants` to suggest the constant through the type name
   as written, e.g. `p.A.zero` for `const p.A(0)`, or `.zero` for a dot
   shorthand, so that the fix doesn't use a name that isn't in scope.
