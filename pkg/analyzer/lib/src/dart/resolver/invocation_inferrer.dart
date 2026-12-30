@@ -23,7 +23,6 @@ import 'package:analyzer/src/dart/element/type_system.dart';
 import 'package:analyzer/src/dart/resolver/inference_failure_reporter.dart';
 import 'package:analyzer/src/dart/resolver/type_analyzer.dart';
 import 'package:analyzer/src/dart/type_instantiation_target.dart';
-import 'package:analyzer/src/diagnostic/diagnostic.dart' as diag;
 import 'package:analyzer/src/error/listener.dart';
 import 'package:analyzer/src/generated/inference_log.dart';
 
@@ -149,20 +148,13 @@ class ConstructorInvocationInferrer
   @override
   void _reportInferenceFailure() {
     var constructorReference = node.constructorReference;
-    var qualifier = constructorReference.qualifier;
-    var declaration = constructorReference.element?.enclosingElement2;
-    if (declaration != null && !declaration.metadata.hasOptionalTypeArgs) {
-      var constructorName = [
-        if (qualifier.importPrefix case var importPrefix?)
-          '${importPrefix.name.lexeme}.',
-        qualifier.name.lexeme,
-        if (constructorReference.selector case var selector?)
-          '.${selector.name2.lexeme}',
-      ].join();
-      typeAnalyzer.diagnosticReporter.report(
-        diag.inferenceFailureOnInstanceCreation
-            .withArguments(function: constructorName)
-            .at(constructorReference),
+    if (constructorReference.element case var constructor?) {
+      reportConstructorInferenceFailure(
+        typeAnalyzer.diagnosticReporter,
+        entity: constructorReference,
+        qualifier: constructorReference.qualifier,
+        selector: constructorReference.selector,
+        constructor: constructor,
       );
     }
   }

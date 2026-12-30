@@ -113,20 +113,21 @@ class InvocationInferenceHelper {
 
   /// Checks that the [constructor] of an extension, with the type arguments
   /// that were inferred for `C<int>.named`, creates a subtype of `C<int>`,
-  /// which is the [extendedType].
-  void checkExtensionConstructorReturnType(
+  /// which is the [extendedType]. Returns whether it does.
+  bool checkExtensionConstructorReturnType(
     SyntacticEntity errorEntity, {
     required InternalConstructorElement constructor,
     required TypeImpl extendedType,
   }) {
     var returnType = constructor.returnType2;
-    if (!_typeSystem.isSubtypeOf(returnType, extendedType)) {
-      _diagnosticReporter.report(
-        diag.extensionConstructorInvalidReturnType
-            .withArguments(actualType: returnType, expectedType: extendedType)
-            .at(errorEntity),
-      );
-    }
+    if (_typeSystem.isSubtypeOf(returnType, extendedType)) return true;
+
+    _diagnosticReporter.report(
+      diag.extensionConstructorInvalidReturnType
+          .withArguments(actualType: returnType, expectedType: extendedType)
+          .at(errorEntity),
+    );
+    return false;
   }
 
   /// If the constructor referenced by the [constructorName] is generic,

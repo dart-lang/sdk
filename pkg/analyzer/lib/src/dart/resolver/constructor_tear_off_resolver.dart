@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
@@ -171,9 +172,29 @@ class ConstructorTearOffResolver {
 
   /// Reports, under `strict-inference`, that nothing constrains some of the
   /// type arguments.
-  void _reportUnknownTypeArguments(ConstructorTearOffImpl node) {
+  void _reportUnknownTypeArguments(
+    ConstructorTearOffImpl node,
+    InternalConstructorElement constructor,
+  ) {
     if (!_typeAnalyzer.analysisOptions.strictInference) return;
-    reportExpressionInferenceFailure(_typeAnalyzer.diagnosticReporter, node);
+
+    // For `B<int>.named`, where `B` is not generic, an error is already
+    // reported.
+    var qualifier = node.qualifier;
+    var qualifierElement = qualifier.element;
+    if (qualifier.typeArguments != null &&
+        qualifierElement is TypeParameterizedElement &&
+        qualifierElement.typeParameters.isEmpty) {
+      return;
+    }
+
+    reportConstructorInferenceFailure(
+      _typeAnalyzer.diagnosticReporter,
+      entity: node,
+      qualifier: qualifier,
+      selector: node.selector,
+      constructor: constructor,
+    );
   }
 
   void _resolveType(
@@ -238,15 +259,16 @@ class ConstructorTearOffResolver {
       typeAnalyzer: _typeAnalyzer,
     );
 
-    if (!result.hasErrorReported) {
-      inferenceHelper.checkExtensionConstructorReturnType(
-        node,
-        constructor: constructor,
-        extendedType: extendedType,
-      );
+    if (result.hasErrorReported) return;
+    if (!inferenceHelper.checkExtensionConstructorReturnType(
+      node,
+      constructor: constructor,
+      extendedType: extendedType,
+    )) {
+      return;
     }
     if (result.hasUnknownTypeArguments) {
-      _reportUnknownTypeArguments(node);
+      _reportUnknownTypeArguments(node, constructor);
     }
   }
 
