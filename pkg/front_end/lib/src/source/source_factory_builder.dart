@@ -381,7 +381,7 @@ class FactoryReferences {
     bool hasTearOffLowering = switch (declarationBuilder) {
       ClassBuilder() =>
         loader.target.backendTarget.isFactoryTearOffLoweringEnabled,
-      ExtensionBuilder() => false,
+      ExtensionBuilder() => true,
       ExtensionTypeDeclarationBuilder() => true,
     };
 

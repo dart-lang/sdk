@@ -104,7 +104,9 @@ class FactoryEncoding implements InferredTypeListener {
     _procedure =
         extern.createProcedure(
             dummyName,
-            nameScheme.isExtensionTypeMember
+            // Factories of extensions and extension types are members of the
+            // library, so they are encoded as static methods.
+            nameScheme.isExtensionTypeMember || nameScheme.isExtensionMember
                 ? ProcedureKind.Method
                 : ProcedureKind.Factory,
             extern.createFunctionNode(
@@ -129,14 +131,19 @@ class FactoryEncoding implements InferredTypeListener {
     nameScheme
         .getConstructorMemberName(name, isTearOff: false)
         .attachMember(_procedure);
-    _tearOff = createFactoryTearOffProcedure(
-      nameScheme.getConstructorMemberName(name, isTearOff: true),
-      libraryBuilder,
-      _fragment.fileUri,
-      _fragment.fullNameOffset,
-      factoryReferences?.tearOffReference,
-      forceCreateLowering: nameScheme.isExtensionTypeMember,
-    )?..isExtensionTypeMember = nameScheme.isExtensionTypeMember;
+    _tearOff =
+        createFactoryTearOffProcedure(
+            nameScheme.getConstructorMemberName(name, isTearOff: true),
+            libraryBuilder,
+            _fragment.fileUri,
+            _fragment.fullNameOffset,
+            factoryReferences?.tearOffReference,
+            forceCreateLowering:
+                nameScheme.isExtensionTypeMember ||
+                nameScheme.isExtensionMember,
+          )
+          ?..isExtensionMember = nameScheme.isExtensionMember
+          ..isExtensionTypeMember = nameScheme.isExtensionTypeMember;
     returnType.registerInferredTypeListener(this);
 
     _procedure.function.asyncMarker = _asyncModifier.kind;
@@ -205,10 +212,7 @@ class FactoryEncoding implements InferredTypeListener {
             ? BuiltMemberKind.ExtensionTypeRedirectingFactory
             : BuiltMemberKind.ExtensionTypeFactory;
       } else if (factoryBuilder.isExtensionMember) {
-        // TODO(cstefantsova): Support extension redirecting factories.
-        kind = _redirectionTarget != null
-            ? BuiltMemberKind.ExtensionFactory
-            : BuiltMemberKind.ExtensionFactory;
+        kind = BuiltMemberKind.ExtensionFactory;
       } else {
         kind = _redirectionTarget != null
             ? BuiltMemberKind.RedirectingFactory
@@ -365,7 +369,8 @@ class FactoryEncoding implements InferredTypeListener {
     if (redirectionTarget is Constructor ||
         redirectionTarget is Procedure &&
             (redirectionTarget.isFactory ||
-                redirectionTarget.isExtensionTypeMember)) {
+                redirectionTarget.isExtensionTypeMember ||
+                redirectionTarget.isExtensionMember)) {
       // Coverage-ignore(suite): Not run.
       tearOffTypeArguments ??= [];
       if (_tearOff != null) {

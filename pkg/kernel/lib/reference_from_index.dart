@@ -168,9 +168,9 @@ class IndexedLibrary extends IndexedContainerImpl {
   ) => _indexedExtensionTypeDeclarations[name];
 
   @override
-  Reference? lookupConstructorReference(Name name) {
-    throw new UnsupportedError("$runtimeType.lookupConstructorReference");
-  }
+  Reference? lookupConstructorReference(Name name) =>
+      // Factories of extensions are stored as methods in the library.
+      lookupGetterReference(name);
 }
 
 class IndexedClass extends IndexedContainerImpl {
