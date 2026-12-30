@@ -321,6 +321,28 @@ class InitializationTest extends AbstractLspAnalysisServerTest {
     await Future.wait([registrationsDone, unregistrationsDone]);
   }
 
+  /// Building analysis contexts can take a long time for large workspaces, so
+  /// the client should not have to wait for it to get the registrations.
+  Future<void> test_dynamicRegistration_beforeContextsAreBuilt() async {
+    setAllSupportedTextDocumentDynamicRegistrations();
+
+    // Check the number of builds directly in the listener, because the build
+    // continues while asynchronous helpers process the request.
+    int? contextBuildsAtRegistration;
+    requestsFromServer
+        .where((r) => r.method == Method.client_registerCapability)
+        .listen((request) {
+          contextBuildsAtRegistration = server.contextBuilds;
+          respondTo(request, null);
+        });
+
+    await initialize();
+    await contextRebuildComplete;
+
+    expect(contextBuildsAtRegistration, 0);
+    expect(server.contextBuilds, 1);
+  }
+
   Future<void> test_dynamicRegistration_config_allHierarchy() =>
       assertDynamicRegistration('callHierarchy', {
         Method.textDocument_prepareCallHierarchy,
