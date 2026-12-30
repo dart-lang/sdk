@@ -58,6 +58,30 @@ void f() {
 }
 ''');
   }
+
+  Future<void> test_late_declaration_list() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = () {}, v2 = () {};
+
+  void f() {
+    v1();
+    v2();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  void v1() {}
+  void v2() {}
+
+  void f() {
+    v1();
+    v2();
+  }
+}
+''');
+  }
 }
 
 @reflectiveTest
@@ -223,6 +247,21 @@ void f() {
 ''');
   }
 
+  Future<void> test_genericFunctionType_renamedTypeParameter() async {
+    await resolveTestCode('''
+void f() {
+  final T Function<T>(T) v = <S>(x) => x;
+  v(0);
+}
+''');
+    await assertHasFix('''
+void f() {
+  S v<S>(S x) => x;
+  v(0);
+}
+''');
+  }
+
   Future<void> test_innerFunctions() async {
     await resolveTestCode('''
 void f() {
@@ -248,6 +287,152 @@ void f() {
 ''');
   }
 
+  Future<void> test_late_classField() async {
+    await resolveTestCode('''
+class F {
+  late final v = () => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  int v() => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+  }
+
+  Future<void> test_late_classField_static() async {
+    await resolveTestCode('''
+class F {
+  static late final v = () => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  static int v() => 42;
+
+  void f() {
+    v();
+  }
+}
+''');
+  }
+
+  Future<void> test_late_classField_typed() async {
+    await resolveTestCode('''
+class F {
+  late final int Function(String) v = (s) => s.length;
+
+  void f() {
+    v('');
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  int v(String s) => s.length;
+
+  void f() {
+    v('');
+  }
+}
+''');
+  }
+
+  Future<void> test_late_declaration_different() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = 1, v2 = () {}, v3 = '';
+
+  void f() {
+    v1;
+    v2();
+    v3;
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  late final v1 = 1;
+  void v2() {}
+  late final v3 = '';
+
+  void f() {
+    v1;
+    v2();
+    v3;
+  }
+}
+''');
+  }
+
+  Future<void> test_late_declaration_firstIsFunction() async {
+    await resolveTestCode('''
+class F {
+  late final v1 = () {}, v2 = 1;
+
+  void f() {
+    v1();
+    v2;
+  }
+}
+''');
+    await assertHasFix('''
+class F {
+  void v1() {}
+  late final v2 = 1;
+
+  void f() {
+    v1();
+    v2;
+  }
+}
+''');
+  }
+
+  Future<void> test_late_localVariable() async {
+    await resolveTestCode('''
+void f() {
+  late var v = () {};
+  v();
+}
+''');
+    await assertHasFix('''
+void f() {
+  void v() {}
+  v();
+}
+''');
+  }
+
+  Future<void> test_late_topLevel() async {
+    await resolveTestCode('''
+late final v = () => 42;
+
+void f() {
+  v();
+}
+''');
+    await assertHasFix('''
+int v() => 42;
+
+void f() {
+  v();
+}
+''');
+  }
+
   Future<void> test_no_initializer() async {
     await resolveTestCode('''
 typedef F = void Function();
@@ -268,6 +453,70 @@ void f() {
   g();
   h = () {};
   h();
+}
+''');
+  }
+
+  Future<void> test_parameters_annotatedUntyped() async {
+    await resolveTestCode('''
+const a = 0;
+
+void f() {
+  final void Function(int) v = (@a x) {};
+  v(0);
+}
+''');
+    await assertHasFix('''
+const a = 0;
+
+void f() {
+  void v(@a int x) {}
+  v(0);
+}
+''');
+  }
+
+  Future<void> test_parameters_named_reorderedAndDefault() async {
+    await resolveTestCode('''
+void f() {
+  final void Function(int, {String a, bool b}) v = (x, {b = false, a = ''}) {};
+  v(0);
+}
+''');
+    await assertHasFix('''
+void f() {
+  void v(int x, {bool b = false, String a = ''}) {}
+  v(0);
+}
+''');
+  }
+
+  Future<void> test_parameters_named_required() async {
+    await resolveTestCode('''
+void f() {
+  final void Function({required int a}) v = ({required a}) {};
+  v(a: 0);
+}
+''');
+    await assertHasFix('''
+void f() {
+  void v({required int a}) {}
+  v(a: 0);
+}
+''');
+  }
+
+  Future<void> test_parameters_optionalPositionalWithDefault() async {
+    await resolveTestCode('''
+void f() {
+  final void Function(int, [String]) v = (x, [y = '']) {};
+  v(0);
+}
+''');
+    await assertHasFix('''
+void f() {
+  void v(int x, [String y = '']) {}
+  v(0);
 }
 ''');
   }
@@ -300,6 +549,63 @@ void f() {
 void f() {
   String v() => throw '';
   v();
+}
+''');
+  }
+
+  Future<void> test_typedef_generic_instantiated() async {
+    await resolveTestCode('''
+typedef T<E> = int Function(E, E);
+
+void f() {
+  final T<String> v = (a, b) => a.compareTo(b);
+  v('', '');
+}
+''');
+    await assertHasFix('''
+typedef T<E> = int Function(E, E);
+
+void f() {
+  int v(String a, String b) => a.compareTo(b);
+  v('', '');
+}
+''');
+  }
+
+  Future<void> test_typedef_generic_instantiatedWithDynamic() async {
+    await resolveTestCode('''
+typedef T<E> = int Function(E, E);
+
+void f() {
+  final T<dynamic> v = (a, b) => 0;
+  v('', '');
+}
+''');
+    await assertHasFix('''
+typedef T<E> = int Function(E, E);
+
+void f() {
+  int v(a, b) => 0;
+  v('', '');
+}
+''');
+  }
+
+  Future<void> test_typedef_genericFunction_renamedTypeParameter() async {
+    await resolveTestCode('''
+typedef T<V> = List<U> Function<U>(List<U> items, V value);
+
+void f() {
+  final T<String> v = <S>(items, val) => items;
+  v<int>([], '');
+}
+''');
+    await assertHasFix('''
+typedef T<V> = List<U> Function<U>(List<U> items, V value);
+
+void f() {
+  List<S> v<S>(List<S> items, String val) => items;
+  v<int>([], '');
 }
 ''');
   }
