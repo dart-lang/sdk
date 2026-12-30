@@ -32,9 +32,6 @@ LibTest/js_interop/interop_type_A01_t10: SkipByDesign # dart:html is not support
 LibTest/mirrors/*: SkipByDesign # dart:mirrors is not supported.
 VM/*: SkipByDesign # Only meant to run on vm.
 
-[ $compiler == dart2wasm && $browser ]
-Language/Expressions/Function_Invocation/async_generator_invokation_t10: SkipSlow # Issue(http://dartbug.com/55182): Will timeout on browsers (due to no asyncEnd() firing) but eagerly fail on commandline JS engines.
-
 [ $compiler == dart2wasm && !$browser ]
 LibTest/js_interop/JS/js_A03_t05: Skip # https://github.com/dart-lang/sdk/issues/61204
 LibTest/js_interop/JS/js_A03_t06: Skip # https://github.com/dart-lang/sdk/issues/61204
