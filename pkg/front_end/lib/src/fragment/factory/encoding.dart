@@ -317,6 +317,19 @@ class FactoryEncoding implements InferredTypeListener {
           new RedirectingFactoryTarget(redirectionTarget, typeArguments);
     }
 
+    // Infer the rest of the chain. If type arguments of this target are
+    // written, nothing above has done it. But type arguments of the effective
+    // target, here and in invocations, are computed from all targets.
+    MemberLookupResult? immediateTarget = _redirectionTarget.target;
+    if (immediateTarget != null && !immediateTarget.isInvalidLookup) {
+      if (immediateTarget.getable case SourceFactoryBuilder targetBuilder) {
+        targetBuilder.inferRedirectionTarget(
+          classHierarchy,
+          delayedDefaultValueCloners,
+        );
+      }
+    }
+
     List<DartType>? tearOffTypeArguments = typeArguments;
     Set<Procedure> seenTargets = {};
     while (redirectionTarget is Procedure &&

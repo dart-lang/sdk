@@ -1,0 +1,11 @@
+class A<T> {
+  A();
+  factory A.first() = A<T>.next;
+  factory A.next() = B;
+}
+
+class B<T> extends A<T> {}
+
+main() {}
+
+expect(expected, actual) {}

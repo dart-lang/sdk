@@ -1,0 +1,9 @@
+expect(expected, actual) {}
+
+extension type ET<X>(Object? it) {
+  factory a(Object? it) = ET<X>.b;
+  factory b(Object? it) = ET<X>.c;
+  factory c(Object? it) = ET;
+}
+
+main() {}
