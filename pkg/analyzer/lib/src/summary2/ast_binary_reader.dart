@@ -944,6 +944,7 @@ class AstBinaryReader {
         );
       case InvocationResolutionTag.functionCall:
         return FunctionCallInvocationResolutionImpl(
+          functionType: _reader.readRequiredType() as FunctionTypeImpl,
           invokeType: _reader.readRequiredType() as FunctionTypeImpl,
           type: _reader.readRequiredType(),
         );

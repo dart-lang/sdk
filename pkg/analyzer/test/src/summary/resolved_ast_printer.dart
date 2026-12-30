@@ -3373,6 +3373,7 @@ Expected previous: ${_describeEntity(token)}
       case FunctionCallInvocationResolutionImpl():
         _sink.writelnWithIndent('$name: FunctionCallInvocationResolution');
         _sink.withIndent(() {
+          _writeType('functionType', resolution.functionType);
           _writeType('invokeType', resolution.invokeType);
           _writeType('type', resolution.type);
         });

@@ -1084,6 +1084,16 @@ void f(C c) {
 ''');
   }
 
+  test_functionExpressionInvocation_typeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f<X extends void Function<T extends num>()>(X x) {
+  x<String>();
+//  ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
   test_functionReference() async {
     await resolveTestCodeWithDiagnostics('''
 void foo<T extends num>(T a) {}
@@ -1263,6 +1273,98 @@ typedef X = Id<A<dynamic>>;
 @X()
 // [diag.typeArgumentNotMatchingBounds][column 2][length 1] 'dynamic' doesn't conform to the bound 'num' of the type parameter 'T'.
 void f() {}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>() x) {
+  x.call<String>();
+//       ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_cascade() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>() x) {
+  x..call<String>();
+//        ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_cascade_nullAware() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>()? x) {
+  x?..call<String>();
+//         ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_dependentBound() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends Comparable<T>>() x) {
+  x.call<Object>();
+//       ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'Object' doesn't conform to the bound 'Comparable<Object>' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_matching() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>() x) {
+  x.call<int>();
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_nullAware() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>()? x) {
+  x?.call<String>();
+//        ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_ofTopLevelFunction() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f<T extends num>() {}
+
+void g() {
+  f.call<String>();
+//       ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_typeParameter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+void f<X extends void Function<T extends num>()>(X x) {
+  x.call<String>();
+//       ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+}
+''');
+  }
+
+  test_methodInvocation_functionTypeCall_unqualified() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension E on void Function<T extends num>() {
+  void f() {
+    call<String>();
+//       ^^^^^^
+// [diag.typeArgumentNotMatchingBounds] 'String' doesn't conform to the bound 'num' of the type parameter 'T'.
+  }
+}
 ''');
   }
 

@@ -25615,13 +25615,20 @@ abstract final class FunctionCallInvocationResolution
 final class FunctionCallInvocationResolutionImpl
     extends StaticInvocationResolutionImpl
     implements FunctionCallInvocationResolution {
+  /// The type of the invoked function, before applying type arguments.
+  final FunctionTypeImpl functionType;
+
   @override
   final FunctionTypeImpl invokeType;
 
   @override
   final TypeImpl type;
 
-  new({required this.invokeType, required this.type});
+  new({
+    required this.functionType,
+    required this.invokeType,
+    required this.type,
+  });
 }
 
 /// A tear-off of the language-defined `call` method of a function-typed value.
@@ -55499,7 +55506,10 @@ sealed class StatementImpl extends AstNodeImpl implements Statement {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class StaticInvocationResolution
     implements ValidInvocationResolution {
-  /// The effective function type used to check the invocation.
+  /// The type of the invoked function, after applying type arguments.
+  ///
+  /// The type arguments are either explicit or inferred. So, this type has no
+  /// type parameters, even if the function is generic.
   FunctionType get invokeType;
 }
 

@@ -1226,6 +1226,7 @@ class AstBinaryWriter extends ThrowingAstVisitor2<void> {
         _sink.writeType(resolution.type);
       case FunctionCallInvocationResolutionImpl():
         _sink.writeEnum(InvocationResolutionTag.functionCall);
+        _sink.writeType(resolution.functionType);
         _sink.writeType(resolution.invokeType);
         _sink.writeType(resolution.type);
       case FunctionInterfaceInvocationResolutionImpl():

@@ -400,6 +400,7 @@ ReceiverMethodInvocation
         staticType: C
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: C Function(C)
     invokeType: C Function(C)
     type: C
   staticType: C

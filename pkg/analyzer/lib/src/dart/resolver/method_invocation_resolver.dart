@@ -816,6 +816,7 @@ class MethodInvocationResolver with ScopeHelpers {
               type: type,
             )
           : FunctionCallInvocationResolutionImpl(
+              functionType: target!.rawType,
               invokeType: invokeType,
               type: type,
             );

@@ -44,7 +44,9 @@ class TypeArgumentsVerifier {
     var functionType = switch (node.resolution) {
       ExecutableInvocationResolution(:var element) => element.type,
       _ => switch (node.receiver) {
-        Expression(:var staticType) => staticType,
+        ExpressionImpl(:var staticType?) => _typeSystem.resolveToBound(
+          staticType,
+        ),
         _ => null,
       },
     };
@@ -201,6 +203,7 @@ class TypeArgumentsVerifier {
   void checkFunctionInvocation(FunctionInvocation node) {
     var functionType = switch (node.resolution) {
       ExecutableInvocationResolution(:var element) => element.type,
+      FunctionCallInvocationResolutionImpl(:var functionType) => functionType,
       // If the name is ambiguous, we don't know which bounds to check.
       InvalidInvocationResolutionImpl(
         recoveryElement: ExecutableElement(),

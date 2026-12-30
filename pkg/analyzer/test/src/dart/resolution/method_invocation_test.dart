@@ -225,6 +225,8 @@ ReceiverMethodInvocation
         literal: ''
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: void Function<X extends int?>() Function()
+      alias: <testLibrary>::@typeAlias::F
     invokeType: void Function<X extends int?>() Function()
       alias: <testLibrary>::@typeAlias::F
     type: void Function<X extends int?>()
@@ -395,6 +397,7 @@ CascadeMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int
@@ -5972,6 +5975,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: double Function(int)
     invokeType: double Function(int)
     type: double
   staticType: double
@@ -6601,6 +6605,146 @@ V1: MethodInvocation
 ''');
   }
 
+  test_hasReceiver_functionType_call_generic_explicitTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>(T) x) {
+  x.call<int>(0);
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: x
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::x
+      type: void Function<T extends num>(T)
+    staticType: void Function<T extends num>(T)
+  operator: .
+  name: call
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <null-name>@null
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  resolution: FunctionCallInvocationResolution
+    functionType: void Function<T extends num>(T)
+    invokeType: void Function(int)
+    type: void
+  staticType: void
+  typeArgumentTypes
+    int
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: x
+    element: <testLibrary>::@function::f::@formalParameter::x
+    staticType: void Function<T extends num>(T)
+  operator: .
+  methodName: SimpleIdentifier
+    token: call
+    element: <null>
+    staticType: void Function(int)
+  typeArguments: TypeArgumentList
+    leftBracket: <
+    arguments
+      NamedType
+        name: int
+        element: dart:core::@class::int
+        type: int
+    rightBracket: >
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <null-name>@null
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(int)
+  staticType: void
+  typeArgumentTypes
+    int
+''');
+  }
+
+  test_hasReceiver_functionType_call_generic_inferredTypeArguments() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+void f(void Function<T extends num>(T) x) {
+  x.call(0);
+}
+''');
+
+    var node = result.findNode.singleReceiverMethodInvocation;
+    assertResolvedNodeText(node, r'''
+ReceiverMethodInvocation
+  receiver: UnqualifiedNameExpression
+    name: x
+    resolution: VariableReadResolution
+      element: <testLibrary>::@function::f::@formalParameter::x
+      type: void Function<T extends num>(T)
+    staticType: void Function<T extends num>(T)
+  operator: .
+  name: call
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments2
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <null-name>@null
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  resolution: FunctionCallInvocationResolution
+    functionType: void Function<T extends num>(T)
+    invokeType: void Function(int)
+    type: void
+  staticType: void
+  typeArgumentTypes
+    int
+V1: MethodInvocation
+  target: SimpleIdentifier
+    token: x
+    element: <testLibrary>::@function::f::@formalParameter::x
+    staticType: void Function<T extends num>(T)
+  operator: .
+  methodName: SimpleIdentifier
+    token: call
+    element: <null>
+    staticType: void Function(int)
+  argumentList: ArgumentList
+    leftParenthesis: (
+    arguments
+      IntegerLiteral
+        literal: 0
+        correspondingParameter: SubstitutedFormalParameterElementImpl
+          baseElement: <null-name>@null
+          substitution: {T: int}
+        staticType: int
+    rightParenthesis: )
+  staticInvokeType: void Function(int)
+  staticType: void
+  typeArgumentTypes
+    int
+''');
+  }
+
   test_hasReceiver_functionTyped() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 void foo(int _) {}
@@ -6630,6 +6774,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: void Function(int)
     invokeType: void Function(int)
     type: void
   staticType: void
@@ -6687,6 +6832,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: void Function<T>(T)
     invokeType: void Function(int)
     type: void
   staticType: void
@@ -6743,6 +6889,7 @@ ReceiverMethodInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: InvalidType Function()
     invokeType: InvalidType Function()
     type: InvalidType
   staticType: InvalidType
@@ -10378,6 +10525,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int
@@ -12249,6 +12397,7 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function()
     invokeType: int Function()
     type: int
   staticType: int
@@ -12282,6 +12431,7 @@ UnqualifiedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function()
     invokeType: int Function()
     type: int
   staticType: int
@@ -12753,6 +12903,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: double Function(int)
     invokeType: double Function(int)
     type: double
   staticType: double?
