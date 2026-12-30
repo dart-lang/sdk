@@ -237,11 +237,38 @@ void testEmptyNameRejected() {
   Expect.equals('name', cookie.name);
 }
 
+void testEmptyValueAtEnd() {
+  for (final header in [
+    'cname=',
+    'cname =',
+    ' cname = ',
+    'cname=;',
+    'cname= ',
+  ]) {
+    final cookie = Cookie.fromSetCookieValue(header);
+    Expect.equals('cname', cookie.name);
+    Expect.equals('', cookie.value);
+    Expect.isFalse(cookie.httpOnly);
+  }
+
+  final cookie = Cookie('cname', '')..httpOnly = false;
+  Expect.equals('cname=', cookie.toString());
+  final parsed = Cookie.fromSetCookieValue(cookie.toString());
+  Expect.equals('cname', parsed.name);
+  Expect.equals('', parsed.value);
+  Expect.isFalse(parsed.httpOnly);
+
+  for (final invalid in ['', ' ', '=', ' =', '=val', 'cname', 'cname   ']) {
+    Expect.throws<HttpException>(() => Cookie.fromSetCookieValue(invalid));
+  }
+}
+
 void main() {
   testCookies();
   testValidateCookieWithDoubleQuotes();
   testValidatePath();
   testValidateDomain();
   testEmptyNameRejected();
+  testEmptyValueAtEnd();
   testCookieSameSite();
 }

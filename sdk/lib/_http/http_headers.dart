@@ -1221,7 +1221,8 @@ class _Cookie implements Cookie {
     index = _skipWhitespace(source, index);
     var nameStart = index;
     var nameEnd = parseUntil(_CharCode.EQUALS);
-    if (index >= source.length || nameEnd == nameStart) {
+    if (nameEnd == nameStart ||
+        source.codeUnitAt(index - 1) != _CharCode.EQUALS) {
       // Missing `=` after name or no name at all.
       throw HttpException("Failed to parse header value [$source]");
     }
