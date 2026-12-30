@@ -5,7 +5,6 @@
 import 'package:kernel/ast.dart';
 import 'package:kernel/class_hierarchy.dart';
 
-import '../base/lookup_result.dart';
 import '../base/modifiers.dart';
 import '../base/name_space.dart';
 import '../base/problems.dart';
@@ -389,14 +388,4 @@ class SourceExtensionBuilder extends ExtensionBuilderImpl
   @override
   // Coverage-ignore(suite): Not run.
   bool get isMixinClass => false;
-
-  @override
-  MemberLookupResult? lookupConstructor(Name name) {
-    if (name.text == "new") {
-      // Coverage-ignore-block(suite): Not run.
-      name = new Name("", name.library);
-    }
-
-    return nameSpace.lookupConstructor(name.text);
-  }
 }

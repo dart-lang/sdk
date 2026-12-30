@@ -4627,7 +4627,7 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
       case UnresolvedConstructorResolutionResult unresolvedResult:
         MemberLookupResult? memberLookupResult =
             _helper.libraryFeatures.staticExtensions.isEnabled
-            ? _findExtensionConstructor(new Name(name))
+            ? _findExtensionConstructor(name)
             : null;
         if (memberLookupResult != null && !memberLookupResult.isInvalidLookup) {
           MemberBuilder? constructorBuilder = memberLookupResult.getable;
@@ -4707,14 +4707,17 @@ class TypeUseGenerator extends AbstractReadOnlyAccessGenerator {
     return memberLookupResult;
   }
 
-  MemberLookupResult? _findExtensionConstructor(Name name) {
+  MemberLookupResult? _findExtensionConstructor(String name) {
     MemberLookupResult? constructorLookupResult;
     _helper.extensionScope.forEachExtension((
       ExtensionBuilder extensionBuilder,
     ) {
       // TODO(cstefantsova): Report an error on more than one found members.
       if (extensionBuilder.onType.declaration == declaration) {
-        constructorLookupResult = extensionBuilder.lookupConstructor(name);
+        constructorLookupResult = extensionBuilder.findConstructorOrFactory(
+          name,
+          _helper.libraryBuilder,
+        );
         if (constructorLookupResult != null) {
           if (!constructorLookupResult!.isStatic) {
             constructorLookupResult = null;

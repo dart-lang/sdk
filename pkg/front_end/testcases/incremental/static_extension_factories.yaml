@@ -1,0 +1,48 @@
+# Copyright (c) 2026, the Dart project authors. Please see the AUTHORS file
+# for details. All rights reserved. Use of this source code is governed by a
+# BSD-style license that can be found in the LICENSE file.
+
+# Use factories of extensions from a library that isn't recompiled, so that they
+# are read from kernel.
+
+type: newworld
+worlds:
+  - entry: main.dart
+    experiments: static-extensions
+    sources:
+      main.dart: |
+        import 'lib.dart';
+        main() {
+          new A();
+        }
+      lib.dart: &lib |
+        class A<T> {
+          final T value;
+          new of(this.value);
+        }
+        extension E<T extends num> on A<T?> {
+          factory() => new A.of(null);
+          factory named(T value) => new A.of(value);
+          factory redirecting(T value) = A.of;
+          factory _private() => new A.of(null);
+        }
+    expectedLibraryCount: 2
+  - entry: main.dart
+    experiments: static-extensions
+    worldType: updated
+    expectInitializeFromDill: false
+    invalidate:
+      - main.dart
+    sources:
+      main.dart: |
+        import 'lib.dart';
+        main() {
+          new A();
+          new A.named(0);
+          new A.redirecting(0);
+          new A._private();
+        }
+      lib.dart: *lib
+    expectedLibraryCount: 2
+    errors: true
+    advancedInvalidation: bodiesOnly

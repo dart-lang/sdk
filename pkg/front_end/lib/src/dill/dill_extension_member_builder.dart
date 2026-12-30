@@ -6,6 +6,8 @@ import 'package:kernel/ast.dart';
 import 'package:kernel/names.dart';
 
 import '../base/uri_offset.dart';
+import '../builder/factory_builder.dart';
+import '../builder/function_signature.dart';
 import '../builder/method_builder.dart';
 import '../builder/property_builder.dart';
 import 'dill_builder_mixins.dart';
@@ -337,4 +339,52 @@ class DillExtensionInstanceMethodBuilder extends DillExtensionMemberBuilder
   // Coverage-ignore(suite): Not run.
   UriOffsetLength get uriOffset =>
       new UriOffsetLength(fileUri, fileOffset, _descriptor.name.text.length);
+}
+
+class DillExtensionFactoryBuilder extends DillExtensionMemberBuilder
+    with DillFactoryBuilderMixin
+    implements FactoryBuilder {
+  final Procedure _procedure;
+  final Procedure _factoryTearOff;
+
+  new(
+    this._procedure,
+    this._factoryTearOff,
+    super.descriptor,
+    super.libraryBuilder,
+    super.declarationBuilder,
+  ) : assert(descriptor.kind == ExtensionMemberKind.Factory),
+      assert(descriptor.isStatic);
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Member get member => _procedure;
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Member get readTarget => _factoryTearOff;
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Reference get readTargetReference => _factoryTearOff.reference;
+
+  @override
+  Member get invokeTarget => _procedure;
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Reference get invokeTargetReference => _procedure.reference;
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  Iterable<Reference> get exportedMemberReferences => [_procedure.reference];
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  FunctionSignature get signature =>
+      new FunctionNodeSignature(_procedure.function);
+
+  @override
+  // Coverage-ignore(suite): Not run.
+  bool get isConst => _procedure.isConst;
 }
