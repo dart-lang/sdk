@@ -7,6 +7,7 @@
 import 'dart:io';
 
 import 'package:expect/expect.dart';
+import 'package:test_runner/src/multitest.dart';
 import 'package:test_runner/src/path.dart';
 import 'package:test_runner/src/static_error.dart';
 import 'package:test_runner/src/test_file.dart';
@@ -539,6 +540,10 @@ var wrong;
 /\/ ^^^
 /\/ [cfe] This doesn't make sense.
 """);
+  expectFormatError("""
+/\/ [error column 45, length 678]
+/\/ [cfe] Implicit line before any code.
+""");
 
   // Location at end without message.
   expectFormatError("""
@@ -1000,6 +1005,51 @@ void testMultitest() {
   Expect.isFalse(d.hasCompileError);
   Expect.isFalse(d.hasRuntimeError);
   Expect.isTrue(d.hasStaticWarning);
+
+  // Single-line multitest without trailing newline and with invalid outcome.
+  var singleLine = createTestFile(
+    source: "void main() {} /\/# 01: ok",
+    path: "single_line_multitest.dart",
+  );
+  var splitFiles = splitMultitest(
+    singleLine,
+    tempDir.path,
+    Path(tempDir.path).append("language").absolute,
+  );
+  Expect.equals(2, splitFiles.length);
+  Expect.isTrue(
+    File(
+      splitFiles.first.path.toNativePath(),
+    ).readAsStringSync().contains(Platform.lineTerminator),
+  );
+
+  var crlfMultitest = createTestFile(
+    source: "void main() {}\r\nint x = 1; /\/# 01: ok\r\n",
+    path: "crlf_multitest.dart",
+  );
+  var splitCrlf = splitMultitest(
+    crlfMultitest,
+    tempDir.path,
+    Path(tempDir.path).append("language").absolute,
+  );
+  Expect.equals(2, splitCrlf.length);
+  Expect.isTrue(
+    File(
+      splitCrlf.first.path.toNativePath(),
+    ).readAsStringSync().contains("\r\n"),
+  );
+
+  var invalidOutcome = createTestFile(
+    source: "void main() {}\nint x = 1; /\/# 01: invalid_outcome\n",
+    path: "invalid_outcome_multitest.dart",
+  );
+  var splitInvalid = splitMultitest(
+    invalidOutcome,
+    tempDir.path,
+    Path(tempDir.path).append("language").absolute,
+  );
+  Expect.equals(1, splitInvalid.length);
+  Expect.equals("none", splitInvalid.single.multitestKey);
 }
 
 void testShardHash() {

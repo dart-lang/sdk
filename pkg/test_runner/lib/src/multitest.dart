@@ -68,6 +68,7 @@
 /// ```
 library;
 
+import "dart:convert";
 import "dart:io";
 
 import "path.dart";
@@ -92,11 +93,12 @@ void _generateTestsFromMultitest(
   var contents = File(filePath.toNativePath()).readAsStringSync();
 
   var firstNewline = contents.indexOf('\n');
-  var lineSeparator = (firstNewline == 0 || contents[firstNewline - 1] != '\r')
-      ? '\n'
-      : '\r\n';
-  var lines = contents.split(lineSeparator);
-  if (lines.last.isEmpty) lines.removeLast();
+  var lineSeparator = firstNewline < 0
+      ? Platform.lineTerminator
+      : (firstNewline > 0 && contents[firstNewline - 1] == '\r'
+            ? '\r\n'
+            : '\n');
+  var lines = LineSplitter.split(contents);
 
   // Create the set of multitests, which will have a new test added each
   // time we see a multitest line with a new key.
@@ -149,9 +151,9 @@ void _generateTestsFromMultitest(
   }
 
   // Check that every test (other than the none case) has at least one outcome.
-  var invalidTests = outcomes.keys.where(
-    (test) => test != 'none' && outcomes[test]!.isEmpty,
-  );
+  var invalidTests = outcomes.keys
+      .where((test) => test != 'none' && outcomes[test]!.isEmpty)
+      .toList();
   for (var test in invalidTests) {
     DebugLogger.warning(
       "${filePath.toNativePath()}: Test $test has no valid expectation. "

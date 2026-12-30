@@ -728,6 +728,9 @@ class _ErrorExpectationParser {
 
       if (_explicitLocationRegExp.firstMatch(sourceLine) case var match?) {
         var lineCapture = match[1];
+        if (lineCapture == null && _lastRealLine == -1) {
+          _fail("An error expectation must follow some code.");
+        }
         var columnCapture = match[2]!;
         var lengthCapture = match[3];
         _parseErrors(

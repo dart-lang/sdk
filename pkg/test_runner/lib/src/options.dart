@@ -327,11 +327,11 @@ class OptionsParser {
     var system = System.find(systemName);
     var runtimes = [...(data["runtime"] as List<String>).map(Runtime.find)];
     var compilers = [...(data["compiler"] as List<String>).map(Compiler.find)];
-    var formats = [
-      ...(data["gen-snapshot-format"] as List<String>).map(
-        GenSnapshotFormat.find,
-      ),
-    ];
+    var formatNames = data["gen-snapshot-format"] as List<String>;
+    if (formatNames.contains("all")) {
+      formatNames = GenSnapshotFormat.names;
+    }
+    var formats = [...formatNames.map(GenSnapshotFormat.find)];
 
     // Pick default compilers or runtimes if only one or the other is provided.
     if (runtimes.isEmpty) {
@@ -609,7 +609,11 @@ class OptionsParser {
           " pattern is allowed to start with '$suite/'",
         );
       }
-      selectorMap[suite] = RegExp(pattern);
+      try {
+        selectorMap[suite] = RegExp(pattern);
+      } on FormatException catch (error) {
+        _fail("Invalid selector regexp '$pattern': ${error.message}");
+      }
     }
 
     return selectorMap;
@@ -841,7 +845,7 @@ test options, specifying how tests should be run.''',
     hide: !verbose,
     help: 'Print a summary of the tests that failed.',
   )
-  ..addOption(
+  ..addIntegerOption(
     'tasks',
     abbr: 'j',
     defaultsTo: Platform.numberOfProcessors.toString(),
@@ -1145,11 +1149,12 @@ void findConfigurations(Map<String, dynamic> options) {
       ...architectureOption.map(Architecture.find),
   ];
 
+  var modeOption = options['mode'] as List<String>?;
   var modes = [
-    if (options.containsKey('mode'))
-      ...(options['mode'] as List<String>).map(Mode.find)
-    else
-      Mode.release,
+    if (modeOption == null)
+      Mode.release
+    else if (!modeOption.contains('all'))
+      ...modeOption.map(Mode.find),
   ];
   var compilers = [...(options['compiler'] as List<String>).map(Compiler.find)];
   var runtimes = [...(options['runtime'] as List<String>).map(Runtime.find)];
