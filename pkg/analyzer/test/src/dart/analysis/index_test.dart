@@ -9113,7 +9113,6 @@ import 'b.dart' as p;
 
 void f() {
   p.foo();
-    ^^^ IS_INVOKED_BY qualified
   p.foo;
 }
 ''',
@@ -9215,7 +9214,6 @@ import 'b.dart';
 
 void f() {
   foo();
-  ^^^ IS_INVOKED_BY
   foo;
 }
 ''',

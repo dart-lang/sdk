@@ -1811,14 +1811,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
 
     Element? element;
     if (expression is NamedFunctionInvocation) {
-      element = switch (expression.resolution) {
-        ExecutableInvocationResolution(:var element) => element,
-        InvalidInvocationResolution(
-          recovery: ExecutableInvocationResolution(:var element),
-        ) =>
-          element,
-        _ => null,
-      };
+      element = expression.resolution?.elementOrRecovery;
     } else if (expression is NameExpression) {
       element = expression.resolution?.elementOrRecovery;
       // An executable name expression is a tear-off, not a value read from a
@@ -2161,13 +2154,8 @@ class _InvalidAccessVerifier {
   }
 
   void verifyNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(:var candidates) when candidates.isNotEmpty =>
-        candidates.first,
-      _ => null,
-    };
-    _verify(node: node, nameToken: node.name, element: element?.baseElement);
+    var element = node.resolution?.elementOrRecovery?.baseElement;
+    _verify(node: node, nameToken: node.name, element: element);
   }
 
   void verifyNamedType(NamedType node) {

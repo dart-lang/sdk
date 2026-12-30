@@ -958,13 +958,9 @@ class AstBinaryReader {
         );
       case InvocationResolutionTag.invalid:
         var type = _reader.readRequiredType();
-        var candidates = _reader.readElementList<Element>();
-        var recovery = _reader.readOptionalObject(() {
-          return _readInvocationResolution() as ValidInvocationResolutionImpl;
-        });
         return InvalidInvocationResolutionImpl(
-          candidates: candidates,
-          recovery: recovery,
+          recoveryElement: _reader.readElement(),
+          functionType: _reader.readType() as FunctionTypeImpl?,
           type: type,
         );
     }

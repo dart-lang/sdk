@@ -797,9 +797,19 @@ class MethodInvocationResolver with ScopeHelpers {
             ).resolveInvocation()
             as TypeImpl;
     var invokeType = node.staticInvokeType;
-    ValidInvocationResolutionImpl? resolution;
-    if (invokeType is FunctionTypeImpl) {
-      resolution = candidate is InternalExecutableElement
+    var hasTarget = target != null || isFunctionInterfaceCall;
+    if (!hasTarget) {
+      type = InvalidTypeImpl.instance;
+      node.staticInvokeType = type;
+    }
+    if (candidate is MultiplyDefinedElement || !hasTarget) {
+      node.resolution = InvalidInvocationResolutionImpl(
+        recoveryElement: candidate,
+        functionType: target?.rawType,
+        type: type,
+      );
+    } else if (invokeType is FunctionTypeImpl) {
+      node.resolution = candidate is InternalExecutableElement
           ? ExecutableInvocationResolutionImpl(
               element: candidate,
               invokeType: invokeType,
@@ -809,19 +819,9 @@ class MethodInvocationResolver with ScopeHelpers {
               invokeType: invokeType,
               type: type,
             );
+    } else {
+      node.resolution = DynamicInvocationResolutionImpl(type: type);
     }
-    var hasTarget = target != null || isFunctionInterfaceCall;
-    if (!hasTarget) {
-      type = InvalidTypeImpl.instance;
-      node.staticInvokeType = type;
-    }
-    node.resolution = candidate is MultiplyDefinedElement || !hasTarget
-        ? InvalidInvocationResolutionImpl(
-            candidates: [?candidate],
-            recovery: resolution,
-            type: type,
-          )
-        : resolution ?? DynamicInvocationResolutionImpl(type: type);
     node.recordStaticType(type, typeAnalyzer: _typeAnalyzer);
   }
 
@@ -890,10 +890,9 @@ class MethodInvocationResolver with ScopeHelpers {
         candidate: element,
         element: element,
       );
-      var recovery = invocation.resolution;
       invocation.resolution = InvalidInvocationResolutionImpl(
-        candidates: [element],
-        recovery: recovery is ValidInvocationResolutionImpl ? recovery : null,
+        recoveryElement: element,
+        functionType: element.type,
         type: InvalidTypeImpl.instance,
       );
       invocation.staticInvokeType = InvalidTypeImpl.instance;
@@ -961,11 +960,7 @@ class MethodInvocationResolver with ScopeHelpers {
     node.resolution = !hasInvocation
         ? null
         : type is InvalidType
-        ? InvalidInvocationResolutionImpl(
-            candidates: [],
-            recovery: null,
-            type: type,
-          )
+        ? InvalidInvocationResolutionImpl(recoveryElement: null, type: type)
         : DynamicInvocationResolutionImpl(type: type);
     node.recordStaticType(type, typeAnalyzer: _typeAnalyzer);
   }

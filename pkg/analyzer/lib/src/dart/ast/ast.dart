@@ -15930,18 +15930,10 @@ final class DotShorthandInvocationImpl extends InvocationExpressionImpl
     if (_dotShorthandMethodInvocation case var origin?) {
       _memberName.element = switch (origin.resolution) {
         ExecutableInvocationResolutionImpl(:var element) => element,
-        InvalidInvocationResolutionImpl(
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          element,
         _ => null,
       };
       _memberName.setPseudoExpressionStaticType(switch (origin.resolution) {
         ExecutableInvocationResolutionImpl(:var element) => element.type,
-        InvalidInvocationResolutionImpl(
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          element.type,
         _ => origin.staticInvokeType,
       });
     }
@@ -26555,10 +26547,6 @@ final class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
   @override
   ExecutableElement? get element => switch (_v1ProjectionOrigin.resolution) {
     ExecutableInvocationResolutionImpl(:var element) => element,
-    InvalidInvocationResolutionImpl(
-      recovery: ExecutableInvocationResolutionImpl(:var element),
-    ) =>
-      element,
     _ => null,
   };
 
@@ -35417,11 +35405,11 @@ final class InvalidIndexWriteResolutionImpl extends IndexWriteResolutionImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvalidInvocationResolution
     implements InvocationResolution {
-  /// Elements considered while resolving this invocation.
-  List<Element> get candidates;
-
-  /// A complete hypothetical valid resolution used for recovery.
-  ValidInvocationResolution? get recovery;
+  /// The declaration retained for diagnostics, navigation, and error recovery.
+  ///
+  /// It need not be invocable. An ambiguous lookup is represented by a
+  /// [MultiplyDefinedElement].
+  Element? get recoveryElement;
 
   @override
   DartType get type;
@@ -35430,19 +35418,19 @@ abstract final class InvalidInvocationResolution
 final class InvalidInvocationResolutionImpl extends InvocationResolutionImpl
     implements InvalidInvocationResolution {
   @override
-  final List<Element> candidates;
+  final Element? recoveryElement;
 
-  @override
-  final ValidInvocationResolutionImpl? recovery;
+  /// The type of the function that was used to infer the arguments, before
+  /// applying type arguments, or `null` if there is no such function.
+  ///
+  /// If [recoveryElement] is ambiguous, this is a guess: the type of the first
+  /// of the conflicting functions.
+  final FunctionTypeImpl? functionType;
 
   @override
   final TypeImpl type;
 
-  new({
-    required List<Element> candidates,
-    required this.recovery,
-    required this.type,
-  }) : candidates = List.unmodifiable(candidates);
+  new({required this.recoveryElement, this.functionType, required this.type});
 }
 
 /// An unsuccessful named read resolution.
@@ -41000,13 +40988,11 @@ final class MethodInvocationImpl extends InvocationExpressionImpl
     if (_namedFunctionInvocation case var origin?) {
       _methodName.element = switch (origin.resolution) {
         ExecutableInvocationResolutionImpl(:var element) => element,
-        InvalidInvocationResolutionImpl(
-          :var candidates,
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          candidates.whereType<MultiplyDefinedElement>().firstOrNull ?? element,
-        InvalidInvocationResolutionImpl(:var candidates) =>
-          candidates.whereType<MultiplyDefinedElement>().firstOrNull,
+        // V1 doesn't expose elements that are not functions, e.g. `T` in `T()`.
+        InvalidInvocationResolutionImpl(:var recoveryElement, :var functionType)
+            when functionType != null ||
+                recoveryElement is MultiplyDefinedElement =>
+          recoveryElement,
         _ => null,
       };
       var methodNameType = switch (origin) {
@@ -41016,9 +41002,10 @@ final class MethodInvocationImpl extends InvocationExpressionImpl
         _ => switch (origin.resolution) {
           ExecutableInvocationResolutionImpl(:var element) => element.type,
           InvalidInvocationResolutionImpl(
-            recovery: ExecutableInvocationResolutionImpl(:var element),
+            recoveryElement: ExecutableElement(),
+            :var functionType?,
           ) =>
-            element.type,
+            functionType,
           _ => origin.staticInvokeType,
         },
       };

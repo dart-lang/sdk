@@ -3390,11 +3390,11 @@ Expected previous: ${_describeEntity(token)}
       case InvalidInvocationResolutionImpl():
         _sink.writelnWithIndent('$name: InvalidInvocationResolution');
         _sink.withIndent(() {
-          _writeElement('recoveryElement', resolution.candidates.singleOrNull);
-          _writeType('type', resolution.type);
-          if (resolution.recovery case var recovery?) {
-            _writeInvocationResolution('recovery', recovery);
+          _writeElement('recoveryElement', resolution.recoveryElement);
+          if (resolution.functionType case var functionType?) {
+            _writeType('functionType', functionType);
           }
+          _writeType('type', resolution.type);
         });
     }
   }

@@ -1901,7 +1901,9 @@ void f() {
     var node = result.findNode.singleUnqualifiedFunctionInvocation;
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
-<null>
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 
@@ -1927,7 +1929,9 @@ void f() {
     var node = result.findNode.singleImportPrefixedFunctionInvocation;
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
-<null>
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 

@@ -718,14 +718,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
   }
 
   void dotShorthandMethodInvocation(DotShorthandMethodInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     if (_implicitDeclaration(element, node.shorthandContext)
         case var interfaceElement?) {
       // A dot-shorthand method invocation contains an implicit reference to

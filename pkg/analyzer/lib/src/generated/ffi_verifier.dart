@@ -167,14 +167,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   void visitCascadeMethodInvocation(
     covariant CascadeMethodInvocationImpl node,
   ) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     if (element is InternalMethodElement) {
       ExpressionImpl? cascadeTarget;
       for (
@@ -487,14 +480,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   void visitReceiverMethodInvocation(
     covariant ReceiverMethodInvocationImpl node,
   ) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     if (element is InternalMethodElement) {
       var invocation = _FfiInvocation(
         node: node,
@@ -2428,14 +2414,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   }
 
   void _visitDirectNamedFunctionInvocation(NamedFunctionInvocationImpl node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     if (element is TopLevelFunctionElement &&
         element.library.name == 'dart.ffi' &&
         element.name == 'sizeOf') {

@@ -5319,13 +5319,12 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
               : invokeType,
         ),
       InvalidInvocationResolutionImpl(
-        recovery: ExecutableInvocationResolutionImpl(:var element),
+        :var recoveryElement,
+        :var functionType?,
       ) =>
-        InvocationTargetExecutableElement(element),
-      InvalidInvocationResolutionImpl(
-        recovery: FunctionCallInvocationResolutionImpl(:var invokeType),
-      ) =>
-        InvocationTargetFunctionTypedExpression(invokeType),
+        recoveryElement is InternalExecutableElement
+            ? InvocationTargetExecutableElement(recoveryElement)
+            : InvocationTargetFunctionTypedExpression(functionType),
       _ => null,
     };
 
@@ -5661,8 +5660,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       );
     } else {
       invocation.resolution = InvalidInvocationResolutionImpl(
-        candidates: const [],
-        recovery: null,
+        recoveryElement: null,
         type: InvalidTypeImpl.instance,
       );
       invocation.staticInvokeType = InvalidTypeImpl.instance;

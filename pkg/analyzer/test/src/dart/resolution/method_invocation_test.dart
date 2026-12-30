@@ -3044,10 +3044,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@function::foo
+    functionType: void Function(int)
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function(int)
-      type: void
   staticType: void
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3099,10 +3097,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@class::foo
+    functionType: void Function()
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function()
-      type: void
   staticType: void
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3156,10 +3152,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@function::foo
+    functionType: void Function(String)
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function(String)
-      type: void
   staticType: void
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3221,10 +3215,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@function::foo
+    functionType: void Function<T>({T? test})
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function({int? test})
-      type: void
   staticType: void
   typeArgumentTypes
     int
@@ -3290,10 +3282,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@getter::foo
+    functionType: void Function(int)
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function(int)
-      type: void
   staticType: void
 V1: MethodInvocation
   methodName: SimpleIdentifier
@@ -3354,10 +3344,8 @@ ImportPrefixedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@function::foo
+    functionType: void Function(int)
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function(int)
-      type: void
   staticType: void
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -3422,10 +3410,8 @@ UnqualifiedFunctionInvocation
     recoveryElement: multiplyDefinedElement
       package:test/a.dart::@function::foo
       package:test/b.dart::@function::foo
+    functionType: void Function<T extends num>()
     type: void
-    recovery: FunctionCallInvocationResolution
-      invokeType: void Function()
-      type: void
   staticType: void
   typeArgumentTypes
     String
@@ -4415,11 +4401,8 @@ ReceiverMethodInvocation
     rightParenthesis: )
   resolution: InvalidInvocationResolution
     recoveryElement: <testLibrary>::@class::A::@getter::foo
+    functionType: T Function() Function()
     type: InvalidType
-    recovery: ExecutableInvocationResolution
-      element: <testLibrary>::@class::A::@getter::foo
-      invokeType: T Function() Function()
-      type: T Function()
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4473,11 +4456,8 @@ ReceiverMethodInvocation
     rightParenthesis: )
   resolution: InvalidInvocationResolution
     recoveryElement: <testLibrary>::@class::A::@method::foo
+    functionType: T Function()
     type: InvalidType
-    recovery: ExecutableInvocationResolution
-      element: <testLibrary>::@class::A::@method::foo
-      invokeType: T Function()
-      type: T
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4533,11 +4513,8 @@ ReceiverMethodInvocation
     rightParenthesis: )
   resolution: InvalidInvocationResolution
     recoveryElement: <testLibrary>::@class::A::@method::foo
+    functionType: InvalidType Function()
     type: InvalidType
-    recovery: ExecutableInvocationResolution
-      element: <testLibrary>::@class::A::@method::foo
-      invokeType: InvalidType Function()
-      type: InvalidType
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -4581,11 +4558,8 @@ ReceiverMethodInvocation
     rightParenthesis: )
   resolution: InvalidInvocationResolution
     recoveryElement: <testLibrary>::@extension::E::@method::foo
+    functionType: T Function()
     type: InvalidType
-    recovery: ExecutableInvocationResolution
-      element: <testLibrary>::@extension::E::@method::foo
-      invokeType: T Function()
-      type: T
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier

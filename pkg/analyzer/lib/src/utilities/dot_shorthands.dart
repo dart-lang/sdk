@@ -274,15 +274,8 @@ bool _isDependentDotShorthand(Expression node) {
 FunctionType? _namedFunctionInvocationType(NamedFunctionInvocation node) {
   var type = switch (node.resolution) {
     ExecutableInvocationResolution(:var element) => element.type,
-    InvalidInvocationResolution(
-      recovery: ExecutableInvocationResolution(:var element),
-    ) =>
-      element.type,
     FunctionCallInvocationResolution(:var invokeType) => invokeType,
-    InvalidInvocationResolution(
-      recovery: FunctionCallInvocationResolution(:var invokeType),
-    ) =>
-      invokeType,
+    InvalidInvocationResolutionImpl(:var functionType) => functionType,
     _ => null,
   };
   return type is FunctionType ? type : null;

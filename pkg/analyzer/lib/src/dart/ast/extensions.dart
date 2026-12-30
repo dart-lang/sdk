@@ -364,6 +364,17 @@ extension IndexWriteResolutionImplExtension on IndexWriteResolutionImpl {
   };
 }
 
+extension InvocationResolutionExtension on InvocationResolution {
+  /// The element selected by successful resolution or error recovery.
+  ///
+  /// The recovery element need not be invocable.
+  Element? get elementOrRecovery => switch (this) {
+    ExecutableInvocationResolution(:var element) => element,
+    InvalidInvocationResolution(:var recoveryElement) => recoveryElement,
+    _ => null,
+  };
+}
+
 extension ListOfFormalParameterExtension on List<FormalParameter> {
   Iterable<FormalParameterImpl> get asImpl {
     return cast<FormalParameterImpl>();

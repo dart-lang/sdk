@@ -10917,6 +10917,7 @@ typedef A = void Function();
 
 void f() {
   A();
+  ^ INVOCATION
   A;
   ^ REFERENCE
 }

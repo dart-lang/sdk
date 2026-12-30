@@ -30,8 +30,8 @@ Element? declaredNamedArgumentParameter(
   /// synthetic [ParameterElement]s, disconnected from the rest of the
   /// element model. But we want to index these parameter references
   /// as references to declared parameters.
-  FormalParameterElement? namedParameterElement(ExecutableElement? executable) {
-    if (executable == null) {
+  FormalParameterElement? namedParameterElement(Element? executable) {
+    if (executable is! ExecutableElement) {
       return null;
     }
 
@@ -46,14 +46,7 @@ Element? declaredNamedArgumentParameter(
     if (invocation is TypeQualifiedConstructorInvocation) {
       return namedParameterElement(invocation.constructorReference.element);
     } else if (invocation is NamedFunctionInvocation) {
-      var executable = switch (invocation.resolution) {
-        ExecutableInvocationResolution(:var element) => element,
-        InvalidInvocationResolution(
-          recovery: ExecutableInvocationResolution(:var element),
-        ) =>
-          element,
-        _ => null,
-      };
+      var executable = invocation.resolution?.elementOrRecovery;
       return namedParameterElement(executable);
     } else if (invocation is RedirectingConstructorInvocation) {
       return namedParameterElement(invocation.element);
@@ -1666,14 +1659,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
   }
 
   void _visitNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     var isQualified = node is! UnqualifiedFunctionInvocation;
     if (element == null) {
       assembler.addNameRelation(

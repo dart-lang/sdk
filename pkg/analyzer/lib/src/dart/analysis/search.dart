@@ -308,14 +308,7 @@ class ImportElementReferencesVisitor extends RecursiveAstVisitor2<void> {
 
   @override
   void visitDotShorthandMethodInvocation(DotShorthandMethodInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element.baseElement,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element.baseElement,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery?.baseElement;
     if (import.prefix == null && importedElements.contains(element)) {
       _addResult(node.name.offset, 0);
     }
@@ -349,14 +342,7 @@ class ImportElementReferencesVisitor extends RecursiveAstVisitor2<void> {
   void visitImportPrefixedFunctionInvocation(
     ImportPrefixedFunctionInvocation node,
   ) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element.baseElement,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element.baseElement,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery?.baseElement;
     var prefixFragment = import.prefix;
     if (importedElements.contains(element) &&
         prefixFragment != null &&
@@ -405,14 +391,7 @@ class ImportElementReferencesVisitor extends RecursiveAstVisitor2<void> {
 
   @override
   void visitReceiverMethodInvocation(ReceiverMethodInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element.baseElement,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element.baseElement,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery?.baseElement;
     if (import.prefix == null && importedElements.contains(element)) {
       _addResult(node.name.offset, 0);
     }
@@ -423,14 +402,7 @@ class ImportElementReferencesVisitor extends RecursiveAstVisitor2<void> {
 
   @override
   void visitUnqualifiedFunctionInvocation(UnqualifiedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element.baseElement,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element.baseElement,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery?.baseElement;
     if (import.prefix == null && importedElements.contains(element)) {
       _addResult(node.name.offset, 0);
     }
@@ -2102,14 +2074,7 @@ class _LocalReferencesVisitor extends UnifyingAstVisitor2<void> {
   }
 
   void _visitNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element.baseElement,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element.baseElement,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery?.baseElement;
     if (element != null && _matches(element)) {
       _addResultImpl(
         node.name,
