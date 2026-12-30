@@ -1,0 +1,16 @@
+abstract class C {
+  factory C.toFactory() = E.create;
+  factory C.toNamed() = E.named;
+  factory C.toNamedWithParameter(int value) = E.named;
+  factory C.toUnnamed() = E;
+}
+
+enum E {
+  element.named();
+
+  const E();
+  const E.named();
+  factory E.create() => element;
+  factory E.toNamed() = E.named;
+  factory E.toNamedWithParameter(int value) = E.named;
+}

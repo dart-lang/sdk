@@ -648,9 +648,8 @@ class FactoryEncoding implements InferredTypeListener {
     bool redirectingTargetParentIsEnum = redirectionTargetParent is ClassBuilder
         ? redirectionTargetParent.isEnum
         : false;
-    if (!((factoryBuilder.classBuilder?.cls.isEnum ?? false) &&
-        (redirectionTargetBuilder is ConstructorBuilder) &&
-        redirectingTargetParentIsEnum)) {
+    if (redirectionTargetBuilder is! ConstructorBuilder ||
+        !redirectingTargetParentIsEnum) {
       // Check whether [redirecteeType] <: [factoryType].
       FunctionType factoryTypeWithoutTypeParameters =
           factoryType.withoutTypeParameters;
