@@ -3134,9 +3134,9 @@ library
       extensions
         #F1 extension <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:0)
           element: <testLibrary>::@extension::#0
-        #F2 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:21) (offset:21)
+        #F2 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:21) (offset:29)
           element: <testLibrary>::@extension::#1
-        #F3 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:43) (offset:43)
+        #F3 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:43) (offset:51)
           element: <testLibrary>::@extension::#2
   extensions
     extension <null-name>
@@ -3154,6 +3154,69 @@ library
       firstFragment: #F3
       extendedType: InvalidType
       onDeclaration: <null>
+''');
+  }
+
+  test_extension_unnamed_documentation() async {
+    var library = await buildLibrary(r'''
+/// Documentation.
+extension on int {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:19)
+          element: <testLibrary>::@extension::#0
+  extensions
+    extension <null-name>
+      reference: <testLibrary>::@extension::#0
+      firstFragment: #F1
+      documentationComment: /// Documentation.
+      extendedType: int
+      onDeclaration: dart:core::@class::int
+''');
+  }
+
+  test_extension_unnamed_metadata() async {
+    var library = await buildLibrary(r'''
+@deprecated
+extension on int {}
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      extensions
+        #F1 extension <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:12)
+          element: <testLibrary>::@extension::#0
+          metadata
+            annotation_0: Annotation
+              atSign: @ @0
+              expression: UnqualifiedNameExpression
+                name: deprecated @1
+                resolution: GetterInvocationResolution
+                  element: dart:core::@getter::deprecated
+                  type: Deprecated
+                staticType: Deprecated
+              name: SimpleIdentifier
+                token: deprecated @1
+                element: dart:core::@getter::deprecated
+                staticType: null
+              element: dart:core::@getter::deprecated
+  extensions
+    extension <null-name>
+      reference: <testLibrary>::@extension::#0
+      firstFragment: #F1
+      metadata
+        annotation_0
+      extendedType: int
+      onDeclaration: dart:core::@class::int
 ''');
   }
 
