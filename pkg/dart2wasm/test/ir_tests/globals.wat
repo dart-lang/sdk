@@ -11,10 +11,13 @@
   (global $"DartGlobals.baz2_newInit_final initialized" (mut i32) <...>)
   (global $"\"bar1\"" (ref $JSExternWrapper) <...>)
   (global $"\"bar2\"" (ref $JSExternWrapper) <...>)
+  (global $"\"bar2_newInit_final\"" (ref $JSExternWrapper) <...>)
   (global $"\"baz1\"" (ref $JSExternWrapper) <...>)
   (global $"\"baz2\"" (ref $JSExternWrapper) <...>)
+  (global $"\"baz2_newInit_final\"" (ref $JSExternWrapper) <...>)
   (global $"\"foo1\"" (ref $JSExternWrapper) <...>)
   (global $"\"foo2\"" (ref $JSExternWrapper) <...>)
+  (global $"\"foo2_newInit_final\"" (ref $JSExternWrapper) <...>)
   (global $"\"foo3\"" (ref $JSExternWrapper) <...>)
   (global $"\"foo4\"" (ref $JSExternWrapper) <...>)
   (global $"\"foo5\"" (ref $JSExternWrapper) <...>)
@@ -66,10 +69,17 @@
   )
   (func $"DartGlobals.bar2_newInit_final field initializer" (result (ref null $Bar))
     (local $var0 (ref null $Bar))
-    i32.const 9
     global.get $"\"bar2\""
     call $Bar
-    local.tee $var0
+    local.set $var0
+    global.get $"DartGlobals.bar2_newInit_final initialized"
+    if
+      global.get $"\"bar2_newInit_final\""
+      call $_throwLateErrorFieldADI
+      unreachable
+    end
+    i32.const 9
+    local.get $var0
     table.set $dtable0
     local.get $var0
     i32.const 1
@@ -182,7 +192,14 @@
     (local $var0 (ref null $Baz))
     global.get $"\"baz2\""
     call $Baz
-    local.tee $var0
+    local.set $var0
+    global.get $"DartGlobals.baz2_newInit_final initialized"
+    if
+      global.get $"\"baz2_newInit_final\""
+      call $_throwLateErrorFieldADI
+      unreachable
+    end
+    local.get $var0
     global.set $DartGlobals.baz2_newInit_final
     local.get $var0
     i32.const 1
@@ -235,10 +252,20 @@
   )
   (func $"DartGlobals.foo2_newInit_final field initializer" (result (ref $Foo))
     (local $var0 (ref null $Foo))
-    i32.const 8
     global.get $"\"foo2\""
     call $Foo
-    local.tee $var0
+    local.set $var0
+    i32.const 8
+    table.get $dtable2
+    ref.is_null
+    i32.eqz
+    if
+      global.get $"\"foo2_newInit_final\""
+      call $_throwLateErrorFieldADI
+      unreachable
+    end
+    i32.const 8
+    local.get $var0
     table.set $dtable2
     local.get $var0
     ref.as_non_null
@@ -415,4 +442,5 @@
   (func $Bar (param $value (ref $JSExternWrapper)) (result (ref $Bar)) <...>)
   (func $Baz (param $value (ref $JSExternWrapper)) (result (ref $Baz)) <...>)
   (func $Foo (param $value (ref $JSExternWrapper)) (result (ref $Foo)) <...>)
+  (func $_throwLateErrorFieldADI (param $fieldName (ref $JSExternWrapper)) <...>)
 )

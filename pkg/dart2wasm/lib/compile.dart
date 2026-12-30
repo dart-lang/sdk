@@ -142,6 +142,7 @@ List<String> librariesToIndex(wasm.Mode mode) {
     "dart:_boxed_double",
     "dart:_boxed_int",
     "dart:_compact_hash",
+    "dart:_error_utils",
     "dart:_internal",
     "dart:_js_helper",
     "dart:_js_types",
@@ -529,6 +530,18 @@ Future<CompilationResult> _runTfaPhase(
   if (hasDeferredImports) {
     DeferredLoadingLowering.markRuntimeFunctionsAsEntrypoints(coreTypes);
   }
+
+  addPragma(
+    coreTypes.index.getTopLevelProcedure(
+      'dart:_error_utils',
+      options.translatorOptions.omitErrorDetails
+          ? '_throwLateErrorFieldADIWithoutDetails'
+          : '_throwLateErrorFieldADI',
+    ),
+    'wasm:entry-point',
+    coreTypes,
+    value: BoolConstant(true),
+  );
 
   _patchMainTearOffs(coreTypes, component);
 

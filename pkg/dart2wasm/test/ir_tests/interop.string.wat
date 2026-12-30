@@ -7,12 +7,14 @@
   (func $"dart2wasm.M (import)" (import "dart2wasm" "M") (param externref) (result externref))
   (func $"dart2wasm.P (import)" (import "dart2wasm" "P") (param externref) (result externref))
   (global $.a (import "" "a") (ref extern))
+  (global $"\"stringValueNullable\"" (ref $JSExternWrapper) <...>)
   (global $"stringValueNullable initialized" (mut i32) <...>)
   (global $stringValueNullable (mut (ref null $JSExternWrapper)) <...>)
   (func $ktrue implicit getter (result i32) <...>)
   (func $new JSStringImpl.fromRef (param $var0 externref) (result (ref $JSExternWrapper)) <...>)
   (func $stringValue implicit getter (result (ref $JSExternWrapper)) <...>)
   (func $JSStringImpl.fromRefNullable (param $var0 externref) (result (ref null $JSExternWrapper)) <...>)
+  (func $_throwLateErrorFieldADI (param $var0 (ref $JSExternWrapper)) <...>)
   (func $sinkString (param $var0 (ref $JSExternWrapper)) <...>)
   (func $sinkStringNullable (param $var0 (ref null $JSExternWrapper)) <...>)
   (@binaryen.inline 0)
@@ -50,7 +52,14 @@
       else
         ref.null none
       end
-      local.tee $var0
+      local.set $var0
+      global.get $"stringValueNullable initialized"
+      if
+        global.get $"\"stringValueNullable\""
+        call $_throwLateErrorFieldADI
+        unreachable
+      end
+      local.get $var0
       global.set $stringValueNullable
       i32.const 1
       global.set $"stringValueNullable initialized"

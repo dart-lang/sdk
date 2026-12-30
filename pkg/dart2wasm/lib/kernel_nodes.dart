@@ -666,6 +666,15 @@ mixin KernelNodes {
     "dart:core",
     "_throwErrorWithoutDetails",
   );
+  late final Procedure throwLateErrorFieldADI = index.getTopLevelProcedure(
+    "dart:_error_utils",
+    "_throwLateErrorFieldADI",
+  );
+  late final Procedure throwLateErrorFieldADIWithoutDetails = index
+      .getTopLevelProcedure(
+        "dart:_error_utils",
+        "_throwLateErrorFieldADIWithoutDetails",
+      );
   late final Procedure throwInterfaceTypeAsCheckError1 = index
       .getTopLevelProcedure("dart:core", "_throwInterfaceTypeAsCheckError1");
   late final Procedure throwInterfaceTypeAsCheckError2 = index
