@@ -843,6 +843,13 @@ class ConstantVisitor extends UnifyingAstVisitor2<Constant> {
       );
     }
 
+    var qualifier = node.qualifier;
+    if (qualifier.importPrefix?.element case PrefixElementImpl(
+      isDeferred: true,
+    )) {
+      return _getDeferredLibraryError(node, qualifier.name);
+    }
+
     if (constructorFunctionType.typeParameters.isEmpty) {
       return _instantiatedConstructorTearOff(element, constructorFunctionType);
     }
