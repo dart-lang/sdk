@@ -40,6 +40,18 @@ class C {
 ''');
   }
 
+  test_class_instanceField_reachable_invalidStaticRead() async {
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  C.[!x!];
+}
+
+class C {
+  int x = 0;
+}
+''', code: diag.staticAccessToInstanceMember);
+  }
+
   test_class_instanceField_reachable_matchedInPattern() async {
     await assertNoDiagnostics(r'''
 void main() {
@@ -146,6 +158,18 @@ class C {
   int get [!foo!] => 0;
 }
 ''');
+  }
+
+  test_class_instanceMethod_reachable_invalidStaticInvocation() async {
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  C.[!f!]();
+}
+
+class C {
+  void f() {}
+}
+''', code: diag.staticAccessToInstanceMember);
   }
 
   test_class_instanceMethod_reachable_invoked() async {
@@ -1675,6 +1699,16 @@ int get g => 7;
 ''');
   }
 
+  test_topLevelGetter_reachable_invalidWrite() async {
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  [!x!] = 1;
+}
+
+int get x => 0;
+''', code: diag.undefinedUnqualifiedNameWriteGetterOnly);
+  }
+
   test_topLevelGetter_unreachable() async {
     await assertDiagnosticsFromMarkup(r'''
 void main() {}
@@ -1711,6 +1745,16 @@ void main() {
 
 set s(int value) {}
 ''');
+  }
+
+  test_topLevelSetter_reachable_invalidRead() async {
+    await assertDiagnosticsFromMarkup(r'''
+void main() {
+  [!x!];
+}
+
+set x(int _) {}
+''', code: diag.undefinedUnqualifiedNameReadSetterOnly);
   }
 
   test_topLevelSetter_unreachable() async {
