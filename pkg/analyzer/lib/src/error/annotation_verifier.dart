@@ -803,25 +803,10 @@ class AnnotationVerifier {
           name: declaration.declaredFragment!.element.displayName,
           formalParameters: declaration.formalParameters,
         );
-      case LocalFunctionDeclarationImpl():
-        return _UseResultTarget(
-          name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
-        );
-      case MethodDeclarationV1OriginImpl(:var formalParameters?):
+      case FunctionOrPropertyAccessorDeclarationImpl(:var formalParameters?):
         return _UseResultTarget(
           name: parent.name.lexeme,
           formalParameters: formalParameters,
-        );
-      case TopLevelFunctionDeclarationImpl():
-        return _UseResultTarget(
-          name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
-        );
-      case TopLevelSetterDeclarationImpl():
-        return _UseResultTarget(
-          name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
         );
     }
     return null;
