@@ -25000,7 +25000,7 @@ library
                           arguments
                             GenericFunctionType
                               functionKeyword: Function @84
-                              parameters: FormalParameterList
+                              formalParameters: FormalParameterList
                                 leftParenthesis: ( @92
                                 rightParenthesis: ) @93
                               declaredFragment: GenericFunctionTypeElement
@@ -25028,7 +25028,7 @@ library
                           arguments
                             GenericFunctionType
                               functionKeyword: Function @84
-                              parameters: FormalParameterList
+                              formalParameters: FormalParameterList
                                 leftParenthesis: ( @92
                                 rightParenthesis: ) @93
                               declaredFragment: GenericFunctionTypeElement
@@ -32623,7 +32623,7 @@ library
                               element: dart:core::@class::int
                               type: int
                             functionKeyword: Function @63
-                            parameters: FormalParameterList
+                            formalParameters: FormalParameterList
                               leftParenthesis: ( @71
                               requiredPositionalFormalParameters
                                 RegularFormalParameter
@@ -32670,7 +32670,7 @@ library
                               element: dart:core::@class::int
                               type: int
                             functionKeyword: Function @63
-                            parameters: FormalParameterList
+                            formalParameters: FormalParameterList
                               leftParenthesis: ( @71
                               parameter: RegularFormalParameter
                                 type: NamedType

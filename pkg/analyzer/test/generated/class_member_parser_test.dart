@@ -1961,7 +1961,7 @@ FieldsDeclaration
   type: GenericFunctionType
     returnType: GenericFunctionType
       functionKeyword: Function
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         requiredPositionalFormalParameters
           RegularFormalParameter
@@ -1969,7 +1969,7 @@ FieldsDeclaration
               name: int
         rightParenthesis: )
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -1985,14 +1985,14 @@ V1: FieldDeclaration
     type: GenericFunctionType
       returnType: GenericFunctionType
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
               name: int
           rightParenthesis: )
       functionKeyword: Function
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         parameter: RegularFormalParameter
           type: NamedType
@@ -2016,7 +2016,7 @@ class C {
 FieldsDeclaration
   type: GenericFunctionType
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -2034,7 +2034,7 @@ V1: FieldDeclaration
   fields: VariableDeclarationList
     type: GenericFunctionType
       functionKeyword: Function
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         parameter: RegularFormalParameter
           type: NamedType
@@ -2347,7 +2347,7 @@ GetterDeclaration
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -2365,7 +2365,7 @@ V1: MethodDeclaration
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -2971,7 +2971,7 @@ MethodDeclaration2
         TypeParameter
           name: A
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -3009,7 +3009,7 @@ V1: MethodDeclaration
         TypeParameter
           name: A
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -3059,7 +3059,7 @@ MethodDeclaration2
         TypeParameter
           name: A
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -3099,7 +3099,7 @@ V1: MethodDeclaration
         TypeParameter
           name: A
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -3238,7 +3238,7 @@ MethodDeclaration2
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -3258,7 +3258,7 @@ V1: MethodDeclaration
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -3622,7 +3622,7 @@ OperatorDeclaration
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
   operatorKeyword: operator
@@ -3635,7 +3635,7 @@ OperatorDeclaration
           returnType: NamedType
             name: int
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
         name: f
@@ -3649,7 +3649,7 @@ V1: MethodDeclaration
     returnType: NamedType
       name: int
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
   operatorKeyword: operator
@@ -3661,7 +3661,7 @@ V1: MethodDeclaration
         returnType: NamedType
           name: int
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
       name: f

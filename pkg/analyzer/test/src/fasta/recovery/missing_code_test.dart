@@ -6161,7 +6161,7 @@ CompilationUnit
                 name: E
             rightBracket: >
         functionKeyword: Function <synthetic>
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -6169,7 +6169,7 @@ CompilationUnit
                 name: E
               name: element
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -6192,7 +6192,7 @@ CompilationUnit
                 name: E
             rightBracket: >
         functionKeyword: Function <synthetic>
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

@@ -1392,7 +1392,7 @@ CompilationUnit
             extendsKeyword: extends
             bound: GenericFunctionType
               functionKeyword: Function
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
         rightBracket: > <synthetic>
@@ -1416,7 +1416,7 @@ CompilationUnit
               extendsKeyword: extends
               bound: GenericFunctionType
                 functionKeyword: Function
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
           rightBracket: > <synthetic>
@@ -1458,7 +1458,7 @@ CompilationUnit
                   TypeParameter
                     name: X
                 rightBracket: >
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
         rightBracket: > <synthetic>
@@ -1488,7 +1488,7 @@ CompilationUnit
                     TypeParameter
                       name: X
                   rightBracket: >
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
           rightBracket: > <synthetic>

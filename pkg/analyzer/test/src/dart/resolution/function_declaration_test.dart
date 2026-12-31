@@ -1198,7 +1198,7 @@ TypeParameter
           declaredFragment: <testLibraryFragment> _@31
             defaultType: null
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -1218,7 +1218,7 @@ TypeParameter
             element: isPrivate
               type: InvalidType
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType

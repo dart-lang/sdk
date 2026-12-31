@@ -438,7 +438,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -448,7 +448,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -467,7 +467,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -947,7 +947,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -957,7 +957,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -976,7 +976,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1445,7 +1445,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -1455,7 +1455,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1474,7 +1474,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

@@ -5387,14 +5387,14 @@ AsExpression
   asOperator: as
   type: GenericFunctionType
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
           type: NamedType
             name: int
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -5419,14 +5419,14 @@ AsExpression
     returnType: NamedType
       name: String
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
           type: NamedType
             name: int
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType

@@ -1529,7 +1529,7 @@ ConditionalExpression
               name: S
           rightBracket: >
       functionKeyword: Function
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
   question: ?

@@ -1105,7 +1105,7 @@ GenericTypeAlias2
     returnType: NamedType
       name: X
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -1129,7 +1129,7 @@ V1: GenericTypeAlias
     returnType: NamedType
       name: X
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -1165,7 +1165,7 @@ GenericTypeAlias2
     returnType: NamedType
       name: X
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -1189,7 +1189,7 @@ V1: GenericTypeAlias
     returnType: NamedType
       name: X
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType

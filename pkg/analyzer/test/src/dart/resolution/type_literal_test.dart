@@ -5820,7 +5820,7 @@ TypeLiteral
             element: <null>
             type: void
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           declaredFragment: GenericFunctionTypeElement
@@ -8041,7 +8041,7 @@ TypeLiteral
             element: <null>
             type: void
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           declaredFragment: GenericFunctionTypeElement

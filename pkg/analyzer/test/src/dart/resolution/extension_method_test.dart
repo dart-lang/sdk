@@ -553,7 +553,7 @@ GenericFunctionType
     element: dart:core::@class::int
     type: int
   functionKeyword: Function
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -565,7 +565,7 @@ GenericFunctionType
           element: isPrivate
             type: int
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -681,7 +681,7 @@ GenericFunctionType
     element: dart:core::@class::int
     type: int
   functionKeyword: Function
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -693,7 +693,7 @@ GenericFunctionType
           element: isPrivate
             type: String
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
