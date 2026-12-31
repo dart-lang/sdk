@@ -160,7 +160,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
     _checkParameters(
-      node.functionExpression.parameters,
+      node.functionExpression.formalParameters,
       node.functionExpression.body,
     );
   }
@@ -168,7 +168,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     if (node.parent is! FunctionDeclaration) {
-      _checkParameters(node.parameters, node.body);
+      _checkParameters(node.formalParameters, node.body);
     }
   }
 

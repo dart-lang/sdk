@@ -3500,9 +3500,6 @@ Expected previous: ${_describeEntity(token)}
     String? name,
   }) {
     name ??= entity.name;
-    if (parent is FunctionExpression && entity.name == 'parameters') {
-      name = name.replaceFirst('parameters', 'formalParameters');
-    }
     var value = entity.value;
     if (value is Token) {
       _writeToken(name, value);

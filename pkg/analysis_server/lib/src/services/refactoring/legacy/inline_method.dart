@@ -605,7 +605,7 @@ class InlineMethodRefactoringImpl extends RefactoringImpl
       _methodParameters = methodNode.parameters;
       _methodBody = methodNode.body;
     } else if (methodNode is FunctionDeclaration) {
-      _methodParameters = methodNode.functionExpression.parameters;
+      _methodParameters = methodNode.functionExpression.formalParameters;
       _methodBody = methodNode.functionExpression.body;
     } else {
       return fatalStatus;

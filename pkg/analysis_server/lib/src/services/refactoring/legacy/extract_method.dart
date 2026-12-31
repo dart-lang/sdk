@@ -632,7 +632,7 @@ final class ExtractMethodRefactoringImpl extends RefactoringImpl
     {
       var function = node?.thisOrAncestorOfType<FunctionExpression>();
       if (function != null) {
-        var parameters = function.parameters;
+        var parameters = function.formalParameters;
         if (parameters != null &&
             range.node(parameters).contains(offset) &&
             // Don't include function declarations, only closures.

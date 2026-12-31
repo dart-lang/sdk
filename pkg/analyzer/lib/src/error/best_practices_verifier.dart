@@ -488,7 +488,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   void visitFunctionExpression(covariant FunctionExpressionImpl node) {
     var body = node.body;
     if (!node.wasFunctionTypeSupplied) {
-      _checkStrictInferenceInParameters(node.parameters, body: node.body);
+      _checkStrictInferenceInParameters(node.formalParameters, body: node.body);
     }
     _checkForUnnecessarySetLiteral(body, node);
     super.visitFunctionExpression(node);

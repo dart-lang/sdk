@@ -185,7 +185,7 @@ abstract class LocalDeclarationVisitor extends UnifyingAstVisitor {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     _visitTypeParameters(node, node.typeParameters);
-    _visitParamList(node.parameters);
+    _visitParamList(node.formalParameters);
     visitNode(node);
   }
 

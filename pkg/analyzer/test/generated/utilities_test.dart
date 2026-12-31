@@ -953,7 +953,7 @@ var g = <U>(double b) {
       source: parseResult.findNode.functionExpression('<U>'),
       childAccessors: [
         (node) => node.body,
-        (node) => node.parameters!,
+        (node) => node.formalParameters!,
         (node) => node.typeParameters!,
       ],
     );

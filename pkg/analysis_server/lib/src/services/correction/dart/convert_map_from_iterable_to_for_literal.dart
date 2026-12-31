@@ -197,7 +197,7 @@ class ConvertMapFromIterableToForLiteral extends ResolvedCorrectionProducer {
     if (argument is NamedArgument && argument.name.lexeme == name) {
       var expression = argument.argumentExpression.unParenthesized;
       if (expression is FunctionExpression) {
-        var parameterList = expression.parameters;
+        var parameterList = expression.formalParameters;
         if (parameterList != null) {
           var parameters = parameterList.parameters;
           if (parameters.length == 1) {

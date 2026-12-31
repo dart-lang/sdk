@@ -92,7 +92,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     if (argument is NamedArgument && argument.name.lexeme == name) {
       var expression = argument.argumentExpression.unParenthesized;
       if (expression is FunctionExpression) {
-        var parameters = expression.parameters?.parameters;
+        var parameters = expression.formalParameters?.parameters;
         if (parameters != null &&
             parameters.length == 1 &&
             parameters.first.isRequired) {

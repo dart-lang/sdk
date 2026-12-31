@@ -223,7 +223,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
   @override
   void visitFunctionExpression(covariant FunctionExpressionImpl node) {
     super.visitFunctionExpression(node);
-    _validateDefaultValues(node.parameters);
+    _validateDefaultValues(node.formalParameters);
   }
 
   @override

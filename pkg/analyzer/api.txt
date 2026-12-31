@@ -2501,7 +2501,8 @@ package:analyzer/dart/ast/ast.dart:
   FunctionExpression (class extends Object implements Expression, FragmentDeclaringNode, abstract, final):
     body (getter: FunctionBody)
     declaredFragment (getter: ExecutableFragment?)
-    parameters (getter: FormalParameterList?)
+    formalParameters (getter: FormalParameterList?)
+    parameters (getter: FormalParameterList?, deprecated)
     typeParameters (getter: TypeParameterList?)
   FunctionExpressionInvocation (class extends Object implements InvocationExpression, abstract, final):
     element (getter: ExecutableElement?)

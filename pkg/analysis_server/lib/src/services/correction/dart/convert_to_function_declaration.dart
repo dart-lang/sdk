@@ -151,7 +151,9 @@ class ConvertToFunctionDeclaration extends ResolvedCorrectionProducer {
 
       if (parameterList != null) {
         var staticParameters = parameterList;
-        if (initializer case FunctionExpression(:var parameters?)) {
+        if (initializer case FunctionExpression(
+          formalParameters: var parameters?,
+        )) {
           for (var (index, parameter) in parameters.parameters.indexed) {
             if (parameter.isExplicitlyTyped) {
               continue;

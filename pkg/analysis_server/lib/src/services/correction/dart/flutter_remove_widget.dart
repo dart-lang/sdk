@@ -117,7 +117,7 @@ class FlutterRemoveWidget extends ResolvedCorrectionProducer {
     var builderExpression = builderArgument.argumentExpression;
     if (builderExpression is! FunctionExpression) return;
     var parameterElement = builderExpression
-        .parameters
+        .formalParameters
         ?.parameters
         .firstOrNull
         ?.declaredFragment

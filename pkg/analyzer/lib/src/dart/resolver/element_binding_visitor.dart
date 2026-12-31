@@ -293,7 +293,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
         TypeParameterElementImpl(firstFragment: typeParameter);
       }
 
-      node.parameters?.accept2(this);
+      node.formalParameters?.accept2(this);
       fragment.formalParameters = holder.formalParameters;
       for (var formalParameter in fragment.formalParameters) {
         formalParameter.initElement();

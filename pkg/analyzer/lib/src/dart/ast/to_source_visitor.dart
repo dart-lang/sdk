@@ -721,7 +721,7 @@ class ToSourceVisitor implements AstVisitor2<void> {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     _visitNode(node.typeParameters);
-    _visitNode(node.parameters);
+    _visitNode(node.formalParameters);
     _visitFunctionBody(node.body);
   }
 

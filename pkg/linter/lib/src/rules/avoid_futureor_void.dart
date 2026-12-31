@@ -98,7 +98,7 @@ class _Visitor(final AnalysisRule rule, final RuleContext context)
     functionExpression.typeParameters?.typeParameters.forEach(
       checker.checkBound,
     );
-    functionExpression.parameters?.parameters.forEach(
+    functionExpression.formalParameters?.parameters.forEach(
       checker.checkFormalParameterIn,
     );
   }

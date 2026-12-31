@@ -1850,7 +1850,7 @@ class A {}
 
     var unit = (await resolveFile(path)).unit;
     var f = unit.declarations[0] as FunctionDeclaration;
-    var parameters = f.functionExpression.parameters;
+    var parameters = f.functionExpression.formalParameters;
     var elements = parameters?.parameters.map(
       (p) => p.declaredFragment!.element,
     );
@@ -1875,7 +1875,7 @@ class A {}
 
     var unit = (await resolveFile(path)).unit;
     var f = unit.declarations[0] as FunctionDeclaration;
-    var parameters = f.functionExpression.parameters;
+    var parameters = f.functionExpression.formalParameters;
     var elements = parameters?.parameters.map(
       (p) => p.declaredFragment!.element,
     );
@@ -1899,7 +1899,7 @@ class A {}
     addSource(path, content);
     var unit = (await resolveFile(path)).unit;
     var f = unit.declarations[0] as FunctionDeclaration;
-    var parameters = f.functionExpression.parameters;
+    var parameters = f.functionExpression.formalParameters;
     var elements = parameters?.parameters.map(
       (p) => p.declaredFragment!.element,
     );
@@ -1923,7 +1923,7 @@ class A {}
     addSource(path, content);
     var unit = (await resolveFile(path)).unit;
     var f = unit.declarations[0] as FunctionDeclaration;
-    var parameters = f.functionExpression.parameters;
+    var parameters = f.functionExpression.formalParameters;
     var elements = parameters?.parameters.map(
       (p) => p.declaredFragment!.element,
     );
@@ -1944,7 +1944,7 @@ class A {}
     addSource(path, content);
     var unit = (await resolveFile(path)).unit;
     var f = unit.declarations[0] as FunctionDeclaration;
-    var parameters = f.functionExpression.parameters;
+    var parameters = f.functionExpression.formalParameters;
     var elements = parameters?.parameters.map(
       (p) => p.declaredFragment!.element,
     );

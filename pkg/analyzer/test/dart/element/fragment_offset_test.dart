@@ -706,7 +706,7 @@ dynamic f() {
     checkOffset<LocalFunctionFragment>(
       localFunction,
       localFunction.declaredFragment!,
-      localFunction.parameters!.leftParenthesis.offset,
+      localFunction.formalParameters!.leftParenthesis.offset,
     );
   }
 

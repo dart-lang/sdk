@@ -153,7 +153,7 @@ class Validator(var AnalysisRule rule) extends SimpleAstVisitor<void> {
     }
     node.returnType?.accept(this);
     node.functionExpression.typeParameters?.accept(this);
-    node.functionExpression.parameters?.accept(this);
+    node.functionExpression.formalParameters?.accept(this);
   }
 
   @override

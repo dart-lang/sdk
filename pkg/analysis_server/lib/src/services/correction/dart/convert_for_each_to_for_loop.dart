@@ -39,7 +39,7 @@ class ConvertForEachToForLoop extends ResolvedCorrectionProducer {
     if (argument is! FunctionExpression) {
       return;
     }
-    var parameters = argument.parameters?.parameters;
+    var parameters = argument.formalParameters?.parameters;
     if (parameters == null || parameters.length != 1) {
       return;
     }

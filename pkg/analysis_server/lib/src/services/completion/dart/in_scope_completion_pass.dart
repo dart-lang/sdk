@@ -1767,7 +1767,9 @@ class InScopeCompletionPass extends SimpleAstVisitor<void> {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     if (offset >=
-            (node.parameters?.end ?? node.typeParameters?.end ?? node.offset) &&
+            (node.formalParameters?.end ??
+                node.typeParameters?.end ??
+                node.offset) &&
         offset <= node.body.offset) {
       var body = node.body;
       keywordHelper.addFunctionBodyModifiers(body);

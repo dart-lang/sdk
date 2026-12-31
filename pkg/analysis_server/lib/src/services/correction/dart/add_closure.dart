@@ -216,7 +216,7 @@ class AddMissingClosureParameters extends ResolvedCorrectionProducer {
     if (functionType is! FunctionType) {
       return false;
     }
-    var parameterList = closure.parameters;
+    var parameterList = closure.formalParameters;
     if (parameterList == null) {
       return false;
     }

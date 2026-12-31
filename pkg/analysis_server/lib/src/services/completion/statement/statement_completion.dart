@@ -762,7 +762,7 @@ class StatementCompletionProcessor {
 
     int paramListEnd;
     if (node is FunctionDeclaration) {
-      var parameters = node.functionExpression.parameters;
+      var parameters = node.functionExpression.formalParameters;
       if (parameters == null) {
         return false;
       }

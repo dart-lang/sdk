@@ -60,7 +60,7 @@ class _Visitor(final AnalysisRule _rule) extends SimpleAstVisitor<void> {
 
     var element = node.declaredFragment?.element;
     if (element != null && !element.isPrivate) {
-      _checkParams(node.functionExpression.parameters?.parameters);
+      _checkParams(node.functionExpression.formalParameters?.parameters);
     }
   }
 

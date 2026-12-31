@@ -46,7 +46,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   void visitFunctionExpression(FunctionExpression node) {
     var contextType = node.approximateContextType;
     if (contextType is! FunctionType) return;
-    var parameterList = node.parameters?.parameters;
+    var parameterList = node.formalParameters?.parameters;
     if (parameterList == null) return;
 
     var contextTypeParameters = contextType.typeParameters;

@@ -26088,8 +26088,13 @@ abstract final class FunctionExpression
   @override
   ExecutableFragment? get declaredFragment;
 
-  /// The parameters associated with the function, or `null` if the function is
-  /// part of a top-level getter.
+  /// The formal parameters associated with the function, or `null` if the
+  /// function is part of a top-level getter.
+  FormalParameterList? get formalParameters;
+
+  /// The formal parameters associated with the function, or `null` if the
+  /// function is part of a top-level getter.
+  @Deprecated('Use formalParameters instead')
   FormalParameterList? get parameters;
 
   /// The type parameters associated with this method, or `null` if this method
@@ -26100,7 +26105,7 @@ abstract final class FunctionExpression
 @GenerateNodeImpl(
   childEntitiesOrder: [
     GenerateNodeProperty('typeParameters'),
-    GenerateNodeProperty('parameters'),
+    GenerateNodeProperty('formalParameters'),
     GenerateNodeProperty('body'),
   ],
 )
@@ -26110,7 +26115,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   TypeParameterListImpl? _typeParameters;
 
   @DoNotGenerate(reason: 'Some instances are V1 projection objects')
-  FormalParameterListImpl? _parameters;
+  FormalParameterListImpl? _formalParameters;
 
   @DoNotGenerate(reason: 'Some instances are V1 projection objects')
   FunctionBodyImpl _body;
@@ -26129,20 +26134,20 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @generated
   new({
     required TypeParameterListImpl? typeParameters,
-    required FormalParameterListImpl? parameters,
+    required FormalParameterListImpl? formalParameters,
     required FunctionBodyImpl body,
   }) : _typeParameters = typeParameters,
-       _parameters = parameters,
+       _formalParameters = formalParameters,
        _body = body {
     _becomeParentOf12(typeParameters);
-    _becomeParentOf12(parameters);
+    _becomeParentOf12(formalParameters);
     _becomeParentOf12(body);
   }
 
   @V1Ast()
   new v1ProjectionFromDeclaration(FunctionDeclarationV1OriginImpl origin)
     : _typeParameters = origin.typeParameters,
-      _parameters = origin.formalParameters,
+      _formalParameters = origin.formalParameters,
       _body = origin.body,
       _v1ProjectionOrigin = origin {
     _attachV1Children();
@@ -26154,8 +26159,8 @@ final class FunctionExpressionImpl extends ExpressionImpl
     if (typeParameters case var typeParameters?) {
       return typeParameters.beginToken;
     }
-    if (parameters case var parameters?) {
-      return parameters.beginToken;
+    if (formalParameters case var formalParameters?) {
+      return formalParameters.beginToken;
     }
     return body.beginToken;
   }
@@ -26194,6 +26199,22 @@ final class FunctionExpressionImpl extends ExpressionImpl
     return body.endToken;
   }
 
+  @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
+  @override
+  FormalParameterListImpl? get formalParameters =>
+      switch (_v1ProjectionOrigin) {
+        var origin? => origin.formalParameters,
+        null => _formalParameters,
+      };
+
+  @DoNotGenerate(reason: 'V1 projection objects are read-only')
+  set formalParameters(FormalParameterListImpl? formalParameters) {
+    if (_v1ProjectionOrigin != null) {
+      throw UnsupportedError('A V1 projection cannot be mutated.');
+    }
+    _formalParameters = _becomeParentOf12(formalParameters);
+  }
+
   /// A projection has no V2 parent to walk, and the body of a declaration is
   /// never in a constant context.
   @override
@@ -26202,20 +26223,9 @@ final class FunctionExpressionImpl extends ExpressionImpl
     null => super.inConstantContext,
   };
 
-  @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
+  @Deprecated('Use formalParameters instead')
   @override
-  FormalParameterListImpl? get parameters => switch (_v1ProjectionOrigin) {
-    var origin? => origin.formalParameters,
-    null => _parameters,
-  };
-
-  @DoNotGenerate(reason: 'V1 projection objects are read-only')
-  set parameters(FormalParameterListImpl? parameters) {
-    if (_v1ProjectionOrigin != null) {
-      throw UnsupportedError('A V1 projection cannot be mutated.');
-    }
-    _parameters = _becomeParentOf12(parameters);
-  }
+  FormalParameterListImpl? get parameters => formalParameters;
 
   @override
   Precedence get precedence => Precedence.primary;
@@ -26251,7 +26261,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @override
   ChildEntities get _childEntities => ChildEntities()
     ..addNode('typeParameters', typeParameters)
-    ..addNode('parameters', parameters)
+    ..addNode('formalParameters', formalParameters)
     ..addNode('body', body);
 
   @DoNotGenerate(reason: 'V1 projection objects reject the V2 tree API')
@@ -26262,7 +26272,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
     }
     return ChildEntities()
       ..addNode('typeParameters', typeParameters)
-      ..addNode('parameters', parameters)
+      ..addNode('formalParameters', formalParameters)
       ..addNode('body', body);
   }
 
@@ -26300,8 +26310,8 @@ final class FunctionExpressionImpl extends ExpressionImpl
       typeParameters = null;
       return;
     }
-    if (identical(parameters, oldNode)) {
-      parameters = null;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = null;
       return;
     }
     if (identical(body, oldNode)) {
@@ -26320,8 +26330,8 @@ final class FunctionExpressionImpl extends ExpressionImpl
       typeParameters = newNode as TypeParameterListImpl?;
       return;
     }
-    if (identical(parameters, oldNode)) {
-      parameters = newNode as FormalParameterListImpl?;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = newNode as FormalParameterListImpl?;
       return;
     }
     if (identical(body, oldNode)) {
@@ -26354,7 +26364,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @override
   void visitChildren(AstVisitor visitor) {
     typeParameters?.accept(visitor);
-    parameters?.accept(visitor);
+    formalParameters?.accept(visitor);
     body.accept(visitor);
   }
 
@@ -26366,7 +26376,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
       throw StateError('FunctionExpression is not in the V2 AST view.');
     }
     typeParameters?.accept2(visitor);
-    parameters?.accept2(visitor);
+    formalParameters?.accept2(visitor);
     body.accept2(visitor);
   }
 
@@ -26380,7 +26390,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeParameterListImpl)? visitTypeParameters,
-    void Function(FormalParameterListImpl)? visitParameters,
+    void Function(FormalParameterListImpl)? visitFormalParameters,
     void Function(FunctionBodyImpl)? visitBody,
   }) {
     if (_v1ProjectionOrigin != null) {
@@ -26393,11 +26403,11 @@ final class FunctionExpressionImpl extends ExpressionImpl
         typeParameters.accept2(visitor);
       }
     }
-    if (parameters case var parameters?) {
-      if (visitParameters != null) {
-        visitParameters(parameters);
+    if (formalParameters case var formalParameters?) {
+      if (visitFormalParameters != null) {
+        visitFormalParameters(formalParameters);
       } else {
-        parameters.accept2(visitor);
+        formalParameters.accept2(visitor);
       }
     }
     if (visitBody != null) {
@@ -26410,7 +26420,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @V1Ast()
   void _attachV1Children() {
     _becomeParentOf1(typeParameters);
-    _becomeParentOf1(parameters);
+    _becomeParentOf1(formalParameters);
     _becomeParentOf1(body);
   }
 
@@ -26423,9 +26433,9 @@ final class FunctionExpressionImpl extends ExpressionImpl
         return typeParameters;
       }
     }
-    if (parameters case var parameters?) {
-      if (parameters._containsOffset(rangeOffset, rangeEnd)) {
-        return parameters;
+    if (formalParameters case var formalParameters?) {
+      if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+        return formalParameters;
       }
     }
     if (body._containsOffset(rangeOffset, rangeEnd)) {
@@ -26445,9 +26455,9 @@ final class FunctionExpressionImpl extends ExpressionImpl
         return typeParameters;
       }
     }
-    if (parameters case var parameters?) {
-      if (parameters._containsOffset(rangeOffset, rangeEnd)) {
-        return parameters;
+    if (formalParameters case var formalParameters?) {
+      if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+        return formalParameters;
       }
     }
     if (body._containsOffset(rangeOffset, rangeEnd)) {

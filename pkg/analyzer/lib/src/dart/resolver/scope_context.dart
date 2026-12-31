@@ -255,7 +255,7 @@ class ScopeContext {
 
     withTypeParameterList(node.typeParameters, () {
       node.typeParameters?.accept2(visitor);
-      node.parameters?.accept2(visitor);
+      node.formalParameters?.accept2(visitor);
 
       withFormalParameterScope(fragment, () {
         node.body.accept2(visitor);

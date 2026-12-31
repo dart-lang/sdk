@@ -2088,7 +2088,7 @@ class AstBuilder extends StackListener {
     push(
       FunctionExpressionImpl(
         typeParameters: typeParameters,
-        parameters: parameters,
+        formalParameters: parameters,
         body: body,
       ),
     );
@@ -2621,7 +2621,7 @@ class AstBuilder extends StackListener {
     push(
       FunctionExpressionImpl(
         typeParameters: typeParameters,
-        parameters: parameters,
+        formalParameters: parameters,
         body: body,
       ),
     );

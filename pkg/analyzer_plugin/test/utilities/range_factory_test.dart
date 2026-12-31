@@ -611,7 +611,7 @@ const class B {}
   Future<void> test_nodes() async {
     await resolveTestCode(' main() {}');
     var mainFunction = testUnit.declarations[0] as FunctionDeclaration;
-    var mainParameters = mainFunction.functionExpression.parameters!;
+    var mainParameters = mainFunction.functionExpression.formalParameters!;
     var mainBody = mainFunction.functionExpression.body;
     expect(range.nodes([mainParameters, mainBody]), SourceRange(5, 5));
   }
@@ -636,7 +636,7 @@ const class B {}
   Future<void> test_startLength_node() async {
     await resolveTestCode(' main() {}');
     var mainFunction = testUnit.declarations[0] as FunctionDeclaration;
-    var parameters = mainFunction.functionExpression.parameters!;
+    var parameters = mainFunction.functionExpression.formalParameters!;
     expect(range.startLength(parameters, 10), SourceRange(5, 10));
   }
 
@@ -647,7 +647,7 @@ const class B {}
   Future<void> test_startStart_nodeNode() async {
     await resolveTestCode('main() {}');
     var mainFunction = testUnit.declarations[0] as FunctionDeclaration;
-    var parameters = mainFunction.functionExpression.parameters!;
+    var parameters = mainFunction.functionExpression.formalParameters!;
     var mainBody = mainFunction.functionExpression.body;
     expect(range.startStart(parameters, mainBody), SourceRange(4, 3));
   }

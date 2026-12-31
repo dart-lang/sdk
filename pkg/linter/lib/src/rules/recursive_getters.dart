@@ -73,7 +73,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
   @override
   void visitFunctionDeclaration(FunctionDeclaration node) {
     // getters have null arguments, methods have parameters, could be empty.
-    if (node.functionExpression.parameters != null) return;
+    if (node.functionExpression.formalParameters != null) return;
 
     _verifyElement(node.functionExpression, node.declaredFragment?.element);
   }
