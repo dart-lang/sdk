@@ -741,6 +741,125 @@ testFile
     );
   }
 
+  test_declarations_extension_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+  factory named() => A.own();
+  const factory redirected() = A.own;
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 28
+  CONSTRUCTOR own
+    offset: 20 2:11
+    codeOffset: 12 + 14
+    containerName: A
+    className: A
+    parameters: ()
+  EXTENSION E
+    offset: 40 5:11
+    codeOffset: 30 + 113
+  CONSTRUCTOR new
+    offset: 51 6:3
+    codeOffset: 51 + 22
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR named
+    offset: 84 7:11
+    codeOffset: 76 + 27
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR redirected
+    offset: 120 8:17
+    codeOffset: 106 + 35
+    containerName: E
+    parameters: ()
+''',
+    );
+  }
+
+  test_declarations_extension_constructor_unnamed_doesNotMatchNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      'new',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(results, {testFile: 'testFile'}, '');
+  }
+
+  test_declarations_extension_constructor_unnamedExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+//        ^^^^^
+// [diag.unusedElement] The declaration 'named' isn't referenced.
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 22
+  CONSTRUCTOR own
+    offset: 14 2:5
+    codeOffset: 12 + 8
+    containerName: A
+    className: A
+    parameters: ()
+''',
+    );
+  }
+
   test_declarations_extensionType() async {
     await resolveTestCode('''
 extension type E(int it) {

@@ -1628,6 +1628,10 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       _addDeclaration(element);
+      // Clients show a constructor as `E.named`, so skip unnamed extensions.
+      if (element.name != null) {
+        _addConstructors(element.constructors);
+      }
       _addFields(element.fields);
       _addGetters(element.getters);
       _addMethods(element.methods);
