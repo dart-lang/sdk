@@ -5445,7 +5445,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         if (node is! SetterDeclarationImpl) {
           checkForBodyMayCompleteNormally(
             body: node.body,
-            errorNode: node.nameToken,
+            errorNode: node.name,
           );
         }
         flowAnalysis.executableDeclaration_exit(

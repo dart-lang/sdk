@@ -163,7 +163,7 @@ class DeclarationByElementLocator extends UnifyingAstVisitor2<void> {
         result = node;
       }
     } else if (fragment is MethodFragment) {
-      if (node is MethodDeclarationV1OriginImpl && _hasOffset(node.nameToken)) {
+      if (node is MethodDeclarationV1OriginImpl && _hasOffset(node.name)) {
         result = node;
       }
     } else if (fragment is FormalParameterFragment) {
@@ -180,7 +180,7 @@ class DeclarationByElementLocator extends UnifyingAstVisitor2<void> {
           result = node;
         }
       } else if (node is MethodDeclarationV1OriginImpl) {
-        if (_hasOffset(node.nameToken)) {
+        if (_hasOffset(node.name)) {
           result = node;
         }
       }

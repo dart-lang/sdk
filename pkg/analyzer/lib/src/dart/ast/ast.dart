@@ -28975,9 +28975,6 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
 
-  @override
-  Token get nameToken => name;
-
   @generated
   FormalParameterListImpl? get recoveryFormalParameters =>
       _recoveryFormalParameters;
@@ -40249,9 +40246,6 @@ final class MethodDeclaration2Impl extends MemberDeclarationImpl
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
 
-  @override
-  Token get nameToken => name;
-
   @generated
   @override
   TypeAnnotationImpl? get returnType => _returnType;
@@ -40512,7 +40506,7 @@ final class MethodDeclarationImpl extends ClassMemberImpl
       modifierKeyword = origin.staticKeyword,
       propertyKeyword = origin._v1PropertyKeyword,
       operatorKeyword = origin._v1OperatorKeyword,
-      name = origin.nameToken,
+      name = origin.name,
       _v1ProjectionOrigin = origin,
       super(
         comment: origin.documentationComment,
@@ -40723,12 +40717,11 @@ sealed class MethodDeclarationV1OriginImpl
   /// Whether this declaration is complete for augmentation purposes.
   bool get isComplete;
 
+  Token get name;
+
   Scope? get nameScope;
 
   set nameScope(Scope? nameScope);
-
-  /// The name of the declaration, or the operator token of an operator.
-  Token get nameToken;
 
   TypeAnnotationImpl? get returnType;
 
@@ -44714,9 +44707,6 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
 
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
-
-  @override
-  Token get nameToken => name;
 
   @generated
   TypeParameterListImpl? get recoveryTypeParameters => _recoveryTypeParameters;
@@ -54439,9 +54429,6 @@ final class SetterDeclarationImpl extends MemberDeclarationImpl
 
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
-
-  @override
-  Token get nameToken => name;
 
   @generated
   @override

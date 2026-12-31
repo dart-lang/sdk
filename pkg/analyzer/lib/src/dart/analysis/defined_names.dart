@@ -18,7 +18,7 @@ DefinedNames computeDefinedNames(CompilationUnitImpl unit) {
 
   void appendClassMemberName(MemberDeclarationImpl member) {
     if (member is MethodDeclarationV1OriginImpl) {
-      appendName(names.classMemberNames, member.nameToken);
+      appendName(names.classMemberNames, member.name);
     } else if (member is FieldsDeclarationImpl) {
       for (var field in member.variables) {
         appendName(names.classMemberNames, field.name);

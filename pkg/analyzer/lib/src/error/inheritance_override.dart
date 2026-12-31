@@ -392,7 +392,7 @@ class _ClassVerifier {
 
         var isStatic = member.staticKeyword != null;
         _checkDeclaredMember(
-          member.nameToken,
+          member.name,
           member.declaredFragment!.element,
           methodParameterNodes:
               member.writtenFormalParameters?.allFormalParameters,
@@ -400,10 +400,10 @@ class _ClassVerifier {
         if (!(isStatic ||
             !member.isComplete ||
             member is SetterDeclarationImpl)) {
-          _checkIllegalConcreteEnumMemberDeclaration(member.nameToken);
+          _checkIllegalConcreteEnumMemberDeclaration(member.name);
         }
         if (!isStatic && element is! EnumElementImpl) {
-          _checkIllegalEnumValuesDeclaration(member.nameToken);
+          _checkIllegalEnumValuesDeclaration(member.name);
         }
       }
     }
@@ -936,7 +936,7 @@ class _ClassVerifier {
         if (member.augmentKeyword != null) {
           continue;
         }
-        var displayName = member.nameToken.lexeme;
+        var displayName = member.name.lexeme;
         var name = displayName;
         if (member is SetterDeclarationImpl) {
           name += '=';
@@ -1049,7 +1049,7 @@ class _ClassVerifier {
                 className: classElement.name ?? '',
                 candidateSignatures: inferenceError.candidateSignatures,
               )
-              .at(node.nameToken),
+              .at(node.name),
         );
         return true;
       }

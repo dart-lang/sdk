@@ -88,7 +88,7 @@ class _LocalNameScope {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
-        scope.add(member.nameToken);
+        scope.add(member.name);
       }
     }
     return scope;
@@ -121,7 +121,7 @@ class _LocalNameScope {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
-        scope.add(member.nameToken);
+        scope.add(member.name);
       }
     }
     return scope;

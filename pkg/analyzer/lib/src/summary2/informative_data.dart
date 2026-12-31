@@ -1034,7 +1034,7 @@ class _InfoBuilder {
       firstTokenOffset: node.offset,
       codeOffset: node.offset,
       codeLength: node.length,
-      nameOffset: node.nameToken.offsetIfNotEmpty,
+      nameOffset: node.name.offsetIfNotEmpty,
       documentationComment: _getDocumentationComment(node),
       typeParameters: _buildTypeParameters(node.writtenTypeParameters),
       parameters: _buildFormalParameters(node.writtenFormalParameters),

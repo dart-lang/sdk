@@ -187,7 +187,7 @@ class MustCallSuperVerifier {
       _diagnosticReporter.report(
         diag.mustCallSuper
             .withArguments(className: overriddenEnclosingName!)
-            .at(node.nameToken),
+            .at(node.name),
       );
     }
     return;

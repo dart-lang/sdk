@@ -177,7 +177,7 @@ class _UnitApiSignatureComputer {
     signature.addInt(_kindMethodDeclaration);
     _addTokens(
       node.beginToken,
-      node.writtenFormalParameters?.endToken ?? node.nameToken,
+      node.writtenFormalParameters?.endToken ?? node.name,
     );
     signature.addBool(node.isComplete);
     _addFunctionBodyModifiers(node.body);

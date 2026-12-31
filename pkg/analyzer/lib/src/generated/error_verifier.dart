@@ -5288,7 +5288,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     if (!node.isComplete) {
       diagnosticReporter.report(
-        diag.extensionDeclaresAbstractMember.at(node.nameToken),
+        diag.extensionDeclaresAbstractMember.at(node.name),
       );
     }
   }
@@ -5315,17 +5315,17 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     MethodDeclarationV1OriginImpl node,
   ) {
     if (_enclosingInstanceElement is ExtensionElementImpl) {
-      if (_typeProvider.isObjectMember(node.nameToken.lexeme)) {
+      if (_typeProvider.isObjectMember(node.name.lexeme)) {
         diagnosticReporter.report(
-          diag.extensionDeclaresMemberOfObject.at(node.nameToken),
+          diag.extensionDeclaresMemberOfObject.at(node.name),
         );
       }
     }
 
     if (_enclosingInstanceElement is ExtensionTypeElement) {
-      if (_typeProvider.isObjectMember(node.nameToken.lexeme)) {
+      if (_typeProvider.isObjectMember(node.name.lexeme)) {
         diagnosticReporter.report(
-          diag.extensionTypeDeclaresMemberOfObject.at(node.nameToken),
+          diag.extensionTypeDeclaresMemberOfObject.at(node.name),
         );
       }
     }
@@ -5635,7 +5635,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           diagnosticReporter.report(
             diag.extensionTypeWithAbstractMember
                 .withArguments(
-                  methodName: member.nameToken.lexeme,
+                  methodName: member.name.lexeme,
                   extensionTypeName: node.namePart.typeName.lexeme,
                 )
                 .at(member),
@@ -7192,7 +7192,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     OperatorDeclarationImpl declaration,
   ) {
     // check that []= operator
-    if (declaration.nameToken.lexeme != "[]=") {
+    if (declaration.name.lexeme != "[]=") {
       return;
     }
     // check return type
@@ -8067,7 +8067,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     }
     int numParameters = parameterList.allFormalParameters.length;
     // prepare operator name
-    var nameToken = declaration.nameToken;
+    var nameToken = declaration.name;
     var name = nameToken.lexeme;
     // check for exact number of parameters
     int expected = -1;
@@ -8959,7 +8959,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var hasConstVariableAugmentation =
         _checkForConstVariableAugmentationByAccessor(
           fragment: declaredFragment,
-          errorToken: node.nameToken,
+          errorToken: node.name,
         );
     if (!hasConstVariableAugmentation) {
       _checkAugmentationWithoutDeclaration(
@@ -8974,19 +8974,19 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     _checkForFunctionBodyCompleteness(
       fragment: declaredFragment,
       node: node,
-      nameToken: node.nameToken,
+      nameToken: node.name,
     );
     _checkForExtensionDeclaresAbstractMember(node);
     _checkForAugmentationTypeParameters(
       fragment: declaredFragment,
       firstTypeParameters: element.firstFragment.typeParameters,
-      nameOrKeywordToken: node.nameToken,
+      nameOrKeywordToken: node.name,
       typeParameterList: node.writtenTypeParameters,
     );
     _checkForAugmentationReturnTypeMismatch(
       fragment: declaredFragment,
       returnTypeNode: node.returnType,
-      errorEntity: node.returnType ?? node.nameToken,
+      errorEntity: node.returnType ?? node.name,
     );
     if (node.writtenFormalParameters case var parameters?) {
       _checkForAugmentationFormalParameters(

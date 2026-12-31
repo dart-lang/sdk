@@ -288,8 +288,8 @@ class AnnotationVerifier {
     if (returnType is VoidType) {
       _diagnosticReporter.report(
         diag.invalidFactoryMethodDecl
-            .withArguments(name: parent.nameToken.lexeme)
-            .at(parent.nameToken),
+            .withArguments(name: parent.name.lexeme)
+            .at(parent.name),
       );
       return;
     }
@@ -327,8 +327,8 @@ class AnnotationVerifier {
 
     _diagnosticReporter.report(
       diag.invalidFactoryMethodImpl
-          .withArguments(name: parent.nameToken.lexeme)
-          .at(parent.nameToken),
+          .withArguments(name: parent.name.lexeme)
+          .at(parent.name),
     );
   }
 
@@ -824,7 +824,7 @@ class AnnotationVerifier {
         );
       case MethodDeclarationV1OriginImpl(:var writtenFormalParameters?):
         return _UseResultTarget(
-          name: parent.nameToken.lexeme,
+          name: parent.name.lexeme,
           formalParameters: writtenFormalParameters,
         );
       case TopLevelFunctionDeclarationImpl():

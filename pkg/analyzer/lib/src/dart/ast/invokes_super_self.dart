@@ -79,7 +79,7 @@ enum _Usage { writing, reading }
 extension MethodDeclarationExtension on MethodDeclarationV1OriginImpl {
   bool get invokesSuperSelf {
     var visitor = _SuperVisitor(
-      nameToken.lexeme,
+      name.lexeme,
       this is SetterDeclarationImpl ? _Usage.writing : _Usage.reading,
     );
     body.accept2(visitor);
