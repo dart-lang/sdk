@@ -1588,7 +1588,11 @@ class _FindLibraryDeclarations {
     var locationOffset = firstFragment.nameOffset;
     if (locationOffset == null) {
       if (firstFragment is ConstructorFragment) {
-        locationOffset = firstFragment.typeNameOffset;
+        // The unnamed constructor is `A()`, `new ()`, or `factory ()`.
+        locationOffset =
+            firstFragment.typeNameOffset ??
+            firstFragment.newKeywordOffset ??
+            firstFragment.factoryKeywordOffset;
       }
     }
 

@@ -391,6 +391,190 @@ class A {
     assertDeclarationsText(results, {testFile: 'testFile'}, '');
   }
 
+  test_declarations_constructor_unnamed_factoryHead() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  new own();
+  factory () => A.own();
+}
+
+class B {
+  const new own();
+  const factory () = B.own;
+}
+
+enum E {
+  v.own();
+  const new own();
+  factory () => v;
+}
+
+extension type X.own(int it) {
+  factory () => X.own(0);
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 49
+  CONSTRUCTOR own
+    offset: 16 2:7
+    codeOffset: 12 + 10
+    containerName: A
+    className: A
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 25 3:3
+    codeOffset: 25 + 22
+    containerName: A
+    className: A
+    parameters: ()
+  CLASS B
+    offset: 57 6:7
+    codeOffset: 51 + 58
+  CONSTRUCTOR own
+    offset: 73 7:13
+    codeOffset: 63 + 16
+    containerName: B
+    className: B
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 88 8:9
+    codeOffset: 82 + 25
+    containerName: B
+    className: B
+    parameters: ()
+  ENUM E
+    offset: 116 11:6
+    codeOffset: 111 + 59
+  ENUM_CONSTANT v
+    offset: 122 12:3
+    codeOffset: 122 + 7
+    containerName: E
+  CONSTRUCTOR own
+    offset: 143 13:13
+    codeOffset: 133 + 16
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 152 14:3
+    codeOffset: 152 + 16
+    containerName: E
+    parameters: ()
+  EXTENSION_TYPE X
+    offset: 187 17:16
+    codeOffset: 172 + 58
+  CONSTRUCTOR own
+    offset: 189 17:18
+    codeOffset: 187 + 13
+    containerName: X
+    className: X
+    parameters: (int it)
+  CONSTRUCTOR new
+    offset: 205 18:3
+    codeOffset: 205 + 23
+    containerName: X
+    className: X
+    parameters: ()
+''',
+    );
+  }
+
+  test_declarations_constructor_unnamed_newHead() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  new ();
+}
+
+class B {
+  const new ();
+}
+
+enum E {
+  v;
+  const new ();
+}
+
+extension type X.own(int it) {
+  new () : this.own(0);
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 21
+  CONSTRUCTOR new
+    offset: 12 2:3
+    codeOffset: 12 + 7
+    containerName: A
+    className: A
+    parameters: ()
+  CLASS B
+    offset: 29 5:7
+    codeOffset: 23 + 27
+  CONSTRUCTOR new
+    offset: 41 6:9
+    codeOffset: 35 + 13
+    containerName: B
+    className: B
+    parameters: ()
+  ENUM E
+    offset: 57 9:6
+    codeOffset: 52 + 31
+  ENUM_CONSTANT v
+    offset: 63 10:3
+    codeOffset: 63 + 1
+    containerName: E
+  CONSTRUCTOR new
+    offset: 74 11:9
+    codeOffset: 68 + 13
+    containerName: E
+    parameters: ()
+  EXTENSION_TYPE X
+    offset: 100 14:16
+    codeOffset: 85 + 56
+  CONSTRUCTOR own
+    offset: 102 14:18
+    codeOffset: 100 + 13
+    containerName: X
+    className: X
+    parameters: (int it)
+  CONSTRUCTOR new
+    offset: 118 15:3
+    codeOffset: 118 + 21
+    containerName: X
+    className: X
+    parameters: ()
+''',
+    );
+  }
+
   test_declarations_discover() async {
     var aaaPackageRootPath = '$packagesRootPath/aaa';
     var bbbPackageRootPath = '$packagesRootPath/bbb';
