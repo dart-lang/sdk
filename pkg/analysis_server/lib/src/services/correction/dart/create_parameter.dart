@@ -38,7 +38,7 @@ class CreateParameter extends ResolvedCorrectionProducer {
     _parameterName = nameNode.name;
     // prepare target Statement
     var parameters =
-        node.thisOrAncestorOfType<FunctionExpression>()?.parameters ??
+        node.thisOrAncestorOfType<FunctionExpression>()?.formalParameters ??
         node.thisOrAncestorOfType<MethodDeclaration>()?.parameters ??
         node.thisOrAncestorOfType<ConstructorDeclaration>()?.parameters;
     if (parameters == null) {

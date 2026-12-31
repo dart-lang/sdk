@@ -47,7 +47,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
     var arg = args.first;
     if (arg is FunctionExpression) {
-      if (arg.parameters?.parameters.length != 1) return;
+      if (arg.formalParameters?.parameters.length != 1) return;
 
       var body = arg.body;
       Expression? expression;
@@ -65,7 +65,8 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       if (expression is IsExpression && expression.notOperator == null) {
         var target = expression.expression;
         if (target is SimpleIdentifier &&
-            target.name == arg.parameters?.parameters.first.name?.lexeme) {
+            target.name ==
+                arg.formalParameters?.parameters.first.name?.lexeme) {
           rule.reportAtNode(node.methodName);
         }
       }

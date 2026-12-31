@@ -642,7 +642,7 @@ class CodeShapeDataCollector extends RecursiveAstVisitor<void> {
   void visitFunctionExpression(FunctionExpression node) {
     _visitChildren(node, {
       'typeParameters': node.typeParameters,
-      'parameters': node.parameters,
+      'parameters': node.formalParameters,
       'body': node.body,
     });
     super.visitFunctionExpression(node);

@@ -164,7 +164,7 @@ CompilationUnit
                 TypeParameter
                   name: b
               rightBracket: >
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: EmptyFunctionBody
@@ -185,7 +185,7 @@ CompilationUnit
                   TypeParameter
                     name: b
                 rightBracket: >
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: EmptyFunctionBody
@@ -2846,7 +2846,7 @@ var v = () async {};
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -2864,7 +2864,7 @@ var v = () async* {};
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -2883,7 +2883,7 @@ var v = () {};
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -2900,7 +2900,7 @@ var v = () sync* {};
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -2922,7 +2922,7 @@ var v = (a) {
     assertParsedNodeText(node, r'''
 CallInvocation
   receiver: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -2951,7 +2951,7 @@ CallInvocation
     rightParenthesis: )
 V1: FunctionExpressionInvocation
   function: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         name: a
@@ -3064,7 +3064,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -3167,7 +3167,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -3480,7 +3480,7 @@ var v = (int i) => i++;
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -3488,7 +3488,7 @@ FunctionExpression
           name: int
         name: i
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -3525,7 +3525,7 @@ FunctionExpression
       TypeParameter
         name: E
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -3533,7 +3533,7 @@ FunctionExpression
           name: E
         name: i
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -3595,7 +3595,7 @@ FunctionExpression
       TypeParameter
         name: E
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -3603,7 +3603,7 @@ FunctionExpression
           name: E
         name: i
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -4858,7 +4858,7 @@ var v = (int i) => i + 1;
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -4866,7 +4866,7 @@ FunctionExpression
           name: int
         name: i
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -4898,7 +4898,7 @@ var v = () => 42;
     var node = parseResult.findNode.singleTopLevelVariable.initializer!;
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -4923,7 +4923,7 @@ FunctionExpression
       TypeParameter
         name: Y
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -4943,7 +4943,7 @@ FunctionExpression
           name: X
         name: x
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -5387,14 +5387,14 @@ AsExpression
   asOperator: as
   type: GenericFunctionType
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
           type: NamedType
             name: int
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -5419,14 +5419,14 @@ AsExpression
     returnType: NamedType
       name: String
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
           type: NamedType
             name: int
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -5809,7 +5809,7 @@ CompilationUnit
     FunctionDeclaration
       name: $
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: ( <synthetic>
           rightParenthesis: ) <synthetic>
         body: BlockFunctionBody
@@ -5915,7 +5915,7 @@ CompilationUnit
             TypeParameter
               name: html
           rightBracket: >
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: ( <synthetic>
           rightParenthesis: ) <synthetic>
         body: EmptyFunctionBody

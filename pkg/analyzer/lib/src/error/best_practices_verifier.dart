@@ -488,7 +488,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   void visitFunctionExpression(covariant FunctionExpressionImpl node) {
     var body = node.body;
     if (!node.wasFunctionTypeSupplied) {
-      _checkStrictInferenceInParameters(node.parameters, body: node.body);
+      _checkStrictInferenceInParameters(node.formalParameters, body: node.body);
     }
     _checkForUnnecessarySetLiteral(body, node);
     super.visitFunctionExpression(node);
@@ -883,10 +883,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
     try {
       _checkStrictInferenceReturnType(node.returnType, node, node.name.lexeme);
-      _checkStrictInferenceInParameters(
-        node.recoveryFormalParameters,
-        body: node.body,
-      );
+      _checkStrictInferenceInParameters(node.formalParameters, body: node.body);
       if (node.body case ExpressionFunctionBodyImpl body) {
         _checkForUnnecessarySetLiteralWithReturnType(
           body,
@@ -1382,11 +1379,11 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   void _checkForNullableEqualsParameterType(
     MethodDeclarationV1OriginImpl node,
   ) {
-    if (node.nameToken.type != TokenType.EQ_EQ) {
+    if (node.name.type != TokenType.EQ_EQ) {
       return;
     }
 
-    var parameters = node.writtenFormalParameters;
+    var parameters = node.formalParameters;
     if (parameters == null) {
       return;
     }
@@ -1406,9 +1403,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
 
     if (_typeSystem.isNullable(parameterElement.type)) {
-      _diagnosticReporter.report(
-        diag.nonNullableEqualsParameter.at(node.nameToken),
-      );
+      _diagnosticReporter.report(diag.nonNullableEqualsParameter.at(node.name));
     }
   }
 
@@ -1435,12 +1430,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     var expressionMap = _getSubExpressionsMarkedDoNotStore(expression);
     if (expressionMap.isNotEmpty) {
       var parent = expression!.thisOrAncestorMatching2(
-        (e) =>
-            e is LocalFunctionDeclaration ||
-            e is MethodDeclarationV1OriginImpl ||
-            e is TopLevelFunctionDeclaration ||
-            e is TopLevelGetterDeclaration ||
-            e is TopLevelSetterDeclaration,
+        (e) => e is FunctionOrPropertyAccessorDeclaration,
       );
 
       var parentElement = parent
@@ -1471,7 +1461,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
   ///
   /// Returns `true` if a warning code is generated for [node].
   bool _checkForUnnecessaryNoSuchMethod(MethodDeclarationV1OriginImpl node) {
-    if (node.nameToken.lexeme != MethodElement.NO_SUCH_METHOD_METHOD_NAME) {
+    if (node.name.lexeme != MethodElement.NO_SUCH_METHOD_METHOD_NAME) {
       return false;
     }
     bool isNonObjectNoSuchMethodInvocation(Expression? invocation) {
@@ -1493,9 +1483,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     FunctionBody body = node.body;
     if (body is ExpressionFunctionBody) {
       if (isNonObjectNoSuchMethodInvocation(body.expression2)) {
-        _diagnosticReporter.report(
-          diag.unnecessaryNoSuchMethod.at(node.nameToken),
-        );
+        _diagnosticReporter.report(diag.unnecessaryNoSuchMethod.at(node.name));
         return true;
       }
     } else if (body is BlockFunctionBody) {
@@ -1505,7 +1493,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
         if (returnStatement is ReturnStatement &&
             isNonObjectNoSuchMethodInvocation(returnStatement.expression2)) {
           _diagnosticReporter.report(
-            diag.unnecessaryNoSuchMethod.at(node.nameToken),
+            diag.unnecessaryNoSuchMethod.at(node.name),
           );
           return true;
         }
@@ -1680,7 +1668,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
 
     switch (reportNode) {
-      case MethodDeclarationV1OriginImpl(nameToken: var name) ||
+      case MethodDeclarationV1OriginImpl(:var name) ||
           TopLevelFunctionDeclaration(:var name) ||
           TopLevelGetterDeclaration(:var name):
         _diagnosticReporter.report(
@@ -1898,7 +1886,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     void Function() visitSuper,
   ) {
     bool wasInDoNotStoreMember = _inDoNotStoreMember;
-    var nameToken = node.nameToken;
+    var nameToken = node.name;
     var element = node.declaredFragment!.element;
     var enclosingElement = element.enclosingElement2;
 
@@ -1932,7 +1920,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       }
       if (!elementIsOverride) {
         _checkStrictInferenceInParameters(
-          node.writtenFormalParameters,
+          node.formalParameters,
           body: node.body,
         );
       }
@@ -2060,7 +2048,7 @@ class _InvalidAccessVerifier {
       if (node.leftOperand is SuperReference) {
         var methodDeclaration = node
             .thisOrAncestorOfType2<MethodDeclarationV1OriginImpl>();
-        if (methodDeclaration?.nameToken.lexeme == operator.lexeme) {
+        if (methodDeclaration?.name.lexeme == operator.lexeme) {
           return;
         }
       }
@@ -2306,7 +2294,7 @@ class _InvalidAccessVerifier {
         var grandparent = parent?.parent2;
         var methodDeclaration = grandparent
             ?.thisOrAncestorOfType2<MethodDeclarationV1OriginImpl>();
-        if (methodDeclaration?.nameToken.lexeme == name) {
+        if (methodDeclaration?.name.lexeme == name) {
           return;
         }
       }

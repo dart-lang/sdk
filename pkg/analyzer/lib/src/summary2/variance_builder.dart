@@ -39,9 +39,7 @@ class VarianceBuilder {
             case GenericTypeAlias2Impl():
               _pending.add(node);
             case ExtensionDeclaration2Impl():
-            case TopLevelFunctionDeclarationImpl():
-            case TopLevelGetterDeclarationImpl():
-            case TopLevelSetterDeclarationImpl():
+            case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
             case TopLevelVariablesDeclarationImpl():
               break;
           }

@@ -126,7 +126,7 @@ class ConvertMethodToGetterRefactoringImpl extends RefactoringImpl
       if (declaration is MethodDeclaration) {
         parameters = declaration.parameters;
       } else if (declaration is FunctionDeclaration) {
-        parameters = declaration.functionExpression.parameters;
+        parameters = declaration.functionExpression.formalParameters;
       } else {
         return;
       }

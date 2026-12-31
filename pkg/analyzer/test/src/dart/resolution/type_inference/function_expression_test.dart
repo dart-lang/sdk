@@ -52,7 +52,7 @@ Object? Function() v = () async {
     var node = result.findNode.functionExpression('() async');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -123,7 +123,7 @@ Future<int> Function() v = () async => foo();
     var node = result.findNode.functionExpression('() async');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -177,7 +177,7 @@ Object Function() v = () async => foo();
     var node = result.findNode.functionExpression('() async');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -224,7 +224,7 @@ Object? Function() v = () async => foo();
     var node = result.findNode.functionExpression('() async');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -282,7 +282,7 @@ Stream<int> Function() v = () async* {
     var node = result.findNode.functionExpression('() async');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -347,7 +347,7 @@ int Function() v = () {
     var node = result.findNode.functionExpression('() {');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -417,7 +417,7 @@ int Function() v = () => foo();
     var node = result.findNode.functionExpression('() => foo()');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -474,7 +474,7 @@ Iterable<int> Function() v = () sync* {
     var node = result.findNode.functionExpression('() sync*');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -530,7 +530,7 @@ void f(List<int> items) {
     var node = result.findNode.functionExpression('(item)');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -539,7 +539,7 @@ FunctionExpression
           element: hasImplicitType isPublic
             type: int
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       name: item
@@ -584,7 +584,7 @@ main() {
     var node = result.findNode.functionExpression('(x) {}');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -593,7 +593,7 @@ FunctionExpression
           element: hasImplicitType isPublic
             type: Object?
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       name: x
@@ -625,7 +625,7 @@ main() {
     var node = result.findNode.functionExpression('(x) {}');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -634,7 +634,7 @@ FunctionExpression
           element: hasImplicitType isPublic
             type: Object?
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       name: x
@@ -674,7 +674,7 @@ FunctionExpression
         declaredFragment: <testLibraryFragment> T@24
           defaultType: dynamic
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -687,7 +687,7 @@ FunctionExpression
           element: isPublic
             type: T
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType
@@ -742,7 +742,7 @@ class A {
     var node = result.findNode.functionExpression('() =>');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody
@@ -765,7 +765,7 @@ final v = () => 42;
     var node = result.findNode.functionExpression('() =>');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: ExpressionFunctionBody

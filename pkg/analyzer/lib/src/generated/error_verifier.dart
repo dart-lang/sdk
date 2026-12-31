@@ -5288,7 +5288,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
 
     if (!node.isComplete) {
       diagnosticReporter.report(
-        diag.extensionDeclaresAbstractMember.at(node.nameToken),
+        diag.extensionDeclaresAbstractMember.at(node.name),
       );
     }
   }
@@ -5315,17 +5315,17 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     MethodDeclarationV1OriginImpl node,
   ) {
     if (_enclosingInstanceElement is ExtensionElementImpl) {
-      if (_typeProvider.isObjectMember(node.nameToken.lexeme)) {
+      if (_typeProvider.isObjectMember(node.name.lexeme)) {
         diagnosticReporter.report(
-          diag.extensionDeclaresMemberOfObject.at(node.nameToken),
+          diag.extensionDeclaresMemberOfObject.at(node.name),
         );
       }
     }
 
     if (_enclosingInstanceElement is ExtensionTypeElement) {
-      if (_typeProvider.isObjectMember(node.nameToken.lexeme)) {
+      if (_typeProvider.isObjectMember(node.name.lexeme)) {
         diagnosticReporter.report(
-          diag.extensionTypeDeclaresMemberOfObject.at(node.nameToken),
+          diag.extensionTypeDeclaresMemberOfObject.at(node.name),
         );
       }
     }
@@ -5635,7 +5635,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           diagnosticReporter.report(
             diag.extensionTypeWithAbstractMember
                 .withArguments(
-                  methodName: member.nameToken.lexeme,
+                  methodName: member.name.lexeme,
                   extensionTypeName: node.namePart.typeName.lexeme,
                 )
                 .at(member),
@@ -5934,11 +5934,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           );
         case _:
           var body = switch (node) {
-            MethodDeclarationV1OriginImpl(:var body) => body,
-            LocalFunctionDeclaration(:var body) => body,
-            TopLevelFunctionDeclaration(:var body) => body,
-            TopLevelGetterDeclaration(:var body) => body,
-            TopLevelSetterDeclaration(:var body) => body,
+            FunctionOrPropertyAccessorDeclaration(:var body) => body,
             _ => throw StateError('Unexpected node type: ${node.runtimeType}'),
           };
           var errorToken = (body as EmptyFunctionBody).semicolon;
@@ -7192,7 +7188,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     OperatorDeclarationImpl declaration,
   ) {
     // check that []= operator
-    if (declaration.nameToken.lexeme != "[]=") {
+    if (declaration.name.lexeme != "[]=") {
       return;
     }
     // check return type
@@ -7369,12 +7365,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForOptionalParameterInOperator(
     OperatorDeclarationImpl declaration,
   ) {
-    var parameterList = declaration.writtenFormalParameters;
-    if (parameterList == null) {
-      return;
-    }
-
-    var formalParameters = parameterList.allFormalParameters;
+    var formalParameters = declaration.formalParameters.allFormalParameters;
     for (FormalParameter formalParameter in formalParameters) {
       if (!formalParameter.isRequiredPositional) {
         diagnosticReporter.report(
@@ -8061,13 +8052,9 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     OperatorDeclarationImpl declaration,
   ) {
     // prepare number of parameters
-    var parameterList = declaration.writtenFormalParameters;
-    if (parameterList == null) {
-      return false;
-    }
-    int numParameters = parameterList.allFormalParameters.length;
+    int numParameters = declaration.formalParameters.allFormalParameters.length;
     // prepare operator name
-    var nameToken = declaration.nameToken;
+    var nameToken = declaration.name;
     var name = nameToken.lexeme;
     // check for exact number of parameters
     int expected = -1;
@@ -8180,7 +8167,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         continue;
       }
 
-      var methodTypeParameters = method.writtenTypeParameters?.typeParameters;
+      var methodTypeParameters = method.typeParameters?.typeParameters;
       if (methodTypeParameters != null) {
         for (var methodTypeParameter in methodTypeParameters) {
           if (methodTypeParameter.bound == null) {
@@ -8199,8 +8186,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
       }
 
-      var methodParameters =
-          method.writtenFormalParameters?.allFormalParameters;
+      var methodParameters = method.formalParameters?.allFormalParameters;
       if (methodParameters != null) {
         for (var methodParameter in methodParameters) {
           var methodParameterElement =
@@ -8632,9 +8618,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    if (parent is TopLevelFunctionDeclaration ||
-        parent is TopLevelGetterDeclaration ||
-        parent is TopLevelSetterDeclaration) {
+    if (parent is TopLevelFunctionOrPropertyAccessorDeclaration) {
       // `EXTRANEOUS_MODIFIER` is reported by the parser, for library-level
       // functions, getters, and setters.
       return;
@@ -8673,42 +8657,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           return false;
         }
         return true;
-      } else if (parent is LocalFunctionDeclaration) {
-        if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is MethodDeclarationV1OriginImpl) {
+      } else if (parent is FunctionOrPropertyAccessorDeclarationImpl) {
         if (parent.augmentKeyword != null) {
           return false;
         } else if (parent.declaredFragment!.element.isAbstract) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelFunctionDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelGetterDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelSetterDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
           return false;
         } else if (parent.externalKeyword != null) {
           return false;
@@ -8959,7 +8911,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     var hasConstVariableAugmentation =
         _checkForConstVariableAugmentationByAccessor(
           fragment: declaredFragment,
-          errorToken: node.nameToken,
+          errorToken: node.name,
         );
     if (!hasConstVariableAugmentation) {
       _checkAugmentationWithoutDeclaration(
@@ -8974,21 +8926,21 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     _checkForFunctionBodyCompleteness(
       fragment: declaredFragment,
       node: node,
-      nameToken: node.nameToken,
+      nameToken: node.name,
     );
     _checkForExtensionDeclaresAbstractMember(node);
     _checkForAugmentationTypeParameters(
       fragment: declaredFragment,
       firstTypeParameters: element.firstFragment.typeParameters,
-      nameOrKeywordToken: node.nameToken,
-      typeParameterList: node.writtenTypeParameters,
+      nameOrKeywordToken: node.name,
+      typeParameterList: node.typeParameters,
     );
     _checkForAugmentationReturnTypeMismatch(
       fragment: declaredFragment,
       returnTypeNode: node.returnType,
-      errorEntity: node.returnType ?? node.nameToken,
+      errorEntity: node.returnType ?? node.name,
     );
-    if (node.writtenFormalParameters case var parameters?) {
+    if (node.formalParameters case var parameters?) {
       _checkForAugmentationFormalParameters(
         executableFragment: declaredFragment,
         formalParameterList: parameters,

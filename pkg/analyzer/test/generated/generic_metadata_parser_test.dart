@@ -473,7 +473,7 @@ CompilationUnit
     FunctionDeclaration
       name: #synthetic_function_11 <synthetic>
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -537,7 +537,7 @@ CompilationUnit
     FunctionDeclaration
       name: ctor
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody

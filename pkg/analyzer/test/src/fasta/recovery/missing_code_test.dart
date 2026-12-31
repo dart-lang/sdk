@@ -60,7 +60,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -118,7 +118,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -192,7 +192,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -280,7 +280,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -369,7 +369,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -466,7 +466,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -580,7 +580,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -662,7 +662,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -719,7 +719,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -786,7 +786,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -853,7 +853,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -892,7 +892,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: &
+            name: &
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -983,7 +983,7 @@ CompilationUnit
     FunctionDeclaration
       name: convert
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -1035,7 +1035,7 @@ CompilationUnit
     FunctionDeclaration
       name: convert
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -1117,7 +1117,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1180,7 +1180,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1219,7 +1219,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: |
+            name: |
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1321,7 +1321,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -1423,7 +1423,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1480,7 +1480,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1537,7 +1537,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1592,7 +1592,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1631,7 +1631,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ==
+            name: ==
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1715,7 +1715,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -1757,7 +1757,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -1807,7 +1807,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1846,7 +1846,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >
+            name: >
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1938,7 +1938,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1977,7 +1977,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >>
+            name: >>
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2069,7 +2069,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -2108,7 +2108,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >=
+            name: >=
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2200,7 +2200,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -2239,7 +2239,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ^
+            name: ^
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2573,7 +2573,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -2641,7 +2641,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -2704,7 +2704,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -2743,7 +2743,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <
+            name: <
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2835,7 +2835,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -2874,7 +2874,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <<
+            name: <<
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2966,7 +2966,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -3005,7 +3005,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <=
+            name: <=
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3097,7 +3097,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -3136,7 +3136,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: -
+            name: -
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3357,7 +3357,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -3411,7 +3411,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -3450,7 +3450,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: %
+            name: %
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3869,7 +3869,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -3908,7 +3908,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: +
+            name: +
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4033,7 +4033,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -4099,7 +4099,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -4138,7 +4138,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: /
+            name: /
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4230,7 +4230,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -4269,7 +4269,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: *
+            name: *
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4396,7 +4396,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -4465,7 +4465,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -4504,7 +4504,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ~/
+            name: ~/
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4592,7 +4592,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -4640,7 +4640,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -4686,7 +4686,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -4734,7 +4734,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -4777,7 +4777,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -4820,7 +4820,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -5162,7 +5162,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -5216,7 +5216,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -5261,7 +5261,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -5300,7 +5300,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -5348,7 +5348,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5401,7 +5401,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5544,7 +5544,7 @@ CompilationUnit
     FunctionDeclaration
       name: g
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -5560,7 +5560,7 @@ CompilationUnit
     FunctionDeclaration
       name: h
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: v1
@@ -5640,7 +5640,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -5696,7 +5696,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -5752,7 +5752,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5808,7 +5808,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5863,7 +5863,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5916,7 +5916,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -5968,7 +5968,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -6020,7 +6020,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: [
           parameter: RegularFormalParameter
@@ -6069,7 +6069,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -6116,7 +6116,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: a
@@ -6161,7 +6161,7 @@ CompilationUnit
                 name: E
             rightBracket: >
         functionKeyword: Function <synthetic>
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -6169,7 +6169,7 @@ CompilationUnit
                 name: E
               name: element
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -6192,7 +6192,7 @@ CompilationUnit
                 name: E
             rightBracket: >
         functionKeyword: Function <synthetic>
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

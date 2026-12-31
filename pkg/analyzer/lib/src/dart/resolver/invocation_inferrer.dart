@@ -30,7 +30,7 @@ Set<Object> _computeExplicitlyTypedParameterSet(
   FunctionExpression functionExpression,
 ) {
   List<FormalParameter> parameters =
-      functionExpression.parameters?.allFormalParameters ?? const [];
+      functionExpression.formalParameters?.allFormalParameters ?? const [];
   Set<Object> result = {};
   int unnamedParameterIndex = 0;
   for (var formalParameter in parameters) {

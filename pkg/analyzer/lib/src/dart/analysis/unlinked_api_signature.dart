@@ -50,24 +50,10 @@ class _UnitApiSignatureComputer {
           _addNode(declaration);
         case MixinDeclaration2Impl():
           _addMixin(declaration);
-        case TopLevelFunctionDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
           _addTokens(
             declaration.beginToken,
-            declaration.formalParameters.endToken,
-          );
-          signature.addBool(declaration.isComplete);
-          _addFunctionBodyModifiers(declaration.body);
-        case TopLevelGetterDeclarationImpl():
-          _addTokens(
-            declaration.beginToken,
-            declaration.recoveryFormalParameters?.endToken ?? declaration.name,
-          );
-          signature.addBool(declaration.isComplete);
-          _addFunctionBodyModifiers(declaration.body);
-        case TopLevelSetterDeclarationImpl():
-          _addTokens(
-            declaration.beginToken,
-            declaration.formalParameters.endToken,
+            declaration.formalParameters?.endToken ?? declaration.name,
           );
           signature.addBool(declaration.isComplete);
           _addFunctionBodyModifiers(declaration.body);
@@ -175,10 +161,7 @@ class _UnitApiSignatureComputer {
 
   void _addMethodDeclaration(MethodDeclarationV1OriginImpl node) {
     signature.addInt(_kindMethodDeclaration);
-    _addTokens(
-      node.beginToken,
-      node.writtenFormalParameters?.endToken ?? node.nameToken,
-    );
+    _addTokens(node.beginToken, node.formalParameters?.endToken ?? node.name);
     signature.addBool(node.isComplete);
     _addFunctionBodyModifiers(node.body);
     signature.addBool(node.invokesSuperSelf);

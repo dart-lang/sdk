@@ -476,7 +476,7 @@ V1: FunctionDeclarationStatement
       type: void
     name: g
     functionExpression: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -540,7 +540,7 @@ V1: FunctionDeclarationStatement
       type: void
     name: g
     functionExpression: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody

@@ -929,14 +929,14 @@ void f() {
     var node = parseResult.findNode.functionExpression('(final');
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
         constFinalOrVarKeyword: final
         name: value
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       constFinalOrVarKeyword: final
@@ -961,14 +961,14 @@ void f() {
     var node = parseResult.findNode.functionExpression('(var');
     assertParsedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
         constFinalOrVarKeyword: var
         name: value
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       constFinalOrVarKeyword: var

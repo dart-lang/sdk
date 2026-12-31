@@ -4567,7 +4567,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@4
             defaultType: dynamic
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -4665,7 +4665,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@4
             defaultType: num
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -5276,7 +5276,7 @@ ReceiverMethodInvocation
     leftParenthesis: (
     arguments2
       FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -5326,7 +5326,7 @@ V1: MethodInvocation
     leftParenthesis: (
     arguments
       FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: e
@@ -5369,7 +5369,7 @@ ReceiverMethodInvocation
     leftParenthesis: (
     arguments2
       FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -5416,7 +5416,7 @@ V1: MethodInvocation
     leftParenthesis: (
     arguments
       FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: e

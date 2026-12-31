@@ -171,7 +171,7 @@ FunctionExpression
         declaredFragment: <testLibraryFragment> T@14
           defaultType: List<dynamic>
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody
@@ -208,7 +208,7 @@ FunctionExpression
         declaredFragment: <testLibraryFragment> T@14
           defaultType: num
     rightBracket: >
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     rightParenthesis: )
   body: BlockFunctionBody

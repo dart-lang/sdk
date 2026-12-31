@@ -185,7 +185,7 @@ CompilationUnit
         type: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -400,7 +400,7 @@ CompilationUnit
         type: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -466,7 +466,7 @@ GenericFunctionType
     element: <null>
     type: void
   functionKeyword: Function
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -478,7 +478,7 @@ GenericFunctionType
           element: isPrivate
             type: double
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       type: NamedType

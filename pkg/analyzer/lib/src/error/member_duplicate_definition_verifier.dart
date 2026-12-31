@@ -154,12 +154,12 @@ class MemberDuplicateDefinitionVerifier {
           var isStatic = member.staticKeyword != null;
           _checkDuplicateIdentifier(
             isStatic ? staticScope : instanceScope,
-            member.nameToken,
+            member.name,
             fragment: member.declaredFragment!,
           );
           if (fragment is EnumFragmentImpl) {
             if (!(isStatic && member is SetterDeclarationImpl)) {
-              _checkValuesDeclarationInEnum(member.nameToken);
+              _checkValuesDeclarationInEnum(member.name);
             }
           }
         case PrimaryConstructorBody2Impl():
@@ -205,7 +205,7 @@ class MemberDuplicateDefinitionVerifier {
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
         if (member.staticKeyword != null) {
-          var identifier = member.nameToken;
+          var identifier = member.name;
           String name = identifier.lexeme;
           if (instanceScope.containsKey(name)) {
             if (firstFragment is InterfaceFragmentImpl) {
@@ -504,7 +504,7 @@ class MemberDuplicateDefinitionVerifier {
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
         if (member.staticKeyword != null) {
-          var identifier = member.nameToken;
+          var identifier = member.name;
           var name = identifier.lexeme;
           if (instanceScope.containsKey(name)) {
             _diagnosticReporter.report(
@@ -544,9 +544,7 @@ class MemberDuplicateDefinitionVerifier {
         case MixinDeclaration2Impl():
           _checkMixin(node);
         case ClassTypeAlias2Impl():
-        case TopLevelFunctionDeclarationImpl():
-        case TopLevelGetterDeclarationImpl():
-        case TopLevelSetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
         case FunctionTypeAlias2Impl():
         case GenericTypeAlias2Impl():
         case TopLevelVariablesDeclarationImpl():
@@ -578,9 +576,7 @@ class MemberDuplicateDefinitionVerifier {
           _checkConflictingConstructorAndStatic(fragment);
           _checkClassStatic(fragment, declaration.body.members);
         case ClassTypeAlias2Impl():
-        case TopLevelFunctionDeclarationImpl():
-        case TopLevelGetterDeclarationImpl():
-        case TopLevelSetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
         case FunctionTypeAlias2Impl():
         case GenericTypeAlias2Impl():
         case TopLevelVariablesDeclarationImpl():

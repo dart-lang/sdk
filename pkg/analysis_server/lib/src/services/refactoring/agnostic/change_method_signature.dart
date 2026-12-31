@@ -1376,7 +1376,7 @@ extension on AstNode {
 
   FormalParameterList? get formalParameterList => switch (this) {
     ConstructorDeclaration() => parameters,
-    FunctionDeclaration() => functionExpression.parameters,
+    FunctionDeclaration() => functionExpression.formalParameters,
     MethodDeclaration() => parameters,
     PrimaryConstructorDeclaration() => formalParameters,
     _ => null,

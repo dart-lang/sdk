@@ -55,15 +55,8 @@ extension AstNodeExtension on AstNode {
       switch (node) {
         case FunctionExpression():
           return node;
-        case LocalFunctionDeclaration() ||
-            InBodyConstructorDeclaration() ||
-            GetterDeclaration() ||
-            MethodDeclaration2() ||
-            OperatorDeclaration() ||
-            SetterDeclaration() ||
-            TopLevelFunctionDeclaration() ||
-            TopLevelGetterDeclaration() ||
-            TopLevelSetterDeclaration():
+        case FunctionOrPropertyAccessorDeclaration() ||
+            InBodyConstructorDeclaration():
           return null;
       }
     }
@@ -90,22 +83,10 @@ extension AstNodeExtension on AstNode {
   /// The [ExecutableElement] of the enclosing executable [AstNode].
   ExecutableElement? get enclosingExecutableElement2 {
     for (var node in withAncestors2) {
-      if (node is LocalFunctionDeclaration) {
+      if (node is FunctionOrPropertyAccessorDeclaration) {
         return node.declaredFragment?.element;
       }
       if (node is InBodyConstructorDeclaration) {
-        return node.declaredFragment?.element;
-      }
-      if (node is MethodDeclarationV1OriginImpl) {
-        return node.declaredFragment?.element;
-      }
-      if (node is TopLevelFunctionDeclaration) {
-        return node.declaredFragment?.element;
-      }
-      if (node is TopLevelGetterDeclaration) {
-        return node.declaredFragment?.element;
-      }
-      if (node is TopLevelSetterDeclaration) {
         return node.declaredFragment?.element;
       }
     }

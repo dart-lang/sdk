@@ -159,7 +159,7 @@ class ScrapeVisitor extends RecursiveAstVisitor<void> {
   void visitFunctionDeclaration(FunctionDeclaration node) {
     var isBuild = _isBuildMethod(
       node.returnType,
-      node.functionExpression.parameters,
+      node.functionExpression.formalParameters,
     );
     if (isBuild) _inFlutterBuildMethods++;
 

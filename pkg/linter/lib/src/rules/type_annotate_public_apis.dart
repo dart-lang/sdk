@@ -78,7 +78,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
       if (node.returnType == null && !node.isSetter) {
         rule.reportAtToken(node.name);
       } else {
-        node.functionExpression.parameters?.accept(v);
+        node.functionExpression.formalParameters?.accept(v);
       }
     }
   }

@@ -49,7 +49,7 @@ CompilationUnit
       returnType: NamedType
         name: int
       name: get
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       semicolon: ;
@@ -81,7 +81,7 @@ CompilationUnit
     FunctionTypeAlias2
       typedefKeyword: typedef
       name: get
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       semicolon: ;
@@ -113,7 +113,7 @@ CompilationUnit
       returnType: NamedType
         name: void
       name: set
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       semicolon: ;
@@ -1426,7 +1426,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1476,7 +1476,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1507,7 +1507,7 @@ CompilationUnit
       returnType: NamedType
         name: T
       name: main
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       semicolon: ; <synthetic>
@@ -1567,7 +1567,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: EmptyFunctionBody
@@ -1617,7 +1617,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: EmptyFunctionBody
@@ -1664,7 +1664,7 @@ CompilationUnit
     FunctionDeclaration
       name: Function
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1712,7 +1712,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1781,7 +1781,7 @@ CompilationUnit
         rightParenthesis: )
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1862,7 +1862,7 @@ CompilationUnit
         rightParenthesis: )
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1913,7 +1913,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1974,7 +1974,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -2041,7 +2041,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -2361,7 +2361,7 @@ CompilationUnit
       propertyKeyword: set
       name: s
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -2425,7 +2425,7 @@ CompilationUnit
       propertyKeyword: set
       name: s
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -2935,7 +2935,7 @@ CompilationUnit
     FunctionTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: ( <synthetic>
         rightParenthesis: ) <synthetic>
       semicolon: ;
@@ -3028,7 +3028,7 @@ CompilationUnit
     FunctionTypeAlias2
       typedefKeyword: typedef
       name: T
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: ( <synthetic>
         rightParenthesis: ) <synthetic>
       semicolon: ; <synthetic>
@@ -3163,7 +3163,7 @@ CompilationUnit
       returnType: NamedType
         name: int
       name: F
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: ( <synthetic>
         rightParenthesis: ) <synthetic>
       semicolon: ;
@@ -3205,7 +3205,7 @@ CompilationUnit
       returnType: NamedType
         name: int
       name: F
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: ( <synthetic>
         rightParenthesis: ) <synthetic>
       semicolon: ; <synthetic>
@@ -3300,7 +3300,7 @@ FunctionTypeAlias2
   returnType: NamedType
     name: int
   name: F
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter

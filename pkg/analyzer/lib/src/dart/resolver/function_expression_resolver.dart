@@ -30,7 +30,7 @@ class FunctionExpressionResolver {
       // Use typeParameters or parameters for the offset if available, because
       // they will be visited before the body, and may contain expressions.
       var enterOffset =
-          (node.typeParameters ?? node.parameters ?? node.body).offset;
+          (node.typeParameters ?? node.formalParameters ?? node.body).offset;
       var element = node.declaredFragment!.element;
       _typeAnalyzer.flowAnalysis.closure_enter(
         node,
@@ -48,7 +48,7 @@ class FunctionExpressionResolver {
         contextType,
       );
       if (instantiatedType is FunctionTypeImpl) {
-        _inferFormalParameters(node.parameters, instantiatedType);
+        _inferFormalParameters(node.formalParameters, instantiatedType);
         var returnType = instantiatedType.returnType;
         if (!(returnType is DynamicType || returnType is UnknownInferredType)) {
           imposedType = returnType;
@@ -57,7 +57,7 @@ class FunctionExpressionResolver {
     }
 
     node.typeParameters?.accept2(_typeAnalyzer);
-    node.parameters?.accept2(_typeAnalyzer);
+    node.formalParameters?.accept2(_typeAnalyzer);
     imposedType = node.body.resolve(_typeAnalyzer, imposedType);
     _resolve2(node, imposedType);
 

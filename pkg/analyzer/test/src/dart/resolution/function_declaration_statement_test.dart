@@ -100,7 +100,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> U@20
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         parameter: RegularFormalParameter
           type: NamedType
@@ -253,7 +253,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> V@36
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         parameter: RegularFormalParameter
           type: NamedType
@@ -362,7 +362,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         leftDelimiter: {
         parameter: RegularFormalParameter
@@ -456,7 +456,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         leftDelimiter: [
         parameter: RegularFormalParameter
@@ -551,7 +551,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         leftDelimiter: {
         parameter: RegularFormalParameter
@@ -642,7 +642,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: dynamic
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         parameter: RegularFormalParameter
           type: NamedType
@@ -695,7 +695,7 @@ V1: FunctionDeclarationStatement
   functionDeclaration: FunctionDeclaration
     name: g
     functionExpression: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -741,7 +741,7 @@ V1: FunctionDeclarationStatement
   functionDeclaration: FunctionDeclaration
     name: g
     functionExpression: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: ExpressionFunctionBody

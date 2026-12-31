@@ -306,7 +306,9 @@ class _PreviewVisitor extends RecursiveAstVisitor<void> {
     }
 
     if (_currentFunction != null &&
-        !hasRequiredParams(_currentFunction!.functionExpression.parameters)) {
+        !hasRequiredParams(
+          _currentFunction!.functionExpression.formalParameters,
+        )) {
       TypeAnnotation? returnTypeAnnotation = _currentFunction!.returnType;
       if (returnTypeAnnotation is NamedType) {
         Token returnType = returnTypeAnnotation.name;

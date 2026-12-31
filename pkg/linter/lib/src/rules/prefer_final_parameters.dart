@@ -61,7 +61,7 @@ class _Visitor(final AnalysisRule rule) extends SimpleAstVisitor<void> {
 
   @override
   void visitFunctionExpression(FunctionExpression node) =>
-      _reportApplicableParameters(node.parameters, node.body);
+      _reportApplicableParameters(node.formalParameters, node.body);
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) =>

@@ -188,7 +188,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -263,7 +263,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -338,7 +338,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -430,7 +430,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -440,7 +440,7 @@ CompilationUnit
     FunctionDeclaration
       name: g
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -500,7 +500,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           leftDelimiter: {
           parameter: RegularFormalParameter
@@ -598,7 +598,7 @@ CompilationUnit
     FunctionDeclaration
       name: allValues
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: ( <synthetic>
           rightParenthesis: ) <synthetic>
         body: BlockFunctionBody
@@ -608,7 +608,7 @@ CompilationUnit
     FunctionDeclaration
       name: forEach
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: <empty> <synthetic>

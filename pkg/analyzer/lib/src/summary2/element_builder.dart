@@ -1926,7 +1926,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
   @override
   void visitOperatorDeclaration(covariant OperatorDeclarationImpl node) {
-    var fragment = MethodFragmentImpl(name: _getFragmentName(node.operator));
+    var fragment = MethodFragmentImpl(name: _getFragmentName(node.name));
     fragment.isOriginDeclaration = true;
     node.declaredFragment = fragment;
     _buildMethodDeclaration(node, fragment, isComplete: node.isComplete);
@@ -2206,7 +2206,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
     _buildExecutableElementChildren(
       fragment: fragment,
-      formalParameters: node.recoveryFormalParameters,
+      formalParameters: node.formalParameters,
     );
 
     node.returnType?.accept2(this);
@@ -2388,8 +2388,8 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
     _buildExecutableElementChildren(
       fragment: executableFragment,
-      formalParameters: node.writtenFormalParameters,
-      typeParameters: node.writtenTypeParameters,
+      formalParameters: node.formalParameters,
+      typeParameters: node.typeParameters,
     );
 
     node.returnType?.accept2(this);

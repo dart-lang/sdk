@@ -721,7 +721,7 @@ class ToSourceVisitor implements AstVisitor2<void> {
   @override
   void visitFunctionExpression(FunctionExpression node) {
     _visitNode(node.typeParameters);
-    _visitNode(node.parameters);
+    _visitNode(node.formalParameters);
     _visitFunctionBody(node.body);
   }
 
@@ -1244,14 +1244,14 @@ class ToSourceVisitor implements AstVisitor2<void> {
   }
 
   @override
-  void visitOperatorDeclaration(covariant OperatorDeclarationImpl node) {
+  void visitOperatorDeclaration(OperatorDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     _visitToken(node.augmentKeyword, suffix: ' ');
     _visitToken(node.externalKeyword, suffix: ' ');
     _visitNode(node.returnType, suffix: ' ');
     _visitToken(node.operatorKeyword, suffix: ' ');
-    _visitToken(node.operator);
-    _visitNode(node.recoveryTypeParameters);
+    _visitToken(node.name);
+    _visitNode(node.typeParameters);
     _visitNode(node.formalParameters);
     _visitFunctionBody(node.body);
   }

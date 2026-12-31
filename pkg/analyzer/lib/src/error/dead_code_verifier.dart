@@ -251,22 +251,10 @@ class NullSafetyDeadCodeVerifier {
       // So, technically the code interval ends at the end of [node].
       // But we trim it to the last statement for presentation purposes.
       if (node != firstDeadNode) {
-        if (node is LocalFunctionDeclaration) {
-          node = node.body;
-        }
-        if (node is TopLevelFunctionDeclaration) {
-          node = node.body;
-        }
-        if (node is TopLevelGetterDeclaration) {
-          node = node.body;
-        }
-        if (node is TopLevelSetterDeclaration) {
-          node = node.body;
-        }
         if (node is FunctionExpression) {
           node = node.body;
         }
-        if (node is MethodDeclarationV1OriginImpl) {
+        if (node is FunctionOrPropertyAccessorDeclaration) {
           node = node.body;
         }
         if (node is BlockFunctionBody) {

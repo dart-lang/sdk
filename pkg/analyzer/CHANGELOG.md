@@ -8,6 +8,7 @@
   its type is `DartType` instead of `InterfaceType`, because with the `static-extensions` experiment constructors can be
   declared in extensions.
   See https://github.com/dart-lang/sdk/issues/61487.
+* Deprecated `FunctionExpression.parameters`, use `formalParameters`. It is the same, only the name is more precise.
 
 ## 14.8.0
 

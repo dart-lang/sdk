@@ -1083,11 +1083,7 @@ class FileState {
           topLevelDeclarations.add(declaration.namePart.typeName.lexeme);
         case MixinDeclaration2Impl():
           topLevelDeclarations.add(declaration.name.lexeme);
-        case TopLevelFunctionDeclarationImpl():
-          topLevelDeclarations.add(declaration.name.lexeme);
-        case TopLevelGetterDeclarationImpl():
-          topLevelDeclarations.add(declaration.name.lexeme);
-        case TopLevelSetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
           topLevelDeclarations.add(declaration.name.lexeme);
         case TopLevelVariablesDeclarationImpl():
           for (var variable in declaration.variables) {

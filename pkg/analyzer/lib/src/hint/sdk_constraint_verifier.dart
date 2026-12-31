@@ -351,8 +351,8 @@ class SdkConstraintVerifier extends RecursiveAstVisitor2<void> {
   ) {
     if (checkTripleShift &&
         (node is OperatorDeclarationImpl) &&
-        node.nameToken.lexeme == '>>>') {
-      _errorReporter.report(diag.sdkVersionGtGtGtOperator.at(node.nameToken));
+        node.name.lexeme == '>>>') {
+      _errorReporter.report(diag.sdkVersionGtGtGtOperator.at(node.name));
     }
     visitSuper();
   }

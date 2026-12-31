@@ -273,7 +273,7 @@ class AnalyzerCompiledData<T> extends CompiledData<T> {
                   }
                 } else if (member
                     case MethodDeclaration2(name: var memberName) ||
-                        OperatorDeclaration(operator: var memberName) ||
+                        OperatorDeclaration(name: var memberName) ||
                         GetterDeclaration(name: var memberName) ||
                         SetterDeclaration(name: var memberName)) {
                   if (memberName.lexeme == name) {

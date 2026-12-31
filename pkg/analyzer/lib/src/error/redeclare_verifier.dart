@@ -76,19 +76,19 @@ class RedeclareVerifier extends RecursiveAstVisitor2<void> {
           _errorReporter.report(
             diag.redeclareOnNonRedeclaringMember
                 .withArguments(kind: 'method')
-                .at(node.nameToken),
+                .at(node.name),
           );
         case GetterElement():
           _errorReporter.report(
             diag.redeclareOnNonRedeclaringMember
                 .withArguments(kind: 'getter')
-                .at(node.nameToken),
+                .at(node.name),
           );
         case SetterElement():
           _errorReporter.report(
             diag.redeclareOnNonRedeclaringMember
                 .withArguments(kind: 'setter')
-                .at(node.nameToken),
+                .at(node.name),
           );
       }
     }

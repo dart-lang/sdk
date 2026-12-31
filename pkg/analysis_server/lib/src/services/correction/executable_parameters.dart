@@ -46,7 +46,7 @@ class ExecutableParameters {
       return targetDeclaration.parameters;
     } else if (targetDeclaration is FunctionDeclaration) {
       var function = targetDeclaration.functionExpression;
-      return function.parameters;
+      return function.formalParameters;
     } else if (targetDeclaration is MethodDeclaration) {
       return targetDeclaration.parameters;
     } else if (targetDeclaration is PrimaryConstructorDeclaration) {

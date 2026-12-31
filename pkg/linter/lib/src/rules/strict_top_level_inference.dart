@@ -69,7 +69,7 @@ class _Visitor(final MultiAnalysisRule rule, final RuleContext context)
       _report(node.name);
     }
 
-    if (node.functionExpression.parameters case var parameters?) {
+    if (node.functionExpression.formalParameters case var parameters?) {
       _checkFormalParameters(parameters.parameters);
     }
   }

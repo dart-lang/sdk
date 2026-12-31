@@ -346,7 +346,7 @@ class DartUnitOutlineComputer {
     var nameToken = function.name;
     var name = nameToken.lexeme;
     var functionExpression = function.functionExpression;
-    var parameters = functionExpression.parameters;
+    var parameters = functionExpression.formalParameters;
     ElementKind kind;
     if (function.isGetter) {
       kind = ElementKind.GETTER;

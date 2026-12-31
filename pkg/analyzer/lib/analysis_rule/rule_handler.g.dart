@@ -695,6 +695,28 @@ abstract interface class FunctionInvocationHandler implements RuleHandler {
   void handleFunctionInvocation(FunctionInvocation node);
 }
 
+/// The handler of every node kind that is a [FunctionOrPropertyAccessorDeclaration]:
+/// - [GetterDeclaration]
+/// - [LocalFunctionDeclaration]
+/// - [MethodDeclaration2]
+/// - [OperatorDeclaration]
+/// - [SetterDeclaration]
+/// - [TopLevelFunctionDeclaration]
+/// - [TopLevelGetterDeclaration]
+/// - [TopLevelSetterDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class FunctionOrPropertyAccessorDeclarationHandler
+    implements RuleHandler {
+  void handleFunctionOrPropertyAccessorDeclaration(
+    FunctionOrPropertyAccessorDeclaration node,
+  );
+}
+
 /// The handler of [FunctionTypeAlias2] nodes.
 @experimental
 abstract interface class FunctionTypeAlias2Handler implements RuleHandler {
@@ -1037,6 +1059,24 @@ abstract interface class MapPatternEntryHandler implements RuleHandler {
 @experimental
 abstract interface class MapPatternHandler implements RuleHandler {
   void handleMapPattern(MapPattern node);
+}
+
+/// The handler of every node kind that is a [MemberFunctionOrPropertyAccessorDeclaration]:
+/// - [GetterDeclaration]
+/// - [MethodDeclaration2]
+/// - [OperatorDeclaration]
+/// - [SetterDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class MemberFunctionOrPropertyAccessorDeclarationHandler
+    implements RuleHandler {
+  void handleMemberFunctionOrPropertyAccessorDeclaration(
+    MemberFunctionOrPropertyAccessorDeclaration node,
+  );
 }
 
 /// The handler of [MethodDeclaration2] nodes.
@@ -1640,6 +1680,23 @@ abstract interface class ThrowExpressionHandler implements RuleHandler {
 abstract interface class TopLevelFunctionDeclarationHandler
     implements RuleHandler {
   void handleTopLevelFunctionDeclaration(TopLevelFunctionDeclaration node);
+}
+
+/// The handler of every node kind that is a [TopLevelFunctionOrPropertyAccessorDeclaration]:
+/// - [TopLevelFunctionDeclaration]
+/// - [TopLevelGetterDeclaration]
+/// - [TopLevelSetterDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class TopLevelFunctionOrPropertyAccessorDeclarationHandler
+    implements RuleHandler {
+  void handleTopLevelFunctionOrPropertyAccessorDeclaration(
+    TopLevelFunctionOrPropertyAccessorDeclaration node,
+  );
 }
 
 /// The handler of [TopLevelGetterDeclaration] nodes.

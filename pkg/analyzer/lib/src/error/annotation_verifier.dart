@@ -88,20 +88,7 @@ class AnnotationVerifier {
     }
 
     var parent = node.parent2;
-    if (parent case MethodDeclarationV1OriginImpl(:var declaredFragment)) {
-      if (declaredFragment?.element.type case var type?) {
-        checkType(type.returnType);
-      }
-    } else if (parent is LocalFunctionDeclaration) {
-      var type = parent.declaredFragment?.element.type;
-      checkType(type?.returnType);
-    } else if (parent is TopLevelFunctionDeclaration) {
-      var type = parent.declaredFragment?.element.type;
-      checkType(type?.returnType);
-    } else if (parent is TopLevelGetterDeclaration) {
-      var type = parent.declaredFragment?.element.type;
-      checkType(type?.returnType);
-    } else if (parent is TopLevelSetterDeclaration) {
+    if (parent is FunctionOrPropertyAccessorDeclaration) {
       var type = parent.declaredFragment?.element.type;
       checkType(type?.returnType);
     } else if (parent case FieldsDeclaration(:var variables)) {
@@ -233,12 +220,11 @@ class AnnotationVerifier {
       // declarations, and top-level function declarations. An optional
       // parameter of a top-level getter or setter is a parser recovery
       // result, and the parser has already reported it.
+      var function = parameterList.parent2;
       var isValidFunction =
-          parameterList.parent2 is MethodDeclarationV1OriginImpl ||
-          parameterList.parent2 is InBodyConstructorDeclaration ||
-          parameterList.parent2 is TopLevelFunctionDeclaration ||
-          parameterList.parent2 is TopLevelGetterDeclaration ||
-          parameterList.parent2 is TopLevelSetterDeclaration;
+          function is InBodyConstructorDeclaration ||
+          function is MemberFunctionOrPropertyAccessorDeclaration ||
+          function is TopLevelFunctionOrPropertyAccessorDeclaration;
 
       if (parent.isOptional && isValidFunction) return;
     }
@@ -288,8 +274,8 @@ class AnnotationVerifier {
     if (returnType is VoidType) {
       _diagnosticReporter.report(
         diag.invalidFactoryMethodDecl
-            .withArguments(name: parent.nameToken.lexeme)
-            .at(parent.nameToken),
+            .withArguments(name: parent.name.lexeme)
+            .at(parent.name),
       );
       return;
     }
@@ -327,8 +313,8 @@ class AnnotationVerifier {
 
     _diagnosticReporter.report(
       diag.invalidFactoryMethodImpl
-          .withArguments(name: parent.nameToken.lexeme)
-          .at(parent.nameToken),
+          .withArguments(name: parent.name.lexeme)
+          .at(parent.name),
     );
   }
 
@@ -817,25 +803,10 @@ class AnnotationVerifier {
           name: declaration.declaredFragment!.element.displayName,
           formalParameters: declaration.formalParameters,
         );
-      case LocalFunctionDeclarationImpl():
+      case FunctionOrPropertyAccessorDeclarationImpl(:var formalParameters?):
         return _UseResultTarget(
           name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
-        );
-      case MethodDeclarationV1OriginImpl(:var writtenFormalParameters?):
-        return _UseResultTarget(
-          name: parent.nameToken.lexeme,
-          formalParameters: writtenFormalParameters,
-        );
-      case TopLevelFunctionDeclarationImpl():
-        return _UseResultTarget(
-          name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
-        );
-      case TopLevelSetterDeclarationImpl():
-        return _UseResultTarget(
-          name: parent.name.lexeme,
-          formalParameters: parent.formalParameters,
+          formalParameters: formalParameters,
         );
     }
     return null;

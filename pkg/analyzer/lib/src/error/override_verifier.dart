@@ -142,15 +142,15 @@ class OverrideVerifier extends RecursiveAstVisitor2<void> {
       switch (element) {
         case MethodElement():
           _errorReporter.report(
-            diag.overrideOnNonOverridingMethod.at(node.nameToken),
+            diag.overrideOnNonOverridingMethod.at(node.name),
           );
         case GetterElement():
           _errorReporter.report(
-            diag.overrideOnNonOverridingGetter.at(node.nameToken),
+            diag.overrideOnNonOverridingGetter.at(node.name),
           );
         case SetterElement():
           _errorReporter.report(
-            diag.overrideOnNonOverridingSetter.at(node.nameToken),
+            diag.overrideOnNonOverridingSetter.at(node.name),
           );
       }
     }

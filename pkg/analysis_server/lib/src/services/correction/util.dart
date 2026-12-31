@@ -363,7 +363,7 @@ bool isDeclaredIn(AstNode root, String name) {
     return true;
   }
   if (root is FunctionDeclaration &&
-      isDeclaredIn(root.functionExpression.parameters)) {
+      isDeclaredIn(root.functionExpression.formalParameters)) {
     return true;
   }
 

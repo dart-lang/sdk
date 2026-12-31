@@ -1903,7 +1903,7 @@ class C {
     var node = result.findNode.functionExpression('(e) => e');
     assertResolvedNodeText(node, r'''
 FunctionExpression
-  parameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter
@@ -1912,7 +1912,7 @@ FunctionExpression
           element: hasImplicitType isPublic
             type: dynamic
     rightParenthesis: )
-  parameters(v1): FormalParameterList
+  formalParameters(v1): FormalParameterList
     leftParenthesis: (
     parameter: RegularFormalParameter
       name: e

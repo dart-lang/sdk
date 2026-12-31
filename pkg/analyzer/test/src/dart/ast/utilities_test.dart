@@ -130,7 +130,7 @@ int get g=>0;
     expect(node, isA<TopLevelGetterDeclaration>());
   }
 
-  void test_searchWithin_topLevelGetter_afterName_beforeRecoveryParameters() {
+  void test_searchWithin_topLevelGetter_afterName_beforeFormalParameters() {
     var source = r'''
 int get g(int i) => 0;
 //       ^

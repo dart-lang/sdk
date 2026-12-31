@@ -720,6 +720,14 @@ class C {
 ''');
   }
 
+  test_operator() async {
+    await assertNoDiagnostics(r'''
+class C {
+  C operator +(C other) => this;
+}
+''');
+  }
+
   test_parameter_fieldFormal_snakeCase() async {
     await assertDiagnosticsFromMarkup(r'''
 class C {

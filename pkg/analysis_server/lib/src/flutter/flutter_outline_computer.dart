@@ -88,7 +88,7 @@ class FlutterOutlineComputer {
       literalValueString = valueArgument.stringValue;
     } else {
       if (valueArgument is FunctionExpression) {
-        var parameters = valueArgument.parameters;
+        var parameters = valueArgument.formalParameters;
         var hasParameters =
             parameters != null && parameters.parameters.isNotEmpty;
         if (valueArgument.body is ExpressionFunctionBody) {

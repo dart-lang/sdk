@@ -1529,7 +1529,7 @@ ConditionalExpression
               name: S
           rightBracket: >
       functionKeyword: Function
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
   question: ?
@@ -2889,7 +2889,7 @@ V1: FunctionDeclarationStatement
           TypeParameter
             name: T
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody

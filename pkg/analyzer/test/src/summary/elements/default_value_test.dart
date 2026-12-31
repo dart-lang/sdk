@@ -1959,7 +1959,7 @@ library
                             arguments
                               GenericFunctionType
                                 functionKeyword: Function @62
-                                parameters: FormalParameterList
+                                formalParameters: FormalParameterList
                                   leftParenthesis: ( @70
                                   rightParenthesis: ) @71
                                 declaredFragment: GenericFunctionTypeElement
@@ -1988,7 +1988,7 @@ library
                             arguments
                               GenericFunctionType
                                 functionKeyword: Function @62
-                                parameters: FormalParameterList
+                                formalParameters: FormalParameterList
                                   leftParenthesis: ( @70
                                   rightParenthesis: ) @71
                                 declaredFragment: GenericFunctionTypeElement

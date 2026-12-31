@@ -88,7 +88,7 @@ class _LocalNameScope {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
-        scope.add(member.nameToken);
+        scope.add(member.name);
       }
     }
     return scope;
@@ -121,7 +121,7 @@ class _LocalNameScope {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
-        scope.add(member.nameToken);
+        scope.add(member.name);
       }
     }
     return scope;
@@ -151,8 +151,8 @@ class _LocalNameScope {
     MethodDeclarationV1OriginImpl node,
   ) {
     _LocalNameScope scope = _LocalNameScope(enclosing);
-    scope.addTypeParameters(node.writtenTypeParameters);
-    scope.addFormalParameters(node.writtenFormalParameters);
+    scope.addTypeParameters(node.typeParameters);
+    scope.addFormalParameters(node.formalParameters);
     return scope;
   }
 
@@ -171,7 +171,7 @@ class _LocalNameScope {
     TopLevelGetterDeclarationImpl node,
   ) {
     _LocalNameScope scope = _LocalNameScope(enclosing);
-    scope.addFormalParameters(node.recoveryFormalParameters);
+    scope.addFormalParameters(node.formalParameters);
     return scope;
   }
 
@@ -198,16 +198,12 @@ class _LocalNameScope {
           scope.add(declaration.namePart.typeName);
         case MixinDeclaration2Impl():
           scope.add(declaration.name);
-        case TopLevelFunctionDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
           scope.add(declaration.name);
         case TopLevelVariablesDeclarationImpl():
           for (var variable in declaration.variables) {
             scope.add(variable.name);
           }
-        case TopLevelGetterDeclarationImpl():
-          scope.add(declaration.name);
-        case TopLevelSetterDeclarationImpl():
-          scope.add(declaration.name);
         case ClassTypeAlias2Impl():
           scope.add(declaration.name);
         case FunctionTypeAlias2Impl():

@@ -202,6 +202,19 @@ int foo([int? value]) => value ?? 0;
 ''');
   }
 
+  test_topLevelGetter_formalParameters() async {
+    await resolveTestCodeWithDiagnostics(r'''
+import 'package:meta/meta.dart';
+
+@UseResult.unless(parameterDefined: 'undef')
+//                                  ^^^^^^^
+// [diag.undefinedReferencedParameter] The parameter 'undef' isn't defined by 'foo'.
+int get foo(int value) => value;
+//         ^
+// [diag.getterWithParameters] Getters must be declared without a parameter list.
+''');
+  }
+
   test_topLevelSetter() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';

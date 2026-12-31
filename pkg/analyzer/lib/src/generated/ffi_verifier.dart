@@ -543,7 +543,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     _checkFfiNative(
       errorNode: node.name,
       declarationElement: node.declaredFragment!.element,
-      formalParameterList: node.recoveryFormalParameters,
+      formalParameterList: node.formalParameters,
       metadata: node.metadata,
       isExternal: node.externalKeyword != null,
     );
@@ -2430,9 +2430,9 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
     void Function() visitSuper,
   ) {
     _checkFfiNative(
-      errorNode: node.nameToken,
+      errorNode: node.name,
       declarationElement: node.declaredFragment!.element,
-      formalParameterList: node.writtenFormalParameters,
+      formalParameterList: node.formalParameters,
       isExternal: node.externalKeyword != null,
       metadata: node.metadata,
     );

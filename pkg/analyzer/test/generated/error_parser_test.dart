@@ -1729,7 +1729,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -2416,7 +2416,7 @@ V1: FunctionDeclarationStatement
           token: Foo
     name: f
     functionExpression: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -2611,7 +2611,7 @@ TopLevelFunctionDeclaration
 V1: FunctionDeclaration
   name: main
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: ExpressionFunctionBody
@@ -2649,7 +2649,7 @@ TopLevelFunctionDeclaration
 V1: FunctionDeclaration
   name: main
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -2824,7 +2824,7 @@ V1: FunctionDeclaration
     name: void
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( <synthetic>
       rightParenthesis: ) <synthetic>
     body: BlockFunctionBody
@@ -2866,7 +2866,7 @@ V1: FunctionDeclaration
     name: void
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( <synthetic>
       rightParenthesis: ) <synthetic>
     body: ExpressionFunctionBody
@@ -3346,7 +3346,7 @@ var x = (f() {});
 ParenthesizedExpression
   leftParenthesis: (
   expression2: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -3372,7 +3372,7 @@ TopLevelVariable
   initializer: ParenthesizedExpression
     leftParenthesis: (
     expression2: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -3398,7 +3398,7 @@ TopLevelVariable
   initializer: ParenthesizedExpression
     leftParenthesis: (
     expression2: FunctionExpression
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody

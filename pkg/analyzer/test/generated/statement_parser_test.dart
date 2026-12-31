@@ -126,7 +126,7 @@ CompilationUnit
             TypeParameter
               name: List
           rightBracket: >
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: ( <synthetic>
           rightParenthesis: ) <synthetic>
         body: BlockFunctionBody
@@ -136,7 +136,7 @@ CompilationUnit
     FunctionDeclaration
       name: bar
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -199,7 +199,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -277,7 +277,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -347,7 +347,7 @@ CompilationUnit
                             TypeParameter
                               name: G
                           rightBracket: >
-                        parameters: FormalParameterList
+                        formalParameters: FormalParameterList
                           leftParenthesis: (
                           requiredPositionalFormalParameters
                             RegularFormalParameter
@@ -365,7 +365,7 @@ CompilationUnit
                                 name: b
                             rightDelimiter: }
                           rightParenthesis: )
-                        parameters(v1): FormalParameterList
+                        formalParameters(v1): FormalParameterList
                           leftParenthesis: (
                           parameter: RegularFormalParameter
                             type: NamedType
@@ -390,7 +390,7 @@ CompilationUnit
                             TypeParameter
                               name: H
                           rightBracket: >
-                        parameters: FormalParameterList
+                        formalParameters: FormalParameterList
                           leftParenthesis: (
                           requiredPositionalFormalParameters
                             RegularFormalParameter
@@ -409,7 +409,7 @@ CompilationUnit
                                   name: K
                             rightDelimiter: ]
                           rightParenthesis: )
-                        parameters(v1): FormalParameterList
+                        formalParameters(v1): FormalParameterList
                           leftParenthesis: (
                           parameter: RegularFormalParameter
                             type: NamedType
@@ -484,7 +484,7 @@ CompilationUnit
                             TypeParameter
                               name: G
                           rightBracket: >
-                        parameters: FormalParameterList
+                        formalParameters: FormalParameterList
                           leftParenthesis: (
                           parameter: RegularFormalParameter
                             type: NamedType
@@ -509,7 +509,7 @@ CompilationUnit
                             TypeParameter
                               name: H
                           rightBracket: >
-                        parameters: FormalParameterList
+                        formalParameters: FormalParameterList
                           leftParenthesis: (
                           parameter: RegularFormalParameter
                             type: NamedType
@@ -569,7 +569,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -595,7 +595,7 @@ CompilationUnit
                               TypeParameter
                                 name: G
                             rightBracket: >
-                          parameters: FormalParameterList
+                          formalParameters: FormalParameterList
                             leftParenthesis: (
                             parameter: RegularFormalParameter
                               type: NamedType
@@ -620,7 +620,7 @@ CompilationUnit
                               TypeParameter
                                 name: H
                             rightBracket: >
-                          parameters: FormalParameterList
+                          formalParameters: FormalParameterList
                             leftParenthesis: (
                             parameter: RegularFormalParameter
                               type: NamedType
@@ -1053,7 +1053,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1234,14 +1234,14 @@ Block
                 TypeParameter
                   name: T
               rightBracket: >
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
                 RegularFormalParameter
                   type: NamedType
                     name: T
               rightParenthesis: )
-            parameters(v1): FormalParameterList
+            formalParameters(v1): FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
@@ -1287,14 +1287,14 @@ Block
                 TypeParameter
                   name: T
               rightBracket: >
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
                 RegularFormalParameter
                   type: NamedType
                     name: T
               rightParenthesis: )
-            parameters(v1): FormalParameterList
+            formalParameters(v1): FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
@@ -2706,7 +2706,7 @@ Block
           name: void
         name: f
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -2784,7 +2784,7 @@ Block
               TypeParameter
                 name: E
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -2858,7 +2858,7 @@ Block
               TypeParameter
                 name: E
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -3455,7 +3455,7 @@ Block
       functionDeclaration: FunctionDeclaration
         name: f
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: BlockFunctionBody
@@ -3487,7 +3487,7 @@ Block
               returnType: NamedType
                 name: void
               functionKeyword: Function
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
             name: g
@@ -3501,14 +3501,14 @@ Block
       functionDeclaration: FunctionDeclaration
         name: f
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: GenericFunctionType
                 returnType: NamedType
                   name: void
                 functionKeyword: Function
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
               name: g
@@ -3536,7 +3536,7 @@ Block
       expression2: DirectAssignment
         target: ReceiverIndexAssignmentTarget
           receiver: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -3553,7 +3553,7 @@ Block
       expression(v1): AssignmentExpression
         leftHandSide: IndexExpression
           target: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -3617,13 +3617,13 @@ Block
     ExpressionStatement
       expression2: CallInvocation
         receiver: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
                 name: a
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: a
@@ -3657,7 +3657,7 @@ Block
           rightParenthesis: )
       expression(v1): FunctionExpressionInvocation
         function: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: a
@@ -3703,14 +3703,14 @@ Block
         returnType: NamedType
           name: int
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
               type: NamedType
                 name: int
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -3737,7 +3737,7 @@ Block
           returnType: NamedType
             name: int
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -3745,7 +3745,7 @@ Block
             rightParenthesis: )
         name: f
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -3923,14 +3923,14 @@ Block
           returnType: NamedType
             name: int
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
                 type: NamedType
                   name: int
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -3947,7 +3947,7 @@ Block
           returnType: NamedType
             name: int
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -3980,7 +3980,7 @@ Block
             returnType: NamedType
               name: Function
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
                 RegularFormalParameter
@@ -3996,7 +3996,7 @@ Block
                     name: x
                 rightDelimiter: }
               rightParenthesis: )
-            parameters(v1): FormalParameterList
+            formalParameters(v1): FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
@@ -4022,7 +4022,7 @@ Block
                     period: .
                   name: int
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
@@ -4030,7 +4030,7 @@ Block
                   name: int
                 name: x
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4049,7 +4049,7 @@ Block
             returnType: NamedType
               name: Function
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
@@ -4075,7 +4075,7 @@ Block
                     period: .
                   name: int
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4107,28 +4107,28 @@ Block
         type: GenericFunctionType
           returnType: GenericFunctionType
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
                 RegularFormalParameter
                   type: NamedType
                     name: int
               rightParenthesis: )
-            parameters(v1): FormalParameterList
+            formalParameters(v1): FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
                   name: int
               rightParenthesis: )
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
                 type: NamedType
                   name: int
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4144,14 +4144,14 @@ Block
         type: GenericFunctionType
           returnType: GenericFunctionType
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
                   name: int
               rightParenthesis: )
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4184,28 +4184,28 @@ Block
             returnType: NamedType
               name: int
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
                 RegularFormalParameter
                   type: NamedType
                     name: int
               rightParenthesis: )
-            parameters(v1): FormalParameterList
+            formalParameters(v1): FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
                   name: int
               rightParenthesis: )
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
                 type: NamedType
                   name: int
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4223,14 +4223,14 @@ Block
             returnType: NamedType
               name: int
             functionKeyword: Function
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               parameter: RegularFormalParameter
                 type: NamedType
                   name: int
               rightParenthesis: )
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4260,14 +4260,14 @@ Block
       declaration: LocalVariablesDeclaration
         type: GenericFunctionType
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
                 type: NamedType
                   name: int
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4282,7 +4282,7 @@ Block
       variables: VariableDeclarationList
         type: GenericFunctionType
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4319,7 +4319,7 @@ Block
               TypeParameter
                 name: T
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
         variables
@@ -4339,7 +4339,7 @@ Block
               TypeParameter
                 name: T
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
         variables
@@ -4368,7 +4368,7 @@ Block
           returnType: NamedType
             name: void
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
         variables
@@ -4382,7 +4382,7 @@ Block
           returnType: NamedType
             name: void
           functionKeyword: Function
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
         variables
@@ -4503,7 +4503,7 @@ Block
                 returnType: NamedType
                   name: T
                 functionKeyword: Function
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   requiredPositionalFormalParameters
                     RegularFormalParameter
@@ -4511,7 +4511,7 @@ Block
                         name: String
                       name: s
                   rightParenthesis: )
-                parameters(v1): FormalParameterList
+                formalParameters(v1): FormalParameterList
                   leftParenthesis: (
                   parameter: RegularFormalParameter
                     type: NamedType
@@ -4535,7 +4535,7 @@ Block
                 returnType: NamedType
                   name: T
                 functionKeyword: Function
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   parameter: RegularFormalParameter
                     type: NamedType
@@ -4619,7 +4619,7 @@ Block
             TypeParameter
               name: A
           rightBracket: >
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -4639,7 +4639,7 @@ Block
                   rightBracket: >
               name: x
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -4680,7 +4680,7 @@ Block
               TypeParameter
                 name: A
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               type: NamedType
@@ -4701,7 +4701,7 @@ Block
             rightParenthesis: )
         name: m
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: ExpressionFunctionBody
@@ -4774,7 +4774,7 @@ Block
               TypeParameter
                 name: E
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: a
@@ -4823,7 +4823,7 @@ Block
           name: int
         name: f
         functionExpression: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: a
@@ -4884,7 +4884,7 @@ Block
               TypeParameter
                 name: E
             rightBracket: >
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: a
@@ -5403,7 +5403,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody

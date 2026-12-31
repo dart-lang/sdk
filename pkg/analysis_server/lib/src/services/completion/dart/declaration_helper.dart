@@ -1409,7 +1409,7 @@ class DeclarationHelper {
             _suggestLocalFunction(functionElement);
           }
         case FunctionExpression():
-          _visitParameterList(currentNode.parameters);
+          _visitParameterList(currentNode.formalParameters);
           _visitTypeParameterList(currentNode.typeParameters);
         case GuardedPattern():
           _visitPattern(currentNode.pattern);
@@ -3039,10 +3039,10 @@ class DeclarationHelper {
         _visitParameterList(member.parameters);
       case FunctionDeclaration():
         var functionExpression = member.functionExpression;
-        _visitParameterList(functionExpression.parameters);
+        _visitParameterList(functionExpression.formalParameters);
         _visitTypeParameterList(functionExpression.typeParameters);
       case FunctionExpression():
-        _visitParameterList(member.parameters);
+        _visitParameterList(member.formalParameters);
         _visitTypeParameterList(member.typeParameters);
       case MethodDeclaration():
         _visitParameterList(member.parameters);

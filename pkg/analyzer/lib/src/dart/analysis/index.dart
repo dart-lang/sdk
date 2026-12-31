@@ -1385,7 +1385,7 @@ class _IndexContributor extends UnifyingAstVisitor2 {
     for (var member in memberNodes) {
       if (member is MethodDeclarationV1OriginImpl &&
           member.staticKeyword == null) {
-        addMemberName(member.nameToken);
+        addMemberName(member.name);
       } else if (member is FieldsDeclaration && member.staticKeyword == null) {
         for (var field in member.variables) {
           addMemberName(field.name);

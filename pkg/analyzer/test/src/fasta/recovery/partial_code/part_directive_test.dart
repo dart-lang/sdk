@@ -219,7 +219,7 @@ CompilationUnit
         name: int
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -262,7 +262,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -402,7 +402,7 @@ CompilationUnit
       propertyKeyword: set
       name: a
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: b
@@ -438,7 +438,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -448,7 +448,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -467,7 +467,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -722,7 +722,7 @@ CompilationUnit
         name: int
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -766,7 +766,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -910,7 +910,7 @@ CompilationUnit
       propertyKeyword: set
       name: a
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: b
@@ -947,7 +947,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -957,7 +957,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -976,7 +976,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1226,7 +1226,7 @@ CompilationUnit
         name: int
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1269,7 +1269,7 @@ CompilationUnit
         name: void
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1409,7 +1409,7 @@ CompilationUnit
       propertyKeyword: set
       name: a
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: b
@@ -1445,7 +1445,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
             RegularFormalParameter
@@ -1455,7 +1455,7 @@ CompilationUnit
               type: NamedType
                 name: D
           rightParenthesis: )
-        parameters(v1): FormalParameterList
+        formalParameters(v1): FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1474,7 +1474,7 @@ CompilationUnit
         returnType: NamedType
           name: B
         functionKeyword: Function
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

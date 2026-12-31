@@ -213,7 +213,7 @@ class _Visitor(final AnalysisRule rule, RuleContext context)
     if (arguments.any((a) => a is! SimpleIdentifier)) return;
 
     var identifierArguments = arguments.cast<SimpleIdentifier>();
-    var parameters = node.parameters?.parameters ?? <FormalParameter>[];
+    var parameters = node.formalParameters?.parameters ?? <FormalParameter>[];
     if (parameters.length != arguments.length) return;
 
     for (var i = 0; i < arguments.length; ++i) {
@@ -229,7 +229,7 @@ class _Visitor(final AnalysisRule rule, RuleContext context)
     InvocationExpression node,
     FunctionExpression nodeToLint,
   ) {
-    var nodeToLintParams = nodeToLint.parameters?.parameters;
+    var nodeToLintParams = nodeToLint.formalParameters?.parameters;
     if (nodeToLintParams == null ||
         !argumentsMatchParameters(
           node.argumentList.arguments,

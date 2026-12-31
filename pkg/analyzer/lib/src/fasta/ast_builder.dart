@@ -2088,7 +2088,7 @@ class AstBuilder extends StackListener {
     push(
       FunctionExpressionImpl(
         typeParameters: typeParameters,
-        parameters: parameters,
+        formalParameters: parameters,
         body: body,
       ),
     );
@@ -2621,7 +2621,7 @@ class AstBuilder extends StackListener {
     push(
       FunctionExpressionImpl(
         typeParameters: typeParameters,
-        parameters: parameters,
+        formalParameters: parameters,
         body: body,
       ),
     );
@@ -3444,7 +3444,7 @@ class AstBuilder extends StackListener {
           returnType: returnType,
           getKeyword: getOrSet!,
           name: name,
-          recoveryFormalParameters: formalParameters,
+          formalParameters: formalParameters,
           body: body,
         ),
       );
@@ -6312,8 +6312,8 @@ class AstBuilder extends StackListener {
         externalKeyword: modifiers?.externalKeyword,
         returnType: returnType,
         operatorKeyword: operatorKeyword,
-        operator: name,
-        recoveryTypeParameters: typeParameters,
+        name: name,
+        typeParameters: typeParameters,
         formalParameters: formalParameters!,
         body: body,
       );
@@ -6330,7 +6330,7 @@ class AstBuilder extends StackListener {
         returnType: returnType,
         getKeyword: getOrSet!,
         name: name,
-        recoveryFormalParameters: formalParameters,
+        formalParameters: formalParameters,
         body: body,
       );
     }

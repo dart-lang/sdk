@@ -330,14 +330,14 @@ f(Function(void)) {}
 RegularFormalParameter
   type: GenericFunctionType
     functionKeyword: Function
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
           type: NamedType
             name: void
       rightParenthesis: )
-    parameters(v1): FormalParameterList
+    formalParameters(v1): FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
