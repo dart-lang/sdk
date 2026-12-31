@@ -828,6 +828,8 @@ class A {
 
 extension on A {
   factory () => A.own();
+//^^^^^^^
+// [diag.unusedElement] The declaration 'new' isn't referenced.
   factory named() => A.own();
 //        ^^^^^
 // [diag.unusedElement] The declaration 'named' isn't referenced.
