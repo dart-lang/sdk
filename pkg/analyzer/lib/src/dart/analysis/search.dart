@@ -720,8 +720,19 @@ class Search {
         referenceNames.addIfNotNull(enclosingElement.name);
         librariesToSearch.add(enclosingElement.library);
 
+        InterfaceElement? interfaceElement;
         if (enclosingElement is InterfaceElement) {
-          var typeAliases = await _getTypeAliasesOfInterface(enclosingElement);
+          interfaceElement = enclosingElement;
+        } else if (enclosingElement is ExtensionElementImpl) {
+          // The constructor is also accessible through the on-declaration.
+          interfaceElement = enclosingElement.onDeclaration;
+        }
+
+        if (interfaceElement != null) {
+          referenceNames.addIfNotNull(interfaceElement.name);
+          librariesToSearch.add(interfaceElement.library);
+
+          var typeAliases = await _getTypeAliasesOfInterface(interfaceElement);
           for (var typeAlias in typeAliases) {
             referenceNames.addIfNotNull(typeAlias.name);
             librariesToSearch.add(typeAlias.library);

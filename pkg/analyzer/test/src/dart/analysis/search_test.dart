@@ -4246,6 +4246,145 @@ void useConstructor() {
 ''');
   }
 
+  test_searchReferences_ConstructorElement_extension_unnamed_onDeclaration_otherFile() async {
+    // Note, `A` is declared in `a.dart`, so it is not in its `referencedNames`.
+    newFile('$testPackageLibPath/a.dart', '''
+import 'test.dart';
+
+class A {
+  A.own();
+}
+
+void useConstructor() {
+  A();
+}
+''');
+    var result = await resolveTestCode('''
+import 'a.dart';
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/a.dart
+-------------------
+import 'test.dart';
+
+class A {
+  A.own();
+}
+
+void useConstructor() {
+  A();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_otherFile() async {
+    // Note, we use neither `E` nor `new`, only `A`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  A();
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  A();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_viaTypeAlias_otherFile() async {
+    // Note, we use neither `A`, `E`, nor `new`, only `B`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  B();
+}
+''');
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E on A<int> {
+  factory () => A.own();
+}
+
+typedef B = A<int>;
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  B();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_viaTypeAliasChain_otherFile() async {
+    // Note, we use neither `A`, `E`, nor `new`, only `C`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  C();
+}
+''');
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E on A<int> {
+  factory () => A.own();
+}
+
+typedef B = A<int>;
+typedef C = B;
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  C();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
   test_searchReferences_ConstructorElement_extension_unnamedExtension() async {
     var result = await resolveTestCode('''
 class A {
