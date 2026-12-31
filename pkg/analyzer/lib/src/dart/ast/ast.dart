@@ -26053,30 +26053,9 @@ final class FunctionDeclarationStatementImpl extends StatementImpl
 /// The V1 [FunctionDeclaration] is a tagged union of top-level functions,
 /// getters, setters, and local functions, so this interface exposes the state
 /// that the V1 projection nodes read from their V2 origin.
-sealed class FunctionDeclarationV1OriginImpl implements AstNodeImpl {
-  Token? get augmentKeyword;
-
-  FunctionBodyImpl get body;
-
-  ExecutableFragmentImpl? get declaredFragment;
-
-  CommentImpl? get documentationComment;
-
-  Token? get externalKeyword;
-
-  /// The formal parameters, or `null` for a getter without a written list.
-  FormalParameterListImpl? get formalParameters;
-
-  NodeListImpl<AnnotationImpl> get metadata;
-
-  Token get name;
-
+sealed class FunctionDeclarationV1OriginImpl
+    implements FunctionOrPropertyAccessorDeclarationImpl {
   Scope? get nameScope;
-
-  TypeAnnotationImpl? get returnType;
-
-  /// The type parameters, always `null` for a getter or a setter.
-  TypeParameterListImpl? get typeParameters;
 
   @V1Ast()
   FunctionDeclarationImpl get v1Projection;
@@ -27035,6 +27014,75 @@ sealed class FunctionInvocationImpl extends ExpressionImpl
   set typeArguments(TypeArgumentListImpl? typeArguments) {
     _typeArguments = _becomeParentOf2(typeArguments);
   }
+}
+
+/// A declaration of a function, method, operator, getter, or setter, at the
+/// top level, in the body of an instance declaration, or in a block.
+///
+/// Constructors are not included, see [ConstructorDeclaration2].
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+sealed class FunctionOrPropertyAccessorDeclaration
+    implements AnnotatedNode, FragmentDeclaringNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// Is always `null` for a local function, which can't be augmented.
+  Token? get augmentKeyword;
+
+  /// The body of the declaration.
+  FunctionBody get body;
+
+  @override
+  ExecutableFragment? get declaredFragment;
+
+  /// The `external` keyword, or `null` if the declaration isn't external.
+  ///
+  /// Is always `null` for a local function, which can't be external.
+  Token? get externalKeyword;
+
+  /// The formal parameters, or `null` if there is no formal parameter list.
+  ///
+  /// In valid code, this is `null` for getters, and not `null` for all other
+  /// declarations. But a formal parameter list written after the name of a
+  /// getter is included, so use the type of the node to check for a getter.
+  FormalParameterList? get formalParameters;
+
+  /// The declared name, or the operator being declared, such as `+` or `[]=`.
+  Token get name;
+
+  /// The return type, or `null` if no return type was declared.
+  TypeAnnotation? get returnType;
+
+  /// The type parameters, or `null` if there are none.
+  ///
+  /// In valid code, only functions and methods can have type parameters. Type
+  /// parameters written on an operator are included.
+  TypeParameterList? get typeParameters;
+}
+
+sealed class FunctionOrPropertyAccessorDeclarationImpl
+    implements AstNodeImpl, FunctionOrPropertyAccessorDeclaration {
+  @override
+  FunctionBodyImpl get body;
+
+  @override
+  ExecutableFragmentImpl? get declaredFragment;
+
+  @override
+  CommentImpl? get documentationComment;
+
+  @override
+  FormalParameterListImpl? get formalParameters;
+
+  @override
+  NodeListImpl<AnnotationImpl> get metadata;
+
+  @override
+  TypeAnnotationImpl? get returnType;
+
+  @override
+  TypeParameterListImpl? get typeParameters;
 }
 
 /// An expression representing a reference to a function, possibly with type
@@ -28833,39 +28881,12 @@ final class GenericTypeAliasImpl extends TypeAliasImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GetterDeclaration
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The body of the getter.
-  FunctionBody get body;
-
+    implements MemberFunctionOrPropertyAccessorDeclaration {
   @override
   GetterFragment? get declaredFragment;
 
-  /// The `external` keyword, or `null` if this isn't an external getter.
-  Token? get externalKeyword;
-
-  /// The formal parameters written after the name of the getter, or `null` if
-  /// there are none.
-  ///
-  /// A getter can't have formal parameters, so this is always `null` in valid
-  /// code.
-  FormalParameterList? get formalParameters;
-
   /// The `get` keyword.
   Token get getKeyword;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A getter declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the getter.
-  Token get name;
-
-  /// The return type of the getter, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
-
-  /// The `static` keyword, or `null` if this isn't a static getter.
-  Token? get staticKeyword;
 }
 
 @GenerateNodeImpl(
@@ -37229,25 +37250,13 @@ sealed class LiteralImpl extends ExpressionImpl implements Literal {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class LocalFunctionDeclaration
-    implements Statement, AnnotatedNode, FragmentDeclaringNode {
-  /// The body of the function.
-  FunctionBody get body;
-
+    implements Statement, FunctionOrPropertyAccessorDeclaration {
   @override
   LocalFunctionFragment? get declaredFragment;
 
   /// The formal parameters of the function.
+  @override
   FormalParameterList get formalParameters;
-
-  /// The name of the function.
-  Token get name;
-
-  /// The return type of the function, or `null` if no return type was
-  /// declared.
-  TypeAnnotation? get returnType;
-
-  /// The type parameters of the function, or `null` if there are none.
-  TypeParameterList? get typeParameters;
 }
 
 @GenerateNodeImpl(
@@ -39997,6 +40006,30 @@ sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
   }
 }
 
+/// A declaration of a method, operator, getter, or setter in the body of an
+/// instance declaration.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+sealed class MemberFunctionOrPropertyAccessorDeclaration
+    implements MemberDeclaration, FunctionOrPropertyAccessorDeclaration {
+  /// Whether this declaration is complete for augmentation purposes.
+  ///
+  /// The declaration is complete if it is external or has a body.
+  bool get isComplete;
+
+  /// The `static` keyword, or `null` if the declaration isn't static.
+  ///
+  /// Is always `null` for an operator, which can't be static.
+  Token? get staticKeyword;
+}
+
+sealed class MemberFunctionOrPropertyAccessorDeclarationImpl
+    implements
+        MemberDeclarationImpl,
+        FunctionOrPropertyAccessorDeclarationImpl,
+        MemberFunctionOrPropertyAccessorDeclaration {}
+
 /// A method declaration.
 ///
 ///     methodDeclaration ::=
@@ -40085,35 +40118,13 @@ abstract final class MethodDeclaration implements ClassMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MethodDeclaration2
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The body of the method.
-  FunctionBody get body;
-
+    implements MemberFunctionOrPropertyAccessorDeclaration {
   @override
   MethodFragment? get declaredFragment;
 
-  /// The `external` keyword, or `null` if this isn't an external method.
-  Token? get externalKeyword;
-
   /// The formal parameters of the method.
+  @override
   FormalParameterList get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A method declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the method.
-  Token get name;
-
-  /// The return type of the method, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
-
-  /// The `static` keyword, or `null` if this isn't a static method.
-  Token? get staticKeyword;
-
-  /// The type parameters of the method, or `null` if the method isn't generic.
-  TypeParameterList? get typeParameters;
 }
 
 @GenerateNodeImpl(
@@ -40684,35 +40695,11 @@ final class MethodDeclarationImpl extends ClassMemberImpl
 /// implement every member, so a projection cannot silently lose state.
 sealed class MethodDeclarationV1OriginImpl
     implements
-        MemberDeclarationImpl,
         FlowAnalysisRootImpl,
-        FragmentDeclaringNode {
-  FunctionBodyImpl get body;
-
-  @override
-  ExecutableFragmentImpl? get declaredFragment;
-
-  Token? get externalKeyword;
-
-  /// The formal parameters, or `null` for a getter without a written list.
-  FormalParameterListImpl? get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  bool get isComplete;
-
-  Token get name;
-
+        MemberFunctionOrPropertyAccessorDeclarationImpl {
   Scope? get nameScope;
 
   set nameScope(Scope? nameScope);
-
-  TypeAnnotationImpl? get returnType;
-
-  /// The `static` keyword, or `null` if absent; an operator can't be static.
-  Token? get staticKeyword;
-
-  /// The type parameters, always `null` for a getter or a setter.
-  TypeParameterListImpl? get typeParameters;
 
   @V1Ast()
   MethodDeclarationImpl get v1Projection;
@@ -44540,39 +44527,16 @@ final class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class OperatorDeclaration
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The body of the operator.
-  FunctionBody get body;
-
+    implements MemberFunctionOrPropertyAccessorDeclaration {
   @override
   MethodFragment? get declaredFragment;
 
-  /// The `external` keyword, or `null` if this isn't an external operator.
-  Token? get externalKeyword;
-
   /// The formal parameters of the operator.
+  @override
   FormalParameterList get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// An operator declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The operator being declared, such as `+` or `[]=`.
-  Token get name;
 
   /// The `operator` keyword.
   Token get operatorKeyword;
-
-  /// The return type of the operator, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
-
-  /// The type parameters written after the operator, or `null` if there are
-  /// none.
-  ///
-  /// An operator can't have type parameters, so this is always `null` in valid
-  /// code.
-  TypeParameterList? get typeParameters;
 }
 
 @GenerateNodeImpl(
@@ -54261,35 +54225,16 @@ final class SetOrMapLiteralImpl extends TypedLiteralImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class SetterDeclaration
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The body of the setter.
-  FunctionBody get body;
-
+    implements MemberFunctionOrPropertyAccessorDeclaration {
   @override
   SetterFragment? get declaredFragment;
 
-  /// The `external` keyword, or `null` if this isn't an external setter.
-  Token? get externalKeyword;
-
   /// The formal parameters of the setter.
+  @override
   FormalParameterList get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A setter declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the setter.
-  Token get name;
-
-  /// The return type of the setter, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
 
   /// The `set` keyword.
   Token get setKeyword;
-
-  /// The `static` keyword, or `null` if this isn't a static setter.
-  Token? get staticKeyword;
 }
 
 @GenerateNodeImpl(
@@ -58631,35 +58576,15 @@ sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelFunctionDeclaration
-    implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The body of the function.
-  FunctionBody get body;
-
+    implements TopLevelFunctionOrPropertyAccessorDeclaration {
   @override
   TopLevelFunctionFragment? get declaredFragment;
-
-  /// The `external` keyword, or `null` if this isn't an external function.
-  Token? get externalKeyword;
 
   /// The formal parameters of the function.
   ///
   /// Parser recovery synthesizes an empty list if none is written.
+  @override
   FormalParameterList get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A function declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the function.
-  Token get name;
-
-  /// The return type of the function, or `null` if no return type was
-  /// declared.
-  TypeAnnotation? get returnType;
-
-  /// The type parameters of the function, or `null` if there are none.
-  TypeParameterList? get typeParameters;
 }
 
 @GenerateNodeImpl(
@@ -58676,7 +58601,10 @@ abstract final class TopLevelFunctionDeclaration
 )
 final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
     with AstNodeWithNameScopeMixin, FlowAnalysisRootImpl
-    implements FunctionDeclarationV1OriginImpl, TopLevelFunctionDeclaration {
+    implements
+        FunctionDeclarationV1OriginImpl,
+        TopLevelFunctionOrPropertyAccessorDeclarationImpl,
+        TopLevelFunctionDeclaration {
   @generated
   @override
   final Token? augmentKeyword;
@@ -58965,40 +58893,34 @@ final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
   }
 }
 
+/// A declaration of a top-level function, getter, or setter.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+sealed class TopLevelFunctionOrPropertyAccessorDeclaration
+    implements TopLevelDeclaration, FunctionOrPropertyAccessorDeclaration {
+  /// Whether this declaration is complete for augmentation purposes.
+  ///
+  /// The declaration is complete if it is external or has a body.
+  bool get isComplete;
+}
+
+sealed class TopLevelFunctionOrPropertyAccessorDeclarationImpl
+    implements
+        TopLevelDeclarationImpl,
+        FunctionOrPropertyAccessorDeclarationImpl,
+        TopLevelFunctionOrPropertyAccessorDeclaration {}
+
 /// A top-level getter declaration.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelGetterDeclaration
-    implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The body of the getter.
-  FunctionBody get body;
-
+    implements TopLevelFunctionOrPropertyAccessorDeclaration {
   @override
   GetterFragment? get declaredFragment;
 
-  /// The `external` keyword, or `null` if this isn't an external getter.
-  Token? get externalKeyword;
-
-  /// The formal parameters written after the name of the getter, or `null` if
-  /// there are none.
-  ///
-  /// A getter can't have formal parameters, so this is always `null` in valid
-  /// code.
-  FormalParameterList? get formalParameters;
-
   /// The `get` keyword.
   Token get getKeyword;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A getter declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the getter.
-  Token get name;
-
-  /// The return type of the getter, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
 }
 
 @GenerateNodeImpl(
@@ -59015,7 +58937,10 @@ abstract final class TopLevelGetterDeclaration
 )
 final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
     with AstNodeWithNameScopeMixin, FlowAnalysisRootImpl
-    implements FunctionDeclarationV1OriginImpl, TopLevelGetterDeclaration {
+    implements
+        FunctionDeclarationV1OriginImpl,
+        TopLevelFunctionOrPropertyAccessorDeclarationImpl,
+        TopLevelGetterDeclaration {
   @generated
   @override
   final Token? augmentKeyword;
@@ -59283,33 +59208,17 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelSetterDeclaration
-    implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The body of the setter.
-  FunctionBody get body;
-
+    implements TopLevelFunctionOrPropertyAccessorDeclaration {
   @override
   SetterFragment? get declaredFragment;
-
-  /// The `external` keyword, or `null` if this isn't an external setter.
-  Token? get externalKeyword;
 
   /// The formal parameters of the setter.
   ///
   /// A valid setter declares exactly one required positional parameter. When
   /// the written list doesn't, parser recovery keeps only the first written
   /// parameter, or synthesizes one if none is written.
+  @override
   FormalParameterList get formalParameters;
-
-  /// Whether this declaration is complete for augmentation purposes.
-  ///
-  /// A setter declaration is complete if it is external or has a body.
-  bool get isComplete;
-
-  /// The name of the setter.
-  Token get name;
-
-  /// The return type of the setter, or `null` if no return type was declared.
-  TypeAnnotation? get returnType;
 
   /// The `set` keyword.
   Token get setKeyword;
@@ -59329,7 +59238,10 @@ abstract final class TopLevelSetterDeclaration
 )
 final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
     with AstNodeWithNameScopeMixin, FlowAnalysisRootImpl
-    implements FunctionDeclarationV1OriginImpl, TopLevelSetterDeclaration {
+    implements
+        FunctionDeclarationV1OriginImpl,
+        TopLevelFunctionOrPropertyAccessorDeclarationImpl,
+        TopLevelSetterDeclaration {
   @generated
   @override
   final Token? augmentKeyword;
