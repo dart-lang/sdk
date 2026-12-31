@@ -533,8 +533,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -571,8 +571,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SimpleIdentifier
@@ -1082,8 +1082,8 @@ CallInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
   typeArgumentTypes
     int
@@ -1652,8 +1652,8 @@ CallInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: FunctionExpressionInvocation
   function: SuperExpression

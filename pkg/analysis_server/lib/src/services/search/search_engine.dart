@@ -142,6 +142,14 @@ abstract class SearchMatch {
   /// The absolute path of the file containing the match.
   String get file;
 
+  /// The innermost fragment containing the match, or the declared fragment if
+  /// the match is a declaration.
+  ///
+  /// It is not necessarily the first fragment of [element]. When the match is
+  /// in an augmentation, or in a directive of a part file, the first fragment
+  /// can be in a different file.
+  Fragment get fragment;
+
   /// Is `true` if field or method access is done using qualifier.
   bool get isQualified;
 

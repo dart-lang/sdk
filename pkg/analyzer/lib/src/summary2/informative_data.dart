@@ -318,6 +318,7 @@ class InformativeDataApplier {
   ) {
     fragment.setCodeRange(info.codeOffset, info.codeLength);
     fragment.firstTokenOffset = info.firstTokenOffset;
+    fragment.extensionKeywordOffset = info.extensionKeywordOffset;
     fragment.nameOffset = info.nameOffset;
     fragment.documentationComment = info.documentationComment;
 
@@ -850,6 +851,7 @@ class _InfoBuilder {
         typeParameters: node.typeParameters,
         members: node.body.members,
       ),
+      extensionKeywordOffset: node.extensionKeyword.offset,
     );
   }
 
@@ -1357,9 +1359,19 @@ class _InfoExport {
 }
 
 class _InfoExtensionDeclaration extends _InfoInstanceDeclaration {
-  new({required super.data});
+  final int extensionKeywordOffset;
 
-  new read(super.reader) : super.read();
+  new({required super.data, required this.extensionKeywordOffset});
+
+  new read(super.reader)
+    : extensionKeywordOffset = reader.readUint30(),
+      super.read();
+
+  @override
+  void write(BinaryWriter writer) {
+    writer.writeUint30(extensionKeywordOffset);
+    super.write(writer);
+  }
 }
 
 class _InfoExtensionTypeDeclaration extends _InfoInstanceDeclaration {

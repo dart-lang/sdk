@@ -3373,6 +3373,7 @@ Expected previous: ${_describeEntity(token)}
       case FunctionCallInvocationResolutionImpl():
         _sink.writelnWithIndent('$name: FunctionCallInvocationResolution');
         _sink.withIndent(() {
+          _writeType('functionType', resolution.functionType);
           _writeType('invokeType', resolution.invokeType);
           _writeType('type', resolution.type);
         });
@@ -3390,11 +3391,11 @@ Expected previous: ${_describeEntity(token)}
       case InvalidInvocationResolutionImpl():
         _sink.writelnWithIndent('$name: InvalidInvocationResolution');
         _sink.withIndent(() {
+          _writeElement('recoveryElement', resolution.recoveryElement);
+          if (resolution.functionType case var functionType?) {
+            _writeType('functionType', functionType);
+          }
           _writeType('type', resolution.type);
-          _sink.writeElements('candidates', resolution.candidates, (candidate) {
-            _writeElement('candidate', candidate);
-          });
-          _writeInvocationResolution('recovery', resolution.recovery);
         });
     }
   }

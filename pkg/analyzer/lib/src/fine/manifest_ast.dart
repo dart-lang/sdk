@@ -593,10 +593,7 @@ class _ElementCollector extends UnifyingAstVisitor2<void> {
   }
 
   void _visitNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = node.resolution?.element;
     if (element is TopLevelFunctionElement && element.isDartCoreIdentical) {
       _addElement(element);
       node.visitChildren2(this);

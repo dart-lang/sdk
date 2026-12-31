@@ -20,11 +20,9 @@ class IncludesTypeParametersCovariantlyTest {
   final TypeParameter V = new TypeParameter('V');
 
   bool check(DartType type, List<TypeParameter> typeParameters) {
-    return type.accept(
-      new IncludesTypeParametersNonCovariantly(
-        typeParameters,
-        initialVariance: Variance.contravariant,
-      ),
+    return type.accept1(
+      new IncludesTypeParametersNonCovariantly(typeParameters),
+      Variance.contravariant,
     );
   }
 
@@ -307,6 +305,27 @@ class IncludesTypeParametersCovariantlyTest {
     expect(checkContravariant(new DynamicType(), [T, U]), isFalse);
   }
 
+  void test_preserves_variance() {
+    IncludesTypeParametersNonCovariantly visitor =
+        new IncludesTypeParametersNonCovariantly([T]);
+    for (DartType type in <DartType>[
+      new FutureOrType(tpt(T), Nullability.nonNullable),
+      new RecordType(
+        new DartTypeList(tpt(T)),
+        NamedDartTypeList.empty,
+        Nullability.nonNullable,
+      ),
+      new RecordType(
+        DartTypeList.empty,
+        new NamedDartTypeList(named('item', tpt(T))),
+        Nullability.nonNullable,
+      ),
+    ]) {
+      expect(type.accept1(visitor, Variance.covariant), isFalse);
+      expect(type.accept1(visitor, Variance.contravariant), isTrue);
+    }
+  }
+
   void test_reuse_after_true() {
     TypeParameter covariantParam = new TypeParameter('T');
     TypeParameter contravariantParam = new TypeParameter('U')
@@ -340,24 +359,24 @@ class IncludesTypeParametersCovariantlyTest {
       fileUri: dummyUri,
     );
 
-    IncludesTypeParametersNonCovariantly makeVisitor() =>
+    IncludesTypeParametersNonCovariantly visitor =
         new IncludesTypeParametersNonCovariantly([
           covariantParam,
           contravariantParam,
-        ], initialVariance: Variance.contravariant);
+        ]);
+    expect(covariantType.accept1(visitor, Variance.covariant), isFalse);
+    expect(covariantType.accept1(visitor, Variance.contravariant), isTrue);
 
-    IncludesTypeParametersNonCovariantly afterPositional = makeVisitor();
     expect(
       new FunctionType(
         new DartTypeList(contravariantType),
         const VoidType(),
         Nullability.nonNullable,
-      ).accept(afterPositional),
+      ).accept1(visitor, Variance.contravariant),
       isTrue,
     );
-    expect(covariantType.accept(afterPositional), isTrue);
+    expect(covariantType.accept1(visitor, Variance.contravariant), isTrue);
 
-    IncludesTypeParametersNonCovariantly afterNamed = makeVisitor();
     expect(
       new FunctionType(
         DartTypeList.empty,
@@ -366,48 +385,64 @@ class IncludesTypeParametersCovariantlyTest {
         namedParameters: new NamedDartTypeList(
           named('item', contravariantType),
         ),
-      ).accept(afterNamed),
+      ).accept1(visitor, Variance.contravariant),
       isTrue,
     );
-    expect(covariantType.accept(afterNamed), isTrue);
+    expect(covariantType.accept1(visitor, Variance.contravariant), isTrue);
 
-    IncludesTypeParametersNonCovariantly afterBound = makeVisitor();
+    FunctionType bounded(DartType bound) => new FunctionType(
+      DartTypeList.empty,
+      const VoidType(),
+      Nullability.nonNullable,
+      typeParameters: new StructuralParameterList(
+        new StructuralParameter('X', bound),
+      ),
+    );
+    expect(bounded(covariantType).accept1(visitor, Variance.covariant), isTrue);
     expect(
-      new FunctionType(
-        DartTypeList.empty,
-        const VoidType(),
-        Nullability.nonNullable,
-        typeParameters: new StructuralParameterList(
-          new StructuralParameter('X', covariantType),
-        ),
-      ).accept(afterBound),
+      bounded(contravariantType).accept1(visitor, Variance.contravariant),
       isTrue,
     );
-    expect(contravariantCallback.accept(afterBound), isFalse);
+    expect(
+      bounded(covariantType).accept1(visitor, Variance.contravariant),
+      isTrue,
+    );
+    expect(
+      contravariantCallback.accept1(visitor, Variance.contravariant),
+      isFalse,
+    );
 
-    IncludesTypeParametersNonCovariantly afterContravariantInterface =
-        makeVisitor();
     expect(
       new InterfaceType(
         contravariantClass,
         Nullability.nonNullable,
         new DartTypeList(contravariantType),
-      ).accept(afterContravariantInterface),
+      ).accept1(visitor, Variance.contravariant),
       isTrue,
     );
-    expect(covariantType.accept(afterContravariantInterface), isTrue);
+    expect(covariantType.accept1(visitor, Variance.contravariant), isTrue);
 
-    IncludesTypeParametersNonCovariantly afterInvariantInterface =
-        makeVisitor();
+    InterfaceType invariant(DartType argument) => new InterfaceType(
+      invariantClass,
+      Nullability.nonNullable,
+      new DartTypeList(argument),
+    );
     expect(
-      new InterfaceType(
-        invariantClass,
-        Nullability.nonNullable,
-        new DartTypeList(covariantType),
-      ).accept(afterInvariantInterface),
+      invariant(covariantType).accept1(visitor, Variance.covariant),
       isTrue,
     );
-    expect(contravariantCallback.accept(afterInvariantInterface), isFalse);
+    expect(
+      invariant(contravariantType).accept1(visitor, Variance.contravariant),
+      isTrue,
+    );
+    expect(
+      invariant(covariantType).accept1(visitor, Variance.contravariant),
+      isTrue,
+    );
+    expect(
+      contravariantCallback.accept1(visitor, Variance.contravariant),
+      isFalse,
+    );
   }
 
   void test_type_parameter() {

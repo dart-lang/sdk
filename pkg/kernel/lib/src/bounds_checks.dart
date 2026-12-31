@@ -743,28 +743,18 @@ Variance computeVariance(
   Map<TypeParameter, Map<DartType, VarianceCalculationValue>>?
   computedVariances,
 }) {
-  computedVariances ??=
-      new Map<
-        TypeParameter,
-        Map<DartType, VarianceCalculationValue>
-      >.identity();
-  Map<DartType, VarianceCalculationValue> variancesFromTypeParameter =
-      computedVariances[typeParameter] ??=
-          new Map<DartType, VarianceCalculationValue>.identity();
-
-  VarianceCalculationValue? varianceCalculationValue =
-      variancesFromTypeParameter[type];
-  if (varianceCalculationValue != null &&
-      varianceCalculationValue.isCalculated) {
-    return varianceCalculationValue.variance!;
-  }
-  variancesFromTypeParameter[type] = VarianceCalculationValue.inProgress;
-
-  variancesFromTypeParameter[type] = type.accept1(
-    new VarianceCalculator(typeParameter),
+  computedVariances ??= new Map.identity();
+  Map<DartType, VarianceCalculationValue> variancesForTypeParameter =
+      computedVariances[typeParameter] ??= new Map.identity();
+  // Only completed entries have a variance. Reuse them without allocating
+  // a visitor.
+  Variance? cachedVariance = variancesForTypeParameter[type]?.variance;
+  if (cachedVariance != null) return cachedVariance;
+  return new _VarianceCalculator(
+    typeParameter,
     computedVariances,
-  );
-  return variancesFromTypeParameter[type]!.variance!;
+    variancesForTypeParameter,
+  )._compute(type, knownCacheMiss: true);
 }
 
 enum VarianceCalculationValue {
@@ -789,22 +779,39 @@ enum VarianceCalculationValue {
   bool get isCalculated => variance != null;
 }
 
-class VarianceCalculator
-    implements
-        DartTypeVisitor1<
-          VarianceCalculationValue,
-          Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-        > {
+class _VarianceCalculator implements DartTypeVisitor<Variance> {
   final TypeParameter typeParameter;
 
-  new(this.typeParameter);
+  /// Shared across visitors so a typedef body can be checked against its
+  /// own type parameters while still detecting cycles.
+  final Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
+  _computedVariances;
+
+  /// The entry in [_computedVariances] for [typeParameter]. Recursive calls
+  /// reuse this map instead of looking up the same parameter for each type.
+  final Map<DartType, VarianceCalculationValue> _variancesForTypeParameter;
+
+  new(
+    this.typeParameter,
+    this._computedVariances,
+    this._variancesForTypeParameter,
+  );
+
+  Variance _compute(DartType type, {bool knownCacheMiss = false}) {
+    // [computeVariance] already checked the root. Only look up nested types.
+    if (!knownCacheMiss) {
+      Variance? cachedVariance = _variancesForTypeParameter[type]?.variance;
+      if (cachedVariance != null) return cachedVariance;
+    }
+    _variancesForTypeParameter[type] = VarianceCalculationValue.inProgress;
+    Variance result = type.accept(this);
+    _variancesForTypeParameter[type] =
+        new VarianceCalculationValue.fromVariance(result);
+    return result;
+  }
 
   @override
-  VarianceCalculationValue visitAuxiliaryType(
-    AuxiliaryType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
+  Variance visitAuxiliaryType(AuxiliaryType node) {
     throw new StateError(
       "Unhandled ${node.runtimeType} "
       "when computing variance of a type parameter.",
@@ -812,265 +819,152 @@ class VarianceCalculator
   }
 
   @override
-  VarianceCalculationValue visitTypeParameterType(
-    TypeParameterType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
+  Variance visitTypeParameterType(TypeParameterType node) {
     if (node.parameter == typeParameter) {
-      return VarianceCalculationValue.calculatedCovariant;
+      return Variance.covariant;
     } else {
-      return VarianceCalculationValue.calculatedUnrelated;
+      return Variance.unrelated;
     }
   }
 
   @override
-  VarianceCalculationValue visitStructuralParameterType(
-    StructuralParameterType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
+  Variance visitStructuralParameterType(StructuralParameterType node) {
     // TODO(cstefantsova): Implement this method.
-    return VarianceCalculationValue.calculatedUnrelated;
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitIntersectionType(
-    IntersectionType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
+  Variance visitIntersectionType(IntersectionType node) {
     if (node.left.parameter == typeParameter) {
-      return VarianceCalculationValue.calculatedCovariant;
+      return Variance.covariant;
     } else {
-      return VarianceCalculationValue.calculatedUnrelated;
+      return Variance.unrelated;
     }
   }
 
   @override
-  VarianceCalculationValue visitInterfaceType(
-    InterfaceType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    Variance result = Variance.unrelated;
-    for (int i = 0; i < node.typeArguments.length; ++i) {
-      result = result.meet(
-        node.classNode.typeParameters[i].variance.combine(
-          computeVariance(
-            typeParameter,
-            node.typeArguments[i],
-            computedVariances: computedVariances,
-          ),
-        ),
-      );
-    }
-    return new VarianceCalculationValue.fromVariance(result);
-  }
-
-  @override
-  VarianceCalculationValue visitExtensionType(
-    ExtensionType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    Variance result = Variance.unrelated;
-    for (int i = 0; i < node.typeArguments.length; ++i) {
-      result = result.meet(
-        node.extensionTypeDeclaration.typeParameters[i].variance.combine(
-          computeVariance(
-            typeParameter,
-            node.typeArguments[i],
-            computedVariances: computedVariances,
-          ),
-        ),
-      );
-    }
-    return new VarianceCalculationValue.fromVariance(result);
-  }
-
-  @override
-  VarianceCalculationValue visitFutureOrType(
-    FutureOrType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return new VarianceCalculationValue.fromVariance(
-      computeVariance(
-        typeParameter,
-        node.typeArgument,
-        computedVariances: computedVariances,
-      ),
+  Variance visitInterfaceType(InterfaceType node) {
+    if (node.typeArguments.isEmpty) return Variance.unrelated;
+    return _visitTypeArguments(
+      node.classNode.typeParameters,
+      node.typeArguments,
     );
   }
 
   @override
-  VarianceCalculationValue visitTypedefType(
-    TypedefType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
+  Variance visitExtensionType(ExtensionType node) {
+    if (node.typeArguments.isEmpty) return Variance.unrelated;
+    return _visitTypeArguments(
+      node.extensionTypeDeclaration.typeParameters,
+      node.typeArguments,
+    );
+  }
+
+  Variance _visitTypeArguments(
+    TypeParameterList parameters,
+    DartTypeList arguments,
   ) {
+    Variance result = Variance.unrelated;
+    for (int i = 0; i < arguments.length; ++i) {
+      result = result.meet(
+        parameters[i].variance.combine(_compute(arguments[i])),
+      );
+    }
+    return result;
+  }
+
+  @override
+  Variance visitFutureOrType(FutureOrType node) {
+    return _compute(node.typeArgument);
+  }
+
+  @override
+  Variance visitTypedefType(TypedefType node) {
     Variance result = Variance.unrelated;
     for (int i = 0; i < node.typeArguments.length; ++i) {
       Typedef typedefNode = node.typedefNode;
       TypeParameter typedefTypeParameter = typedefNode.typeParameters[i];
-      if (computedVariances.containsKey(typedefTypeParameter) &&
-          computedVariances[typedefTypeParameter]![typedefNode.type] ==
-              VarianceCalculationValue.inProgress) {
+      if (_computedVariances[typedefTypeParameter]?[typedefNode.type] ==
+          VarianceCalculationValue.inProgress) {
         throw new StateError(
           "The typedef '${node.typedefNode.name}' "
           "has a reference to itself.",
         );
       }
 
-      result = result.meet(
-        computeVariance(
-          typeParameter,
-          node.typeArguments[i],
-          computedVariances: computedVariances,
-        ).combine(
-          computeVariance(
-            typedefTypeParameter,
-            typedefNode.type!,
-            computedVariances: computedVariances,
-          ),
-        ),
+      Variance argumentVariance = _compute(node.typeArguments[i]);
+      // The alias body is relative to its own parameter, not [typeParameter].
+      Variance parameterVariance = computeVariance(
+        typedefTypeParameter,
+        typedefNode.type!,
+        computedVariances: _computedVariances,
       );
+      result = result.meet(argumentVariance.combine(parameterVariance));
     }
-    return new VarianceCalculationValue.fromVariance(result);
+    return result;
   }
 
   @override
-  VarianceCalculationValue visitFunctionType(
-    FunctionType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    Variance result = Variance.unrelated;
-    result = result.meet(
-      computeVariance(
-        typeParameter,
-        node.returnType,
-        computedVariances: computedVariances,
-      ),
-    );
-    for (StructuralParameter functionTypeParameter in node.typeParameters) {
-      // If [typeParameter] is referenced in the bound at all, it makes the
-      // variance of [typeParameter] in the entire type invariant.  The
-      // invocation of the visitor below is made to simply figure out if
-      // [typeParameter] occurs in the bound.
-      if (computeVariance(
-            typeParameter,
-            functionTypeParameter.bound,
-            computedVariances: computedVariances,
-          ) !=
-          Variance.unrelated) {
+  Variance visitFunctionType(FunctionType node) {
+    Variance result = _compute(node.returnType);
+    for (StructuralParameter parameter in node.typeParameters) {
+      // Any occurrence in a function type parameter bound is invariant.
+      if (_compute(parameter.bound) != Variance.unrelated) {
         result = Variance.invariant;
       }
     }
-    for (DartType positionalType in node.positionalParameters) {
+    for (DartType positional in node.positionalParameters) {
       result = result.meet(
-        Variance.contravariant.combine(
-          computeVariance(
-            typeParameter,
-            positionalType,
-            computedVariances: computedVariances,
-          ),
-        ),
+        Variance.contravariant.combine(_compute(positional)),
       );
     }
-    for (NamedType namedType in node.namedParameters) {
+    for (NamedType named in node.namedParameters) {
       result = result.meet(
-        Variance.contravariant.combine(
-          computeVariance(
-            typeParameter,
-            namedType.type,
-            computedVariances: computedVariances,
-          ),
-        ),
+        Variance.contravariant.combine(_compute(named.type)),
       );
     }
-    return new VarianceCalculationValue.fromVariance(result);
+    return result;
   }
 
   @override
-  VarianceCalculationValue visitRecordType(
-    RecordType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
+  Variance visitRecordType(RecordType node) {
     Variance result = Variance.unrelated;
-    for (DartType positionalType in node.positional) {
-      result = result.meet(
-        computeVariance(
-          typeParameter,
-          positionalType,
-          computedVariances: computedVariances,
-        ),
-      );
+    for (DartType positional in node.positional) {
+      result = result.meet(_compute(positional));
     }
-    for (NamedType namedType in node.named) {
-      result = result.meet(
-        computeVariance(
-          typeParameter,
-          namedType.type,
-          computedVariances: computedVariances,
-        ),
-      );
+    for (NamedType named in node.named) {
+      result = result.meet(_compute(named.type));
     }
-    return new VarianceCalculationValue.fromVariance(result);
+    return result;
   }
 
   @override
-  VarianceCalculationValue visitNeverType(
-    NeverType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return VarianceCalculationValue.calculatedUnrelated;
+  Variance visitNeverType(NeverType node) {
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitNullType(
-    NullType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return VarianceCalculationValue.calculatedUnrelated;
+  Variance visitNullType(NullType node) {
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitVoidType(
-    VoidType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return VarianceCalculationValue.calculatedUnrelated;
+  Variance visitVoidType(VoidType node) {
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitDynamicType(
-    DynamicType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return VarianceCalculationValue.calculatedUnrelated;
+  Variance visitDynamicType(DynamicType node) {
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitInvalidType(
-    InvalidType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>>
-    computedVariances,
-  ) {
-    return VarianceCalculationValue.calculatedUnrelated;
+  Variance visitInvalidType(InvalidType node) {
+    return Variance.unrelated;
   }
 
   @override
-  VarianceCalculationValue visitFunctionTypeParameterType(
-    FunctionTypeParameterType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>> arg,
-  ) {
+  Variance visitFunctionTypeParameterType(FunctionTypeParameterType node) {
     // TODO(cstefantsova): Implement visitFunctionTypeParameterType.
     throw UnimplementedError(
       "Unimplemented support for FunctionTypeParameterType "
@@ -1079,10 +973,7 @@ class VarianceCalculator
   }
 
   @override
-  VarianceCalculationValue visitClassTypeParameterType(
-    ClassTypeParameterType node,
-    Map<TypeParameter, Map<DartType, VarianceCalculationValue>> arg,
-  ) {
+  Variance visitClassTypeParameterType(ClassTypeParameterType node) {
     // TODO(cstefantsova): Implement visitClassTypeParameterType.
     throw UnimplementedError(
       "Unimplemented support for ClassTypeParameterType "

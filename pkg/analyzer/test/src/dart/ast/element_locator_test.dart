@@ -662,6 +662,62 @@ void main() {
 ''');
   }
 
+  test_locate_MethodInvocation_topLevel_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNodeV1.methodInvocation('foo()');
+    var element = ElementLocator.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
+''');
+  }
+
+  test_locate_MethodInvocation_topLevel_ambiguousImport_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNodeV1.methodInvocation('foo()');
+    var element = ElementLocator.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
+''');
+  }
+
   test_locate_MixinDeclaration() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 mixin A {}
@@ -720,6 +776,34 @@ void f(int a) {
     var element = ElementLocator.locate(node);
     _assertElement(element, r'''
 dart:core::@class::int::@getter::isEven
+''');
+  }
+
+  test_locate_PrefixedIdentifier_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo;
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNodeV1.prefixed('p.foo;');
+    var element = ElementLocator.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 
@@ -818,6 +902,34 @@ void f(A a) {
     var element = ElementLocator.locate(node);
     _assertElement(element, r'''
 <testLibrary>::@class::A::@method::<
+''');
+  }
+
+  test_locate_SimpleIdentifier_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo;
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNodeV1.simple('foo;');
+    var element = ElementLocator.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 
@@ -1564,6 +1676,34 @@ package:test/a.dart::@getter::value
 ''');
   }
 
+  test_locate_ImportPrefixedNameExpression_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo;
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleImportPrefixedNameExpression;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
+''');
+  }
+
   test_locate_ImportPrefixedNameExpression_invalidRead() async {
     newFile('$testPackageLibPath/a.dart', 'set value(int _) {}');
     var result = await resolveTestCodeWithDiagnostics('''
@@ -1736,6 +1876,62 @@ void main() {
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
 <testLibrary>::@function::foo
+''');
+  }
+
+  test_locate_MethodInvocation_topLevel_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedFunctionInvocation;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
+''');
+  }
+
+  test_locate_MethodInvocation_topLevel_ambiguousImport_importPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+//  ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleImportPrefixedFunctionInvocation;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 
@@ -2078,6 +2274,34 @@ var x = 42;
     var element = ElementLocatorV2.locate(node);
     _assertElement(element, r'''
 <testLibrary>::@topLevelVariable::x
+''');
+  }
+
+  test_locate_UnqualifiedNameExpression_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo;
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.singleUnqualifiedNameExpression;
+    var element = ElementLocatorV2.locate(node);
+    _assertElement(element, r'''
+multiplyDefinedElement
+  package:test/a.dart::@function::foo
+  package:test/b.dart::@function::foo
 ''');
   }
 

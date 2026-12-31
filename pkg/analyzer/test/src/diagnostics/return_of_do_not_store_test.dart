@@ -123,6 +123,50 @@ String getV3() => v;
 ''');
   }
 
+  test_returnFromFunction_ambiguousImport_first() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@doNotStore
+int foo() => 0;
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+int foo() => 0;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+int f() => foo();
+//         ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+''');
+  }
+
+  test_returnFromFunction_ambiguousImport_second() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@doNotStore
+int foo() => 0;
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+int foo() => 0;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart';
+import 'a.dart';
+
+int f() => foo();
+//         ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+''');
+  }
+
   test_returnFromGetter() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';

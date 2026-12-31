@@ -15928,22 +15928,11 @@ final class DotShorthandInvocationImpl extends InvocationExpressionImpl
   @override
   SimpleIdentifierImpl get memberName {
     if (_dotShorthandMethodInvocation case var origin?) {
-      _memberName.element = switch (origin.resolution) {
-        ExecutableInvocationResolutionImpl(:var element) => element,
-        InvalidInvocationResolutionImpl(
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          element,
-        _ => null,
-      };
-      _memberName.setPseudoExpressionStaticType(switch (origin.resolution) {
-        ExecutableInvocationResolutionImpl(:var element) => element.type,
-        InvalidInvocationResolutionImpl(
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          element.type,
-        _ => origin.staticInvokeType,
-      });
+      var element = origin.resolution?.element;
+      _memberName.element = element;
+      _memberName.setPseudoExpressionStaticType(
+        element?.type ?? origin.staticInvokeType,
+      );
     }
     return _memberName;
   }
@@ -18477,6 +18466,7 @@ final class EnumDeclarationImpl extends CompilationUnitMemberImpl
 abstract final class ExecutableInvocationResolution
     implements StaticInvocationResolution {
   /// The selected executable after receiver and type substitution.
+  @override
   ExecutableElement get element;
 
   @override
@@ -25623,13 +25613,20 @@ abstract final class FunctionCallInvocationResolution
 final class FunctionCallInvocationResolutionImpl
     extends StaticInvocationResolutionImpl
     implements FunctionCallInvocationResolution {
+  /// The type of the invoked function, before applying type arguments.
+  final FunctionTypeImpl functionType;
+
   @override
   final FunctionTypeImpl invokeType;
 
   @override
   final TypeImpl type;
 
-  new({required this.invokeType, required this.type});
+  new({
+    required this.functionType,
+    required this.invokeType,
+    required this.type,
+  });
 }
 
 /// A tear-off of the language-defined `call` method of a function-typed value.
@@ -26553,14 +26550,7 @@ final class FunctionExpressionInvocationImpl extends InvocationExpressionImpl
       _v1ProjectionOrigin.correspondingParameter;
 
   @override
-  ExecutableElement? get element => switch (_v1ProjectionOrigin.resolution) {
-    ExecutableInvocationResolutionImpl(:var element) => element,
-    InvalidInvocationResolutionImpl(
-      recovery: ExecutableInvocationResolutionImpl(:var element),
-    ) =>
-      element,
-    _ => null,
-  };
+  ExecutableElement? get element => _v1ProjectionOrigin.resolution?.element;
 
   @DoNotGenerate(reason: 'Delegates to the canonical V2 origin')
   @override
@@ -35417,11 +35407,11 @@ final class InvalidIndexWriteResolutionImpl extends IndexWriteResolutionImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvalidInvocationResolution
     implements InvocationResolution {
-  /// Elements considered while resolving this invocation.
-  List<Element> get candidates;
-
-  /// A complete hypothetical valid resolution used for recovery.
-  ValidInvocationResolution? get recovery;
+  /// The declaration retained for diagnostics, navigation, and error recovery.
+  ///
+  /// It need not be invocable. An ambiguous lookup is represented by a
+  /// [MultiplyDefinedElement].
+  Element? get recoveryElement;
 
   @override
   DartType get type;
@@ -35430,19 +35420,19 @@ abstract final class InvalidInvocationResolution
 final class InvalidInvocationResolutionImpl extends InvocationResolutionImpl
     implements InvalidInvocationResolution {
   @override
-  final List<Element> candidates;
+  final Element? recoveryElement;
 
-  @override
-  final ValidInvocationResolutionImpl? recovery;
+  /// The type of the function that was used to infer the arguments, before
+  /// applying type arguments, or `null` if there is no such function.
+  ///
+  /// If [recoveryElement] is ambiguous, this is a guess: the type of the first
+  /// of the conflicting functions.
+  final FunctionTypeImpl? functionType;
 
   @override
   final TypeImpl type;
 
-  new({
-    required List<Element> candidates,
-    required this.recovery,
-    required this.type,
-  }) : candidates = List.unmodifiable(candidates);
+  new({required this.recoveryElement, this.functionType, required this.type});
 }
 
 /// An unsuccessful named read resolution.
@@ -35913,12 +35903,23 @@ sealed class InvocationExpressionImpl extends ExpressionImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvocationResolution {
+  /// The selected executable, including any substitution for this occurrence,
+  /// or `null` if the invocation does not select an executable.
+  ///
+  /// Dynamic invocations, invocations of values of function types or of the
+  /// type `Function`, and invalid resolutions return `null`. Recovery elements
+  /// are excluded.
+  ExecutableElement? get element;
+
   /// The type produced if the invocation executes.
   DartType get type;
 }
 
 sealed class InvocationResolutionImpl implements InvocationResolution {
   const new();
+
+  @override
+  InternalExecutableElement? get element => null;
 
   @override
   TypeImpl get type;
@@ -41000,13 +41001,11 @@ final class MethodInvocationImpl extends InvocationExpressionImpl
     if (_namedFunctionInvocation case var origin?) {
       _methodName.element = switch (origin.resolution) {
         ExecutableInvocationResolutionImpl(:var element) => element,
-        InvalidInvocationResolutionImpl(
-          :var candidates,
-          recovery: ExecutableInvocationResolutionImpl(:var element),
-        ) =>
-          candidates.whereType<MultiplyDefinedElement>().firstOrNull ?? element,
-        InvalidInvocationResolutionImpl(:var candidates) =>
-          candidates.whereType<MultiplyDefinedElement>().firstOrNull,
+        // V1 doesn't expose elements that are not functions, e.g. `T` in `T()`.
+        InvalidInvocationResolutionImpl(:var recoveryElement, :var functionType)
+            when functionType != null ||
+                recoveryElement is MultiplyDefinedElement =>
+          recoveryElement,
         _ => null,
       };
       var methodNameType = switch (origin) {
@@ -41016,9 +41015,10 @@ final class MethodInvocationImpl extends InvocationExpressionImpl
         _ => switch (origin.resolution) {
           ExecutableInvocationResolutionImpl(:var element) => element.type,
           InvalidInvocationResolutionImpl(
-            recovery: ExecutableInvocationResolutionImpl(:var element),
+            recoveryElement: ExecutableElement(),
+            :var functionType?,
           ) =>
-            element.type,
+            functionType,
           _ => origin.staticInvokeType,
         },
       };
@@ -55512,7 +55512,10 @@ sealed class StatementImpl extends AstNodeImpl implements Statement {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class StaticInvocationResolution
     implements ValidInvocationResolution {
-  /// The effective function type used to check the invocation.
+  /// The type of the invoked function, after applying type arguments.
+  ///
+  /// The type arguments are either explicit or inferred. So, this type has no
+  /// type parameters, even if the function is generic.
   FunctionType get invokeType;
 }
 

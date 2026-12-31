@@ -405,14 +405,7 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   @override
   Element? visitDotShorthandMethodInvocation(
     DotShorthandMethodInvocation node,
-  ) => switch (node.resolution) {
-    ExecutableInvocationResolution(:var element) => element,
-    InvalidInvocationResolution(
-      recovery: ExecutableInvocationResolution(:var element),
-    ) =>
-      element,
-    _ => null,
-  };
+  ) => node.resolution?.elementOrRecovery;
 
   @override
   Element? visitDottedName(DottedName node) {
@@ -611,14 +604,7 @@ class _ElementMapperV2 extends UnifyingAstVisitor2<Element> {
   }
 
   Element? _visitNamedFunctionInvocation(NamedFunctionInvocation node) {
-    return switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    return node.resolution?.elementOrRecovery;
   }
 
   Element? _visitStringLiteral(StringLiteral node) {

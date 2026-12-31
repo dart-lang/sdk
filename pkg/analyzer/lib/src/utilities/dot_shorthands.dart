@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
+import 'package:analyzer/src/dart/ast/extensions.dart';
 import 'package:analyzer/src/dart/element/type_visitor.dart';
 
 /// Whether the expression is a dot shorthand or has a dot shorthand in its
@@ -95,7 +96,9 @@ bool hasDependentDotShorthand2(AstNode node) {
     typeArguments: null,
     :var argumentList,
   )) {
-    if (_namedFunctionInvocationType(node) case var staticType?) {
+    if (node.resolution?.elementOrRecovery case ExecutableElement(
+      type: var staticType,
+    )) {
       return _invocationHasDependentDotShorthand(
         staticType,
         argumentList.arguments2,
@@ -268,24 +271,6 @@ bool _isDependentDotShorthand(Expression node) {
   // The type used to infer the dot shorthand is a type parameter. We need
   // to avoid reporting a lint here.
   return correspondingParameter.baseElement.type is TypeParameterType;
-}
-
-/// The function type of the invoked function, or `null` if it is not known.
-FunctionType? _namedFunctionInvocationType(NamedFunctionInvocation node) {
-  var type = switch (node.resolution) {
-    ExecutableInvocationResolution(:var element) => element.type,
-    InvalidInvocationResolution(
-      recovery: ExecutableInvocationResolution(:var element),
-    ) =>
-      element.type,
-    FunctionCallInvocationResolution(:var invokeType) => invokeType,
-    InvalidInvocationResolution(
-      recovery: FunctionCallInvocationResolution(:var invokeType),
-    ) =>
-      invokeType,
-    _ => null,
-  };
-  return type is FunctionType ? type : null;
 }
 
 /// The preceding expression in a written selector chain. Implicit adaptations

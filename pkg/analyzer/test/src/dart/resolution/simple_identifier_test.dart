@@ -16,6 +16,43 @@ main() {
 
 @reflectiveTest
 class SimpleIdentifierResolutionTest extends PubPackageResolutionTest {
+  test_ambiguousImport_topFunction() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo;
+//^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+}
+''');
+
+    var node = result.findNode.unqualifiedNameExpression('foo;');
+    assertResolvedNodeText(node, r'''
+UnqualifiedNameExpression
+  name: foo
+  resolution: InvalidNamedReadResolution
+    recoveryElement: multiplyDefinedElement
+      package:test/a.dart::@function::foo
+      package:test/b.dart::@function::foo
+  staticType: InvalidType
+V1: SimpleIdentifier
+  token: foo
+  element: multiplyDefinedElement
+    package:test/a.dart::@function::foo
+    package:test/b.dart::@function::foo
+  staticType: InvalidType
+''');
+  }
+
   test_dynamic_explicitCore_withPrefix_referenceWithout() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 import 'dart:core' as mycore;

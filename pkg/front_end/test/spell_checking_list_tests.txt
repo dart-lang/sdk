@@ -235,6 +235,7 @@ cumulative
 cursor
 cuts
 cutting
+cv
 cx
 da
 dacoharkes

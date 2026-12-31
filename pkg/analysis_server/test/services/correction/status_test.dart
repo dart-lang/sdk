@@ -41,14 +41,9 @@ class RefactoringLocationTest extends SingleUnitTest
     await resolveTestCode('class MyClass {}');
     var element = findElement.class_('MyClass');
     var firstFragment = element.firstFragment;
-    var libraryFragment = firstFragment.libraryFragment;
     var sourceRange = range.fragmentName(firstFragment)!;
     SearchMatch match = SearchMatchImpl(
-      libraryFragment.source.fullName,
-      element.library.firstFragment.source,
-      libraryFragment.source,
-      element.library,
-      element,
+      firstFragment,
       true,
       false,
       MatchKind.DECLARATION,

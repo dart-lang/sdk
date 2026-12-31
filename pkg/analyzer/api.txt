@@ -2743,8 +2743,7 @@ package:analyzer/dart/ast/ast.dart:
   InvalidIndexWriteResolution (class extends Object implements IndexWriteResolution, InvalidWriteResolution, abstract, final, experimental):
     recoveryElement (getter: MethodElement?)
   InvalidInvocationResolution (class extends Object implements InvocationResolution, abstract, final, experimental):
-    candidates (getter: List<Element>)
-    recovery (getter: ValidInvocationResolution?)
+    recoveryElement (getter: Element?)
     type (getter: DartType)
   InvalidNamedReadResolution (class extends Object implements NamedReadResolution, InvalidReadResolution, abstract, final, experimental):
     recoveryElement (getter: Element?)
@@ -2764,6 +2763,7 @@ package:analyzer/dart/ast/ast.dart:
     typeArgumentTypes (getter: List<DartType>?)
     typeArguments (getter: TypeArgumentList?)
   InvocationResolution (class extends Object, abstract, final, experimental):
+    element (getter: ExecutableElement?)
     type (getter: DartType)
   IsExpression (class extends Object implements Expression, abstract, final):
     expression (getter: Expression)

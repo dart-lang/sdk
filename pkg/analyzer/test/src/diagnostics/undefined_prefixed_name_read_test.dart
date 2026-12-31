@@ -151,10 +151,8 @@ ImportPrefixedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: package:test/a.dart::@typeAlias::Foo
     type: InvalidType
-    candidates
-      candidate: package:test/a.dart::@typeAlias::Foo
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -485,8 +483,8 @@ ImportPrefixedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -1047,8 +1045,8 @@ ImportPrefixedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier
@@ -1396,8 +1394,8 @@ ImportPrefixedFunctionInvocation
     leftParenthesis: (
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: SimpleIdentifier

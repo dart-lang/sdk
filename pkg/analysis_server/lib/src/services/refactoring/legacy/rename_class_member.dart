@@ -474,8 +474,8 @@ class _RenameClassMemberValidator extends _BaseClassMemberValidator {
     var localElementMap = <LibraryFragment, List<Element>>{};
     var visibleRangeMap = <Element, SourceRange>{};
 
-    Future<List<Element>> getLocalElements(Element element) async {
-      var unitFragment = element.firstFragment.libraryFragment;
+    Future<List<Element>> getLocalElements(Fragment fragment) async {
+      var unitFragment = fragment.libraryFragment;
       if (unitFragment == null) {
         return const [];
       }
@@ -483,7 +483,7 @@ class _RenameClassMemberValidator extends _BaseClassMemberValidator {
       var localElements = localElementMap[unitFragment];
 
       if (localElements == null) {
-        var result = await sessionHelper.getResolvedUnitByElement(element);
+        var result = await sessionHelper.getResolvedUnitByFragment(fragment);
         if (result == null) {
           return const [];
         }
@@ -507,7 +507,7 @@ class _RenameClassMemberValidator extends _BaseClassMemberValidator {
         continue;
       }
       // Check local elements that might shadow the reference.
-      var localElements = await getLocalElements(match.element);
+      var localElements = await getLocalElements(match.fragment);
       if (element.kind == ElementKind.FIELD) {
         for (var element in localElements.avoidableShadowsForField) {
           unshadowed.addAll(await searchEngine.searchReferences(element));

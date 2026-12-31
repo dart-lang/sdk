@@ -22,6 +22,49 @@ class ConvertMethodToGetterTest extends RefactoringTest {
   @override
   late ConvertMethodToGetterRefactoring refactoring;
 
+  Future<void> test_change_augmentationInPart() async {
+    var a = '$testPackageLibPath/a.dart';
+    await indexUnit(a, '''
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    test();
+  }
+}
+''');
+    await indexTestUnit('''
+part 'a.dart';
+
+int test() => 42;
+
+class A {
+  void foo();
+}
+''');
+    var element = findElement.topFunction('test');
+    _createRefactoringForElement(element);
+    // apply refactoring
+    await _assertSuccessfulRefactoring('''
+part 'a.dart';
+
+int get test => 42;
+
+class A {
+  void foo();
+}
+''');
+    assertFileChangeResult(a, '''
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    test;
+  }
+}
+''');
+  }
+
   Future<void> test_change_function() async {
     await indexTestUnit('''
 int test() => 42;

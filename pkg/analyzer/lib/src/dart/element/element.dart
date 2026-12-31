@@ -3388,6 +3388,9 @@ class ExtensionFragmentImpl extends InstanceFragmentImpl
   @override
   late final ExtensionElementImpl element;
 
+  /// The offset of the `extension` keyword.
+  int? extensionKeywordOffset;
+
   /// Initialize a newly created extension element to have the given [name] at
   /// the given [nameOffset] in the file that contains the declaration of this
   /// element.
@@ -3425,6 +3428,9 @@ class ExtensionFragmentImpl extends InstanceFragmentImpl
   @override
   ExtensionFragmentImpl? get nextFragment =>
       super.nextFragment as ExtensionFragmentImpl?;
+
+  @override
+  int get offset => nameOffset ?? extensionKeywordOffset!;
 
   @override
   ExtensionFragmentImpl? get previousFragment =>

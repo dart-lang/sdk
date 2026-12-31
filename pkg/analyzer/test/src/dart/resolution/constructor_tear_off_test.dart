@@ -1604,6 +1604,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: A Function(int)
     invokeType: A Function(int)
     type: A
   staticType: A
@@ -3589,6 +3590,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: A Function(int)
     invokeType: A Function(int)
     type: A
   staticType: A

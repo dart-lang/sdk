@@ -82,7 +82,7 @@ class SdkConstraintVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitCallInvocation(CallInvocation node) {
-    if (node.resolution case ExecutableInvocationResolution(:var element)) {
+    if (node.resolution?.element case var element?) {
       _checkSinceSdkVersion(element, node);
     }
     super.visitCallInvocation(node);
@@ -292,10 +292,7 @@ class SdkConstraintVerifier extends RecursiveAstVisitor2<void> {
   }
 
   void _checkNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = node.resolution?.element;
     _checkSinceSdkVersion(element, node, errorEntity: node.name);
   }
 

@@ -140,33 +140,32 @@ class ExtensionTypeMembersNodeBuilder extends MembersNodeBuilder {
       }
     }
 
-    List<ClassHierarchyNode>? directSuperclassNodes =
-        _hierarchyNode.directSuperclassNodes;
-    if (directSuperclassNodes != null) {
-      for (ClassHierarchyNode superclassNode in directSuperclassNodes) {
-        ClassMembersNode? interfaceNode = _membersBuilder
-            .getNodeFromClassBuilder(superclassNode.classBuilder);
-        implementNonExtensionType(
-          interfaceNode.interfaceMemberMap ?? interfaceNode.classMemberMap,
-        );
-        implementNonExtensionType(
-          interfaceNode.interfaceSetterMap ?? interfaceNode.classSetterMap,
-        );
-      }
-    }
-    List<ExtensionTypeHierarchyNode>? directSuperExtensionTypeNodes =
-        _hierarchyNode.directSuperExtensionTypeNodes;
-    if (directSuperExtensionTypeNodes != null) {
-      for (ExtensionTypeHierarchyNode superclassNode
-          in directSuperExtensionTypeNodes) {
-        ExtensionTypeMembersNode? interfaceNode = _membersBuilder
-            .getNodeFromExtensionTypeDeclarationBuilder(
-              superclassNode.extensionTypeDeclarationBuilder,
-            );
-        implementNonExtensionType(interfaceNode.nonExtensionTypeGetableMap);
-        implementNonExtensionType(interfaceNode.nonExtensionTypeSetableMap);
-        implementExtensionType(interfaceNode.extensionTypeGetableMap);
-        implementExtensionType(interfaceNode.extensionTypeSetableMap);
+    // Visit the direct superinterfaces in the order they're declared, so that
+    // if inherited member signatures can't be merged, the signature of the
+    // first of them is used (as in the analyzer).
+    List<Object>? directSuperNodes = _hierarchyNode.directSuperNodes;
+    if (directSuperNodes != null) {
+      for (Object superNode in directSuperNodes) {
+        if (superNode is ClassHierarchyNode) {
+          ClassMembersNode? interfaceNode = _membersBuilder
+              .getNodeFromClassBuilder(superNode.classBuilder);
+          implementNonExtensionType(
+            interfaceNode.interfaceMemberMap ?? interfaceNode.classMemberMap,
+          );
+          implementNonExtensionType(
+            interfaceNode.interfaceSetterMap ?? interfaceNode.classSetterMap,
+          );
+        } else {
+          superNode as ExtensionTypeHierarchyNode;
+          ExtensionTypeMembersNode? interfaceNode = _membersBuilder
+              .getNodeFromExtensionTypeDeclarationBuilder(
+                superNode.extensionTypeDeclarationBuilder,
+              );
+          implementNonExtensionType(interfaceNode.nonExtensionTypeGetableMap);
+          implementNonExtensionType(interfaceNode.nonExtensionTypeSetableMap);
+          implementExtensionType(interfaceNode.extensionTypeGetableMap);
+          implementExtensionType(interfaceNode.extensionTypeSetableMap);
+        }
       }
     }
 

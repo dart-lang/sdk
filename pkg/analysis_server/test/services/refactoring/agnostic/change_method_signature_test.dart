@@ -1873,6 +1873,55 @@ ChangeStatusFailure
 ''');
   }
 
+  Future<void> test_formalParameters_augmentationInPart() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    test(0);
+  }
+}
+''');
+
+    await _analyzeValidSelection(r'''
+part 'a.dart';
+
+void ^test(int a) {}
+
+class A {
+  void foo();
+}
+''');
+
+    var signatureUpdate = MethodSignatureUpdate(
+      formalParameters: [
+        FormalParameterUpdate(id: 0, kind: FormalParameterKind.requiredNamed),
+      ],
+      formalParametersTrailingComma: TrailingComma.never,
+      argumentsTrailingComma: ArgumentsTrailingComma.never,
+    );
+
+    await _assertUpdate(signatureUpdate, r'''
+>>>>>>> /home/test/lib/a.dart
+part of 'test.dart';
+
+augment class A {
+  augment void foo() {
+    test(a: 0);
+  }
+}
+>>>>>>> /home/test/lib/test.dart
+part 'a.dart';
+
+void test({required int a}) {}
+
+class A {
+  void foo();
+}
+''');
+  }
+
   Future<void>
   test_formalParametersTrailingComma_requiredNamed_always_add() async {
     await _analyzeValidSelection(r'''

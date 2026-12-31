@@ -94,6 +94,45 @@ class ElementReferencesTest extends AbstractSearchDomainTest {
     }
   }
 
+  Future<void> test_augmentation_inPart() async {
+    var partCode = TestCode.parseNormalized('''
+part of 'test.dart';
+
+augment class B {
+  augment void foo() {
+    [!A!];
+  }
+}
+''');
+    var partFile = newFile('$testPackageLibPath/a.dart', partCode.code);
+
+    addTestFile('''
+part 'a.dart';
+
+class A {}
+
+class B {
+  void foo();
+}
+''');
+    await findElementReferences(search: 'A {}', false);
+
+    var range = partCode.range.sourceRange;
+    var location = results.single.location;
+    expect(location.file, partFile.path);
+    expect(location.offset, range.offset);
+    expect(location.length, range.length);
+    expect(location.startLine, 5);
+    expect(location.startColumn, 5);
+    expect(getPathString(results.single.path), '''
+METHOD foo
+CLASS B
+COMPILATION_UNIT a.dart
+LIBRARY
+COMPILATION_UNIT test.dart
+LIBRARY''');
+  }
+
   Future<void> test_class_constructor_named() async {
     addTestFile('''
 /// [A.named] 1
@@ -1050,6 +1089,36 @@ class B extends A<String> {}
     expect(results, hasLength(2));
     assertHasResult(SearchResultKind.REFERENCE, 'p: null); // 1');
     assertHasResult(SearchResultKind.REFERENCE, 'p: null); // 2');
+  }
+
+  Future<void> test_part_directive() async {
+    newFile('$testPackageLibPath/a.dart', '''
+class A {}
+''');
+
+    var partCode = TestCode.parseNormalized('''
+part of 'test.dart';
+
+import 'a.dart' show [!A!];
+''');
+    var partFile = newFile('$testPackageLibPath/b.dart', partCode.code);
+
+    addTestFile('''
+import 'a.dart' as prefix;
+part 'b.dart';
+
+void f(prefix.A a) {}
+''');
+    await findElementReferences(search: 'A a', false);
+
+    var range = partCode.range.sourceRange;
+    var location = results
+        .map((result) => result.location)
+        .singleWhere((location) => location.offset == range.offset);
+    expect(location.file, partFile.path);
+    expect(location.length, range.length);
+    expect(location.startLine, 3);
+    expect(location.startColumn, 22);
   }
 
   @failingTest

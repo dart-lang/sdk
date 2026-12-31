@@ -5302,30 +5302,18 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
     inferenceLogWriter?.enterExpression(node, contextType);
     var previousResolution = node.resolution;
     var previousInvokeType = node.staticInvokeType;
-    // Re-inference of `..call()` needs the receiver's generic signature,
-    // rather than the invocation type instantiated by the previous pass.
-    var cascadeReceiverType = node is CascadeMethodInvocationImpl
-        ? typeSystem.resolveToBound(
-            _activeCascadeExpression!.target2.typeOrThrow,
-          )
-        : null;
     InvocationTarget? target = switch (previousResolution) {
       ExecutableInvocationResolutionImpl(:var element) =>
         InvocationTargetExecutableElement(element),
-      FunctionCallInvocationResolutionImpl(:var invokeType) =>
-        InvocationTargetFunctionTypedExpression(
-          cascadeReceiverType is FunctionTypeImpl
-              ? cascadeReceiverType
-              : invokeType,
-        ),
+      FunctionCallInvocationResolutionImpl(:var functionType) =>
+        InvocationTargetFunctionTypedExpression(functionType),
       InvalidInvocationResolutionImpl(
-        recovery: ExecutableInvocationResolutionImpl(:var element),
+        :var recoveryElement,
+        :var functionType?,
       ) =>
-        InvocationTargetExecutableElement(element),
-      InvalidInvocationResolutionImpl(
-        recovery: FunctionCallInvocationResolutionImpl(:var invokeType),
-      ) =>
-        InvocationTargetFunctionTypedExpression(invokeType),
+        recoveryElement is InternalExecutableElement
+            ? InvocationTargetExecutableElement(recoveryElement)
+            : InvocationTargetFunctionTypedExpression(functionType),
       _ => null,
     };
 
@@ -5344,8 +5332,9 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           invokeType: node.staticInvokeType as FunctionTypeImpl,
           type: inferredType,
         ),
-      FunctionCallInvocationResolutionImpl() =>
+      FunctionCallInvocationResolutionImpl(:var functionType) =>
         FunctionCallInvocationResolutionImpl(
+          functionType: functionType,
           invokeType: node.staticInvokeType as FunctionTypeImpl,
           type: inferredType,
         ),
@@ -5661,8 +5650,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       );
     } else {
       invocation.resolution = InvalidInvocationResolutionImpl(
-        candidates: const [],
-        recovery: null,
+        recoveryElement: null,
         type: InvalidTypeImpl.instance,
       );
       invocation.staticInvokeType = InvalidTypeImpl.instance;

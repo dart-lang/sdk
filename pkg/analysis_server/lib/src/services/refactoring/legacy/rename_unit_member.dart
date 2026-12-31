@@ -220,7 +220,7 @@ class _BaseUnitMemberValidator {
     // Find the fragment containing the reference, then check its imports and
     // those of its enclosing fragments. A part can inherit imports from its
     // parent parts, but not from siblings.
-    var atFragment = at.element.firstFragment.libraryFragment!;
+    var atFragment = at.fragment.libraryFragment!;
 
     for (var libraryImport in atFragment.unprefixedImportsWithEnclosing) {
       if (libraryImport.namespace.definedNames2.containsValue(element)) {

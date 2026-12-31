@@ -39,21 +39,18 @@ class TypeArgumentsVerifier {
       _libraryElement.typeSystem as TypeSystemImpl;
 
   void checkCallInvocation(CallInvocation node) {
+    if (node.resolution is! StaticInvocationResolution) return;
+
     var functionType = switch (node.resolution) {
       ExecutableInvocationResolution(:var element) => element.type,
       _ => switch (node.receiver) {
-        Expression(:var staticType) => staticType,
+        ExpressionImpl(:var staticType?) => _typeSystem.resolveToBound(
+          staticType,
+        ),
         _ => null,
       },
     };
-    _checkInvocationTypeArguments(
-      node.typeArguments?.arguments,
-      functionType,
-      switch (node.resolution) {
-        StaticInvocationResolution(:var invokeType) => invokeType,
-        _ => null,
-      },
-    );
+    _checkInvocationTypeArguments(node.typeArguments?.arguments, functionType);
   }
 
   /// Checks the type arguments written in [node], such as `A<int>` in
@@ -195,35 +192,27 @@ class TypeArgumentsVerifier {
   }
 
   void checkFunctionInstantiation(FunctionInstantiation node) {
+    if (node.staticType is! FunctionType) return;
+
     _checkInvocationTypeArguments(
       node.typeArguments.arguments,
       node.operand.staticType,
-      node.staticType,
     );
   }
 
   void checkFunctionInvocation(FunctionInvocation node) {
     var functionType = switch (node.resolution) {
       ExecutableInvocationResolution(:var element) => element.type,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
+      FunctionCallInvocationResolutionImpl(:var functionType) => functionType,
+      // If the name is ambiguous, we don't know which bounds to check.
+      InvalidInvocationResolutionImpl(
+        recoveryElement: ExecutableElement(),
+        :var functionType?,
       ) =>
-        element.type,
+        functionType,
       _ => null,
     };
-    var invokeType = switch (node.resolution) {
-      StaticInvocationResolution(:var invokeType) => invokeType,
-      InvalidInvocationResolution(
-        recovery: StaticInvocationResolution(:var invokeType),
-      ) =>
-        invokeType,
-      _ => null,
-    };
-    _checkInvocationTypeArguments(
-      node.typeArguments?.arguments,
-      functionType,
-      invokeType,
-    );
+    _checkInvocationTypeArguments(node.typeArguments?.arguments, functionType);
   }
 
   void checkListLiteral(ListLiteral node) {
@@ -571,13 +560,12 @@ class TypeArgumentsVerifier {
   void _checkInvocationTypeArguments(
     List<TypeAnnotation>? typeArgumentList,
     DartType? genericType,
-    DartType? instantiatedType,
   ) {
     if (typeArgumentList == null) {
       return;
     }
 
-    if (genericType is! FunctionType || instantiatedType is! FunctionType) {
+    if (genericType is! FunctionType) {
       return;
     }
 

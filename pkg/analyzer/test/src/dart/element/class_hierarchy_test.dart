@@ -46,6 +46,21 @@ class ClassHierarchyTest extends AbstractTypeSystemTest {
     );
   }
 
+  test_valid_merge_typeParameterBoundOmitted() {
+    // An omitted bound can be merged with `Object?`
+    // (https://github.com/dart-lang/sdk/issues/51231). In the CFE these types
+    // are equal, so it uses the first one, whose default type argument is
+    // `dynamic`. This is a known difference; see
+    // `InheritanceManager3._combinedSignatureType`.
+    _checkA(
+      specifiedInterfaces: [
+        'A<T Function<T>()>',
+        'A<T Function<T extends Object?>()>',
+      ],
+      interfaces: ['A<T Function<T extends Object?>()>'],
+    );
+  }
+
   void _assertErrors(List<ClassHierarchyError> errors, List<String> expected) {
     expect(
       errors.map((e) {

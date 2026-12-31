@@ -3157,8 +3157,8 @@ library
                       rightParenthesis: ) @81
                     shorthandContext: InvalidDotShorthandContextResolution
                     resolution: InvalidInvocationResolution
+                      recoveryElement: <null>
                       type: InvalidType
-                      recovery: <null>
                     staticType: InvalidType
                 rightParenthesis: ) @82
               staticType: A<InvalidType>
@@ -3654,8 +3654,8 @@ library
                       rightParenthesis: ) @81
                     shorthandContext: InvalidDotShorthandContextResolution
                     resolution: InvalidInvocationResolution
+                      recoveryElement: <null>
                       type: InvalidType
-                      recovery: <null>
                     staticType: InvalidType
                 rightParenthesis: ) @82
               staticType: A<InvalidType>
@@ -6913,6 +6913,157 @@ library
       firstFragment: #F2
       returnType: int
       variable: <testLibrary>::@topLevelVariable::a
+''');
+  }
+
+  test_const_invalid_methodInvocation_functionTypeCall() async {
+    var library = await buildLibrary(r'''
+void f<T extends num>(T _) {}
+const a = f;
+const b = a.call<int>(0);
+''');
+    checkElementText(library, r'''
+library
+  reference: <testLibrary>
+  fragments
+    #F0 <testLibraryFragment>
+      element: <testLibrary>
+      topLevelVariables
+        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:36) (firstTokenOffset:36) (offset:36)
+          element: <testLibrary>::@topLevelVariable::a
+          constantInitializer2: expression_0
+            UnqualifiedNameExpression
+              name: f @40
+              resolution: ExecutableTearOffResolution
+                element: <testLibrary>::@function::f
+                type: void Function<T extends num>(T)
+              staticType: void Function<T extends num>(T)
+          constantInitializer: expression_1
+            SimpleIdentifier
+              token: f @40
+              element: <testLibrary>::@function::f
+              staticType: void Function<T extends num>(T)
+          inducedGetter: #F2
+        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic b (nameOffset:49) (firstTokenOffset:49) (offset:49)
+          element: <testLibrary>::@topLevelVariable::b
+          constantInitializer2: expression_2
+            ReceiverMethodInvocation
+              receiver: UnqualifiedNameExpression
+                name: a @53
+                resolution: GetterInvocationResolution
+                  element: <testLibrary>::@getter::a
+                  type: void Function<T extends num>(T)
+                staticType: void Function<T extends num>(T)
+              operator: . @54
+              name: call @55
+              typeArguments: TypeArgumentList
+                leftBracket: < @59
+                arguments
+                  NamedType
+                    name: int @60
+                    element: dart:core::@class::int
+                    type: int
+                rightBracket: > @63
+              argumentList: ArgumentList
+                leftParenthesis: ( @64
+                arguments2
+                  IntegerLiteral
+                    literal: 0 @65
+                    staticType: int
+                rightParenthesis: ) @66
+              resolution: FunctionCallInvocationResolution
+                functionType: void Function<T extends num>(T)
+                invokeType: void Function(int)
+                type: void
+              staticType: void
+              typeArgumentTypes
+                int
+          constantInitializer: expression_3
+            MethodInvocation
+              target: SimpleIdentifier
+                token: a @53
+                element: <testLibrary>::@getter::a
+                staticType: void Function<T extends num>(T)
+              operator: . @54
+              methodName: SimpleIdentifier
+                token: call @55
+                element: <null>
+                staticType: void Function(int)
+              typeArguments: TypeArgumentList
+                leftBracket: < @59
+                arguments
+                  NamedType
+                    name: int @60
+                    element: dart:core::@class::int
+                    type: int
+                rightBracket: > @63
+              argumentList: ArgumentList
+                leftParenthesis: ( @64
+                arguments
+                  IntegerLiteral
+                    literal: 0 @65
+                    staticType: int
+                rightParenthesis: ) @66
+              staticInvokeType: void Function(int)
+              staticType: void
+              typeArgumentTypes
+                int
+          inducedGetter: #F4
+      getters
+        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)
+          element: <testLibrary>::@getter::a
+          inducingVariable: #F1
+        #F4 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)
+          element: <testLibrary>::@getter::b
+          inducingVariable: #F3
+      functions
+        #F5 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)
+          element: <testLibrary>::@function::f
+          typeParameters
+            #F6 T (nameOffset:7) (firstTokenOffset:7) (offset:7)
+              element: #E0 T
+          formalParameters
+            #F7 requiredPositional isOriginDeclaration _ (nameOffset:24) (firstTokenOffset:22) (offset:24)
+              element: <testLibrary>::@function::f::@formalParameter::_
+  topLevelVariables
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a
+      reference: <testLibrary>::@topLevelVariable::a
+      firstFragment: #F1
+      type: void Function<T extends num>(T)
+      constantInitializer2: expression_0
+      constantInitializer: expression_1
+      getter: <testLibrary>::@getter::a
+    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer b
+      reference: <testLibrary>::@topLevelVariable::b
+      firstFragment: #F3
+      type: void
+      constantInitializer2: expression_2
+      constantInitializer: expression_3
+      getter: <testLibrary>::@getter::b
+  getters
+    isOriginVariable isStatic a
+      reference: <testLibrary>::@getter::a
+      firstFragment: #F2
+      returnType: void Function<T extends num>(T)
+      variable: <testLibrary>::@topLevelVariable::a
+    isOriginVariable isStatic b
+      reference: <testLibrary>::@getter::b
+      firstFragment: #F4
+      returnType: void
+      variable: <testLibrary>::@topLevelVariable::b
+  functions
+    isOriginDeclaration isStatic f
+      reference: <testLibrary>::@function::f
+      firstFragment: #F5
+      typeParameters
+        #E0 T
+          firstFragment: #F6
+          bound: num
+      formalParameters
+        #E1 requiredPositional _
+          firstFragment: #F7
+          type: T
+      returnType: void
 ''');
   }
 

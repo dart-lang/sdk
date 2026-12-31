@@ -19,13 +19,205 @@ class TopMergeHelper {
 
   new(this.typeSystem);
 
-  /// Merges two types into a single type.
-  /// Compute the canonical representation of [T].
+  /// Returns `NNBD_TOP_MERGE` of [T] and [S], or `null` if it isn't defined
+  /// (because [T] and [S] aren't structurally equal up to top types).
   ///
   /// https://github.com/dart-lang/language/
-  /// See `accepted/future-releases/nnbd/feature-specification.md`
+  /// See `accepted/2.12/nnbd/feature-specification.md`
   /// See `#classes-defined-in-opted-in-libraries`
-  TypeImpl topMerge(TypeImpl T, TypeImpl S) {
+  TypeImpl? topMerge(TypeImpl T, TypeImpl S) {
+    try {
+      return _topMerge(T, S);
+    } on _TopMergeFailure {
+      return null;
+    }
+  }
+
+  FunctionTypeImpl _functionTypes(FunctionTypeImpl T, FunctionTypeImpl S) {
+    var T_typeParameters = T.typeParameters;
+    var S_typeParameters = S.typeParameters;
+    if (T_typeParameters.length != S_typeParameters.length) {
+      throw _TopMergeFailure('Different number of type parameters');
+    }
+
+    List<TypeParameterElementImpl> R_typeParameters;
+    Substitution? T_Substitution;
+    Substitution? S_Substitution;
+
+    TypeImpl mergeTypes(TypeImpl T, TypeImpl S) {
+      if (T_Substitution != null && S_Substitution != null) {
+        T = T_Substitution.substituteType(T);
+        S = S_Substitution.substituteType(S);
+      }
+      return _topMerge(T, S);
+    }
+
+    if (T_typeParameters.isNotEmpty) {
+      var mergedTypeParameters = _typeParameters(
+        T_typeParameters,
+        S_typeParameters,
+      );
+      R_typeParameters = mergedTypeParameters.typeParameters;
+      T_Substitution = mergedTypeParameters.aSubstitution;
+      S_Substitution = mergedTypeParameters.bSubstitution;
+    } else {
+      R_typeParameters = const <TypeParameterElementImpl>[];
+    }
+
+    var R_returnType = mergeTypes(T.returnType, S.returnType);
+
+    var T_parameters = T.formalParameters;
+    var S_parameters = S.formalParameters;
+    if (T_parameters.length != S_parameters.length) {
+      throw _TopMergeFailure('Different number of formal parameters');
+    }
+
+    var R_parameters = <FormalParameterElementImpl>[];
+    for (var i = 0; i < T_parameters.length; i++) {
+      var T_parameter = T_parameters[i];
+      var S_parameter = S_parameters[i];
+
+      var R_kind = _parameterKind(T_parameter, S_parameter);
+      if (R_kind == null) {
+        throw _TopMergeFailure('Different formal parameter kinds');
+      }
+
+      if (T_parameter.isNamed && T_parameter.name != S_parameter.name) {
+        throw _TopMergeFailure('Different named parameter names');
+      }
+
+      TypeImpl R_type;
+
+      // Given two corresponding parameters of type `T1` and `T2`, where at least
+      // one of the parameters is covariant:
+      var T_isCovariant = T_parameter.isCovariant;
+      var S_isCovariant = S_parameter.isCovariant;
+      var R_isCovariant = T_isCovariant || S_isCovariant;
+      if (R_isCovariant) {
+        var T1 = T_parameter.type;
+        var T2 = S_parameter.type;
+        var T1_isSubtype = typeSystem.isSubtypeOf(T1, T2);
+        var T2_isSubtype = typeSystem.isSubtypeOf(T2, T1);
+        if (T1_isSubtype && T2_isSubtype) {
+          // if `T1 <: T2` and `T2 <: T1`, then the result is
+          // `NNBD_TOP_MERGE(T1, T2)`, and it is covariant.
+          R_type = mergeTypes(T_parameter.type, S_parameter.type);
+        } else if (T1_isSubtype) {
+          // otherwise, if `T1 <: T2`, then the result is
+          // `T2` and it is covariant.
+          R_type = T2;
+        } else {
+          // otherwise, the result is `T1` and it is covariant.
+          R_type = T1;
+        }
+      } else {
+        R_type = mergeTypes(T_parameter.type, S_parameter.type);
+      }
+
+      R_parameters.add(
+        T_parameter.copyWith(
+          type: R_type,
+          kind: R_kind,
+          isCovariant: R_isCovariant,
+        ),
+      );
+    }
+
+    return FunctionTypeImpl(
+      typeParameters: R_typeParameters.toFixedList(),
+      formalParameters: R_parameters.toFixedList(),
+      returnType: R_returnType,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+  }
+
+  InterfaceTypeImpl _interfaceTypes(InterfaceTypeImpl T, InterfaceTypeImpl S) {
+    if (T.element != S.element) {
+      throw _TopMergeFailure('Different class elements');
+    }
+
+    var T_arguments = T.typeArguments;
+    var S_arguments = S.typeArguments;
+    if (T_arguments.isEmpty) {
+      return T;
+    } else {
+      var arguments = List.generate(
+        T_arguments.length,
+        (i) => _topMerge(T_arguments[i], S_arguments[i]),
+        growable: false,
+      );
+      return T.element.instantiateImpl(
+        typeArguments: arguments,
+        nullabilitySuffix: NullabilitySuffix.none,
+      );
+    }
+  }
+
+  ParameterKind? _parameterKind(
+    FormalParameterElement T,
+    FormalParameterElement S,
+  ) {
+    if (T.isRequiredPositional && S.isRequiredPositional) {
+      return ParameterKind.REQUIRED;
+    }
+
+    if (T.isOptionalPositional && S.isOptionalPositional) {
+      return ParameterKind.POSITIONAL;
+    }
+
+    if (T.isRequiredNamed && S.isRequiredNamed) {
+      return ParameterKind.NAMED_REQUIRED;
+    }
+
+    if (T.isOptionalNamed && S.isOptionalNamed) {
+      return ParameterKind.NAMED;
+    }
+
+    return null;
+  }
+
+  RecordTypeImpl _recordTypes(RecordTypeImpl T1, RecordTypeImpl T2) {
+    var positional1 = T1.positionalFields;
+    var positional2 = T2.positionalFields;
+    if (positional1.length != positional2.length) {
+      throw _TopMergeFailure('Different number of position fields');
+    }
+
+    var positionalFields = <RecordTypePositionalFieldImpl>[];
+    for (var i = 0; i < positional1.length; i++) {
+      var field1 = positional1[i];
+      var field2 = positional2[i];
+      var type = _topMerge(field1.type, field2.type);
+      positionalFields.add(RecordTypePositionalFieldImpl(type: type));
+    }
+
+    var named1 = T1.namedFields;
+    var named2 = T2.namedFields;
+    if (named1.length != named2.length) {
+      throw _TopMergeFailure('Different number of named fields');
+    }
+
+    var namedFields = <RecordTypeNamedFieldImpl>[];
+    for (var i = 0; i < named1.length; i++) {
+      var field1 = named1[i];
+      var field2 = named2[i];
+      if (field1.name != field2.name) {
+        throw _TopMergeFailure('Different named field names');
+      }
+      var type = _topMerge(field1.type, field2.type);
+      namedFields.add(RecordTypeNamedFieldImpl(name: field1.name, type: type));
+    }
+
+    return RecordTypeImpl(
+      positionalFields: positionalFields,
+      namedFields: namedFields,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+  }
+
+  /// Returns `NNBD_TOP_MERGE` of [T] and [S], or throws [_TopMergeFailure]
+  /// if it isn't defined.
+  TypeImpl _topMerge(TypeImpl T, TypeImpl S) {
     var T_nullability = T.nullabilitySuffix;
     var S_nullability = S.nullabilitySuffix;
 
@@ -90,10 +282,10 @@ class TopMergeHelper {
     if (T_isQuestion && S_isQuestion) {
       var T_none = T.withNullability(NullabilitySuffix.none);
       var S_none = S.withNullability(NullabilitySuffix.none);
-      var R_none = topMerge(T_none, S_none);
+      var R_none = _topMerge(T_none, S_none);
       return R_none.withNullability(NullabilitySuffix.question);
     } else if (T_isQuestion || S_isQuestion) {
-      throw StateError('$T_nullability vs $S_nullability');
+      throw _TopMergeFailure('$T_nullability vs $S_nullability');
     }
 
     assert(T_nullability == NullabilitySuffix.none);
@@ -123,206 +315,19 @@ class TopMergeHelper {
       if (T.element == S.element) {
         return T;
       } else {
-        throw _TopMergeStateError(T, S, 'Not the same type parameters');
+        throw _TopMergeFailure('Not the same type parameters');
       }
     }
 
-    throw _TopMergeStateError(T, S, 'Unexpected pair');
+    throw _TopMergeFailure('Unexpected pair');
   }
 
-  FunctionTypeImpl _functionTypes(FunctionTypeImpl T, FunctionTypeImpl S) {
-    var T_typeParameters = T.typeParameters;
-    var S_typeParameters = S.typeParameters;
-    if (T_typeParameters.length != S_typeParameters.length) {
-      throw _TopMergeStateError(T, S, 'Different number of type parameters');
-    }
-
-    List<TypeParameterElementImpl> R_typeParameters;
-    Substitution? T_Substitution;
-    Substitution? S_Substitution;
-
-    TypeImpl mergeTypes(TypeImpl T, TypeImpl S) {
-      if (T_Substitution != null && S_Substitution != null) {
-        T = T_Substitution.substituteType(T);
-        S = S_Substitution.substituteType(S);
-      }
-      return topMerge(T, S);
-    }
-
-    if (T_typeParameters.isNotEmpty) {
-      var mergedTypeParameters = _typeParameters(
-        T_typeParameters,
-        S_typeParameters,
-      );
-      if (mergedTypeParameters == null) {
-        throw _TopMergeStateError(T, S, 'Unable to merge type parameters');
-      }
-      R_typeParameters = mergedTypeParameters.typeParameters;
-      T_Substitution = mergedTypeParameters.aSubstitution;
-      S_Substitution = mergedTypeParameters.bSubstitution;
-    } else {
-      R_typeParameters = const <TypeParameterElementImpl>[];
-    }
-
-    var R_returnType = mergeTypes(T.returnType, S.returnType);
-
-    var T_parameters = T.formalParameters;
-    var S_parameters = S.formalParameters;
-    if (T_parameters.length != S_parameters.length) {
-      throw _TopMergeStateError(T, S, 'Different number of formal parameters');
-    }
-
-    var R_parameters = <FormalParameterElementImpl>[];
-    for (var i = 0; i < T_parameters.length; i++) {
-      var T_parameter = T_parameters[i];
-      var S_parameter = S_parameters[i];
-
-      var R_kind = _parameterKind(T_parameter, S_parameter);
-      if (R_kind == null) {
-        throw _TopMergeStateError(T, S, 'Different formal parameter kinds');
-      }
-
-      if (T_parameter.isNamed && T_parameter.name != S_parameter.name) {
-        throw _TopMergeStateError(T, S, 'Different named parameter names');
-      }
-
-      TypeImpl R_type;
-
-      // Given two corresponding parameters of type `T1` and `T2`, where at least
-      // one of the parameters is covariant:
-      var T_isCovariant = T_parameter.isCovariant;
-      var S_isCovariant = S_parameter.isCovariant;
-      var R_isCovariant = T_isCovariant || S_isCovariant;
-      if (R_isCovariant) {
-        var T1 = T_parameter.type;
-        var T2 = S_parameter.type;
-        var T1_isSubtype = typeSystem.isSubtypeOf(T1, T2);
-        var T2_isSubtype = typeSystem.isSubtypeOf(T2, T1);
-        if (T1_isSubtype && T2_isSubtype) {
-          // if `T1 <: T2` and `T2 <: T1`, then the result is
-          // `NNBD_TOP_MERGE(T1, T2)`, and it is covariant.
-          R_type = mergeTypes(T_parameter.type, S_parameter.type);
-        } else if (T1_isSubtype) {
-          // otherwise, if `T1 <: T2`, then the result is
-          // `T2` and it is covariant.
-          R_type = T2;
-        } else {
-          // otherwise, the result is `T1` and it is covariant.
-          R_type = T1;
-        }
-      } else {
-        R_type = mergeTypes(T_parameter.type, S_parameter.type);
-      }
-
-      R_parameters.add(
-        T_parameter.copyWith(
-          type: R_type,
-          kind: R_kind,
-          isCovariant: R_isCovariant,
-        ),
-      );
-    }
-
-    return FunctionTypeImpl(
-      typeParameters: R_typeParameters.toFixedList(),
-      formalParameters: R_parameters.toFixedList(),
-      returnType: R_returnType,
-      nullabilitySuffix: NullabilitySuffix.none,
-    );
-  }
-
-  InterfaceTypeImpl _interfaceTypes(InterfaceTypeImpl T, InterfaceTypeImpl S) {
-    if (T.element != S.element) {
-      throw _TopMergeStateError(T, S, 'Different class elements');
-    }
-
-    var T_arguments = T.typeArguments;
-    var S_arguments = S.typeArguments;
-    if (T_arguments.isEmpty) {
-      return T;
-    } else {
-      var arguments = List.generate(
-        T_arguments.length,
-        (i) => topMerge(T_arguments[i], S_arguments[i]),
-        growable: false,
-      );
-      return T.element.instantiateImpl(
-        typeArguments: arguments,
-        nullabilitySuffix: NullabilitySuffix.none,
-      );
-    }
-  }
-
-  ParameterKind? _parameterKind(
-    FormalParameterElement T,
-    FormalParameterElement S,
-  ) {
-    if (T.isRequiredPositional && S.isRequiredPositional) {
-      return ParameterKind.REQUIRED;
-    }
-
-    if (T.isOptionalPositional && S.isOptionalPositional) {
-      return ParameterKind.POSITIONAL;
-    }
-
-    if (T.isRequiredNamed && S.isRequiredNamed) {
-      return ParameterKind.NAMED_REQUIRED;
-    }
-
-    if (T.isOptionalNamed && S.isOptionalNamed) {
-      return ParameterKind.NAMED;
-    }
-
-    return null;
-  }
-
-  RecordTypeImpl _recordTypes(RecordTypeImpl T1, RecordTypeImpl T2) {
-    var positional1 = T1.positionalFields;
-    var positional2 = T2.positionalFields;
-    if (positional1.length != positional2.length) {
-      throw _TopMergeStateError(T1, T2, 'Different number of position fields');
-    }
-
-    var positionalFields = <RecordTypePositionalFieldImpl>[];
-    for (var i = 0; i < positional1.length; i++) {
-      var field1 = positional1[i];
-      var field2 = positional2[i];
-      var type = topMerge(field1.type, field2.type);
-      positionalFields.add(RecordTypePositionalFieldImpl(type: type));
-    }
-
-    var named1 = T1.namedFields;
-    var named2 = T2.namedFields;
-    if (named1.length != named2.length) {
-      throw _TopMergeStateError(T1, T2, 'Different number of named fields');
-    }
-
-    var namedFields = <RecordTypeNamedFieldImpl>[];
-    for (var i = 0; i < named1.length; i++) {
-      var field1 = named1[i];
-      var field2 = named2[i];
-      if (field1.name != field2.name) {
-        throw _TopMergeStateError(T1, T2, 'Different named field names');
-      }
-      var type = topMerge(field1.type, field2.type);
-      namedFields.add(RecordTypeNamedFieldImpl(name: field1.name, type: type));
-    }
-
-    return RecordTypeImpl(
-      positionalFields: positionalFields,
-      namedFields: namedFields,
-      nullabilitySuffix: NullabilitySuffix.none,
-    );
-  }
-
-  _MergeTypeParametersResult? _typeParameters(
+  /// Merges [aParameters] and [bParameters], which must have the same length.
+  _MergeTypeParametersResult _typeParameters(
     List<TypeParameterElementImpl> aParameters,
     List<TypeParameterElementImpl> bParameters,
   ) {
-    if (aParameters.length != bParameters.length) {
-      return null;
-    }
-
+    assert(aParameters.length == bParameters.length);
     var newParameters = <TypeParameterElementImpl>[];
     var newTypes = <TypeParameterType>[];
     for (var i = 0; i < aParameters.length; i++) {
@@ -345,13 +350,26 @@ class TopMergeHelper {
       var bBound = b.bound;
       if (aBound == null && bBound == null) {
         // OK, no bound.
-      } else if (aBound != null && bBound != null) {
-        aBound = aSubstitution.substituteType(aBound);
-        bBound = bSubstitution.substituteType(bBound);
-        var newBound = topMerge(aBound, bBound);
-        newParameters[i].bound = newBound;
       } else {
-        return null;
+        // An omitted bound is treated as `dynamic`. For bounds checks this is
+        // the same as `Object?`, but the analyzer computes the default type
+        // argument of a type parameter from its bound, so the choice matters
+        // for instantiate to bound. Treating an omitted bound as `dynamic`
+        // makes the default type arguments the `NNBD_TOP_MERGE` of the default
+        // type arguments of the signatures being merged, as in the CFE.
+        //
+        // SPEC-DISCREPANCY (spec defect): `NNBD_TOP_MERGE` doesn't say
+        // whether merging an omitted bound with a written one gives an
+        // omitted bound. See https://github.com/dart-lang/language/issues/4876
+        // and `InheritanceManager3._combinedSignatureType`.
+        aBound = aBound == null
+            ? DynamicTypeImpl.instance
+            : aSubstitution.substituteType(aBound);
+        bBound = bBound == null
+            ? DynamicTypeImpl.instance
+            : bSubstitution.substituteType(bBound);
+        var newBound = _topMerge(aBound, bBound);
+        newParameters[i].bound = newBound;
       }
     }
 
@@ -371,13 +389,14 @@ class _MergeTypeParametersResult {
   new(this.typeParameters, this.aSubstitution, this.bSubstitution);
 }
 
-/// This error should never happen, because we should never attempt
-/// `NNBD_TOP_MERGE` for types that are not subtypes of each other, and
-/// already NORM(ed).
-class _TopMergeStateError {
-  final DartType T;
-  final DartType S;
+/// Thrown internally by [TopMergeHelper] when `NNBD_TOP_MERGE` isn't defined.
+///
+/// This can happen even for normalized types that are mutual subtypes,
+/// because `NORM` doesn't always map mutual subtypes to structurally equal
+/// types (see https://github.com/dart-lang/sdk/issues/65233).
+class _TopMergeFailure {
+  /// Why the merge isn't defined (for debugging).
   final String message;
 
-  new(this.T, this.S, this.message);
+  const new(this.message);
 }

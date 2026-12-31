@@ -176,6 +176,50 @@ class A {
 ''');
   }
 
+  test_functionReturnValue_ambiguousImport_first() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@doNotStore
+int foo() => 0;
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+int foo() => 0;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart';
+import 'b.dart';
+
+int x = foo();
+//      ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+''');
+  }
+
+  test_functionReturnValue_ambiguousImport_second() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+import 'package:meta/meta.dart';
+
+@doNotStore
+int foo() => 0;
+''');
+
+    newFile('$testPackageLibPath/b.dart', r'''
+int foo() => 0;
+''');
+
+    await resolveTestCodeWithDiagnostics(r'''
+import 'b.dart';
+import 'a.dart';
+
+int x = foo();
+//      ^^^
+// [diag.ambiguousImport] The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'.
+''');
+  }
+
   test_localVariable_assignment() async {
     await resolveTestCodeWithDiagnostics(r'''
 import 'package:meta/meta.dart';

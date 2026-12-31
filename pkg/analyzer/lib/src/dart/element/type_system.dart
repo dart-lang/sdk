@@ -1741,13 +1741,12 @@ class TypeSystemImpl implements TypeSystem {
     return inferrer;
   }
 
-  /// Merges two types into a single type.
-  /// Compute the canonical representation of [T].
+  /// Returns `NNBD_TOP_MERGE` of [T] and [S], or `null` if it isn't defined.
   ///
   /// https://github.com/dart-lang/language/
-  /// See `accepted/future-releases/nnbd/feature-specification.md`
+  /// See `accepted/2.12/nnbd/feature-specification.md`
   /// See `#classes-defined-in-opted-in-libraries`
-  TypeImpl topMerge(TypeImpl T, TypeImpl S) {
+  TypeImpl? topMerge(TypeImpl T, TypeImpl S) {
     return TopMergeHelper(this).topMerge(T, S);
   }
 

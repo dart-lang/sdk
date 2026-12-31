@@ -177,7 +177,7 @@ class CallInvocationResolver {
             node,
             type,
             whyNotPromotedArguments,
-            candidates: [?result.setter2],
+            recoveryElement: result.setter2,
             contextType: contextType,
           );
           return;
@@ -191,7 +191,7 @@ class CallInvocationResolver {
             node,
             InvalidTypeImpl.instance,
             whyNotPromotedArguments,
-            candidates: [callElement],
+            recoveryElement: callElement,
             contextType: contextType,
           );
           return;
@@ -301,7 +301,7 @@ class CallInvocationResolver {
     CallInvocationImpl node,
     TypeImpl type,
     List<WhyNotPromotedGetter> whyNotPromotedArguments, {
-    List<Element> candidates = const [],
+    Element? recoveryElement,
     required TypeImpl contextType,
     InvocationResolutionImpl? resolution,
   }) {
@@ -320,8 +320,7 @@ class CallInvocationResolver {
         switch (type) {
           NeverTypeImpl() => null,
           InvalidTypeImpl() => InvalidInvocationResolutionImpl(
-            candidates: candidates,
-            recovery: null,
+            recoveryElement: recoveryElement,
             type: type,
           ),
           _ => DynamicInvocationResolutionImpl(type: type),

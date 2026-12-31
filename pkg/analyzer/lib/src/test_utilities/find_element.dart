@@ -393,6 +393,12 @@ abstract class _FindElementBase {
       }
     }
 
+    for (var extension_ in libraryElement.extensions) {
+      if (of == null || extension_.name == of) {
+        findIn(extension_.constructors);
+      }
+    }
+
     for (var extensionType in libraryElement.extensionTypes) {
       if (of == null || extensionType.name == of) {
         findIn(extensionType.constructors);
@@ -536,7 +542,9 @@ abstract class _FindElementBase {
       fromClass: (e) => e.constructors.firstWhereOrNull((element) {
         return element.name == 'new';
       }),
-      fromExtension: (_) => null,
+      fromExtension: (e) => e.constructors.firstWhereOrNull((element) {
+        return element.name == 'new';
+      }),
     );
   }
 

@@ -1189,10 +1189,7 @@ class _AstToIRVisitor extends ThrowingAstVisitor2<_LValueTemplates> {
   }) {
     var previousNestingLevel = ir.nestingLevel;
     var argumentNames = <String?>[];
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    ExecutableElement? element = node.resolution?.element;
     switch (element) {
       case TopLevelFunctionElement():
         _handleInvocationArgs(

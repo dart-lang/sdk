@@ -298,6 +298,56 @@ void f() {
 ''');
   }
 
+  Future<void> test_createChange_augmentationInPart() async {
+    var a = '$testPackageLibPath/a.dart';
+    await indexUnit(a, '''
+part of 'test.dart';
+
+augment class B {
+  augment void foo() {
+    A.test();
+  }
+}
+''');
+    // The offset of the invocation in the part is the offset of the comment in
+    // this file, so there would be a wrong node.
+    await indexTestUnit('''
+part 'a.dart';
+
+class A {
+  // ........................................................................
+  A.test^();
+}
+
+class B {
+  void foo();
+}
+''');
+    _createConstructorDeclarationRefactoring();
+    refactoring.newName = 'newName';
+    await assertSuccessfulRefactoring('''
+part 'a.dart';
+
+class A {
+  // ........................................................................
+  A.newName();
+}
+
+class B {
+  void foo();
+}
+''');
+    assertFileChangeResult(a, '''
+part of 'test.dart';
+
+augment class B {
+  augment void foo() {
+    A.newName();
+  }
+}
+''');
+  }
+
   Future<void> test_createChange_change_inBody_factory() async {
     await indexTestUnit('''
 /// Documentation for [A.test]

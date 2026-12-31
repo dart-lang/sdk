@@ -17,11 +17,11 @@ main() {
 @reflectiveTest
 class TopMergeTest extends AbstractTypeSystemTest {
   test_differentStructure() {
-    _checkThrows(parseType('int'), parseType('void Function()'));
+    _checkUndefined(parseType('int'), parseType('void Function()'));
 
     withTypeParameterScope('T', (scope) {
-      _checkThrows(parseType('int'), scope.parseType('T'));
-      _checkThrows(parseType('void Function()'), scope.parseType('T'));
+      _checkUndefined(parseType('int'), scope.parseType('T'));
+      _checkUndefined(parseType('void Function()'), scope.parseType('T'));
     });
   }
 
@@ -31,7 +31,7 @@ class TopMergeTest extends AbstractTypeSystemTest {
   }
 
   test_function_formalParameters_differentCount() {
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('void Function()'),
       parseFunctionType('void Function(int)'),
     );
@@ -60,19 +60,19 @@ class TopMergeTest extends AbstractTypeSystemTest {
   }
 
   test_function_parameters_kind_requiredNamed_optionalNamed() {
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('void Function({required int a})'),
       parseFunctionType('void Function({int a})'),
     );
   }
 
   test_function_parameters_kind_requiredPositional_optionalPositional() {
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('void Function(int)'),
       parseFunctionType('void Function([int])'),
     );
 
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('void Function({int a})'),
       parseFunctionType('void Function({int b})'),
     );
@@ -102,6 +102,22 @@ class TopMergeTest extends AbstractTypeSystemTest {
     );
   }
 
+  test_function_typeParameters_boundOmitted() {
+    // An omitted bound is treated as `dynamic`, so that the default type
+    // argument of the merged type parameter is the `NNBD_TOP_MERGE` of the
+    // default type arguments, as in the CFE.
+    _check(
+      parseFunctionType('T Function<T>()'),
+      parseFunctionType('T Function<T extends Object?>()'),
+      parseFunctionType('T Function<T extends Object?>()'),
+    );
+    _check(
+      parseFunctionType('T Function<T>()'),
+      parseFunctionType('T Function<T extends dynamic>()'),
+      parseFunctionType('T Function<T extends dynamic>()'),
+    );
+  }
+
   test_function_typeParameters_boundsMerge() {
     _check(
       parseFunctionType('T Function<T extends dynamic>()'),
@@ -111,14 +127,14 @@ class TopMergeTest extends AbstractTypeSystemTest {
   }
 
   test_function_typeParameters_boundsMismatch() {
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('T Function<T extends int>()'),
       parseFunctionType('T Function<T>()'),
     );
   }
 
   test_function_typeParameters_differentCount() {
-    _checkThrows(
+    _checkUndefined(
       parseFunctionType('void Function()'),
       parseFunctionType('void Function<T, S>()'),
     );
@@ -137,7 +153,7 @@ class TopMergeTest extends AbstractTypeSystemTest {
       parseType('List<Object?>'),
     );
 
-    _checkThrows(parseType('Iterable<int>'), parseType('List<int>'));
+    _checkUndefined(parseType('Iterable<int>'), parseType('List<int>'));
   }
 
   test_invalid() {
@@ -163,7 +179,7 @@ class TopMergeTest extends AbstractTypeSystemTest {
   }
 
   test_nullability_mismatch() {
-    _checkThrows(parseType('int?'), parseType('int'));
+    _checkUndefined(parseType('int?'), parseType('int'));
   }
 
   test_objectQuestion() {
@@ -206,18 +222,18 @@ class TopMergeTest extends AbstractTypeSystemTest {
   }
 
   test_record_namedFields_differentCount() {
-    _checkThrows(
+    _checkUndefined(
       parseRecordType('({int a})'),
       parseRecordType('({int a, int b})'),
     );
   }
 
   test_record_namedFields_differentNames() {
-    _checkThrows(parseRecordType('({int a})'), parseRecordType('({int b})'));
+    _checkUndefined(parseRecordType('({int a})'), parseRecordType('({int b})'));
   }
 
   test_record_positionalFields_differentCount() {
-    _checkThrows(parseRecordType('(int,)'), parseRecordType('(int, int)'));
+    _checkUndefined(parseRecordType('(int,)'), parseRecordType('(int, int)'));
   }
 
   test_typeParameter() {
@@ -229,8 +245,8 @@ class TopMergeTest extends AbstractTypeSystemTest {
       );
 
       withTypeParameterScope('T', (scope2) {
-        _checkThrows(scope1.parseType('T'), scope2.parseType('T'));
-        _checkThrows(scope2.parseType('T'), scope1.parseType('T'));
+        _checkUndefined(scope1.parseType('T'), scope2.parseType('T'));
+        _checkUndefined(scope2.parseType('T'), scope1.parseType('T'));
       });
     });
   }
@@ -248,18 +264,18 @@ class TopMergeTest extends AbstractTypeSystemTest {
     var result = typeSystem.topMerge(T, S);
     if (result != expected) {
       var expectedStr = expected.getDisplayString();
-      var resultStr = result.getDisplayString();
+      var resultStr = result?.getDisplayString();
       fail('Expected: $expectedStr, actual: $resultStr');
     }
-    _checkCovariance(result, expected);
+    _checkCovariance(result!, expected);
 
     result = typeSystem.topMerge(S, T);
     if (result != expected) {
       var expectedStr = expected.getDisplayString();
-      var resultStr = result.getDisplayString();
+      var resultStr = result?.getDisplayString();
       fail('Expected: $expectedStr, actual: $resultStr');
     }
-    _checkCovariance(result, expected);
+    _checkCovariance(result!, expected);
   }
 
   /// Equality of function types ignores covariance, so check it separately.
@@ -272,13 +288,8 @@ class TopMergeTest extends AbstractTypeSystemTest {
     }
   }
 
-  void _checkThrows(TypeImpl T, TypeImpl S) {
-    expect(() {
-      return typeSystem.topMerge(T, S);
-    }, throwsA(anything));
-
-    expect(() {
-      return typeSystem.topMerge(S, T);
-    }, throwsA(anything));
+  void _checkUndefined(TypeImpl T, TypeImpl S) {
+    expect(typeSystem.topMerge(T, S), isNull);
+    expect(typeSystem.topMerge(S, T), isNull);
   }
 }

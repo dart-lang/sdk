@@ -29963,8 +29963,8 @@ library
                     leftParenthesis: ( @102
                     rightParenthesis: ) @103
                   resolution: InvalidInvocationResolution
+                    recoveryElement: <null>
                     type: InvalidType
-                    recovery: <null>
                   staticType: InvalidType
               constantInitializer: expression_2
                 MethodInvocation

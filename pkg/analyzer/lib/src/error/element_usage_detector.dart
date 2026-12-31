@@ -544,10 +544,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
   }
 
   void callInvocation(CallInvocation node) {
-    var callElement = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var callElement = node.resolution?.element;
     if (callElement is MethodElement &&
         callElement.name == MethodElement.CALL_METHOD_NAME) {
       checkUsage(callElement, node, usageRange: node.sourceRange);
@@ -718,14 +715,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
   }
 
   void dotShorthandMethodInvocation(DotShorthandMethodInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      _ => null,
-    };
+    var element = node.resolution?.elementOrRecovery;
     if (_implicitDeclaration(element, node.shorthandContext)
         case var interfaceElement?) {
       // A dot-shorthand method invocation contains an implicit reference to
@@ -809,10 +799,7 @@ class ElementUsageDetectorV2<TagInfo extends Object> {
   }
 
   void namedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      _ => null,
-    };
+    var element = node.resolution?.element;
     checkUsage(element?.baseElement, node, usageRange: node.name.sourceRange);
     _invocationArguments(element, node.argumentList);
   }

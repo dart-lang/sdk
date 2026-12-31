@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:_fe_analyzer_shared/src/base/analyzer_public_api.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/element/element.dart';
 import 'package:analyzer/src/dart/element/extensions.dart';
@@ -103,6 +104,9 @@ class InheritanceManager3 {
   ///
   /// If such signature does not exist, return `null`, and if [conflicts] is
   /// not `null`, add a new [Conflict] to it.
+  ///
+  /// If there are several most specific types, they are combined as described
+  /// in [_combinedSignatureType].
   FunctionTypeImpl? combineSignatureTypes({
     required TypeSystemImpl typeSystem,
     required List<InternalExecutableElement> candidates,
@@ -124,17 +128,11 @@ class InheritanceManager3 {
     }
 
     // Often there is one most specific signature.
-    var firstType = validOverrides[0].type;
     if (validOverrides.length == 1) {
-      return firstType;
+      return validOverrides[0].type;
     }
 
-    // Maybe more than valid, but the same type.
-    if (validOverrides.every((e) => e.type == firstType)) {
-      return firstType;
-    }
-
-    return _topMergeSignatureTypes(
+    return _combinedSignatureType(
       typeSystem: typeSystem,
       validOverrides: validOverrides,
     );
@@ -1210,12 +1208,29 @@ class InheritanceManager3 {
     );
   }
 
-  /// Merges [validOverrides] into a single signature, which always exists.
+  /// Merges [validOverrides] into a single signature.
   ///
   /// The [validOverrides] are the most specific of [candidates]: their types
   /// are subtypes of the types of all [candidates]. The result overrides all
   /// [candidates], so a parameter of the result is covariant if the
   /// corresponding parameter of any of them is covariant.
+  ///
+  /// The types of [validOverrides] are mutual subtypes, so the specification
+  /// intends their `NNBD_TOP_MERGE` to exist. If it doesn't (see
+  /// https://github.com/dart-lang/sdk/issues/65233), the type of the first of
+  /// [validOverrides] is used, as declared.
+  ///
+  /// SPEC-DISCREPANCY (spec defect): the null safety specification says that
+  /// it's a compile-time error if the `NNBD_TOP_MERGE` doesn't exist. But that
+  /// can only happen because `NORM` doesn't always map mutual subtypes to the
+  /// same type, as the specification claims it does
+  /// (https://github.com/dart-lang/language/issues/4775,
+  /// https://github.com/dart-lang/language/issues/4866,
+  /// https://github.com/dart-lang/language/issues/4867). If `NORM` were fixed,
+  /// the merge would exist and the program would be accepted, so accepting it
+  /// matches what the specification intends. The choice of the first
+  /// signature is a stopgap: once `NORM` is fixed, the merged signature may
+  /// differ.
   ///
   /// Returns one of [validOverrides] if it has this signature. Otherwise,
   /// returns a view of the first of them with this signature, in the
@@ -1227,17 +1242,10 @@ class InheritanceManager3 {
     List<InternalExecutableElement> validOverrides,
   ) {
     var firstElement = validOverrides[0];
-    var firstType = firstElement.type;
-
-    FunctionTypeImpl resultType;
-    if (validOverrides.every((e) => e.type == firstType)) {
-      resultType = firstType;
-    } else {
-      resultType = _topMergeSignatureTypes(
-        typeSystem: typeSystem,
-        validOverrides: validOverrides,
-      );
-    }
+    var resultType = _combinedSignatureType(
+      typeSystem: typeSystem,
+      validOverrides: validOverrides,
+    );
     resultType = _addCovarianceFrom(resultType, candidates);
 
     for (var executable in validOverrides) {
@@ -1288,6 +1296,75 @@ class InheritanceManager3 {
       returnType: type.returnType,
       nullabilitySuffix: type.nullabilitySuffix,
     );
+  }
+
+  /// Returns the type of the combined signature of [validOverrides], which
+  /// has at least two elements, all of whose types are mutual subtypes.
+  ///
+  /// The result is the `NNBD_TOP_MERGE` of the normalized types of
+  /// [validOverrides], unless it isn't defined (see [_topMerge]) or is equal
+  /// to the type of the first of [validOverrides] as determined by
+  /// [_isEqualIgnoringDefaults], in which case the first type is used, as
+  /// declared.
+  ///
+  /// The analyzer computes the default type arguments of a generic function
+  /// type from the bounds of its type parameters. So when the first type is
+  /// used, the default type arguments are those of the first signature, and
+  /// otherwise they are the `NNBD_TOP_MERGE` of the default type arguments of
+  /// all of them (see `TopMergeHelper._typeParameters`). This means that the
+  /// default type arguments can depend on the order of the superinterfaces.
+  ///
+  /// SPEC-DISCREPANCY (spec defect): no specification says what the default
+  /// type arguments of a combined member signature are. The null safety
+  /// specification says that the signature is the `NNBD_TOP_MERGE` of the
+  /// inherited signatures, but `NNBD_TOP_MERGE` doesn't say whether merging
+  /// an omitted bound with a written one gives an omitted bound (which
+  /// determines whether the default type argument is `dynamic`). The rule
+  /// above is the one proposed in
+  /// https://github.com/dart-lang/language/issues/4876. It's what the CFE
+  /// does, except in some rare cases.
+  ///
+  /// The analyzer differs from the CFE in these cases:
+  /// - The CFE may ignore the default type arguments of some of the
+  ///   signatures, because it skips a signature whose type is equal (ignoring
+  ///   default type arguments) to that of another signature or to the result
+  ///   of merging the previous ones. For details, see
+  ///   https://github.com/dart-lang/language/issues/4876#issuecomment-8225332295.
+  /// - [_isEqualIgnoringDefaults] only treats the omitted bounds of the type
+  ///   parameters of the signatures themselves as `Object?`, not those of
+  ///   generic function types nested inside them. For example, for a getter
+  ///   whose type is `U Function<U>()` in one superinterface and
+  ///   `U Function<U extends Object?>()` in another, the CFE uses the first
+  ///   signature, and the analyzer uses the merged one. The same difference
+  ///   exists when `ClassHierarchy` merges the type arguments of a generic
+  ///   class that's implemented more than once.
+  /// - Similarly, when a nested omitted bound is merged with `dynamic`, the
+  ///   merged bound is `dynamic` (see `TopMergeHelper._typeParameters`), so
+  ///   the merged type may be equal to the first type here when it isn't in
+  ///   the CFE.
+  /// - When the CFE generates a forwarding stub for a combined member
+  ///   signature for some other reason (for example, to merge covariance, or
+  ///   for a `noSuchMethod` forwarder), the stub has the merged signature's
+  ///   default type arguments even if the merged type is equal to the first
+  ///   type.
+  static FunctionTypeImpl _combinedSignatureType({
+    required TypeSystemImpl typeSystem,
+    required List<InternalExecutableElement> validOverrides,
+  }) {
+    var firstType = validOverrides[0].type;
+    if (validOverrides.every((e) => e.type == firstType)) {
+      return firstType;
+    }
+
+    var merged = _topMergeSignatureTypes(
+      typeSystem: typeSystem,
+      validOverrides: validOverrides,
+    );
+    if (merged == null ||
+        _isEqualIgnoringDefaults(typeSystem, merged, firstType)) {
+      return firstType;
+    }
+    return merged;
   }
 
   static Map<Name, InternalExecutableElement> _getTypeMembers(
@@ -1349,6 +1426,57 @@ class InheritanceManager3 {
     return enclosing is ClassElement && enclosing.isDartCoreObject;
   }
 
+  /// Whether [a] and [b] are equal, treating an omitted bound of a type
+  /// parameter of [a] or [b] as `Object?`.
+  ///
+  /// This is how the CFE compares function types when combining member
+  /// signatures, since in the CFE the bound of a type parameter is `Object?`
+  /// when it's omitted, and the default type argument is stored separately
+  /// and isn't compared. In contrast, `==` treats an omitted bound as
+  /// `dynamic`.
+  ///
+  /// Only the type parameters of [a] and [b] themselves are compared this
+  /// way; the type parameters of generic function types nested inside them
+  /// are compared with `==`.
+  static bool _isEqualIgnoringDefaults(
+    TypeSystemImpl typeSystem,
+    FunctionTypeImpl a,
+    FunctionTypeImpl b,
+  ) {
+    var aParameters = a.typeParameters;
+    var bParameters = b.typeParameters;
+    if (aParameters.length != bParameters.length) {
+      return false;
+    }
+    if (aParameters.isEmpty) {
+      return a == b;
+    }
+
+    var freshTypes = [
+      for (var i = 0; i < aParameters.length; i++)
+        TypeParameterTypeImpl(
+          element: TypeParameterElementImpl.synthetic(name: 'T$i'),
+          nullabilitySuffix: NullabilitySuffix.none,
+        ),
+    ];
+    var aSubstitution = Substitution.fromPairs2(aParameters, freshTypes);
+    var bSubstitution = Substitution.fromPairs2(bParameters, freshTypes);
+    for (var i = 0; i < aParameters.length; i++) {
+      var aBound = aParameters[i].bound;
+      var bBound = bParameters[i].bound;
+      var aEffectiveBound = aBound == null
+          ? typeSystem.objectQuestion
+          : aSubstitution.substituteType(aBound);
+      var bEffectiveBound = bBound == null
+          ? typeSystem.objectQuestion
+          : bSubstitution.substituteType(bBound);
+      if (aEffectiveBound != bEffectiveBound) {
+        return false;
+      }
+    }
+    return a.instantiate(freshTypes) == b.instantiate(freshTypes);
+  }
+
   /// Whether [a] and [b] are equal function types with the same covariant
   /// parameters. Equality of function types ignores covariance.
   static bool _isSameSignature(FunctionTypeImpl a, FunctionTypeImpl b) {
@@ -1366,15 +1494,24 @@ class InheritanceManager3 {
     return true;
   }
 
-  static FunctionTypeImpl _topMergeSignatureTypes({
+  /// Returns the `NNBD_TOP_MERGE` of the normalized types of
+  /// [validOverrides], or `null` if it isn't defined.
+  static FunctionTypeImpl? _topMergeSignatureTypes({
     required TypeSystemImpl typeSystem,
     required List<InternalExecutableElement> validOverrides,
   }) {
-    return validOverrides
-        .map((e) => typeSystem.normalizeFunctionType(e.type))
-        .reduce((previous, next) {
-          return typeSystem.topMerge(previous, next) as FunctionTypeImpl;
-        });
+    FunctionTypeImpl? result;
+    for (var validOverride in validOverrides) {
+      var type = typeSystem.normalizeFunctionType(validOverride.type);
+      if (result == null) {
+        result = type;
+      } else {
+        var merged = typeSystem.topMerge(result, type);
+        if (merged == null) return null;
+        result = merged as FunctionTypeImpl;
+      }
+    }
+    return result;
   }
 }
 

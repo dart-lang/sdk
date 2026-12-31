@@ -277,6 +277,46 @@ class A {
     );
   }
 
+  Future<void>
+  test_checkFinalConditions_shadowsInSubClass_importedInPart() async {
+    var b = convertPath('$testPackageLibPath/b.dart');
+    await indexUnit('$testPackageLibPath/a.dart', '''
+part 'b.dart';
+
+class A {
+  void NewName() {}
+}
+
+class B extends A {
+  void foo();
+}
+''');
+    await indexUnit(b, '''
+part of 'a.dart';
+
+import 'test.dart';
+
+augment class B {
+  augment void foo() {
+    NewName();
+  }
+}
+''');
+    await indexTestUnit('''
+class Test {}
+''');
+    createRenameRefactoringAtString('Test {}');
+    // check status
+    refactoring.newName = 'NewName';
+    var status = await refactoring.checkFinalConditions();
+    assertRefactoringStatus(
+      status,
+      RefactoringProblemSeverity.ERROR,
+      expectedMessage: "Renamed class will shadow method 'A.NewName'.",
+    );
+    expect(status.problem!.location!.file, b);
+  }
+
   Future<void> test_checkFinalConditions_shadowsInSubClass_importedLib() async {
     await indexTestUnit('''
 class Test {}

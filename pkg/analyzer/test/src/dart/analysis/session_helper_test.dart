@@ -7,6 +7,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/analysis/session_helper.dart';
 import 'package:analyzer/src/dart/ast/ast.dart' show V1Ast;
+import 'package:analyzer/src/dart/element/element.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
@@ -156,6 +157,31 @@ class B {}
         .element;
     var resolvedUnit = (await helper.getResolvedUnitByElement(element))!;
     expect(resolvedUnit.unit.declarations2, hasLength(2));
+  }
+
+  test_getResolvedUnitByFragment() async {
+    var a = newFile('$testPackageLibPath/a.dart', r'''
+part of 'test.dart';
+augment class A {}
+''');
+
+    var result = await resolveTestCode(r'''
+part 'a.dart';
+class A {}
+''');
+    var firstFragment = result.findNode.classDeclaration('A').declaredFragment!;
+
+    var firstUnit = await helper.getResolvedUnitByFragment(firstFragment);
+    expect(firstUnit!.path, testFile.path);
+
+    var nextFragment = firstFragment.nextFragment!;
+    var nextUnit = await helper.getResolvedUnitByFragment(nextFragment);
+    expect(nextUnit!.path, a.path);
+  }
+
+  test_getResolvedUnitByFragment_noLibraryFragment() async {
+    var fragment = DynamicElementImpl.instance.firstFragment;
+    expect(await helper.getResolvedUnitByFragment(fragment), isNull);
   }
 
   test_getTopLevelPropertyAccessor_defined_getter() async {

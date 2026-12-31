@@ -7210,6 +7210,33 @@ Random bar() => null;
 ''');
   }
 
+  test_searchReferences_ImportElement_noPrefix_ambiguous() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCode(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+  foo;
+}
+''');
+
+    var importA = result.findElement.import('package:test/a.dart');
+    await assertLibraryImportReferencesText(importA, r'''
+''');
+
+    var importB = result.findElement.import('package:test/b.dart');
+    await assertLibraryImportReferencesText(importB, r'''
+''');
+  }
+
   test_searchReferences_ImportElement_noPrefix_inPackage() async {
     var aaaPackageRootPath = '$packagesRootPath/aaa';
     var aaaFilePath = convertPath('$aaaPackageRootPath/lib/a.dart');
@@ -7276,6 +7303,33 @@ main() {
 }
 math.Random bar() => null;
 ^^^^^
+''');
+  }
+
+  test_searchReferences_ImportElement_withPrefix_ambiguous() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCode(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+  p.foo;
+}
+''');
+
+    var importA = result.findElement.import('package:test/a.dart');
+    await assertLibraryImportReferencesText(importA, r'''
+''');
+
+    var importB = result.findElement.import('package:test/b.dart');
+    await assertLibraryImportReferencesText(importB, r'''
 ''');
   }
 
@@ -10129,6 +10183,68 @@ void f() {
 ''');
   }
 
+  test_searchReferences_TopLevelFunctionElement_ambiguousImport() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCode(r'''
+import 'a.dart';
+import 'b.dart';
+
+void f() {
+  foo();
+  foo;
+}
+''');
+
+    var elementA = result.findElement
+        .importFind('package:test/a.dart')
+        .topFunction('foo');
+    await assertElementReferencesText(elementA, r'''
+''');
+
+    var elementB = result.findElement
+        .importFind('package:test/b.dart')
+        .topFunction('foo');
+    await assertElementReferencesText(elementB, r'''
+''');
+  }
+
+  test_searchReferences_TopLevelFunctionElement_ambiguousImport_prefixed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+void foo() {}
+''');
+    newFile('$testPackageLibPath/b.dart', r'''
+void foo() {}
+''');
+
+    var result = await resolveTestCode(r'''
+import 'a.dart' as p;
+import 'b.dart' as p;
+
+void f() {
+  p.foo();
+  p.foo;
+}
+''');
+
+    var elementA = result.findElement
+        .importFind('package:test/a.dart')
+        .topFunction('foo');
+    await assertElementReferencesText(elementA, r'''
+''');
+
+    var elementB = result.findElement
+        .importFind('package:test/b.dart')
+        .topFunction('foo');
+    await assertElementReferencesText(elementB, r'''
+''');
+  }
+
   test_searchReferences_TopLevelFunctionElement_invalidWrite() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 void foo() {}
@@ -10561,6 +10677,27 @@ void set foo(_) {}
     );
   }
 
+  test_searchReferences_TopLevelVariableElement_setterDeclaration_invocation() async {
+    var result = await resolveTestCode('''
+set foo(int _) {}
+
+void f() {
+  foo();
+  foo;
+}
+''');
+    var element = result.findElement.topSet('foo');
+    await assertElementReferencesText(element, r'''
+set foo(int _) {}
+
+void f() {
+  foo();
+  foo;
+  ^^^ REFERENCE
+}
+''');
+  }
+
   test_searchReferences_TopLevelVariableElement_variableDeclaration() async {
     var result = await resolveTestCode('''
 import 'test.dart' as p;
@@ -10762,6 +10899,28 @@ typedef void A();
      ^ REFERENCE
 void f(A p) {}
        ^ REFERENCE
+''');
+  }
+
+  test_searchReferences_TypeAliasElement_modern_invocation() async {
+    var result = await resolveTestCode('''
+typedef A = void Function();
+
+void f() {
+  A();
+  A;
+}
+''');
+    var element = result.findElement.typeAlias('A');
+    await assertElementReferencesText(element, r'''
+typedef A = void Function();
+
+void f() {
+  A();
+  ^ INVOCATION
+  A;
+  ^ REFERENCE
+}
 ''');
   }
 

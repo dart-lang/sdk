@@ -8925,21 +8925,8 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   }
 
   void _verifyNamedFunctionInvocation(NamedFunctionInvocation node) {
-    var element = switch (node.resolution) {
-      ExecutableInvocationResolution(:var element) => element,
-      InvalidInvocationResolution(
-        recovery: ExecutableInvocationResolution(:var element),
-      ) =>
-        element,
-      InvalidInvocationResolution(:var candidates) => candidates.singleOrNull,
-      _ => null,
-    };
-    var ambiguousElement = switch (node.resolution) {
-      InvalidInvocationResolution(:var candidates) =>
-        candidates.whereType<MultiplyDefinedElementImpl>().firstOrNull,
-      _ => null,
-    };
-    _checkForAmbiguousImport(element: ambiguousElement, name: node.name);
+    var element = node.resolution?.elementOrRecovery;
+    _checkForAmbiguousImport(element: element, name: node.name);
     if (node is UnqualifiedFunctionInvocation) {
       _checkForReferenceBeforeDeclaration(
         element: element,

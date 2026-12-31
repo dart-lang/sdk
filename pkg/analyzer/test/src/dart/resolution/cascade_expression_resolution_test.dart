@@ -243,6 +243,7 @@ CascadeMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: T Function<T>(T)
     invokeType: int Function(int)
     type: int
   staticType: int
@@ -314,8 +315,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: IndexExpression

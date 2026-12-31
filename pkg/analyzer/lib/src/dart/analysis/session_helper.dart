@@ -88,17 +88,28 @@ class AnalysisSessionHelper {
     return null;
   }
 
-  /// Returns the resolved unit that declares the given [element].
+  /// Returns the resolved unit that contains the first fragment of the
+  /// [element].
+  ///
+  /// Other fragments of the [element] can be in other units, see
+  /// [getResolvedUnitByFragment].
   Future<ResolvedUnitResult?> getResolvedUnitByElement(Element element) async {
-    var libraryPath = element.library!.firstFragment.source.fullName;
-    var resolvedLibrary = await _getResolvedLibrary(libraryPath);
+    return await getResolvedUnitByFragment(element.firstFragment);
+  }
+
+  /// Returns the resolved unit that contains the [fragment].
+  ///
+  /// Returns `null` if the [fragment] is not in any library fragment, or the
+  /// library cannot be resolved.
+  Future<ResolvedUnitResult?> getResolvedUnitByFragment(
+    Fragment fragment,
+  ) async {
+    var resolvedLibrary = await _getResolvedLibraryOfFragment(fragment);
     if (resolvedLibrary == null) {
       return null;
     }
-
-    var unitPath = element.firstFragment.libraryFragment!.source.fullName;
-    return resolvedLibrary.units.singleWhere(
-      (resolvedUnit) => resolvedUnit.path == unitPath,
+    return resolvedLibrary.unitWithPath(
+      fragment.libraryFragment!.source.fullName,
     );
   }
 
@@ -145,6 +156,8 @@ class AnalysisSessionHelper {
     if (libraryFragment == null) {
       return null;
     }
-    return _getResolvedLibrary(libraryFragment.source.fullName);
+    // All files of the library share the cached result.
+    var library = libraryFragment.element;
+    return _getResolvedLibrary(library.firstFragment.source.fullName);
   }
 }

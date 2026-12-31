@@ -189,6 +189,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int
@@ -2454,6 +2455,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int
@@ -4648,8 +4650,8 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: InvalidInvocationResolution
+    recoveryElement: <null>
     type: InvalidType
-    recovery: <null>
   staticType: InvalidType
 V1: MethodInvocation
   target: ParenthesizedExpression
@@ -4749,6 +4751,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int?
@@ -8193,6 +8196,7 @@ ReceiverMethodInvocation
         staticType: int
     rightParenthesis: )
   resolution: FunctionCallInvocationResolution
+    functionType: int Function(int)
     invokeType: int Function(int)
     type: int
   staticType: int
