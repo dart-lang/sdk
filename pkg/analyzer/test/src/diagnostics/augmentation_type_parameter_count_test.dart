@@ -1480,7 +1480,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@27
             defaultType: null
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -1541,7 +1541,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@30
             defaultType: dynamic
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -1616,7 +1616,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> U@33
             defaultType: null
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody

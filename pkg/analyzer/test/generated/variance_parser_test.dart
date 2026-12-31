@@ -785,7 +785,7 @@ V1: FunctionDeclaration
     name: void
   name: A
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         name: in
@@ -836,7 +836,7 @@ V1: FunctionDeclaration
     name: void
   name: A
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         name: in

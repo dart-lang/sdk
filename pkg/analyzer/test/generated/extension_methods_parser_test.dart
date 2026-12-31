@@ -371,7 +371,7 @@ V1: FunctionDeclaration
     name: void
   name: late
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody

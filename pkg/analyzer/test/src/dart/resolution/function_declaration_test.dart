@@ -77,7 +77,7 @@ V1: FunctionDeclaration
     type: Stream<int>
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -157,7 +157,7 @@ V1: FunctionDeclaration
     type: Stream<int>
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: ExpressionFunctionBody
@@ -362,7 +362,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@7
             defaultType: List<dynamic>
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -435,7 +435,7 @@ V1: FunctionDeclaration
           declaredFragment: <testLibraryFragment> T@7
             defaultType: num
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -529,7 +529,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: List<dynamic>
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -607,7 +607,7 @@ V1: FunctionDeclarationStatement
             declaredFragment: <testLibraryFragment> T@20
               defaultType: num
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody
@@ -741,7 +741,7 @@ V1: FunctionDeclaration
   propertyKeyword: get
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -814,7 +814,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -901,7 +901,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -986,7 +986,7 @@ V1: FunctionDeclaration
     type: Iterable<int>
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -1064,7 +1064,7 @@ V1: FunctionDeclaration
     type: Iterable<int>
   name: f
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: ExpressionFunctionBody
@@ -1108,7 +1108,7 @@ TopLevelFunctionDeclaration
 V1: FunctionDeclaration
   name: _
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -1150,7 +1150,7 @@ TopLevelFunctionDeclaration
 V1: FunctionDeclaration
   name: _
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody

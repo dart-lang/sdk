@@ -6017,7 +6017,7 @@ IfNullAssignment
       recoveryElement: <null>
   operator: ??=
   value: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -6048,7 +6048,7 @@ V1: AssignmentExpression
     staticType: null
   operator: ??=
   rightHandSide: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -6105,7 +6105,7 @@ IfNullAssignment
       recoveryElement: <testLibrary>::@class::A::@method::foo
   operator: ??=
   value: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -6136,7 +6136,7 @@ V1: AssignmentExpression
     staticType: null
   operator: ??=
   rightHandSide: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody

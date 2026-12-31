@@ -8711,7 +8711,7 @@ ImplicitFunctionInstantiation
           declaredFragment: <testLibraryFragment> T@37
             defaultType: dynamic
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       requiredPositionalFormalParameters
         RegularFormalParameter
@@ -8745,7 +8745,7 @@ V1: FunctionReference
           declaredFragment: <testLibraryFragment> T@37
             defaultType: dynamic
       rightBracket: >
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType

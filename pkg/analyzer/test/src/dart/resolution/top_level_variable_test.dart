@@ -47,7 +47,7 @@ TopLevelVariable
             substitution: {T: String}
           staticType: String Function()
         FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
@@ -56,7 +56,7 @@ TopLevelVariable
                   element: hasImplicitType isPublic
                     type: Object?
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: z
@@ -106,7 +106,7 @@ TopLevelVariable
           element: <testLibrary>::@function::g
           staticType: String Function()
         FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: z
@@ -175,7 +175,7 @@ TopLevelVariable
             substitution: {T: String}
           staticType: String Function()
         FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             requiredPositionalFormalParameters
               RegularFormalParameter
@@ -184,7 +184,7 @@ TopLevelVariable
                   element: hasImplicitType isPublic
                     type: String
             rightParenthesis: )
-          parameters(v1): FormalParameterList
+          formalParameters(v1): FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: z
@@ -235,7 +235,7 @@ TopLevelVariable
           element: <testLibrary>::@function::g
           staticType: String Function()
         FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             parameter: RegularFormalParameter
               name: z

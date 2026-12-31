@@ -2889,7 +2889,7 @@ V1: FunctionDeclarationStatement
           TypeParameter
             name: T
         rightBracket: >
-      parameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         rightParenthesis: )
       body: BlockFunctionBody

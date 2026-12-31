@@ -88,7 +88,7 @@ IfStatement
           leftBracket: [
           elements2
             FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -209,7 +209,7 @@ IfStatement
         expression2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -262,7 +262,7 @@ IfStatement
         elements
           MapPatternEntry
             key2: FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -321,7 +321,7 @@ IfStatement
         operand2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -379,7 +379,7 @@ IfStatement
         operand2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -2232,7 +2232,7 @@ IfStatement
     statements2
       ExpressionStatement
         expression2: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: ExpressionFunctionBody
@@ -2314,7 +2314,7 @@ IfStatement
     statements2
       ExpressionStatement
         expression2: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: ExpressionFunctionBody
@@ -2407,7 +2407,7 @@ IfStatement
     statements2
       ExpressionStatement
         expression2: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: ExpressionFunctionBody
@@ -2500,7 +2500,7 @@ IfStatement
     statements2
       ExpressionStatement
         expression2: FunctionExpression
-          parameters: FormalParameterList
+          formalParameters: FormalParameterList
             leftParenthesis: (
             rightParenthesis: )
           body: ExpressionFunctionBody

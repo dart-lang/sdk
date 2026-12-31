@@ -115,7 +115,7 @@ ForStatement
               leftParenthesis: (
               arguments2
                 FunctionExpression
-                  parameters: FormalParameterList
+                  formalParameters: FormalParameterList
                     leftParenthesis: (
                     rightParenthesis: )
                   body: BlockFunctionBody
@@ -137,7 +137,7 @@ ForStatement
             leftParenthesis: (
             arguments
               FunctionExpression
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
                 body: BlockFunctionBody
@@ -844,7 +844,7 @@ ForStatement
               leftParenthesis: (
               arguments2
                 FunctionExpression
-                  parameters: FormalParameterList
+                  formalParameters: FormalParameterList
                     leftParenthesis: (
                     rightParenthesis: )
                   body: BlockFunctionBody
@@ -866,7 +866,7 @@ ForStatement
             leftParenthesis: (
             arguments
               FunctionExpression
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
                 body: BlockFunctionBody
@@ -2339,7 +2339,7 @@ ForStatement
             leftParenthesis: (
             arguments2
               FunctionExpression
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
                 body: BlockFunctionBody
@@ -2361,7 +2361,7 @@ ForStatement
           leftParenthesis: (
           arguments
             FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -2430,7 +2430,7 @@ ForStatement
       elements
         MapPatternEntry
           key2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -3360,7 +3360,7 @@ ForStatement
             leftParenthesis: (
             arguments2
               FunctionExpression
-                parameters: FormalParameterList
+                formalParameters: FormalParameterList
                   leftParenthesis: (
                   rightParenthesis: )
                 body: BlockFunctionBody
@@ -3382,7 +3382,7 @@ ForStatement
           leftParenthesis: (
           arguments
             FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -3641,7 +3641,7 @@ ForStatement
           operand2: ParenthesizedExpression
             leftParenthesis: (
             expression2: FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -3700,7 +3700,7 @@ ForStatement
       elements
         MapPatternEntry
           key2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -3766,7 +3766,7 @@ ForStatement
       elements
         MapPatternEntry
           key2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody

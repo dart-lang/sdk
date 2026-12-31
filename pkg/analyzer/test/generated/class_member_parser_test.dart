@@ -948,7 +948,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1050,7 +1050,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1156,7 +1156,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1262,7 +1262,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1364,7 +1364,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1466,7 +1466,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1572,7 +1572,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType
@@ -1678,7 +1678,7 @@ CompilationUnit
     FunctionDeclaration
       name: Foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

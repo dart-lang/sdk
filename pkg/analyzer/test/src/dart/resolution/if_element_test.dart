@@ -88,7 +88,7 @@ IfElement
           leftBracket: [
           elements2
             FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -205,7 +205,7 @@ IfElement
         expression2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -256,7 +256,7 @@ IfElement
         elements
           MapPatternEntry
             key2: FunctionExpression
-              parameters: FormalParameterList
+              formalParameters: FormalParameterList
                 leftParenthesis: (
                 rightParenthesis: )
               body: BlockFunctionBody
@@ -313,7 +313,7 @@ IfElement
         operand2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody
@@ -369,7 +369,7 @@ IfElement
         operand2: ParenthesizedExpression
           leftParenthesis: (
           expression2: FunctionExpression
-            parameters: FormalParameterList
+            formalParameters: FormalParameterList
               leftParenthesis: (
               rightParenthesis: )
             body: BlockFunctionBody

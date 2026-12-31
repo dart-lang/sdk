@@ -40,7 +40,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -75,7 +75,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -110,7 +110,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -146,7 +146,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: BlockFunctionBody
@@ -179,7 +179,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -212,7 +212,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -241,7 +241,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -273,7 +273,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -308,7 +308,7 @@ V1: FunctionDeclaration
     name: void
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       rightParenthesis: )
     body: EmptyFunctionBody
@@ -699,7 +699,7 @@ V1: FunctionDeclaration
     previous: T0 |void|
     next: T2 |(|
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: T2 ( @8
         previous: T1 |get|
         next: T3 |)|
@@ -762,7 +762,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -804,7 +804,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -846,7 +846,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -891,7 +891,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -931,7 +931,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -971,7 +971,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -1007,7 +1007,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -1046,7 +1046,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -1088,7 +1088,7 @@ V1: FunctionDeclaration
   propertyKeyword: set
   name: foo
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: (
       parameter: RegularFormalParameter
         type: NamedType
@@ -1126,7 +1126,7 @@ V1: FunctionDeclaration
   propertyKeyword: set @0
   name: foo @4
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( @8 <synthetic>
       parameter: RegularFormalParameter
         name: <empty> @8 <synthetic>
@@ -1164,7 +1164,7 @@ V1: FunctionDeclaration
   propertyKeyword: set @0
   name: foo @4
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( @7
       parameter: RegularFormalParameter
         name: a @9
@@ -1202,7 +1202,7 @@ V1: FunctionDeclaration
   propertyKeyword: set @0
   name: foo @4
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( @7
       parameter: RegularFormalParameter
         name: a @9
@@ -1240,7 +1240,7 @@ V1: FunctionDeclaration
   propertyKeyword: set @0
   name: foo @4
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( @7
       parameter: RegularFormalParameter
         name: a @8
@@ -1278,7 +1278,7 @@ V1: FunctionDeclaration
   propertyKeyword: set @0
   name: foo @4
   functionExpression: FunctionExpression
-    parameters: FormalParameterList
+    formalParameters: FormalParameterList
       leftParenthesis: ( @7
       parameter: RegularFormalParameter
         name: <empty> @8 <synthetic>
@@ -1346,7 +1346,7 @@ CompilationUnit
       propertyKeyword: set
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: ( <synthetic>
           parameter: RegularFormalParameter
             name: <empty> <synthetic>
@@ -1364,7 +1364,7 @@ CompilationUnit
     FunctionDeclaration
       name: #synthetic_function_9 <synthetic>
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             type: NamedType

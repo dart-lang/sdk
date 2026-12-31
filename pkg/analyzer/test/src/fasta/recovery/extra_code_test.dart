@@ -238,7 +238,7 @@ CompilationUnit
       propertyKeyword: get
       name: g
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -437,7 +437,7 @@ CompilationUnit
     FunctionDeclaration
       name: a
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -542,7 +542,7 @@ CompilationUnit
     FunctionDeclaration
       name: f
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: x
@@ -972,7 +972,7 @@ CompilationUnit
                   literal: 'a'
                 separator: :
                 value2: FunctionExpression
-                  parameters: FormalParameterList
+                  formalParameters: FormalParameterList
                     leftParenthesis: (
                     rightParenthesis: )
                   body: ExpressionFunctionBody
@@ -998,7 +998,7 @@ CompilationUnit
                   literal: 'b'
                 separator: :
                 value2: FunctionExpression
-                  parameters: FormalParameterList
+                  formalParameters: FormalParameterList
                     leftParenthesis: (
                     rightParenthesis: )
                   body: ExpressionFunctionBody
@@ -1047,7 +1047,7 @@ CompilationUnit
                     literal: 'a'
                   separator: :
                   value: FunctionExpression
-                    parameters: FormalParameterList
+                    formalParameters: FormalParameterList
                       leftParenthesis: (
                       rightParenthesis: )
                     body: ExpressionFunctionBody
@@ -1065,7 +1065,7 @@ CompilationUnit
                     literal: 'b'
                   separator: :
                   value: FunctionExpression
-                    parameters: FormalParameterList
+                    formalParameters: FormalParameterList
                       leftParenthesis: (
                       rightParenthesis: )
                     body: ExpressionFunctionBody
@@ -1148,7 +1148,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1204,7 +1204,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1216,7 +1216,7 @@ CompilationUnit
         name: int
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: ExpressionFunctionBody
@@ -1264,7 +1264,7 @@ CompilationUnit
     FunctionDeclaration
       name: main
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1275,7 +1275,7 @@ CompilationUnit
       propertyKeyword: set
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           parameter: RegularFormalParameter
             name: v
@@ -1331,7 +1331,7 @@ CompilationUnit
         name: void
       name: bar
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1507,7 +1507,7 @@ CompilationUnit
     FunctionDeclaration
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1589,7 +1589,7 @@ CompilationUnit
     FunctionDeclaration
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1701,7 +1701,7 @@ CompilationUnit
     FunctionDeclaration
       name: foo
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
@@ -1711,7 +1711,7 @@ CompilationUnit
     FunctionDeclaration
       name: bar
       functionExpression: FunctionExpression
-        parameters: FormalParameterList
+        formalParameters: FormalParameterList
           leftParenthesis: (
           rightParenthesis: )
         body: BlockFunctionBody
