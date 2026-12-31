@@ -50,24 +50,10 @@ class _UnitApiSignatureComputer {
           _addNode(declaration);
         case MixinDeclaration2Impl():
           _addMixin(declaration);
-        case TopLevelFunctionDeclarationImpl():
-          _addTokens(
-            declaration.beginToken,
-            declaration.formalParameters.endToken,
-          );
-          signature.addBool(declaration.isComplete);
-          _addFunctionBodyModifiers(declaration.body);
-        case TopLevelGetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
           _addTokens(
             declaration.beginToken,
             declaration.formalParameters?.endToken ?? declaration.name,
-          );
-          signature.addBool(declaration.isComplete);
-          _addFunctionBodyModifiers(declaration.body);
-        case TopLevelSetterDeclarationImpl():
-          _addTokens(
-            declaration.beginToken,
-            declaration.formalParameters.endToken,
           );
           signature.addBool(declaration.isComplete);
           _addFunctionBodyModifiers(declaration.body);

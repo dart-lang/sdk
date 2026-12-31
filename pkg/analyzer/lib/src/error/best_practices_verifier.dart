@@ -1430,12 +1430,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     var expressionMap = _getSubExpressionsMarkedDoNotStore(expression);
     if (expressionMap.isNotEmpty) {
       var parent = expression!.thisOrAncestorMatching2(
-        (e) =>
-            e is LocalFunctionDeclaration ||
-            e is MethodDeclarationV1OriginImpl ||
-            e is TopLevelFunctionDeclaration ||
-            e is TopLevelGetterDeclaration ||
-            e is TopLevelSetterDeclaration,
+        (e) => e is FunctionOrPropertyAccessorDeclaration,
       );
 
       var parentElement = parent

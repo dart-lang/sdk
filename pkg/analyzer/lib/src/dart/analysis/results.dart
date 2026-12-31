@@ -171,18 +171,9 @@ class DeclarationByElementLocator extends UnifyingAstVisitor2<void> {
         result = node;
       }
     } else if (fragment is PropertyAccessorFragment) {
-      if (node is TopLevelGetterDeclarationImpl) {
-        if (_hasOffset(node.name)) {
-          result = node;
-        }
-      } else if (node is TopLevelSetterDeclarationImpl) {
-        if (_hasOffset(node.name)) {
-          result = node;
-        }
-      } else if (node is MethodDeclarationV1OriginImpl) {
-        if (_hasOffset(node.name)) {
-          result = node;
-        }
+      if (node is FunctionOrPropertyAccessorDeclaration &&
+          _hasOffset(node.name)) {
+        result = node;
       }
     } else if (fragment is TopLevelVariableFragment) {
       if (node is TopLevelVariable2 && _hasOffset(node.name)) {

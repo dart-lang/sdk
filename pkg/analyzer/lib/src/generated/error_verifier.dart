@@ -5934,11 +5934,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           );
         case _:
           var body = switch (node) {
-            MethodDeclarationV1OriginImpl(:var body) => body,
-            LocalFunctionDeclaration(:var body) => body,
-            TopLevelFunctionDeclaration(:var body) => body,
-            TopLevelGetterDeclaration(:var body) => body,
-            TopLevelSetterDeclaration(:var body) => body,
+            FunctionOrPropertyAccessorDeclaration(:var body) => body,
             _ => throw StateError('Unexpected node type: ${node.runtimeType}'),
           };
           var errorToken = (body as EmptyFunctionBody).semicolon;
@@ -8622,9 +8618,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       return;
     }
 
-    if (parent is TopLevelFunctionDeclaration ||
-        parent is TopLevelGetterDeclaration ||
-        parent is TopLevelSetterDeclaration) {
+    if (parent is TopLevelFunctionOrPropertyAccessorDeclaration) {
       // `EXTRANEOUS_MODIFIER` is reported by the parser, for library-level
       // functions, getters, and setters.
       return;
@@ -8663,42 +8657,10 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
           return false;
         }
         return true;
-      } else if (parent is LocalFunctionDeclaration) {
-        if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is MethodDeclarationV1OriginImpl) {
+      } else if (parent is FunctionOrPropertyAccessorDeclarationImpl) {
         if (parent.augmentKeyword != null) {
           return false;
         } else if (parent.declaredFragment!.element.isAbstract) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelFunctionDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelGetterDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
-          return false;
-        } else if (parent.externalKeyword != null) {
-          return false;
-        } else if (parent.body is NativeFunctionBody) {
-          return false;
-        }
-        return true;
-      } else if (parent is TopLevelSetterDeclarationImpl) {
-        if (parent.augmentKeyword != null) {
           return false;
         } else if (parent.externalKeyword != null) {
           return false;

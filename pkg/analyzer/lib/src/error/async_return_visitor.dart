@@ -84,17 +84,9 @@ extension on ReturnStatement {
 
 extension on FunctionBody {
   DartType? get returnType => switch (parent2) {
-    MethodDeclarationV1OriginImpl(:var declaredFragment) =>
-      declaredFragment?.element.returnType2,
     FunctionExpression(:var declaredFragment) =>
       declaredFragment?.element.returnType2,
-    LocalFunctionDeclaration(:var declaredFragment) =>
-      declaredFragment?.element.returnType2,
-    TopLevelFunctionDeclaration(:var declaredFragment) =>
-      declaredFragment?.element.returnType2,
-    TopLevelGetterDeclaration(:var declaredFragment) =>
-      declaredFragment?.element.returnType2,
-    TopLevelSetterDeclaration(:var declaredFragment) =>
+    FunctionOrPropertyAccessorDeclaration(:var declaredFragment) =>
       declaredFragment?.element.returnType2,
     _ => null,
   };

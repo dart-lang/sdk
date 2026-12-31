@@ -66,16 +66,12 @@ DefinedNames computeDefinedNames(CompilationUnitImpl unit) {
       case MixinDeclaration2Impl():
         appendName(names.topLevelNames, member.name);
         member.body.members.forEach(appendClassMemberName);
-      case TopLevelFunctionDeclarationImpl():
+      case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
         appendName(names.topLevelNames, member.name);
       case TopLevelVariablesDeclarationImpl():
         for (var variable in member.variables) {
           appendName(names.topLevelNames, variable.name);
         }
-      case TopLevelGetterDeclarationImpl():
-        appendName(names.topLevelNames, member.name);
-      case TopLevelSetterDeclarationImpl():
-        appendName(names.topLevelNames, member.name);
       case ClassTypeAlias2Impl():
         appendName(names.topLevelNames, member.name);
       case FunctionTypeAlias2Impl():

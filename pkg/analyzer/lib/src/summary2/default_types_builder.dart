@@ -332,22 +332,12 @@ class DefaultTypesBuilder {
           node.declaredFragment!,
           node.typeParameters,
         );
-      case MethodDeclarationV1OriginImpl():
-        return _FragmentTypeParameters(
-          node.declaredFragment!,
-          node.typeParameters,
-        );
       case FunctionExpressionImpl():
         return _FragmentTypeParameters(
           node.declaredFragment!,
           node.typeParameters,
         );
-      case LocalFunctionDeclarationImpl():
-        return _FragmentTypeParameters(
-          node.declaredFragment!,
-          node.typeParameters,
-        );
-      case TopLevelFunctionDeclarationImpl():
+      case FunctionOrPropertyAccessorDeclarationImpl():
         return _FragmentTypeParameters(
           node.declaredFragment!,
           node.typeParameters,

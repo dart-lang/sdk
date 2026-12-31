@@ -544,9 +544,7 @@ class MemberDuplicateDefinitionVerifier {
         case MixinDeclaration2Impl():
           _checkMixin(node);
         case ClassTypeAlias2Impl():
-        case TopLevelFunctionDeclarationImpl():
-        case TopLevelGetterDeclarationImpl():
-        case TopLevelSetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
         case FunctionTypeAlias2Impl():
         case GenericTypeAlias2Impl():
         case TopLevelVariablesDeclarationImpl():
@@ -578,9 +576,7 @@ class MemberDuplicateDefinitionVerifier {
           _checkConflictingConstructorAndStatic(fragment);
           _checkClassStatic(fragment, declaration.body.members);
         case ClassTypeAlias2Impl():
-        case TopLevelFunctionDeclarationImpl():
-        case TopLevelGetterDeclarationImpl():
-        case TopLevelSetterDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
         case FunctionTypeAlias2Impl():
         case GenericTypeAlias2Impl():
         case TopLevelVariablesDeclarationImpl():

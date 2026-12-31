@@ -1517,9 +1517,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
           node is ExtensionDeclaration2 ||
           node is ExtensionTypeDeclaration2 ||
           node is MixinDeclaration2 ||
-          node is TopLevelFunctionDeclaration ||
-          node is TopLevelGetterDeclaration ||
-          node is TopLevelSetterDeclaration ||
+          node is TopLevelFunctionOrPropertyAccessorDeclaration ||
           node is TopLevelVariablesDeclaration;
     }
 

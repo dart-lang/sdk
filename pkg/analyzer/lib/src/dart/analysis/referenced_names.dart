@@ -198,16 +198,12 @@ class _LocalNameScope {
           scope.add(declaration.namePart.typeName);
         case MixinDeclaration2Impl():
           scope.add(declaration.name);
-        case TopLevelFunctionDeclarationImpl():
+        case TopLevelFunctionOrPropertyAccessorDeclarationImpl():
           scope.add(declaration.name);
         case TopLevelVariablesDeclarationImpl():
           for (var variable in declaration.variables) {
             scope.add(variable.name);
           }
-        case TopLevelGetterDeclarationImpl():
-          scope.add(declaration.name);
-        case TopLevelSetterDeclarationImpl():
-          scope.add(declaration.name);
         case ClassTypeAlias2Impl():
           scope.add(declaration.name);
         case FunctionTypeAlias2Impl():
