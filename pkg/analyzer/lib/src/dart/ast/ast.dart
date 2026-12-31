@@ -26064,6 +26064,9 @@ sealed class FunctionDeclarationV1OriginImpl implements AstNodeImpl {
 
   Token? get externalKeyword;
 
+  /// The formal parameters, or `null` for a getter without a written list.
+  FormalParameterListImpl? get formalParameters;
+
   NodeListImpl<AnnotationImpl> get metadata;
 
   Token get name;
@@ -26072,12 +26075,11 @@ sealed class FunctionDeclarationV1OriginImpl implements AstNodeImpl {
 
   TypeAnnotationImpl? get returnType;
 
+  /// The type parameters, always `null` for a getter or a setter.
+  TypeParameterListImpl? get typeParameters;
+
   @V1Ast()
   FunctionDeclarationImpl get v1Projection;
-
-  /// The formal parameter list of the V1 [FunctionExpression].
-  @V1Ast()
-  FormalParameterListImpl? get _v1Parameters;
 
   /// The cached V1 projection, or `null` if it hasn't been created yet.
   @V1Ast()
@@ -26086,10 +26088,6 @@ sealed class FunctionDeclarationV1OriginImpl implements AstNodeImpl {
   /// The `get` or `set` keyword of the V1 [FunctionDeclaration].
   @V1Ast()
   Token? get _v1PropertyKeyword;
-
-  /// The type parameter list of the V1 [FunctionExpression].
-  @V1Ast()
-  TypeParameterListImpl? get _v1TypeParameters;
 }
 
 /// A function expression.
@@ -26164,8 +26162,8 @@ final class FunctionExpressionImpl extends ExpressionImpl
 
   @V1Ast()
   new v1ProjectionFromDeclaration(FunctionDeclarationV1OriginImpl origin)
-    : _typeParameters = origin._v1TypeParameters,
-      _parameters = origin._v1Parameters,
+    : _typeParameters = origin.typeParameters,
+      _parameters = origin.formalParameters,
       _body = origin.body,
       _v1ProjectionOrigin = origin {
     _attachV1Children();
@@ -26228,8 +26226,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
   FormalParameterListImpl? get parameters => switch (_v1ProjectionOrigin) {
-    // ignore: analyzer_v1_ast_use
-    var origin? => origin._v1Parameters,
+    var origin? => origin.formalParameters,
     null => _parameters,
   };
 
@@ -26253,8 +26250,7 @@ final class FunctionExpressionImpl extends ExpressionImpl
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
   TypeParameterListImpl? get typeParameters => switch (_v1ProjectionOrigin) {
-    // ignore: analyzer_v1_ast_use
-    var origin? => origin._v1TypeParameters,
+    var origin? => origin.typeParameters,
     null => _typeParameters,
   };
 
@@ -28847,6 +28843,13 @@ abstract final class GetterDeclaration
   /// The `external` keyword, or `null` if this isn't an external getter.
   Token? get externalKeyword;
 
+  /// The formal parameters written after the name of the getter, or `null` if
+  /// there are none.
+  ///
+  /// A getter can't have formal parameters, so this is always `null` in valid
+  /// code.
+  FormalParameterList? get formalParameters;
+
   /// The `get` keyword.
   Token get getKeyword;
 
@@ -28874,11 +28877,7 @@ abstract final class GetterDeclaration
     GenerateNodeProperty('returnType'),
     GenerateNodeProperty('getKeyword'),
     GenerateNodeProperty('name'),
-    GenerateNodeProperty(
-      'recoveryFormalParameters',
-      withOverride: false,
-      type: _TypeLiteral<FormalParameterList?>,
-    ),
+    GenerateNodeProperty('formalParameters'),
     GenerateNodeProperty('body'),
   ],
 )
@@ -28909,7 +28908,7 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
   final Token name;
 
   @generated
-  FormalParameterListImpl? _recoveryFormalParameters;
+  FormalParameterListImpl? _formalParameters;
 
   @generated
   FunctionBodyImpl _body;
@@ -28931,13 +28930,13 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
     required TypeAnnotationImpl? returnType,
     required this.getKeyword,
     required this.name,
-    required FormalParameterListImpl? recoveryFormalParameters,
+    required FormalParameterListImpl? formalParameters,
     required FunctionBodyImpl body,
   }) : _returnType = returnType,
-       _recoveryFormalParameters = recoveryFormalParameters,
+       _formalParameters = formalParameters,
        _body = body {
     _becomeParentOf2(returnType);
-    _becomeParentOf2(recoveryFormalParameters);
+    _becomeParentOf2(formalParameters);
     _becomeParentOf2(body);
   }
 
@@ -28972,19 +28971,17 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
     return getKeyword;
   }
 
+  @generated
+  @override
+  FormalParameterListImpl? get formalParameters => _formalParameters;
+
+  @generated
+  set formalParameters(FormalParameterListImpl? formalParameters) {
+    _formalParameters = _becomeParentOf2(formalParameters);
+  }
+
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
-
-  @generated
-  FormalParameterListImpl? get recoveryFormalParameters =>
-      _recoveryFormalParameters;
-
-  @generated
-  set recoveryFormalParameters(
-    FormalParameterListImpl? recoveryFormalParameters,
-  ) {
-    _recoveryFormalParameters = _becomeParentOf2(recoveryFormalParameters);
-  }
 
   @generated
   @override
@@ -28995,17 +28992,14 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
     _returnType = _becomeParentOf2(returnType);
   }
 
+  /// The parser never builds type parameters for a getter.
+  @override
+  TypeParameterListImpl? get typeParameters => null;
+
   @V1Ast()
   @override
   MethodDeclarationImpl get v1Projection =>
       _v1Projection ??= MethodDeclarationImpl.v1Projection(this);
-
-  @override
-  FormalParameterListImpl? get writtenFormalParameters =>
-      recoveryFormalParameters;
-
-  @override
-  TypeParameterListImpl? get writtenTypeParameters => null;
 
   @generated
   @override
@@ -29025,7 +29019,7 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
     ..addNode('returnType', returnType)
     ..addToken('getKeyword', getKeyword)
     ..addToken('name', name)
-    ..addNode('recoveryFormalParameters', recoveryFormalParameters)
+    ..addNode('formalParameters', formalParameters)
     ..addNode('body', body);
 
   @V1Ast()
@@ -29055,8 +29049,8 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
       returnType = null;
       return;
     }
-    if (identical(recoveryFormalParameters, oldNode)) {
-      recoveryFormalParameters = null;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = null;
       return;
     }
     if (identical(body, oldNode)) {
@@ -29072,8 +29066,8 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
       returnType = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (identical(recoveryFormalParameters, oldNode)) {
-      recoveryFormalParameters = newNode as FormalParameterListImpl?;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = newNode as FormalParameterListImpl?;
       return;
     }
     if (identical(body, oldNode)) {
@@ -29096,7 +29090,7 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     returnType?.accept2(visitor);
-    recoveryFormalParameters?.accept2(visitor);
+    formalParameters?.accept2(visitor);
     body.accept2(visitor);
   }
 
@@ -29110,7 +29104,7 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitReturnType,
-    void Function(FormalParameterListImpl)? visitRecoveryFormalParameters,
+    void Function(FormalParameterListImpl)? visitFormalParameters,
     void Function(FunctionBodyImpl)? visitBody,
   }) {
     _visitCommentAndAnnotations2(visitor);
@@ -29121,11 +29115,11 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
         returnType.accept2(visitor);
       }
     }
-    if (recoveryFormalParameters case var recoveryFormalParameters?) {
-      if (visitRecoveryFormalParameters != null) {
-        visitRecoveryFormalParameters(recoveryFormalParameters);
+    if (formalParameters case var formalParameters?) {
+      if (visitFormalParameters != null) {
+        visitFormalParameters(formalParameters);
       } else {
-        recoveryFormalParameters.accept2(visitor);
+        formalParameters.accept2(visitor);
       }
     }
     if (visitBody != null) {
@@ -29153,9 +29147,9 @@ final class GetterDeclarationImpl extends MemberDeclarationImpl
         return returnType;
       }
     }
-    if (recoveryFormalParameters case var recoveryFormalParameters?) {
-      if (recoveryFormalParameters._containsOffset(rangeOffset, rangeEnd)) {
-        return recoveryFormalParameters;
+    if (formalParameters case var formalParameters?) {
+      if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+        return formalParameters;
       }
     }
     if (body._containsOffset(rangeOffset, rangeEnd)) {
@@ -37405,15 +37399,7 @@ final class LocalFunctionDeclarationImpl extends StatementImpl
 
   @V1Ast()
   @override
-  FormalParameterListImpl get _v1Parameters => formalParameters;
-
-  @V1Ast()
-  @override
   Token? get _v1PropertyKeyword => null;
-
-  @V1Ast()
-  @override
-  TypeParameterListImpl? get _v1TypeParameters => typeParameters;
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -40269,12 +40255,6 @@ final class MethodDeclaration2Impl extends MemberDeclarationImpl
   MethodDeclarationImpl get v1Projection =>
       _v1Projection ??= MethodDeclarationImpl.v1Projection(this);
 
-  @override
-  FormalParameterListImpl? get writtenFormalParameters => formalParameters;
-
-  @override
-  TypeParameterListImpl? get writtenTypeParameters => typeParameters;
-
   @generated
   @override
   AstNodeApi get _astNodeApi => AstNodeApi.v2;
@@ -40513,8 +40493,8 @@ final class MethodDeclarationImpl extends ClassMemberImpl
         metadata: origin.metadata.toList(),
       ) {
     _becomeParentOf1(origin.returnType);
-    _becomeParentOf1(origin.writtenTypeParameters);
-    _becomeParentOf1(origin.writtenFormalParameters);
+    _becomeParentOf1(origin.typeParameters);
+    _becomeParentOf1(origin.formalParameters);
     _becomeParentOf1(origin.body);
   }
 
@@ -40586,7 +40566,7 @@ final class MethodDeclarationImpl extends ClassMemberImpl
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
   FormalParameterListImpl? get parameters =>
-      _v1ProjectionOrigin.writtenFormalParameters;
+      _v1ProjectionOrigin.formalParameters;
 
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
@@ -40595,7 +40575,7 @@ final class MethodDeclarationImpl extends ClassMemberImpl
   @DoNotGenerate(reason: 'V1 projections delegate to their V2 origin')
   @override
   TypeParameterListImpl? get typeParameters =>
-      _v1ProjectionOrigin.writtenTypeParameters;
+      _v1ProjectionOrigin.typeParameters;
 
   @generated
   @override
@@ -40714,6 +40694,9 @@ sealed class MethodDeclarationV1OriginImpl
 
   Token? get externalKeyword;
 
+  /// The formal parameters, or `null` for a getter without a written list.
+  FormalParameterListImpl? get formalParameters;
+
   /// Whether this declaration is complete for augmentation purposes.
   bool get isComplete;
 
@@ -40728,15 +40711,11 @@ sealed class MethodDeclarationV1OriginImpl
   /// The `static` keyword, or `null` if absent; an operator can't be static.
   Token? get staticKeyword;
 
+  /// The type parameters, always `null` for a getter or a setter.
+  TypeParameterListImpl? get typeParameters;
+
   @V1Ast()
   MethodDeclarationImpl get v1Projection;
-
-  /// The written formal parameter list, including one written after the name
-  /// of a getter, or `null` for a valid getter.
-  FormalParameterListImpl? get writtenFormalParameters;
-
-  /// The written type parameter list, including one written on an operator.
-  TypeParameterListImpl? get writtenTypeParameters;
 
   /// The `operator` keyword of the V1 [MethodDeclaration].
   @V1Ast()
@@ -44587,6 +44566,13 @@ abstract final class OperatorDeclaration
 
   /// The return type of the operator, or `null` if no return type was declared.
   TypeAnnotation? get returnType;
+
+  /// The type parameters written after the operator, or `null` if there are
+  /// none.
+  ///
+  /// An operator can't have type parameters, so this is always `null` in valid
+  /// code.
+  TypeParameterList? get typeParameters;
 }
 
 @GenerateNodeImpl(
@@ -44597,11 +44583,7 @@ abstract final class OperatorDeclaration
     GenerateNodeProperty('returnType'),
     GenerateNodeProperty('operatorKeyword'),
     GenerateNodeProperty('name'),
-    GenerateNodeProperty(
-      'recoveryTypeParameters',
-      withOverride: false,
-      type: _TypeLiteral<TypeParameterList?>,
-    ),
+    GenerateNodeProperty('typeParameters'),
     GenerateNodeProperty('formalParameters'),
     GenerateNodeProperty('body'),
   ],
@@ -44629,7 +44611,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   final Token name;
 
   @generated
-  TypeParameterListImpl? _recoveryTypeParameters;
+  TypeParameterListImpl? _typeParameters;
 
   @generated
   FormalParameterListImpl _formalParameters;
@@ -44653,15 +44635,15 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
     required TypeAnnotationImpl? returnType,
     required this.operatorKeyword,
     required this.name,
-    required TypeParameterListImpl? recoveryTypeParameters,
+    required TypeParameterListImpl? typeParameters,
     required FormalParameterListImpl formalParameters,
     required FunctionBodyImpl body,
   }) : _returnType = returnType,
-       _recoveryTypeParameters = recoveryTypeParameters,
+       _typeParameters = typeParameters,
        _formalParameters = formalParameters,
        _body = body {
     _becomeParentOf2(returnType);
-    _becomeParentOf2(recoveryTypeParameters);
+    _becomeParentOf2(typeParameters);
     _becomeParentOf2(formalParameters);
     _becomeParentOf2(body);
   }
@@ -44709,14 +44691,6 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
 
   @generated
-  TypeParameterListImpl? get recoveryTypeParameters => _recoveryTypeParameters;
-
-  @generated
-  set recoveryTypeParameters(TypeParameterListImpl? recoveryTypeParameters) {
-    _recoveryTypeParameters = _becomeParentOf2(recoveryTypeParameters);
-  }
-
-  @generated
   @override
   TypeAnnotationImpl? get returnType => _returnType;
 
@@ -44728,16 +44702,19 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   @override
   Token? get staticKeyword => null;
 
+  @generated
+  @override
+  TypeParameterListImpl? get typeParameters => _typeParameters;
+
+  @generated
+  set typeParameters(TypeParameterListImpl? typeParameters) {
+    _typeParameters = _becomeParentOf2(typeParameters);
+  }
+
   @V1Ast()
   @override
   MethodDeclarationImpl get v1Projection =>
       _v1Projection ??= MethodDeclarationImpl.v1Projection(this);
-
-  @override
-  FormalParameterListImpl? get writtenFormalParameters => formalParameters;
-
-  @override
-  TypeParameterListImpl? get writtenTypeParameters => recoveryTypeParameters;
 
   @generated
   @override
@@ -44756,7 +44733,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
     ..addNode('returnType', returnType)
     ..addToken('operatorKeyword', operatorKeyword)
     ..addToken('name', name)
-    ..addNode('recoveryTypeParameters', recoveryTypeParameters)
+    ..addNode('typeParameters', typeParameters)
     ..addNode('formalParameters', formalParameters)
     ..addNode('body', body);
 
@@ -44788,8 +44765,8 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
       returnType = null;
       return;
     }
-    if (identical(recoveryTypeParameters, oldNode)) {
-      recoveryTypeParameters = null;
+    if (identical(typeParameters, oldNode)) {
+      typeParameters = null;
       return;
     }
     if (identical(formalParameters, oldNode)) {
@@ -44810,8 +44787,8 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
       returnType = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (identical(recoveryTypeParameters, oldNode)) {
-      recoveryTypeParameters = newNode as TypeParameterListImpl?;
+    if (identical(typeParameters, oldNode)) {
+      typeParameters = newNode as TypeParameterListImpl?;
       return;
     }
     if (identical(formalParameters, oldNode)) {
@@ -44838,7 +44815,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     returnType?.accept2(visitor);
-    recoveryTypeParameters?.accept2(visitor);
+    typeParameters?.accept2(visitor);
     formalParameters.accept2(visitor);
     body.accept2(visitor);
   }
@@ -44853,7 +44830,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitReturnType,
-    void Function(TypeParameterListImpl)? visitRecoveryTypeParameters,
+    void Function(TypeParameterListImpl)? visitTypeParameters,
     void Function(FormalParameterListImpl)? visitFormalParameters,
     void Function(FunctionBodyImpl)? visitBody,
   }) {
@@ -44865,11 +44842,11 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
         returnType.accept2(visitor);
       }
     }
-    if (recoveryTypeParameters case var recoveryTypeParameters?) {
-      if (visitRecoveryTypeParameters != null) {
-        visitRecoveryTypeParameters(recoveryTypeParameters);
+    if (typeParameters case var typeParameters?) {
+      if (visitTypeParameters != null) {
+        visitTypeParameters(typeParameters);
       } else {
-        recoveryTypeParameters.accept2(visitor);
+        typeParameters.accept2(visitor);
       }
     }
     if (visitFormalParameters != null) {
@@ -44902,9 +44879,9 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
         return returnType;
       }
     }
-    if (recoveryTypeParameters case var recoveryTypeParameters?) {
-      if (recoveryTypeParameters._containsOffset(rangeOffset, rangeEnd)) {
-        return recoveryTypeParameters;
+    if (typeParameters case var typeParameters?) {
+      if (typeParameters._containsOffset(rangeOffset, rangeEnd)) {
+        return typeParameters;
       }
     }
     if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
@@ -54439,16 +54416,14 @@ final class SetterDeclarationImpl extends MemberDeclarationImpl
     _returnType = _becomeParentOf2(returnType);
   }
 
+  /// The parser never builds type parameters for a setter.
+  @override
+  TypeParameterListImpl? get typeParameters => null;
+
   @V1Ast()
   @override
   MethodDeclarationImpl get v1Projection =>
       _v1Projection ??= MethodDeclarationImpl.v1Projection(this);
-
-  @override
-  FormalParameterListImpl? get writtenFormalParameters => formalParameters;
-
-  @override
-  TypeParameterListImpl? get writtenTypeParameters => null;
 
   @generated
   @override
@@ -58839,15 +58814,7 @@ final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
 
   @V1Ast()
   @override
-  FormalParameterListImpl get _v1Parameters => formalParameters;
-
-  @V1Ast()
-  @override
   Token? get _v1PropertyKeyword => null;
-
-  @V1Ast()
-  @override
-  TypeParameterListImpl? get _v1TypeParameters => typeParameters;
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -59012,6 +58979,13 @@ abstract final class TopLevelGetterDeclaration
   /// The `external` keyword, or `null` if this isn't an external getter.
   Token? get externalKeyword;
 
+  /// The formal parameters written after the name of the getter, or `null` if
+  /// there are none.
+  ///
+  /// A getter can't have formal parameters, so this is always `null` in valid
+  /// code.
+  FormalParameterList? get formalParameters;
+
   /// The `get` keyword.
   Token get getKeyword;
 
@@ -59035,11 +59009,7 @@ abstract final class TopLevelGetterDeclaration
     GenerateNodeProperty('returnType'),
     GenerateNodeProperty('getKeyword'),
     GenerateNodeProperty('name'),
-    GenerateNodeProperty(
-      'recoveryFormalParameters',
-      withOverride: false,
-      type: _TypeLiteral<FormalParameterList?>,
-    ),
+    GenerateNodeProperty('formalParameters'),
     GenerateNodeProperty('body'),
   ],
 )
@@ -59066,7 +59036,7 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
   final Token name;
 
   @generated
-  FormalParameterListImpl? _recoveryFormalParameters;
+  FormalParameterListImpl? _formalParameters;
 
   @generated
   FunctionBodyImpl _body;
@@ -59087,13 +59057,13 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
     required TypeAnnotationImpl? returnType,
     required this.getKeyword,
     required this.name,
-    required FormalParameterListImpl? recoveryFormalParameters,
+    required FormalParameterListImpl? formalParameters,
     required FunctionBodyImpl body,
   }) : _returnType = returnType,
-       _recoveryFormalParameters = recoveryFormalParameters,
+       _formalParameters = formalParameters,
        _body = body {
     _becomeParentOf2(returnType);
-    _becomeParentOf2(recoveryFormalParameters);
+    _becomeParentOf2(formalParameters);
     _becomeParentOf2(body);
   }
 
@@ -59125,19 +59095,17 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
     return getKeyword;
   }
 
+  @generated
+  @override
+  FormalParameterListImpl? get formalParameters => _formalParameters;
+
+  @generated
+  set formalParameters(FormalParameterListImpl? formalParameters) {
+    _formalParameters = _becomeParentOf2(formalParameters);
+  }
+
   @override
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
-
-  @generated
-  FormalParameterListImpl? get recoveryFormalParameters =>
-      _recoveryFormalParameters;
-
-  @generated
-  set recoveryFormalParameters(
-    FormalParameterListImpl? recoveryFormalParameters,
-  ) {
-    _recoveryFormalParameters = _becomeParentOf2(recoveryFormalParameters);
-  }
 
   @generated
   @override
@@ -59147,6 +59115,10 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
   set returnType(TypeAnnotationImpl? returnType) {
     _returnType = _becomeParentOf2(returnType);
   }
+
+  /// The parser never builds type parameters for a getter.
+  @override
+  TypeParameterListImpl? get typeParameters => null;
 
   @V1Ast()
   @override
@@ -59170,22 +59142,12 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
     ..addNode('returnType', returnType)
     ..addToken('getKeyword', getKeyword)
     ..addToken('name', name)
-    ..addNode('recoveryFormalParameters', recoveryFormalParameters)
+    ..addNode('formalParameters', formalParameters)
     ..addNode('body', body);
 
   @V1Ast()
   @override
-  FormalParameterListImpl? get _v1Parameters => recoveryFormalParameters;
-
-  @V1Ast()
-  @override
   Token get _v1PropertyKeyword => getKeyword;
-
-  /// The parser doesn't build type parameters for top-level getters and
-  /// setters.
-  @V1Ast()
-  @override
-  TypeParameterListImpl? get _v1TypeParameters => null;
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')
@@ -59207,8 +59169,8 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
       returnType = null;
       return;
     }
-    if (identical(recoveryFormalParameters, oldNode)) {
-      recoveryFormalParameters = null;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = null;
       return;
     }
     if (identical(body, oldNode)) {
@@ -59224,8 +59186,8 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
       returnType = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (identical(recoveryFormalParameters, oldNode)) {
-      recoveryFormalParameters = newNode as FormalParameterListImpl?;
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = newNode as FormalParameterListImpl?;
       return;
     }
     if (identical(body, oldNode)) {
@@ -59248,7 +59210,7 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     returnType?.accept2(visitor);
-    recoveryFormalParameters?.accept2(visitor);
+    formalParameters?.accept2(visitor);
     body.accept2(visitor);
   }
 
@@ -59262,7 +59224,7 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitReturnType,
-    void Function(FormalParameterListImpl)? visitRecoveryFormalParameters,
+    void Function(FormalParameterListImpl)? visitFormalParameters,
     void Function(FunctionBodyImpl)? visitBody,
   }) {
     _visitCommentAndAnnotations2(visitor);
@@ -59273,11 +59235,11 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
         returnType.accept2(visitor);
       }
     }
-    if (recoveryFormalParameters case var recoveryFormalParameters?) {
-      if (visitRecoveryFormalParameters != null) {
-        visitRecoveryFormalParameters(recoveryFormalParameters);
+    if (formalParameters case var formalParameters?) {
+      if (visitFormalParameters != null) {
+        visitFormalParameters(formalParameters);
       } else {
-        recoveryFormalParameters.accept2(visitor);
+        formalParameters.accept2(visitor);
       }
     }
     if (visitBody != null) {
@@ -59305,9 +59267,9 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
         return returnType;
       }
     }
-    if (recoveryFormalParameters case var recoveryFormalParameters?) {
-      if (recoveryFormalParameters._containsOffset(rangeOffset, rangeEnd)) {
-        return recoveryFormalParameters;
+    if (formalParameters case var formalParameters?) {
+      if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+        return formalParameters;
       }
     }
     if (body._containsOffset(rangeOffset, rangeEnd)) {
@@ -59468,6 +59430,10 @@ final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
     _returnType = _becomeParentOf2(returnType);
   }
 
+  /// The parser never builds type parameters for a setter.
+  @override
+  TypeParameterListImpl? get typeParameters => null;
+
   @V1Ast()
   @override
   FunctionDeclarationImpl get v1Projection =>
@@ -59495,17 +59461,7 @@ final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
 
   @V1Ast()
   @override
-  FormalParameterListImpl get _v1Parameters => formalParameters;
-
-  @V1Ast()
-  @override
   Token get _v1PropertyKeyword => setKeyword;
-
-  /// The parser doesn't build type parameters for top-level getters and
-  /// setters.
-  @V1Ast()
-  @override
-  TypeParameterListImpl? get _v1TypeParameters => null;
 
   @generated
   @V1Ast('The V2 counterpart is accept2.')

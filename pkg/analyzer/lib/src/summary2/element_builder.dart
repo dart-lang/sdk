@@ -2206,7 +2206,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
     _buildExecutableElementChildren(
       fragment: fragment,
-      formalParameters: node.recoveryFormalParameters,
+      formalParameters: node.formalParameters,
     );
 
     node.returnType?.accept2(this);
@@ -2388,8 +2388,8 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
     _buildExecutableElementChildren(
       fragment: executableFragment,
-      formalParameters: node.writtenFormalParameters,
-      typeParameters: node.writtenTypeParameters,
+      formalParameters: node.formalParameters,
+      typeParameters: node.typeParameters,
     );
 
     node.returnType?.accept2(this);

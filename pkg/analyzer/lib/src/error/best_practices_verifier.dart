@@ -883,10 +883,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
     }
     try {
       _checkStrictInferenceReturnType(node.returnType, node, node.name.lexeme);
-      _checkStrictInferenceInParameters(
-        node.recoveryFormalParameters,
-        body: node.body,
-      );
+      _checkStrictInferenceInParameters(node.formalParameters, body: node.body);
       if (node.body case ExpressionFunctionBodyImpl body) {
         _checkForUnnecessarySetLiteralWithReturnType(
           body,
@@ -1386,7 +1383,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       return;
     }
 
-    var parameters = node.writtenFormalParameters;
+    var parameters = node.formalParameters;
     if (parameters == null) {
       return;
     }
@@ -1928,7 +1925,7 @@ class BestPracticesVerifier extends UnifyingAstVisitor2<void> {
       }
       if (!elementIsOverride) {
         _checkStrictInferenceInParameters(
-          node.writtenFormalParameters,
+          node.formalParameters,
           body: node.body,
         );
       }

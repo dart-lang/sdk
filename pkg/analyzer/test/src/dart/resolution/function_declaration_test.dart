@@ -711,7 +711,7 @@ TopLevelGetterDeclaration
     type: int
   getKeyword: get
   name: foo
-  recoveryFormalParameters: FormalParameterList
+  formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
       RegularFormalParameter

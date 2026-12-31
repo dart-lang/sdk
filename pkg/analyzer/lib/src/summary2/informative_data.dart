@@ -1036,12 +1036,12 @@ class _InfoBuilder {
       codeLength: node.length,
       nameOffset: node.name.offsetIfNotEmpty,
       documentationComment: _getDocumentationComment(node),
-      typeParameters: _buildTypeParameters(node.writtenTypeParameters),
-      parameters: _buildFormalParameters(node.writtenFormalParameters),
+      typeParameters: _buildTypeParameters(node.typeParameters),
+      parameters: _buildFormalParameters(node.formalParameters),
       constantOffsets: _buildConstantOffsets(
         metadata: node.metadata,
-        typeParameters: node.writtenTypeParameters,
-        formalParameters: node.writtenFormalParameters,
+        typeParameters: node.typeParameters,
+        formalParameters: node.formalParameters,
       ),
     );
   }
@@ -1124,10 +1124,10 @@ class _InfoBuilder {
       nameOffset: node.name.offsetIfNotEmpty,
       documentationComment: _getDocumentationComment(node),
       typeParameters: const [],
-      parameters: _buildFormalParameters(node.recoveryFormalParameters),
+      parameters: _buildFormalParameters(node.formalParameters),
       constantOffsets: _buildConstantOffsets(
         metadata: node.metadata,
-        formalParameters: node.recoveryFormalParameters,
+        formalParameters: node.formalParameters,
       ),
     );
   }

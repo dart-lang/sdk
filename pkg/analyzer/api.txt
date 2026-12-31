@@ -2561,6 +2561,7 @@ package:analyzer/dart/ast/ast.dart:
     body (getter: FunctionBody)
     declaredFragment (getter: GetterFragment?)
     externalKeyword (getter: Token?)
+    formalParameters (getter: FormalParameterList?)
     getKeyword (getter: Token)
     isComplete (getter: bool)
     name (getter: Token)
@@ -3009,6 +3010,7 @@ package:analyzer/dart/ast/ast.dart:
     name (getter: Token)
     operatorKeyword (getter: Token)
     returnType (getter: TypeAnnotation?)
+    typeParameters (getter: TypeParameterList?)
   ParenthesizedExpression (class extends Object implements Expression, abstract, final):
     expression (getter: Expression)
     expression2 (getter: Expression, experimental)
@@ -3337,6 +3339,7 @@ package:analyzer/dart/ast/ast.dart:
     body (getter: FunctionBody)
     declaredFragment (getter: GetterFragment?)
     externalKeyword (getter: Token?)
+    formalParameters (getter: FormalParameterList?)
     getKeyword (getter: Token)
     isComplete (getter: bool)
     name (getter: Token)

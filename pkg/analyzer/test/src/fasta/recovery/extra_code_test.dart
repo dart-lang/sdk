@@ -220,7 +220,7 @@ CompilationUnit
         name: int
       getKeyword: get
       name: g
-      recoveryFormalParameters: FormalParameterList
+      formalParameters: FormalParameterList
         leftParenthesis: (
         requiredPositionalFormalParameters
           RegularFormalParameter
@@ -248,6 +248,50 @@ CompilationUnit
           expression: IntegerLiteral
             literal: 0
           semicolon: ;
+''');
+  }
+
+  void test_getter_parameters_class() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+class A {
+  int get g(x) => 0;
+//         ^
+// [diag.getterWithParameters] Getters must be declared without a parameter list.
+}
+''');
+    var node = parseResult.findNode.singleGetterDeclaration;
+    assertParsedNodeText(node, r'''
+GetterDeclaration
+  returnType: NamedType
+    name: int
+  getKeyword: get
+  name: g
+  formalParameters: FormalParameterList
+    leftParenthesis: (
+    requiredPositionalFormalParameters
+      RegularFormalParameter
+        name: x
+    rightParenthesis: )
+  body: ExpressionFunctionBody
+    functionDefinition: =>
+    expression2: IntegerLiteral
+      literal: 0
+    semicolon: ;
+V1: MethodDeclaration
+  returnType: NamedType
+    name: int
+  propertyKeyword: get
+  name: g
+  parameters: FormalParameterList
+    leftParenthesis: (
+    parameter: RegularFormalParameter
+      name: x
+    rightParenthesis: )
+  body: ExpressionFunctionBody
+    functionDefinition: =>
+    expression: IntegerLiteral
+      literal: 0
+    semicolon: ;
 ''');
   }
 
@@ -831,6 +875,62 @@ CompilationUnit
                 leftBracket: {
                 rightBracket: }
         rightBracket: }
+''');
+  }
+
+  void test_operator_typeParameters() {
+    var parseResult = parseTestCodeWithDiagnostics(r'''
+class A {
+  int operator +<T>(x) => 0;
+//              ^^^
+// [diag.typeParameterOnOperator] Types parameters aren't allowed when defining an operator.
+}
+''');
+    var node = parseResult.findNode.singleOperatorDeclaration;
+    assertParsedNodeText(node, r'''
+OperatorDeclaration
+  returnType: NamedType
+    name: int
+  operatorKeyword: operator
+  name: +
+  typeParameters: TypeParameterList
+    leftBracket: <
+    typeParameters
+      TypeParameter
+        name: T
+    rightBracket: >
+  formalParameters: FormalParameterList
+    leftParenthesis: (
+    requiredPositionalFormalParameters
+      RegularFormalParameter
+        name: x
+    rightParenthesis: )
+  body: ExpressionFunctionBody
+    functionDefinition: =>
+    expression2: IntegerLiteral
+      literal: 0
+    semicolon: ;
+V1: MethodDeclaration
+  returnType: NamedType
+    name: int
+  operatorKeyword: operator
+  name: +
+  typeParameters: TypeParameterList
+    leftBracket: <
+    typeParameters
+      TypeParameter
+        name: T
+    rightBracket: >
+  parameters: FormalParameterList
+    leftParenthesis: (
+    parameter: RegularFormalParameter
+      name: x
+    rightParenthesis: )
+  body: ExpressionFunctionBody
+    functionDefinition: =>
+    expression: IntegerLiteral
+      literal: 0
+    semicolon: ;
 ''');
   }
 

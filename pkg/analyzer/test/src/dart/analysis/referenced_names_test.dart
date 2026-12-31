@@ -731,7 +731,7 @@ A get aaa {
     expect(names, unorderedEquals(['A', 'B']));
   }
 
-  test_unit_getter_recoveryFormalParameters() {
+  test_unit_getter_formalParameters() {
     var names = _computeReferencedNames('''
 A get aaa(B b) => b;
 //       ^

@@ -394,8 +394,7 @@ class _ClassVerifier {
         _checkDeclaredMember(
           member.name,
           member.declaredFragment!.element,
-          methodParameterNodes:
-              member.writtenFormalParameters?.allFormalParameters,
+          methodParameterNodes: member.formalParameters?.allFormalParameters,
         );
         if (!(isStatic ||
             !member.isComplete ||

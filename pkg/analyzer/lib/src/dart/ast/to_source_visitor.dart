@@ -1244,14 +1244,14 @@ class ToSourceVisitor implements AstVisitor2<void> {
   }
 
   @override
-  void visitOperatorDeclaration(covariant OperatorDeclarationImpl node) {
+  void visitOperatorDeclaration(OperatorDeclaration node) {
     _visitNodeList(node.metadata, separator: ' ', suffix: ' ');
     _visitToken(node.augmentKeyword, suffix: ' ');
     _visitToken(node.externalKeyword, suffix: ' ');
     _visitNode(node.returnType, suffix: ' ');
     _visitToken(node.operatorKeyword, suffix: ' ');
     _visitToken(node.name);
-    _visitNode(node.recoveryTypeParameters);
+    _visitNode(node.typeParameters);
     _visitNode(node.formalParameters);
     _visitFunctionBody(node.body);
   }

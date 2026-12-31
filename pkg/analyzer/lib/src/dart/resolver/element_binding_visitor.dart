@@ -834,11 +834,8 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
 
     node.documentationComment?.accept2(this);
     node.returnType?.accept2(this);
-    _bindTypeParameters(node.writtenTypeParameters, fragment.typeParameters);
-    _bindFormalParameters(
-      node.writtenFormalParameters,
-      fragment.formalParameters,
-    );
+    _bindTypeParameters(node.typeParameters, fragment.typeParameters);
+    _bindFormalParameters(node.formalParameters, fragment.formalParameters);
 
     _withElementHolder(ElementHolder(fragment), () {
       node.body.accept2(this);
@@ -897,10 +894,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
 
     node.documentationComment?.accept2(this);
     node.returnType?.accept2(this);
-    _bindFormalParameters(
-      node.recoveryFormalParameters,
-      fragment.formalParameters,
-    );
+    _bindFormalParameters(node.formalParameters, fragment.formalParameters);
 
     _withElementHolder(ElementHolder(fragment), () {
       node.body.accept2(this);

@@ -4637,7 +4637,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
       node.documentationComment?.accept2(this);
       node.metadata.accept2(this);
       node.returnType?.accept2(this);
-      node.recoveryFormalParameters?.accept2(this);
+      node.formalParameters?.accept2(this);
 
       var enterOffset = node.body.offset;
       flowAnalysis.flowAnalysisRoot_enter(
@@ -5402,20 +5402,17 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         node.documentationComment?.accept2(this);
         node.metadata.accept2(this);
         node.returnType?.accept2(this);
-        node.writtenTypeParameters?.accept2(this);
+        node.typeParameters?.accept2(this);
 
         // Use typeParameters or parameters for the offset if available, because
         // they will be visited before the body, and may contain expressions.
         var enterOffset =
-            (node.writtenTypeParameters ??
-                    node.writtenFormalParameters ??
-                    node.body)
-                .offset;
+            (node.typeParameters ?? node.formalParameters ?? node.body).offset;
         flowAnalysis.flowAnalysisRoot_enter(
           node,
           formalParameters,
           visit: (visitor) {
-            node.writtenFormalParameters?.accept2(visitor);
+            node.formalParameters?.accept2(visitor);
             node.body.accept2(visitor);
           },
           offset: enterOffset,
@@ -5425,7 +5422,7 @@ class TypeAnalyzer extends ThrowingAstVisitor2<void>
         // any expressions in their default values are analyzed as part of this
         // declaration's flow analysis. (Otherwise `visitFormalParameterList`
         // would have to establish a flow analysis region of its own.)
-        node.writtenFormalParameters?.accept2(this);
+        node.formalParameters?.accept2(this);
 
         if (!element.isStatic) {
           flow.thisBinding_begin(

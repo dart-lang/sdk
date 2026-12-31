@@ -387,8 +387,8 @@ class ScopeContext {
       withTypeParameterScope(element.typeParameters, () {
         node.nameScope = nameScope;
         node.returnType?.accept2(visitor);
-        node.writtenTypeParameters?.accept2(visitor);
-        node.writtenFormalParameters?.accept2(visitor);
+        node.typeParameters?.accept2(visitor);
+        node.formalParameters?.accept2(visitor);
 
         withFormalParameterScope(fragment, () {
           node.documentationComment?.accept2(visitor);
@@ -484,7 +484,7 @@ class ScopeContext {
     withTypeParameterScope(element.typeParameters, () {
       node.nameScope = nameScope;
       node.returnType?.accept2(visitor);
-      node.recoveryFormalParameters?.accept2(visitor);
+      node.formalParameters?.accept2(visitor);
 
       withFormalParameterScope(fragment, () {
         node.documentationComment?.accept2(visitor);

@@ -7369,12 +7369,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
   void _checkForOptionalParameterInOperator(
     OperatorDeclarationImpl declaration,
   ) {
-    var parameterList = declaration.writtenFormalParameters;
-    if (parameterList == null) {
-      return;
-    }
-
-    var formalParameters = parameterList.allFormalParameters;
+    var formalParameters = declaration.formalParameters.allFormalParameters;
     for (FormalParameter formalParameter in formalParameters) {
       if (!formalParameter.isRequiredPositional) {
         diagnosticReporter.report(
@@ -8061,11 +8056,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
     OperatorDeclarationImpl declaration,
   ) {
     // prepare number of parameters
-    var parameterList = declaration.writtenFormalParameters;
-    if (parameterList == null) {
-      return false;
-    }
-    int numParameters = parameterList.allFormalParameters.length;
+    int numParameters = declaration.formalParameters.allFormalParameters.length;
     // prepare operator name
     var nameToken = declaration.name;
     var name = nameToken.lexeme;
@@ -8180,7 +8171,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         continue;
       }
 
-      var methodTypeParameters = method.writtenTypeParameters?.typeParameters;
+      var methodTypeParameters = method.typeParameters?.typeParameters;
       if (methodTypeParameters != null) {
         for (var methodTypeParameter in methodTypeParameters) {
           if (methodTypeParameter.bound == null) {
@@ -8199,8 +8190,7 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
         }
       }
 
-      var methodParameters =
-          method.writtenFormalParameters?.allFormalParameters;
+      var methodParameters = method.formalParameters?.allFormalParameters;
       if (methodParameters != null) {
         for (var methodParameter in methodParameters) {
           var methodParameterElement =
@@ -8981,14 +8971,14 @@ class ErrorVerifier extends RecursiveAstVisitor2<void>
       fragment: declaredFragment,
       firstTypeParameters: element.firstFragment.typeParameters,
       nameOrKeywordToken: node.name,
-      typeParameterList: node.writtenTypeParameters,
+      typeParameterList: node.typeParameters,
     );
     _checkForAugmentationReturnTypeMismatch(
       fragment: declaredFragment,
       returnTypeNode: node.returnType,
       errorEntity: node.returnType ?? node.name,
     );
-    if (node.writtenFormalParameters case var parameters?) {
+    if (node.formalParameters case var parameters?) {
       _checkForAugmentationFormalParameters(
         executableFragment: declaredFragment,
         formalParameterList: parameters,

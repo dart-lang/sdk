@@ -151,8 +151,8 @@ class _LocalNameScope {
     MethodDeclarationV1OriginImpl node,
   ) {
     _LocalNameScope scope = _LocalNameScope(enclosing);
-    scope.addTypeParameters(node.writtenTypeParameters);
-    scope.addFormalParameters(node.writtenFormalParameters);
+    scope.addTypeParameters(node.typeParameters);
+    scope.addFormalParameters(node.formalParameters);
     return scope;
   }
 
@@ -171,7 +171,7 @@ class _LocalNameScope {
     TopLevelGetterDeclarationImpl node,
   ) {
     _LocalNameScope scope = _LocalNameScope(enclosing);
-    scope.addFormalParameters(node.recoveryFormalParameters);
+    scope.addFormalParameters(node.formalParameters);
     return scope;
   }
 

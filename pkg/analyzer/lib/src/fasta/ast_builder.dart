@@ -3444,7 +3444,7 @@ class AstBuilder extends StackListener {
           returnType: returnType,
           getKeyword: getOrSet!,
           name: name,
-          recoveryFormalParameters: formalParameters,
+          formalParameters: formalParameters,
           body: body,
         ),
       );
@@ -6313,7 +6313,7 @@ class AstBuilder extends StackListener {
         returnType: returnType,
         operatorKeyword: operatorKeyword,
         name: name,
-        recoveryTypeParameters: typeParameters,
+        typeParameters: typeParameters,
         formalParameters: formalParameters!,
         body: body,
       );
@@ -6330,7 +6330,7 @@ class AstBuilder extends StackListener {
         returnType: returnType,
         getKeyword: getOrSet!,
         name: name,
-        recoveryFormalParameters: formalParameters,
+        formalParameters: formalParameters,
         body: body,
       );
     }

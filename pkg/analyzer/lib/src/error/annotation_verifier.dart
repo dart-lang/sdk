@@ -822,10 +822,10 @@ class AnnotationVerifier {
           name: parent.name.lexeme,
           formalParameters: parent.formalParameters,
         );
-      case MethodDeclarationV1OriginImpl(:var writtenFormalParameters?):
+      case MethodDeclarationV1OriginImpl(:var formalParameters?):
         return _UseResultTarget(
           name: parent.name.lexeme,
-          formalParameters: writtenFormalParameters,
+          formalParameters: formalParameters,
         );
       case TopLevelFunctionDeclarationImpl():
         return _UseResultTarget(

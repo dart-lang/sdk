@@ -335,7 +335,7 @@ class DefaultTypesBuilder {
       case MethodDeclarationV1OriginImpl():
         return _FragmentTypeParameters(
           node.declaredFragment!,
-          node.writtenTypeParameters,
+          node.typeParameters,
         );
       case FunctionExpressionImpl():
         return _FragmentTypeParameters(

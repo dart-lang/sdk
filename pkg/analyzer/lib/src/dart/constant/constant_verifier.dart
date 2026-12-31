@@ -1262,7 +1262,7 @@ class ConstantVerifier extends RecursiveAstVisitor2<void> {
     void Function() visitSuper,
   ) {
     visitSuper();
-    _validateDefaultValues(node.writtenFormalParameters);
+    _validateDefaultValues(node.formalParameters);
   }
 
   /// Runs [f] with new [_constantPatternValues].

@@ -186,6 +186,16 @@ void f<@A((e) => e) T>() {}
     );
   }
 
+  test_topLevelGetter_formalParameters() async {
+    await _assertReads(
+      '''
+int get g(@A((e) => e) int x) => 0;
+''',
+      'g(',
+      isRead: false,
+    );
+  }
+
   test_topLevelGetter_metadata() async {
     await _assertReads(
       '''
@@ -193,16 +203,6 @@ void f<@A((e) => e) T>() {}
 int get g => 0;
 ''',
       'g =>',
-      isRead: false,
-    );
-  }
-
-  test_topLevelGetter_recoveryFormalParameters() async {
-    await _assertReads(
-      '''
-int get g(@A((e) => e) int x) => 0;
-''',
-      'g(',
       isRead: false,
     );
   }
