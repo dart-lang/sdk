@@ -2742,6 +2742,7 @@ import 'test.dart';
 
 void useConstructor() {
   useA(.foo());
+  useA(.foo.call());
 }
 ''');
     var result = await resolveTestCode('''
@@ -2759,6 +2760,8 @@ import 'test.dart';
 void useConstructor() {
   useA(.foo());
         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.foo.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2778,6 +2781,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2802,6 +2806,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2820,6 +2826,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2843,6 +2850,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2862,6 +2871,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2886,6 +2896,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2906,6 +2918,7 @@ void useConstructor() {
   B.foo();
   B.foo;
   B b = .foo();
+  B c = .foo.call();
 }
 ''');
 
@@ -2932,6 +2945,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   B b = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  B c = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2943,6 +2958,7 @@ import 'test.dart';
 
 void useConstructor() {
   useA(.new());
+  useA(.new.call());
 }
 ''');
     var result = await resolveTestCode('''
@@ -2958,6 +2974,8 @@ import 'test.dart';
 void useConstructor() {
   useA(.new());
         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.new.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2977,6 +2995,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3000,6 +3019,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3082,6 +3103,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3106,6 +3128,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3153,6 +3177,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3176,6 +3201,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3195,6 +3222,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3219,6 +3247,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3238,6 +3268,7 @@ void useConstructor() {
   A.new();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3262,6 +3293,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3435,6 +3468,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3457,6 +3491,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3473,6 +3509,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3494,6 +3531,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3511,6 +3550,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3533,6 +3573,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3550,6 +3592,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3573,6 +3616,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3591,6 +3636,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3615,6 +3661,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3632,6 +3680,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3655,6 +3704,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3673,6 +3724,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3697,6 +3749,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3715,6 +3769,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3739,6 +3794,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4289,6 +4346,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -4309,6 +4367,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4324,6 +4384,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -4343,6 +4404,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4359,6 +4422,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -4379,6 +4443,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4395,6 +4461,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -4415,6 +4482,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4430,6 +4499,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -4449,6 +4519,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4465,6 +4537,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -4485,6 +4558,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4501,6 +4576,7 @@ void useConstructor() {
   A.new(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -4521,6 +4597,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
