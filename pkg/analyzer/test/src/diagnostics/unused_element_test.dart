@@ -2182,6 +2182,184 @@ void f() {
 ''');
   }
 
+  test_extension_inBodyConstructor_namedPrivate_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory _named() => A.own();
+//        ^^^^^^
+// [diag.unusedElement] The declaration 'E._named' isn't referenced.
+}
+''');
+  }
+
+  test_extension_inBodyConstructor_unnamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_namedPublic_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory named() => A.own();
+//        ^^^^^
+// [diag.unusedElement] The declaration '_E.named' isn't referenced.
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+void f() {
+  _E.new();
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_annotation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A.own();
+}
+
+extension _E on A {
+  const factory () = A.own;
+}
+
+@A()
+void f() {}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_onDeclaration() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+void f() {
+  A();
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_onDeclaration_dotShorthand() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+A f() => .new();
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_onDeclaration_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+void f() {
+  A.new;
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_redirection() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+  factory A.redirected() = A;
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_tearOff() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+void f() {
+  _E.new;
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_isUsed_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+}
+
+typedef X = A;
+
+void f() {
+  X();
+}
+''');
+  }
+
+  test_extension_private_inBodyConstructor_unnamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory () => A.own();
+//^^^^^^^
+// [diag.unusedElement] The declaration '_E.new' isn't referenced.
+}
+''');
+  }
+
   test_extension_private_isUsed_onDeclaration() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
@@ -2232,6 +2410,66 @@ void f(Object? x) {
 
 extension<T> on List<T> {
   T get foo => throw 0;
+}
+''');
+  }
+
+  test_extension_unnamed_inBodyConstructor_namedPublic_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory named() => A.own();
+}
+
+void f() {
+  A.named();
+}
+''');
+  }
+
+  test_extension_unnamed_inBodyConstructor_namedPublic_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory named() => A.own();
+//        ^^^^^
+// [diag.unusedElement] The declaration 'named' isn't referenced.
+}
+''');
+  }
+
+  test_extension_unnamed_inBodyConstructor_unnamed_isUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory () => A.own();
+}
+
+void f() {
+  A();
+}
+''');
+  }
+
+  test_extension_unnamed_inBodyConstructor_unnamed_notUsed() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory () => A.own();
+//^^^^^^^
+// [diag.unusedElement] The declaration 'new' isn't referenced.
 }
 ''');
   }

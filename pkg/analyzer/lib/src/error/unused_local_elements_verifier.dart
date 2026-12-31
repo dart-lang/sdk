@@ -834,9 +834,16 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    var declaredElement = node.declaredFragment!.element;
     if (node.name != null) {
-      var declaredElement = node.declaredFragment!.element;
       _visitConstructorElement(declaredElement);
+    } else if (declaredElement.enclosingElement2 is ExtensionElement &&
+        !_isUsedMember(declaredElement)) {
+      _diagnosticReporter.report(
+        diag.unusedElement
+            .withArguments(name: declaredElement.displayName)
+            .atSourceRange(node.errorRange),
+      );
     }
 
     super.visitInBodyConstructorDeclaration(node);

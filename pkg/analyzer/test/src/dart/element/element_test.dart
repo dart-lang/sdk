@@ -59,6 +59,8 @@ class A {}
 
 extension on A {
   factory () => throw 0;
+//^^^^^^^
+// [diag.unusedElement] The declaration 'new' isn't referenced.
   factory named() => throw 0;
 //        ^^^^^
 // [diag.unusedElement] The declaration 'named' isn't referenced.

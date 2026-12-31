@@ -391,6 +391,190 @@ class A {
     assertDeclarationsText(results, {testFile: 'testFile'}, '');
   }
 
+  test_declarations_constructor_unnamed_factoryHead() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  new own();
+  factory () => A.own();
+}
+
+class B {
+  const new own();
+  const factory () = B.own;
+}
+
+enum E {
+  v.own();
+  const new own();
+  factory () => v;
+}
+
+extension type X.own(int it) {
+  factory () => X.own(0);
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 49
+  CONSTRUCTOR own
+    offset: 16 2:7
+    codeOffset: 12 + 10
+    containerName: A
+    className: A
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 25 3:3
+    codeOffset: 25 + 22
+    containerName: A
+    className: A
+    parameters: ()
+  CLASS B
+    offset: 57 6:7
+    codeOffset: 51 + 58
+  CONSTRUCTOR own
+    offset: 73 7:13
+    codeOffset: 63 + 16
+    containerName: B
+    className: B
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 88 8:9
+    codeOffset: 82 + 25
+    containerName: B
+    className: B
+    parameters: ()
+  ENUM E
+    offset: 116 11:6
+    codeOffset: 111 + 59
+  ENUM_CONSTANT v
+    offset: 122 12:3
+    codeOffset: 122 + 7
+    containerName: E
+  CONSTRUCTOR own
+    offset: 143 13:13
+    codeOffset: 133 + 16
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR new
+    offset: 152 14:3
+    codeOffset: 152 + 16
+    containerName: E
+    parameters: ()
+  EXTENSION_TYPE X
+    offset: 187 17:16
+    codeOffset: 172 + 58
+  CONSTRUCTOR own
+    offset: 189 17:18
+    codeOffset: 187 + 13
+    containerName: X
+    className: X
+    parameters: (int it)
+  CONSTRUCTOR new
+    offset: 205 18:3
+    codeOffset: 205 + 23
+    containerName: X
+    className: X
+    parameters: ()
+''',
+    );
+  }
+
+  test_declarations_constructor_unnamed_newHead() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  new ();
+}
+
+class B {
+  const new ();
+}
+
+enum E {
+  v;
+  const new ();
+}
+
+extension type X.own(int it) {
+  new () : this.own(0);
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 21
+  CONSTRUCTOR new
+    offset: 12 2:3
+    codeOffset: 12 + 7
+    containerName: A
+    className: A
+    parameters: ()
+  CLASS B
+    offset: 29 5:7
+    codeOffset: 23 + 27
+  CONSTRUCTOR new
+    offset: 41 6:9
+    codeOffset: 35 + 13
+    containerName: B
+    className: B
+    parameters: ()
+  ENUM E
+    offset: 57 9:6
+    codeOffset: 52 + 31
+  ENUM_CONSTANT v
+    offset: 63 10:3
+    codeOffset: 63 + 1
+    containerName: E
+  CONSTRUCTOR new
+    offset: 74 11:9
+    codeOffset: 68 + 13
+    containerName: E
+    parameters: ()
+  EXTENSION_TYPE X
+    offset: 100 14:16
+    codeOffset: 85 + 56
+  CONSTRUCTOR own
+    offset: 102 14:18
+    codeOffset: 100 + 13
+    containerName: X
+    className: X
+    parameters: (int it)
+  CONSTRUCTOR new
+    offset: 118 15:3
+    codeOffset: 118 + 21
+    containerName: X
+    className: X
+    parameters: ()
+''',
+    );
+  }
+
   test_declarations_discover() async {
     var aaaPackageRootPath = '$packagesRootPath/aaa';
     var bbbPackageRootPath = '$packagesRootPath/bbb';
@@ -552,6 +736,127 @@ testFile
     offset: 74 5:8
     codeOffset: 69 + 11
     containerName: E
+    parameters: ()
+''',
+    );
+  }
+
+  test_declarations_extension_constructor() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  const A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+  factory named() => A.own();
+  const factory redirected() = A.own;
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 28
+  CONSTRUCTOR own
+    offset: 20 2:11
+    codeOffset: 12 + 14
+    containerName: A
+    className: A
+    parameters: ()
+  EXTENSION E
+    offset: 40 5:11
+    codeOffset: 30 + 113
+  CONSTRUCTOR new
+    offset: 51 6:3
+    codeOffset: 51 + 22
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR named
+    offset: 84 7:11
+    codeOffset: 76 + 27
+    containerName: E
+    parameters: ()
+  CONSTRUCTOR redirected
+    offset: 120 8:17
+    codeOffset: 106 + 35
+    containerName: E
+    parameters: ()
+''',
+    );
+  }
+
+  test_declarations_extension_constructor_unnamed_doesNotMatchNew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      'new',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(results, {testFile: 'testFile'}, '');
+  }
+
+  test_declarations_extension_constructor_unnamedExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A.own();
+}
+
+extension on A {
+  factory () => A.own();
+//^^^^^^^
+// [diag.unusedElement] The declaration 'new' isn't referenced.
+  factory named() => A.own();
+//        ^^^^^
+// [diag.unusedElement] The declaration 'named' isn't referenced.
+}
+''');
+    var results = WorkspaceSymbols();
+    await FindDeclarations(
+      [driver],
+      results,
+      '',
+      null,
+      ownedFiles: analysisContextCollection.ownedFiles,
+      performance: performance,
+    ).compute();
+    assertDeclarationsText(
+      results,
+      {testFile: 'testFile'},
+      r'''
+testFile
+  CLASS A
+    offset: 6 1:7
+    codeOffset: 0 + 22
+  CONSTRUCTOR own
+    offset: 14 2:5
+    codeOffset: 12 + 8
+    containerName: A
+    className: A
     parameters: ()
 ''',
     );
@@ -2742,6 +3047,7 @@ import 'test.dart';
 
 void useConstructor() {
   useA(.foo());
+  useA(.foo.call());
 }
 ''');
     var result = await resolveTestCode('''
@@ -2759,6 +3065,8 @@ import 'test.dart';
 void useConstructor() {
   useA(.foo());
         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.foo.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2778,6 +3086,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2802,6 +3111,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2820,6 +3131,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2843,6 +3155,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2862,6 +3176,7 @@ void useConstructor() {
   A.foo();
   A.foo;
   A a = .foo();
+  A b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -2886,6 +3201,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2906,6 +3223,7 @@ void useConstructor() {
   B.foo();
   B.foo;
   B b = .foo();
+  B c = .foo.call();
 }
 ''');
 
@@ -2932,6 +3250,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   B b = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  B c = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2943,6 +3263,7 @@ import 'test.dart';
 
 void useConstructor() {
   useA(.new());
+  useA(.new.call());
 }
 ''');
     var result = await resolveTestCode('''
@@ -2958,6 +3279,8 @@ import 'test.dart';
 void useConstructor() {
   useA(.new());
         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.new.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -2977,6 +3300,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3000,6 +3324,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3082,6 +3408,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3106,6 +3433,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3153,6 +3482,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3176,6 +3506,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3195,6 +3527,7 @@ void useConstructor() {
   A();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3219,6 +3552,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3238,6 +3573,7 @@ void useConstructor() {
   A.new();
   A.new;
   A a = .new();
+  A b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3262,6 +3598,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3435,6 +3773,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3457,6 +3796,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3473,6 +3814,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3494,6 +3836,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3511,6 +3855,7 @@ void useConstructor() {
   E.foo();
   E.foo;
   E a = .foo();
+  E b = .foo.call();
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3533,6 +3878,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .foo();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3550,6 +3897,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3573,6 +3921,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3591,6 +3941,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3615,6 +3966,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3632,6 +3985,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3655,6 +4009,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3673,6 +4029,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3697,6 +4054,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3715,6 +4074,7 @@ void useConstructor() {
   E();
   E.new;
   E a = .new();
+  E b = .new.call();
 }
 ''');
     var element = result.findElement.unnamedConstructor('E');
@@ -3739,8 +4099,683 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   E a = .new();
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  E b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_annotation() async {
+    var result = await resolveTestCode('''
+import 'test.dart' as p;
+
+class A {
+  const A.own();
+}
+
+extension E on A {
+  const factory () = A.own;
+  const factory named() = A.own;
+}
+
+typedef X = A;
+
+@A()
+@A.new()
+@A.named()
+@E.new()
+@E.named()
+@X()
+@X.new()
+@X.named()
+@p.A()
+@p.A.new()
+@p.A.named()
+@p.E.new()
+@p.E.named()
+@p.X()
+@p.X.new()
+@p.X.named()
+void f() {}
+''');
+
+    await assertElementsReferencesText(
+      {
+        'new': result.findElement.unnamedConstructor('E'),
+        'named': result.findElement.constructor('named'),
+      },
+      r'''
+import 'test.dart' as p;
+
+class A {
+  const A.own();
+}
+
+extension E on A {
+  const factory () = A.own;
+  const factory named() = A.own;
+}
+
+typedef X = A;
+
+@A()
+  ^0 new INVOCATION qualified
+@A.new()
+  ^^^^ new INVOCATION qualified
+@A.named()
+  ^^^^^^ named INVOCATION qualified
+@E.new()
+  ^^^^ new INVOCATION qualified
+@E.named()
+  ^^^^^^ named INVOCATION qualified
+@X()
+  ^0 new INVOCATION qualified
+@X.new()
+  ^^^^ new INVOCATION qualified
+@X.named()
+  ^^^^^^ named INVOCATION qualified
+@p.A()
+    ^0 new INVOCATION qualified
+@p.A.new()
+    ^^^^ new INVOCATION qualified
+@p.A.named()
+    ^^^^^^ named INVOCATION qualified
+@p.E.new()
+    ^^^^ new INVOCATION qualified
+@p.E.named()
+    ^^^^^^ named INVOCATION qualified
+@p.X()
+    ^0 new INVOCATION qualified
+@p.X.new()
+    ^^^^ new INVOCATION qualified
+@p.X.named()
+    ^^^^^^ named INVOCATION qualified
+void f() {}
+''',
+    );
+  }
+
+  test_searchReferences_ConstructorElement_extension_generic() async {
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<List<U>> {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+typedef X<T> = A<T>;
+
+void useConstructor() {
+  A();
+  A.named();
+  A<List<int>>();
+  A<List<int>>.new;
+  A<List<int>>.named();
+  A<List<int>>.named;
+  E.named();
+  E<int>.new();
+  E<int>.named();
+  E<int>.named;
+  X<List<int>>();
+  X<List<int>>.named();
+  X<List<int>>.named;
+}
+''');
+
+    await assertElementsReferencesText(
+      {
+        'new': result.findElement.unnamedConstructor('E'),
+        'named': result.findElement.constructor('named'),
+      },
+      r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<List<U>> {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+typedef X<T> = A<T>;
+
+void useConstructor() {
+  A();
+   ^0 new INVOCATION qualified
+  A.named();
+   ^^^^^^ named INVOCATION qualified
+  A<List<int>>();
+              ^0 new INVOCATION qualified
+  A<List<int>>.new;
+              ^^^^ new REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A<List<int>>.named();
+              ^^^^^^ named INVOCATION qualified
+  A<List<int>>.named;
+              ^^^^^^ named REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.named();
+   ^^^^^^ named INVOCATION qualified
+  E<int>.new();
+        ^^^^ new INVOCATION qualified
+  E<int>.named();
+        ^^^^^^ named INVOCATION qualified
+  E<int>.named;
+        ^^^^^^ named REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X<List<int>>();
+              ^0 new INVOCATION qualified
+  X<List<int>>.named();
+              ^^^^^^ named INVOCATION qualified
+  X<List<int>>.named;
+              ^^^^^^ named REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+}
+''',
+    );
+  }
+
+  test_searchReferences_ConstructorElement_extension_named() async {
+    var result = await resolveTestCode('''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A.foo;
+  factory A.toExtension() = E.foo;
+  factory A.toTypeAlias() = X.foo;
+}
+
+extension E on A {
+  factory foo() => A.own();
+  factory toClass() = A.foo;
+  factory toExtension() = E.foo;
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A.foo();
+  A.foo;
+  E.foo();
+  E.foo;
+  X.foo();
+  X.foo;
+  p.A.foo();
+  p.A.foo;
+  p.E.foo();
+  p.E.foo;
+  p.X.foo();
+  p.X.foo;
+  A a = .foo();
+  A b = .foo.call();
+}
+''');
+
+    var element = result.findElement.constructor('foo');
+    await assertElementReferencesText(element, r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A.foo;
+                         ^^^^ REFERENCE qualified
+  factory A.toExtension() = E.foo;
+                             ^^^^ REFERENCE qualified
+  factory A.toTypeAlias() = X.foo;
+                             ^^^^ REFERENCE qualified
+}
+
+extension E on A {
+  factory foo() => A.own();
+  factory toClass() = A.foo;
+                       ^^^^ REFERENCE qualified
+  factory toExtension() = E.foo;
+                           ^^^^ REFERENCE qualified
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A.foo();
+   ^^^^ INVOCATION qualified
+  A.foo;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.foo();
+   ^^^^ INVOCATION qualified
+  E.foo;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X.foo();
+   ^^^^ INVOCATION qualified
+  X.foo;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.A.foo();
+     ^^^^ INVOCATION qualified
+  p.A.foo;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.E.foo();
+     ^^^^ INVOCATION qualified
+  p.E.foo;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.X.foo();
+     ^^^^ INVOCATION qualified
+  p.X.foo;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .foo();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_named_dotShorthand_otherFile() async {
+    // Note, we mention neither `A` nor `E`, only the constructor name `foo`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  useA(.foo());
+  useA(.foo.call());
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory foo() => A.own();
+}
+
+void useA(A a) {}
+''');
+
+    var element = result.findElement.constructor('foo');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  useA(.foo());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.foo.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed() async {
+    var result = await resolveTestCode('''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A;
+  factory A.toClassNew() = A.new;
+  factory A.toExtension() = E.new;
+  factory A.toTypeAlias() = X;
+}
+
+extension E on A {
+  factory () => A.own();
+  factory toClass() = A;
+  factory toExtension() = E.new;
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A();
+  A.new();
+  A.new;
+  E.new();
+  E.new;
+  X();
+  X.new();
+  X.new;
+  p.A();
+  p.A.new();
+  p.A.new;
+  p.E.new();
+  p.E.new;
+  p.X();
+  p.X.new();
+  p.X.new;
+  A a = .new();
+  A b = .new.call();
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+import 'test.dart' as p;
+
+class A {
+  A.own();
+  factory A.toClass() = A;
+                         ^0 REFERENCE qualified
+  factory A.toClassNew() = A.new;
+                            ^^^^ REFERENCE qualified
+  factory A.toExtension() = E.new;
+                             ^^^^ REFERENCE qualified
+  factory A.toTypeAlias() = X;
+                             ^0 REFERENCE qualified
+}
+
+extension E on A {
+  factory () => A.own();
+  factory toClass() = A;
+                       ^0 REFERENCE qualified
+  factory toExtension() = E.new;
+                           ^^^^ REFERENCE qualified
+}
+
+typedef X = A;
+
+void useConstructor() {
+  A();
+   ^0 INVOCATION qualified
+  A.new();
+   ^^^^ INVOCATION qualified
+  A.new;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  E.new();
+   ^^^^ INVOCATION qualified
+  E.new;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  X();
+   ^0 INVOCATION qualified
+  X.new();
+   ^^^^ INVOCATION qualified
+  X.new;
+   ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.A();
+     ^0 INVOCATION qualified
+  p.A.new();
+     ^^^^ INVOCATION qualified
+  p.A.new;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.E.new();
+     ^^^^ INVOCATION qualified
+  p.E.new;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  p.X();
+     ^0 INVOCATION qualified
+  p.X.new();
+     ^^^^ INVOCATION qualified
+  p.X.new;
+     ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .new();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call();
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_dotShorthand_otherFile() async {
+    // Note, we mention neither `A` nor `E`, only the constructor name `new`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  useA(.new());
+  useA(.new.call());
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+
+void useA(A a) {}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  useA(.new());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  useA(.new.call());
+        ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_onDeclaration_otherFile() async {
+    // Note, `A` is declared in `a.dart`, so it is not in its `referencedNames`.
+    newFile('$testPackageLibPath/a.dart', '''
+import 'test.dart';
+
+class A {
+  A.own();
+}
+
+void useConstructor() {
+  A();
+}
+''');
+    var result = await resolveTestCode('''
+import 'a.dart';
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/a.dart
+-------------------
+import 'test.dart';
+
+class A {
+  A.own();
+}
+
+void useConstructor() {
+  A();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_otherFile() async {
+    // Note, we use neither `E` nor `new`, only `A`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  A();
+}
+''');
+    var result = await resolveTestCode('''
+class A {
+  A.own();
+}
+
+extension E on A {
+  factory () => A.own();
+}
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  A();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_viaTypeAlias_otherFile() async {
+    // Note, we use neither `A`, `E`, nor `new`, only `B`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  B();
+}
+''');
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E on A<int> {
+  factory () => A.own();
+}
+
+typedef B = A<int>;
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  B();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamed_viaTypeAliasChain_otherFile() async {
+    // Note, we use neither `A`, `E`, nor `new`, only `C`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useConstructor() {
+  C();
+}
+''');
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E on A<int> {
+  factory () => A.own();
+}
+
+typedef B = A<int>;
+typedef C = B;
+''');
+
+    var element = result.findElement.unnamedConstructor('E');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useConstructor() {
+  C();
+   ^0 INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_ConstructorElement_extension_unnamedExtension() async {
+    var result = await resolveTestCode('''
+class A {
+  A.own();
+}
+
+class B {
+  B.own();
+}
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+extension on B {
+  factory () => B.own();
+  factory named() => B.own();
+}
+
+void useConstructor() {
+  A();
+  A.named();
+  A.named;
+  B();
+  B.named();
+  B.named;
+  A a = .named();
+  B b = .named();
+  A c = .named.call();
+  B d = .named.call();
+}
+''');
+
+    var [extensionA, extensionB] = result.findElement.libraryElement.extensions;
+
+    await assertElementsReferencesText(
+      {
+        'A.new': extensionA.constructors[0],
+        'A.named': extensionA.constructors[1],
+        'B.new': extensionB.constructors[0],
+        'B.named': extensionB.constructors[1],
+      },
+      r'''
+class A {
+  A.own();
+}
+
+class B {
+  B.own();
+}
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+}
+
+extension on B {
+  factory () => B.own();
+  factory named() => B.own();
+}
+
+void useConstructor() {
+  A();
+   ^0 A.new INVOCATION qualified
+  A.named();
+   ^^^^^^ A.named INVOCATION qualified
+  A.named;
+   ^^^^^^ A.named REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  B();
+   ^0 B.new INVOCATION qualified
+  B.named();
+   ^^^^^^ B.named INVOCATION qualified
+  B.named;
+   ^^^^^^ B.named REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
+  A a = .named();
+         ^^^^^ A.named DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  B b = .named();
+         ^^^^^ B.named DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A c = .named.call();
+         ^^^^^ A.named DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+  B d = .named.call();
+         ^^^^^ B.named DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
+}
+''',
+    );
   }
 
   test_searchReferences_ConstructorElement_extensionType_named_newHead() async {
@@ -3755,6 +4790,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3775,6 +4811,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3790,6 +4828,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3809,6 +4848,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3825,6 +4866,7 @@ void useConstructor() {
   A.foo(0);
   A.foo;
   A a = .foo(0);
+  A b = .foo.call(0);
 }
 ''');
     var element = result.findElement.constructor('foo');
@@ -3845,6 +4887,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .foo(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .foo.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3861,6 +4905,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3881,6 +4926,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3896,6 +4943,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3915,6 +4963,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3931,6 +4981,7 @@ void useConstructor() {
   A(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3951,6 +5002,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -3967,6 +5020,7 @@ void useConstructor() {
   A.new(0);
   A.new;
   A a = .new(0);
+  A b = .new.call(0);
 }
 ''');
     var element = result.findElement.unnamedConstructor('A');
@@ -3987,6 +5041,8 @@ void useConstructor() {
    ^^^^ REFERENCE_BY_CONSTRUCTOR_TEAR_OFF qualified
   A a = .new(0);
          ^^^ DOT_SHORTHANDS_CONSTRUCTOR_INVOCATION qualified
+  A b = .new.call(0);
+         ^^^ DOT_SHORTHANDS_CONSTRUCTOR_TEAR_OFF qualified
 }
 ''');
   }
@@ -4231,6 +5287,67 @@ void f() {
   E<int>;
   ^ REFERENCE
   p.E;
+    ^ REFERENCE qualified
+}
+''');
+  }
+
+  test_searchReferences_ExtensionElement_reference_constructor() async {
+    var result = await resolveTestCode('''
+import 'test.dart' as p;
+
+class A<T> {
+  A.own();
+  factory A.toExtension() = E.foo;
+}
+
+extension E<T> on A<T> {
+  factory foo() => A.own();
+}
+
+void f() {
+  A.foo();
+  A.foo;
+  E.foo();
+  E.foo;
+  E<int>.foo();
+  E<int>.foo;
+  p.E.foo();
+  p.E.foo;
+  p.E<int>.foo();
+}
+''');
+
+    var element = result.findElement.extension_('E');
+    await assertElementReferencesText(element, r'''
+import 'test.dart' as p;
+
+class A<T> {
+  A.own();
+  factory A.toExtension() = E.foo;
+                            ^ REFERENCE
+}
+
+extension E<T> on A<T> {
+  factory foo() => A.own();
+}
+
+void f() {
+  A.foo();
+  A.foo;
+  E.foo();
+  ^ REFERENCE
+  E.foo;
+  ^ REFERENCE
+  E<int>.foo();
+  ^ REFERENCE
+  E<int>.foo;
+  ^ REFERENCE
+  p.E.foo();
+    ^ REFERENCE qualified
+  p.E.foo;
+    ^ REFERENCE qualified
+  p.E<int>.foo();
     ^ REFERENCE qualified
 }
 ''');
@@ -5472,6 +6589,162 @@ void useField(int a) {
     );
   }
 
+  test_searchReferences_FieldElement_ofExtension_static_fieldDeclaration() async {
+    var result = await resolveTestCode('''
+class A {}
+
+extension E on A {
+  static A? foo;
+  static void useField() {
+    foo;
+    foo = null;
+  }
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+  A.foo = null;
+  A.foo ??= A();
+  E.foo;
+  E.foo = null;
+  E.foo ??= A();
+  X.foo;
+  X.foo = null;
+  A? a = .foo;
+}
+''');
+
+    var field = result.findElement.field('foo');
+
+    await assertElementsReferencesText(
+      {'field': field, 'getter': field.getter!, 'setter': field.setter!},
+      r'''
+class A {}
+
+extension E on A {
+  static A? foo;
+  static void useField() {
+    foo;
+    ^^^ field READ
+    ^^^ getter INVOCATION
+    foo = null;
+    ^^^ field WRITE
+    ^^^ setter INVOCATION
+  }
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  A.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  A.foo ??= A();
+    ^^^ field READ_WRITE qualified
+    ^^^ getter INVOCATION qualified
+    ^^^ setter INVOCATION qualified
+  E.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  E.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  E.foo ??= A();
+    ^^^ field READ_WRITE qualified
+    ^^^ getter INVOCATION qualified
+    ^^^ setter INVOCATION qualified
+  X.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  X.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  A? a = .foo;
+          ^^^ field READ qualified
+          ^^^ getter INVOCATION qualified
+}
+''',
+    );
+  }
+
+  test_searchReferences_FieldElement_ofExtension_static_getterSetterDeclarations() async {
+    var result = await resolveTestCode('''
+class A {}
+
+extension E on A {
+  static A? get foo => null;
+  static set foo(A? _) {}
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+  A.foo = null;
+  A.foo ??= A();
+  E.foo;
+  E.foo = null;
+  E.foo ??= A();
+  X.foo;
+  X.foo = null;
+  A? a = .foo;
+}
+''');
+
+    var field = result.findElement.field('foo');
+
+    await assertElementsReferencesText(
+      {'field': field, 'getter': field.getter!, 'setter': field.setter!},
+      r'''
+class A {}
+
+extension E on A {
+  static A? get foo => null;
+  static set foo(A? _) {}
+}
+
+typedef X = A;
+
+void useField() {
+  A.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  A.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  A.foo ??= A();
+    ^^^ field READ_WRITE qualified
+    ^^^ getter INVOCATION qualified
+    ^^^ setter INVOCATION qualified
+  E.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  E.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  E.foo ??= A();
+    ^^^ field READ_WRITE qualified
+    ^^^ getter INVOCATION qualified
+    ^^^ setter INVOCATION qualified
+  X.foo;
+    ^^^ field READ qualified
+    ^^^ getter INVOCATION qualified
+  X.foo = null;
+    ^^^ field WRITE qualified
+    ^^^ setter INVOCATION qualified
+  A? a = .foo;
+          ^^^ field READ qualified
+          ^^^ getter INVOCATION qualified
+}
+''',
+    );
+  }
+
   test_searchReferences_FieldElement_ofExtensionType_static_fieldDeclaration() async {
     var result = await resolveTestCode('''
 /// [foo] and [A.foo]
@@ -5557,6 +6830,66 @@ void f() {
         .topFunction('foo')
         .parameter('test');
     await assertElementReferencesText(elementB, r'''
+''');
+  }
+
+  test_searchReferences_FormalParameterElement_ofConstructor_extension_optionalNamed() async {
+    var result = await resolveTestCode('''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<U> {
+  factory foo({U? test}) {
+    test;
+    return A.own();
+  }
+  factory bar({U? test}) = E<U>.foo;
+}
+
+typedef X<T> = A<T>;
+
+void f() {
+  A.foo(test: 0);
+  A<int>.foo(test: 0);
+  E.foo(test: 0);
+  E<int>.foo(test: 0);
+  X.foo(test: 0);
+  A<int> a = .foo(test: 0);
+}
+''');
+
+    var element = result.findElement.constructor('foo').parameter('test');
+    await assertElementReferencesText(element, r'''
+class A<T> {
+  A.own();
+}
+
+extension E<U> on A<U> {
+  factory foo({U? test}) {
+    test;
+    ^^^^ READ
+    return A.own();
+  }
+  factory bar({U? test}) = E<U>.foo;
+}
+
+typedef X<T> = A<T>;
+
+void f() {
+  A.foo(test: 0);
+        ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+  A<int>.foo(test: 0);
+             ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+  E.foo(test: 0);
+        ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+  E<int>.foo(test: 0);
+             ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+  X.foo(test: 0);
+        ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+  A<int> a = .foo(test: 0);
+                  ^^^^ REFERENCE_BY_NAMED_ARGUMENT qualified
+}
 ''');
   }
 
@@ -7974,6 +9307,7 @@ void useFoo() {
 class A {
   static A foo() => A();
 }
+
 void useA(A a) {}
 ''');
     var element = result.findElement.method('foo');
@@ -8003,6 +9337,7 @@ void useFoo() {
 class A {
   static A foo() => A();
 }
+
 typedef B = A;
 ''');
     var element = result.findElement.method('foo');
@@ -8166,6 +9501,116 @@ void useFoo() {
   E.foo();
     ^^^ INVOCATION qualified
   E.foo;
+    ^^^ REFERENCE qualified
+}
+''');
+  }
+
+  test_searchReferences_MethodElement_normal_ofExtension_named_static_onDeclaration() async {
+    var result = await resolveTestCode('''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+typedef X = A;
+
+void useFoo() {
+  A.foo();
+  A.foo;
+  X.foo();
+  X.foo;
+  A a = .foo();
+}
+''');
+
+    var element = result.findElement.method('foo');
+    await assertElementReferencesText(element, r'''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+typedef X = A;
+
+void useFoo() {
+  A.foo();
+    ^^^ INVOCATION qualified
+  A.foo;
+    ^^^ REFERENCE qualified
+  X.foo();
+    ^^^ INVOCATION qualified
+  X.foo;
+    ^^^ REFERENCE qualified
+  A a = .foo();
+         ^^^ INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_MethodElement_normal_ofExtension_named_static_onDeclaration_dotShorthand_otherFile() async {
+    // Note, we mention neither `A` nor `E`, only the method name `foo`.
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useFoo() {
+  useA(.foo());
+}
+''');
+    var result = await resolveTestCode('''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+void useA(A a) {}
+''');
+
+    var element = result.findElement.method('foo');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useFoo() {
+  useA(.foo());
+        ^^^ INVOCATION qualified
+}
+''');
+  }
+
+  test_searchReferences_MethodElement_normal_ofExtension_named_static_onDeclaration_viaTypeAlias_otherFile() async {
+    newFile('$testPackageLibPath/other.dart', '''
+import 'test.dart';
+
+void useFoo() {
+  X.foo();
+  X.foo;
+}
+''');
+    var result = await resolveTestCode('''
+class A {}
+
+extension E on A {
+  static A foo() => A();
+}
+
+typedef X = A;
+''');
+
+    var element = result.findElement.method('foo');
+    await assertElementReferencesText(element, r'''
+package:test/other.dart
+-----------------------
+import 'test.dart';
+
+void useFoo() {
+  X.foo();
+    ^^^ INVOCATION qualified
+  X.foo;
     ^^^ REFERENCE qualified
 }
 ''');

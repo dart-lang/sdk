@@ -720,8 +720,19 @@ class Search {
         referenceNames.addIfNotNull(enclosingElement.name);
         librariesToSearch.add(enclosingElement.library);
 
+        InterfaceElement? interfaceElement;
         if (enclosingElement is InterfaceElement) {
-          var typeAliases = await _getTypeAliasesOfInterface(enclosingElement);
+          interfaceElement = enclosingElement;
+        } else if (enclosingElement is ExtensionElementImpl) {
+          // The constructor is also accessible through the on-declaration.
+          interfaceElement = enclosingElement.onDeclaration;
+        }
+
+        if (interfaceElement != null) {
+          referenceNames.addIfNotNull(interfaceElement.name);
+          librariesToSearch.add(interfaceElement.library);
+
+          var typeAliases = await _getTypeAliasesOfInterface(interfaceElement);
           for (var typeAlias in typeAliases) {
             referenceNames.addIfNotNull(typeAlias.name);
             librariesToSearch.add(typeAlias.library);
@@ -1577,7 +1588,11 @@ class _FindLibraryDeclarations {
     var locationOffset = firstFragment.nameOffset;
     if (locationOffset == null) {
       if (firstFragment is ConstructorFragment) {
-        locationOffset = firstFragment.typeNameOffset;
+        // The unnamed constructor is `A()`, `new ()`, or `factory ()`.
+        locationOffset =
+            firstFragment.typeNameOffset ??
+            firstFragment.newKeywordOffset ??
+            firstFragment.factoryKeywordOffset;
       }
     }
 
@@ -1613,6 +1628,10 @@ class _FindLibraryDeclarations {
     for (var i = 0; i < elements.length; i++) {
       var element = elements[i];
       _addDeclaration(element);
+      // Clients show a constructor as `E.named`, so skip unnamed extensions.
+      if (element.name != null) {
+        _addConstructors(element.constructors);
+      }
       _addFields(element.fields);
       _addGetters(element.getters);
       _addMethods(element.methods);
