@@ -3006,7 +3006,7 @@ package:analyzer/dart/ast/ast.dart:
     externalKeyword (getter: Token?)
     formalParameters (getter: FormalParameterList)
     isComplete (getter: bool)
-    operator (getter: Token)
+    name (getter: Token)
     operatorKeyword (getter: Token)
     returnType (getter: TypeAnnotation?)
   ParenthesizedExpression (class extends Object implements Expression, abstract, final):

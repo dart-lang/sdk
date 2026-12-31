@@ -1926,7 +1926,7 @@ class FragmentBuilder extends ThrowingAstVisitor2<void> {
 
   @override
   void visitOperatorDeclaration(covariant OperatorDeclarationImpl node) {
-    var fragment = MethodFragmentImpl(name: _getFragmentName(node.operator));
+    var fragment = MethodFragmentImpl(name: _getFragmentName(node.name));
     fragment.isOriginDeclaration = true;
     node.declaredFragment = fragment;
     _buildMethodDeclaration(node, fragment, isComplete: node.isComplete);

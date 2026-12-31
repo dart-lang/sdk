@@ -329,7 +329,7 @@ class TypesBuilder {
         if (node is SetterDeclarationImpl) {
           returnType = _voidType;
         } else if (node is OperatorDeclarationImpl &&
-            node.operator.lexeme == '[]=') {
+            node.name.lexeme == '[]=') {
           returnType = _voidType;
         } else {
           returnType = _dynamicType;

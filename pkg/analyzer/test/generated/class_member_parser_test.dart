@@ -3626,7 +3626,7 @@ OperatorDeclaration
       leftParenthesis: (
       rightParenthesis: )
   operatorKeyword: operator
-  operator: +
+  name: +
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
@@ -3694,7 +3694,7 @@ CompilationUnit
             returnType: NamedType
               name: bool
             operatorKeyword: operator
-            operator: >>>
+            name: >>>
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3830,7 +3830,7 @@ OperatorDeclaration
   returnType: NamedType
     name: int
   operatorKeyword: operator
-  operator: []
+  name: []
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
@@ -3874,7 +3874,7 @@ OperatorDeclaration
   returnType: NamedType
     name: int
   operatorKeyword: operator
-  operator: []=
+  name: []=
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
@@ -3918,7 +3918,7 @@ OperatorDeclaration
   returnType: NamedType
     name: bool
   operatorKeyword: operator
-  operator: <
+  name: <
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters
@@ -5564,7 +5564,7 @@ OperatorDeclaration
   returnType: NamedType
     name: T
   operatorKeyword: operator
-  operator: +
+  name: +
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters

@@ -1183,7 +1183,7 @@ OperatorDeclaration
   returnType: NamedType
     name: C
   operatorKeyword: operator
-  operator: +
+  name: +
   formalParameters: FormalParameterList
     leftParenthesis: (
     requiredPositionalFormalParameters

@@ -44586,8 +44586,8 @@ abstract final class OperatorDeclaration
   /// An operator declaration is complete if it is external or has a body.
   bool get isComplete;
 
-  /// The token representing the operator being declared.
-  Token get operator;
+  /// The operator being declared, such as `+` or `[]=`.
+  Token get name;
 
   /// The `operator` keyword.
   Token get operatorKeyword;
@@ -44603,7 +44603,7 @@ abstract final class OperatorDeclaration
     GenerateNodeProperty('externalKeyword'),
     GenerateNodeProperty('returnType'),
     GenerateNodeProperty('operatorKeyword'),
-    GenerateNodeProperty('operator'),
+    GenerateNodeProperty('name'),
     GenerateNodeProperty(
       'recoveryTypeParameters',
       withOverride: false,
@@ -44633,7 +44633,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
 
   @generated
   @override
-  final Token operator;
+  final Token name;
 
   @generated
   TypeParameterListImpl? _recoveryTypeParameters;
@@ -44659,7 +44659,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
     required this.externalKeyword,
     required TypeAnnotationImpl? returnType,
     required this.operatorKeyword,
-    required this.operator,
+    required this.name,
     required TypeParameterListImpl? recoveryTypeParameters,
     required FormalParameterListImpl formalParameters,
     required FunctionBodyImpl body,
@@ -44716,7 +44716,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
   bool get isComplete => externalKeyword != null || body is! EmptyFunctionBody;
 
   @override
-  Token get nameToken => operator;
+  Token get nameToken => name;
 
   @generated
   TypeParameterListImpl? get recoveryTypeParameters => _recoveryTypeParameters;
@@ -44765,7 +44765,7 @@ final class OperatorDeclarationImpl extends MemberDeclarationImpl
     ..addToken('externalKeyword', externalKeyword)
     ..addNode('returnType', returnType)
     ..addToken('operatorKeyword', operatorKeyword)
-    ..addToken('operator', operator)
+    ..addToken('name', name)
     ..addNode('recoveryTypeParameters', recoveryTypeParameters)
     ..addNode('formalParameters', formalParameters)
     ..addNode('body', body);

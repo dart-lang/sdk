@@ -6312,7 +6312,7 @@ class AstBuilder extends StackListener {
         externalKeyword: modifiers?.externalKeyword,
         returnType: returnType,
         operatorKeyword: operatorKeyword,
-        operator: name,
+        name: name,
         recoveryTypeParameters: typeParameters,
         formalParameters: formalParameters!,
         body: body,

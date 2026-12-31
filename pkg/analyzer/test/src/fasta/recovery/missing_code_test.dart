@@ -892,7 +892,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: &
+            name: &
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1219,7 +1219,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: |
+            name: |
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1631,7 +1631,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ==
+            name: ==
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1846,7 +1846,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >
+            name: >
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -1977,7 +1977,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >>
+            name: >>
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2108,7 +2108,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: >=
+            name: >=
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2239,7 +2239,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ^
+            name: ^
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2743,7 +2743,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <
+            name: <
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -2874,7 +2874,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <<
+            name: <<
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3005,7 +3005,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: <=
+            name: <=
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3136,7 +3136,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: -
+            name: -
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3450,7 +3450,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: %
+            name: %
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -3908,7 +3908,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: +
+            name: +
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4138,7 +4138,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: /
+            name: /
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4269,7 +4269,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: *
+            name: *
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters
@@ -4504,7 +4504,7 @@ CompilationUnit
             returnType: NamedType
               name: int
             operatorKeyword: operator
-            operator: ~/
+            name: ~/
             formalParameters: FormalParameterList
               leftParenthesis: (
               requiredPositionalFormalParameters

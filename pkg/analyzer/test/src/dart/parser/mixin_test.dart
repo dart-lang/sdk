@@ -1049,7 +1049,7 @@ MixinDeclaration2
         returnType: NamedType
           name: int
         operatorKeyword: operator
-        operator: +
+        name: +
         formalParameters: FormalParameterList
           leftParenthesis: (
           requiredPositionalFormalParameters
