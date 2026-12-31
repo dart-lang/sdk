@@ -1463,9 +1463,10 @@ class _Cookie implements Cookie {
     if (domain == null) return;
     // domain-value = <subdomain>, as defined in RFC 1034 section 3.5 and
     // enhanced by RFC 1123 section 2.1, so only ASCII letters, digits, '-'
-    // and '.' can occur. A leading '.' is ignored (RFC 6265 section 5.2.3)
-    // and the domain must not end with a '.'.
-    for (int i = domain.startsWith('.') ? 1 : 0; i < domain.length; i++) {
+    // and '.' can occur. A leading '.' is permitted and preserved as-is
+    // (user agents strip a single leading '.' when parsing per RFC 6265
+    // section 5.2.3), and the domain must not end with a '.'.
+    for (int i = 0; i < domain.length; i++) {
       int codeUnit = domain.codeUnitAt(i);
       bool isValid =
           (codeUnit >= _CharCode.LETTER_a && codeUnit <= _CharCode.LETTER_z) ||
