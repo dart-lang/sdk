@@ -1896,10 +1896,8 @@ class _LibraryMatch {
       ..addAll(element.fields)
       ..addAll(element.getters)
       ..addAll(element.setters)
-      ..addAll(element.methods);
-    if (element is InterfaceElementImpl) {
-      structureMismatched.addAll(element.constructors);
-    }
+      ..addAll(element.methods)
+      ..addAll(element.constructors);
   }
 
   bool _matchClass({

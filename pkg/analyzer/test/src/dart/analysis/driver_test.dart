@@ -38623,6 +38623,244 @@ extension E2 on int {
     );
   }
 
+  test_dependency_extension_it_change_typeParameterBound_constantInitializer() async {
+    configuration.withStreamResolvedUnitResults = false;
+    await _runChangeScenarioTA(
+      initialA: r'''
+class A<T> {
+  const A();
+}
+extension E<T extends num> on A<T> {
+  const factory named() = A<T>;
+}
+const x = A<num>.named();
+''',
+      testCode: r'''
+import 'a.dart';
+const y = identical(x, const A<num>()) ? 0 : 1 ~/ 0;
+''',
+      operation: _FineOperationTestFileGetErrors(),
+      expectedInitialEvents: r'''
+[status] working
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M2
+        declaredConstructors
+          named: #M3
+    declaredGetters
+      x: #M4
+    declaredVariables
+      x: #M5
+    exportMapId: #M6
+    exportMap
+      A: #M0
+      E: #M2
+      x: #M4
+    exportedExtensions: #M2
+  requirements
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1
+    declaredGetters
+      y: #M7
+    declaredVariables
+      y: #M8
+    exportMapId: #M9
+    exportMap
+      y: #M7
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          identical: <null>
+          identical=: <null>
+          num: <null>
+          num=: <null>
+          x: #M4
+          x=: <null>
+        reExportDeprecatedOnly
+          A: false
+          x: false
+        requestedDeclaredVariables
+          x: #M5
+        interfaces
+          A
+            requestedConstructors
+              new: #M10
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M11
+        exportMapId: #M6
+        exportMap
+          A: #M0
+          A=: <null>
+          identical: <null>
+          identical=: <null>
+          num: <null>
+          num=: <null>
+          x: #M4
+          x=: <null>
+        reExportDeprecatedOnly
+          A: false
+          x: false
+        requestedDeclaredVariables
+          x: #M5
+        instances
+          A
+            allDeclaredFields: []
+        interfaces
+          A
+            allDeclaredConstructors: #M10
+            allInheritedConstructors: []
+            requestedConstructors
+              new: #M10
+[status] idle
+[future] getErrors T1
+  ErrorsResult #0
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+''',
+      updatedA: r'''
+class A<T> {
+  const A();
+}
+extension E<T extends int> on A<T> {
+  const factory named() = A<T>;
+}
+const x = A<num>.named();
+''',
+      expectedUpdatedEvents: r'''
+[status] working
+[operation] linkLibraryCycle
+  package:test/a.dart
+    hashForRequirements: #H2(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E: #M12(new)
+        declaredConstructors
+          named: #M13(new)
+    declaredGetters
+      x: #M4
+    declaredVariables
+      x: #M14(new)
+    exportMapId: #M15(new)
+    exportMap
+      A: #M0
+      E: #M12(new)
+      x: #M4
+    exportedExtensions: #M12(new)
+  requirements
+[operation] checkLinkedBundleRequirements
+  package:test/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/a.dart
+    name: x
+    expectedId: #M5
+    actualId: #M14(new)
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H3(new)
+    declaredGetters
+      y: #M7
+    declaredVariables
+      y: #M16(new)
+    exportMapId: #M9
+    exportMap
+      y: #M7
+  requirements
+    libraries
+      package:test/a.dart
+        exportMapId: #M15(new)
+        exportMap
+          A: #M0
+          A=: <null>
+          identical: <null>
+          identical=: <null>
+          num: <null>
+          num=: <null>
+          x: #M4
+          x=: <null>
+        reExportDeprecatedOnly
+          A: false
+          x: false
+        requestedDeclaredVariables
+          x: #M14(new)
+        interfaces
+          A
+            requestedConstructors
+              new: #M10
+[operation] checkLibraryDiagnosticsRequirements
+  library: /home/test/lib/test.dart
+  topLevelIdMismatch
+    libraryUri: package:test/a.dart
+    name: x
+    expectedId: #M5
+    actualId: #M14(new)
+[operation] analyzeFile
+  file: /home/test/lib/test.dart
+  library: /home/test/lib/test.dart
+[operation] analyzedLibrary
+  file: /home/test/lib/test.dart
+  requirements
+    libraries
+      package:test/a.dart
+        featureSet: <not-null>
+        libraryMetadataId: #M11
+        exportMapId: #M15(new)
+        exportMap
+          A: #M0
+          A=: <null>
+          identical: <null>
+          identical=: <null>
+          num: <null>
+          num=: <null>
+          x: #M4
+          x=: <null>
+        reExportDeprecatedOnly
+          A: false
+          x: false
+        requestedDeclaredVariables
+          x: #M14(new)
+        instances
+          A
+            allDeclaredFields: []
+        interfaces
+          A
+            allDeclaredConstructors: #M10
+            allInheritedConstructors: []
+            requestedConstructors
+              new: #M10
+[status] idle
+[future] getErrors T2
+  ErrorsResult #1
+    path: /home/test/lib/test.dart
+    uri: package:test/test.dart
+    flags: isLibrary
+    errors
+      62 +6 CONST_EVAL_THROWS_IDBZE
+''',
+    );
+  }
+
   test_dependency_extension_it_remove_notUsedMemberName() async {
     await _runChangeScenarioTA(
       initialA: r'''
@@ -74484,6 +74722,87 @@ enum E2 implements A {
     );
   }
 
+  test_manifest_class_constructor_redirectedConstructor_factory_targetExtension_metadata() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+  factory A.foo1() = E1.bar;
+  factory A.foo2() = E2.bar;
+}
+extension E1 on A {
+  factory bar() => A();
+}
+extension E2 on A {
+  factory bar() => A();
+}
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M2
+        interface: #M3
+    declaredExtensions
+      E1: #M4
+        declaredConstructors
+          bar: #M5
+      E2: #M6
+        declaredConstructors
+          bar: #M7
+    exportMapId: #M8
+    exportMap
+      A: #M0
+      E1: #M4
+      E2: #M6
+    exportedExtensions: #M4 #M6
+''',
+      updatedCode: r'''
+class A {
+  const A();
+  factory A.foo1() = E1.bar;
+  factory A.foo2() = E2.bar;
+}
+extension E1 on A {
+  factory bar() => A();
+}
+@deprecated
+extension E2 on A {
+  factory bar() => A();
+}
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        declaredConstructors
+          foo1: #M1
+          foo2: #M9(new)
+        interface: #M3
+    declaredExtensions
+      E1: #M4
+        declaredConstructors
+          bar: #M5
+      E2: #M10(new)
+        declaredConstructors
+          bar: #M11(new)
+    exportMapId: #M12(new)
+    exportMap
+      A: #M0
+      E1: #M4
+      E2: #M10(new)
+    exportedExtensions: #M4 #M10(new)
+''',
+    );
+  }
+
   test_manifest_class_constructor_redirectedConstructor_factory_targetExtension_otherLibrary() async {
     newFile('$testPackageLibPath/a.dart', r'''
 class A {}
@@ -92907,6 +93226,97 @@ const b = A();
       a: #M4
       b: #M5
     exportedExtensions: #M2
+''',
+    );
+  }
+
+  test_manifest_constInitializer_constructorName_named_extension_metadata() async {
+    await _runLibraryManifestScenario(
+      initialCode: r'''
+class A {
+  const A();
+}
+extension E1 on A {
+  const factory foo() = A;
+}
+extension E2 on A {
+  const factory bar() = A;
+}
+const a = A.foo();
+const b = A.bar();
+''',
+      expectedInitialEvents: r'''
+[operation] linkLibraryCycle SDK
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H0
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E1: #M2
+        declaredConstructors
+          foo: #M3
+      E2: #M4
+        declaredConstructors
+          bar: #M5
+    declaredGetters
+      a: #M6
+      b: #M7
+    declaredVariables
+      a: #M8
+      b: #M9
+    exportMapId: #M10
+    exportMap
+      A: #M0
+      E1: #M2
+      E2: #M4
+      a: #M6
+      b: #M7
+    exportedExtensions: #M2 #M4
+''',
+      updatedCode: r'''
+class A {
+  const A();
+}
+extension E1 on A {
+  const factory foo() = A;
+}
+@deprecated
+extension E2 on A {
+  const factory bar() = A;
+}
+const a = A.foo();
+const b = A.bar();
+''',
+      expectedUpdatedEvents: r'''
+[operation] linkLibraryCycle
+  package:test/test.dart
+    hashForRequirements: #H1(new)
+    declaredClasses
+      A: #M0
+        interface: #M1
+    declaredExtensions
+      E1: #M2
+        declaredConstructors
+          foo: #M3
+      E2: #M11(new)
+        declaredConstructors
+          bar: #M12(new)
+    declaredGetters
+      a: #M6
+      b: #M7
+    declaredVariables
+      a: #M8
+      b: #M13(new)
+    exportMapId: #M14(new)
+    exportMap
+      A: #M0
+      E1: #M2
+      E2: #M11(new)
+      a: #M6
+      b: #M7
+    exportedExtensions: #M2 #M11(new)
 ''',
     );
   }
