@@ -525,6 +525,107 @@ class B {}
 ''', (result) => result.findNode.constructorTearOff('B.new'));
   }
 
+  test_constructorTearOff_withPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+''');
+    await _assertConst(r'''
+import 'a.dart' as p;
+var x = p.A.named;
+''', (result) => _xInitializer(result));
+  }
+
+  test_constructorTearOff_withPrefix_deferred_explicitTypeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.A<int>.named;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.constructorTearOff('p.A<int>.named')],
+    );
+  }
+
+  test_constructorTearOff_withPrefix_deferred_noTypeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.A.named;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.constructorTearOff('p.A.named')],
+    );
+  }
+
+  test_constructorTearOff_withPrefix_deferred_noTypeArguments_inferTypeFromContext() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart';
+import 'a.dart' deferred as p;
+A<int> Function() x = p.A.named;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.constructorTearOff('p.A.named')],
+    );
+  }
+
+  test_constructorTearOff_withPrefix_deferred_typeAlias() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+
+typedef X<T> = A<T>;
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.X.named;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.constructorTearOff('p.X.named')],
+    );
+  }
+
+  test_constructorTearOff_withPrefix_deferred_unnamed() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {
+  A();
+  A.named();
+}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.A.new;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.constructorTearOff('p.A.new')],
+    );
+  }
+
   test_dotShorthandConstructorInvocation_const() async {
     await _assertConst(r'''
 class A {
@@ -1692,6 +1793,60 @@ class A<T> {
 ''',
       (result) => result.findNode.typeLiteral('T;'),
       (result) => [result.findNode.typeLiteral('T;')],
+    );
+  }
+
+  test_typeLiteral_withPrefix() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await _assertConst(r'''
+import 'a.dart' as p;
+var x = p.A;
+''', (result) => _xInitializer(result));
+  }
+
+  test_typeLiteral_withPrefix_deferred() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.A;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.typeLiteral('p.A')],
+    );
+  }
+
+  test_typeLiteral_withPrefix_deferred_typeAlias() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+
+typedef X = A;
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.X;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.typeLiteral('p.X')],
+    );
+  }
+
+  test_typeLiteral_withPrefix_deferred_typeArguments() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A<T> {}
+''');
+    await _assertNotConst(
+      r'''
+import 'a.dart' deferred as p;
+var x = p.A<int>;
+''',
+      (result) => _xInitializer(result),
+      (result) => [result.findNode.typeLiteral('p.A<int>')],
     );
   }
 

@@ -5,16 +5,146 @@
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(ConstInitializedWithNonConstantValueTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
 @reflectiveTest
 class ConstInitializedWithNonConstantValueTest
     extends PubPackageResolutionTest {
+  test_deferredPrefix_conditional_notTaken_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = true ? 0 : p.A.named;
+//                   ^^^^^^^^^
+// [diag.deadCode] Dead code.
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_conditional_notTaken_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = true ? 0 : p.A;
+//                   ^^^
+// [diag.deadCode] Dead code.
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_ifNull_notEvaluated_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object? x = 0;
+const a = x ?? p.A.named;
+//             ^^^^^^^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_ifNull_notEvaluated_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object? x = 0;
+const a = x ?? p.A;
+//             ^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_logicalAnd_notEvaluated_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object x = 0;
+const a = false && (x == p.A.named);
+//              ^^^^^^^^^^^^^^^^^^^
+// [diag.deadCode] Dead code.
+//                       ^^^^^^^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_logicalAnd_notEvaluated_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object x = 0;
+const a = false && (x == p.A);
+//              ^^^^^^^^^^^^^
+// [diag.deadCode] Dead code.
+//                       ^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_logicalOr_notEvaluated_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object x = 0;
+const a = true || (x == p.A.named);
+//             ^^^^^^^^^^^^^^^^^^^
+// [diag.deadCode] Dead code.
+//                      ^^^^^^^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
+  test_deferredPrefix_logicalOr_notEvaluated_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const Object x = 0;
+const a = true || (x == p.A);
+//             ^^^^^^^^^^^^^
+// [diag.deadCode] Dead code.
+//                      ^^^
+// [diag.constInitializedWithNonConstantValue] Const variables must be initialized with a constant value.
+''');
+  }
+
   test_dynamic() async {
     await resolveTestCodeWithDiagnostics(r'''
 f(p) {

@@ -59,6 +59,35 @@ var v = const [if (1 < 0) a];
 ''');
   }
 
+  test_const_ifElement_thenFalse_deferredPrefix_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = [if (false) p.A.named];
+//                    ^^^^^^^^^
+// [diag.nonConstantListElement] The values in a const list literal must be constants.
+''');
+  }
+
+  test_const_ifElement_thenFalse_deferredPrefix_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = [if (false) p.A];
+//                    ^^^
+// [diag.deadCode] Dead code.
+// [diag.nonConstantListElement] The values in a const list literal must be constants.
+''');
+  }
+
   test_const_ifElement_thenFalse_finalThen() async {
     await resolveTestCodeWithDiagnostics('''
 final dynamic a = 0;
