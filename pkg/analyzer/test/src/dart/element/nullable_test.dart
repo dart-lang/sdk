@@ -76,6 +76,48 @@ class IsNonNullableTest extends AbstractTypeSystemTest {
     isNonNullable(parseInterfaceType('B'));
   }
 
+  test_interface_extensionType2_implementsExtensionType() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A(int it)'),
+        ExtensionTypeSpec('extension type B(int it) implements A'),
+        ExtensionTypeSpec('extension type C(int it) implements B'),
+        ExtensionTypeSpec('extension type D(int it) implements int'),
+        ExtensionTypeSpec('extension type E(int it) implements D'),
+        ExtensionTypeSpec('extension type F(int it) implements A, D'),
+        ExtensionTypeSpec('extension type G(int it) implements A, Object'),
+      ],
+    );
+    isNotNonNullable(parseInterfaceType('B'));
+    isNotNonNullable(parseInterfaceType('C'));
+    isNonNullable(parseInterfaceType('E'));
+    isNonNullable(parseInterfaceType('F'));
+    isNonNullable(parseInterfaceType('G'));
+  }
+
+  test_interface_extensionType2_implementsExtensionType_diamond() {
+    buildTestLibrary(
+      extensionTypes: [
+        // A diamond in which nothing implements `Object`.
+        ExtensionTypeSpec('extension type A(int it)'),
+        ExtensionTypeSpec('extension type B1(int it) implements A'),
+        ExtensionTypeSpec('extension type B2(int it) implements A'),
+        ExtensionTypeSpec('extension type C(int it) implements B1, B2'),
+        // A diamond in which only the second path leads to `Object`.
+        ExtensionTypeSpec('extension type D2(int it) implements A, Object'),
+        ExtensionTypeSpec('extension type E(int it) implements B1, D2'),
+        // A diamond in which the shared superinterface implements `Object`.
+        ExtensionTypeSpec('extension type F(int it) implements Object'),
+        ExtensionTypeSpec('extension type G1(int it) implements F'),
+        ExtensionTypeSpec('extension type G2(int it) implements F'),
+        ExtensionTypeSpec('extension type H(int it) implements G1, G2'),
+      ],
+    );
+    isNotNonNullable(parseInterfaceType('C'));
+    isNonNullable(parseInterfaceType('E'));
+    isNonNullable(parseInterfaceType('H'));
+  }
+
   test_invalidType() {
     isNotNonNullable(parseType('InvalidType'));
   }
@@ -421,6 +463,19 @@ class IsStrictlyNonNullableTest extends AbstractTypeSystemTest {
     );
     isNotStrictlyNonNullable(parseInterfaceType('A'));
     isStrictlyNonNullable(parseInterfaceType('B'));
+  }
+
+  test_interface_extensionType2_implementsExtensionType() {
+    buildTestLibrary(
+      extensionTypes: [
+        ExtensionTypeSpec('extension type A(int it)'),
+        ExtensionTypeSpec('extension type B(int it) implements A'),
+        ExtensionTypeSpec('extension type C(int it) implements int'),
+        ExtensionTypeSpec('extension type D(int it) implements C'),
+      ],
+    );
+    isNotStrictlyNonNullable(parseInterfaceType('B'));
+    isStrictlyNonNullable(parseInterfaceType('D'));
   }
 
   test_invalidType() {

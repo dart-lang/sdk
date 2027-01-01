@@ -25,6 +25,22 @@ extension type B(int it) implements A {}
 ''');
   }
 
+  /// When the cycle involving `A` is found, the cycle involving `B` and `C`
+  /// might not have been removed yet.
+  test_hasCycle_representationTypeHasCycle() async {
+    await resolveTestCodeWithDiagnostics(r'''
+extension type A(B it) implements A {}
+//             ^
+// [diag.extensionTypeImplementsItself] The extension type can't implement itself.
+extension type B(int it) implements C {}
+//             ^
+// [diag.extensionTypeImplementsItself] The extension type can't implement itself.
+extension type C(int it) implements B {}
+//             ^
+// [diag.extensionTypeImplementsItself] The extension type can't implement itself.
+''');
+  }
+
   test_hasCycle_self() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension type A(int it) implements A {}

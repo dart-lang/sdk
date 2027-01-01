@@ -1861,6 +1861,39 @@ class TypeSystemImpl implements TypeSystem {
     return null;
   }
 
+  /// Whether the extension type declared by [element] is non-nullable.
+  ///
+  /// An extension type is non-nullable if it implements `Object`, directly or
+  /// indirectly. A superinterface that isn't an extension type always does, but
+  /// an extension type only does if it is itself non-nullable.
+  ///
+  /// [visitedElements] is the set of extension types that have been visited so
+  /// far, if any. They don't need to be visited again, because the search stops
+  /// as soon as it finds a superinterface that implements `Object`. This also
+  /// guards against extension types that implement themselves, since this method
+  /// can be called before such cycles have been removed. The set is allocated
+  /// lazily, because most extension types don't implement other extension types.
+  bool _isExtensionTypeNonNullable(
+    ExtensionTypeElement element,
+    Set<ExtensionTypeElement>? visitedElements,
+  ) {
+    for (var interface in element.interfaces) {
+      var interfaceElement = interface.element;
+      if (interfaceElement is ExtensionTypeElement) {
+        visitedElements ??= {element};
+        if (visitedElements.add(interfaceElement) &&
+            _isExtensionTypeNonNullable(interfaceElement, visitedElements)) {
+          return true;
+        }
+      } else if (interface.nullabilitySuffix != NullabilitySuffix.question) {
+        // Classes, mixins, and enums always implement `Object`, so there's no
+        // need to look any further.
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Implementation of [isNonNullable].
   ///
   /// [visitedTypeParameters] is the set of type parameters whose bounds are
@@ -1896,8 +1929,8 @@ class TypeSystemImpl implements TypeSystem {
       if (type.isDartAsyncFutureOr) {
         return _isNonNullable(type.typeArguments[0], visitedTypeParameters);
       }
-      if (type.element is ExtensionTypeElement) {
-        return type.interfaces.isNotEmpty;
+      if (type.element case ExtensionTypeElement element) {
+        return _isExtensionTypeNonNullable(element, null);
       }
     } else if (type is TypeParameterType) {
       var bound = type.element.bound;
@@ -1935,8 +1968,8 @@ class TypeSystemImpl implements TypeSystem {
           visitedTypeParameters,
         );
       }
-      if (type.element is ExtensionTypeElement) {
-        return type.interfaces.isNotEmpty;
+      if (type.element case ExtensionTypeElement element) {
+        return _isExtensionTypeNonNullable(element, null);
       }
     } else if (type is TypeParameterType) {
       visitedTypeParameters ??= {};
