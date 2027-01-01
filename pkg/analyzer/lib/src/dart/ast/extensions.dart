@@ -194,6 +194,17 @@ extension ConstructorDeclarationExtension on InBodyConstructorDeclaration {
 }
 
 extension ConstructorQualifierExtension on ConstructorQualifier {
+  /// Whether type arguments are written, but their number is wrong.
+  bool get hasWrongNumberOfTypeArguments {
+    var typeArguments = this.typeArguments;
+    if (typeArguments == null) return false;
+
+    var element = this.element;
+    if (element is! TypeParameterizedElement) return false;
+
+    return typeArguments.arguments.length != element.typeParameters.length;
+  }
+
   /// The name of the type, with its import prefix if one is written.
   String get qualifiedName {
     if (importPrefix case var importPrefix?) {
