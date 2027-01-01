@@ -1677,6 +1677,23 @@ class B([super.a]) extends A;
 ''');
   }
 
+  test_classPublic_setter_notUsed_constructorWithSameName() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._foo();
+  set _foo(int _) {}
+//    ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+
+void f() {
+  A._foo = 0;
+//  ^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor '_foo' in the class 'A' can't be assigned to.
+}
+''');
+  }
+
   test_constructor_isUsed_asRedirectee() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {

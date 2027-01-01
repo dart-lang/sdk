@@ -4004,6 +4004,265 @@ V1: AssignmentExpression
 ''');
   }
 
+  test_wrongKind_constructor_noTypeArguments_compoundAssignment_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E<T> on C<T> {
+  factory named() => C();
+}
+
+void f() {
+  E.named += 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  binaryOperator: add
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_compoundAssignment_instanceMember() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.named();
+  int named = 0;
+}
+
+void f() {
+  C.named += 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  binaryOperator: add
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_compoundAssignment_instanceMember_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  factory named() => C();
+  int get named => 0;
+  set named(int _) {}
+}
+
+void f() {
+  E.named += 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  binaryOperator: add
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_compoundAssignment_instanceMember_onDeclaration() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  int named = 0;
+}
+
+extension E on C {
+  factory named() => C();
+}
+
+void f() {
+  C.named += 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleCompoundAssignment;
+    assertResolvedNodeText(node, r'''
+CompoundAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: +=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  binaryOperator: add
+  element: <null>
+  operatorResultType: InvalidType
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: +=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
   test_wrongKind_constructor_noTypeArguments_directAssignment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C<T> {
@@ -4100,6 +4359,189 @@ V1: AssignmentExpression
     prefix: SimpleIdentifier
       token: E
       element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_directAssignment_instanceMember() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.named();
+  int named = 0;
+}
+
+void f() {
+  C.named = 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_directAssignment_instanceMember_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  factory named() => C();
+  int get named => 0;
+  set named(int _) {}
+}
+
+void f() {
+  E.named = 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: =
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: null
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: int
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_directAssignment_instanceMember_onDeclaration() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  int named = 0;
+}
+
+extension E on C {
+  factory named() => C();
+}
+
+void f() {
+  C.named = 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleDirectAssignment;
+    assertResolvedNodeText(node, r'''
+DirectAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: =
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: int
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
       staticType: null
     period: .
     identifier: SimpleIdentifier
@@ -4359,6 +4801,253 @@ V1: AssignmentExpression
 ''');
   }
 
+  test_wrongKind_constructor_noTypeArguments_ifNullAssignment_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E<T> on C<T> {
+  factory named() => C();
+}
+
+void f() {
+  E.named ??= 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIfNullAssignment;
+    assertResolvedNodeText(node, r'''
+IfNullAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ??=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: ??=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_ifNullAssignment_instanceMember() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.named();
+  int named = 0;
+}
+
+void f() {
+  C.named ??= 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIfNullAssignment;
+    assertResolvedNodeText(node, r'''
+IfNullAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ??=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: ??=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_ifNullAssignment_instanceMember_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  factory named() => C();
+  int get named => 0;
+  set named(int _) {}
+}
+
+void f() {
+  E.named ??= 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIfNullAssignment;
+    assertResolvedNodeText(node, r'''
+IfNullAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ??=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: ??=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_ifNullAssignment_instanceMember_onDeclaration() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  int named = 0;
+}
+
+extension E on C {
+  factory named() => C();
+}
+
+void f() {
+  C.named ??= 1;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIfNullAssignment;
+    assertResolvedNodeText(node, r'''
+IfNullAssignment
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ??=
+  value: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  staticType: InvalidType
+V1: AssignmentExpression
+  leftHandSide: PrefixedIdentifier
+    prefix: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    period: .
+    identifier: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    element: <null>
+    staticType: null
+  operator: ??=
+  rightHandSide: IntegerLiteral
+    literal: 1
+    correspondingParameter: <null>
+    staticType: int
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
   test_wrongKind_constructor_noTypeArguments_increment() async {
     var result = await resolveTestCodeWithDiagnostics(r'''
 class C<T> {
@@ -4369,6 +5058,233 @@ void f() {
   C.named++;
 //  ^^^^^
 // [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIncrementOrDecrement;
+    assertResolvedNodeText(node, r'''
+IncrementOrDecrementExpression
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ++
+  operation: increment
+  position: postfix
+  element: <null>
+  operatorResultType: dynamic
+  staticType: InvalidType
+V1: PostfixExpression
+  operand: PropertyAccess
+    target: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    staticType: null
+  operator: ++
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_increment_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C<T> {}
+
+extension E<T> on C<T> {
+  factory named() => C();
+}
+
+void f() {
+  E.named++;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIncrementOrDecrement;
+    assertResolvedNodeText(node, r'''
+IncrementOrDecrementExpression
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ++
+  operation: increment
+  position: postfix
+  element: <null>
+  operatorResultType: dynamic
+  staticType: InvalidType
+V1: PostfixExpression
+  operand: PropertyAccess
+    target: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    staticType: null
+  operator: ++
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_increment_instanceMember() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C.named();
+  int named = 0;
+}
+
+void f() {
+  C.named++;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the class 'C' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIncrementOrDecrement;
+    assertResolvedNodeText(node, r'''
+IncrementOrDecrementExpression
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: C
+      element: <testLibrary>::@class::C
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ++
+  operation: increment
+  position: postfix
+  element: <null>
+  operatorResultType: dynamic
+  staticType: InvalidType
+V1: PostfixExpression
+  operand: PropertyAccess
+    target: SimpleIdentifier
+      token: C
+      element: <testLibrary>::@class::C
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    staticType: null
+  operator: ++
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_increment_instanceMember_extension() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E on C {
+  factory named() => C();
+  int get named => 0;
+  set named(int _) {}
+}
+
+void f() {
+  E.named++;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
+}
+''');
+
+    var node = result.findNode.singleIncrementOrDecrement;
+    assertResolvedNodeText(node, r'''
+IncrementOrDecrementExpression
+  target: ReceiverPropertyAssignmentTarget
+    receiver: StaticQualifier
+      name: E
+      element: <testLibrary>::@extension::E
+    operator: .
+    name: named
+    read: InvalidNamedReadResolution
+      recoveryElement: <null>
+    write: InvalidNamedWriteResolution
+      recoveryElement: <null>
+  operator: ++
+  operation: increment
+  position: postfix
+  element: <null>
+  operatorResultType: dynamic
+  staticType: InvalidType
+V1: PostfixExpression
+  operand: PropertyAccess
+    target: SimpleIdentifier
+      token: E
+      element: <testLibrary>::@extension::E
+      staticType: null
+    operator: .
+    propertyName: SimpleIdentifier
+      token: named
+      element: <null>
+      staticType: null
+    staticType: null
+  operator: ++
+  readElement: <null>
+  readType: InvalidType
+  writeElement: <null>
+  writeType: InvalidType
+  element: <null>
+  staticType: InvalidType
+''');
+  }
+
+  test_wrongKind_constructor_noTypeArguments_increment_instanceMember_onDeclaration() async {
+    var result = await resolveTestCodeWithDiagnostics(r'''
+class C {
+  int named = 0;
+}
+
+extension E on C {
+  factory named() => C();
+}
+
+void f() {
+  C.named++;
+//  ^^^^^
+// [diag.undefinedStaticMemberWriteWrongKind] The constructor 'named' in the extension 'E' can't be assigned to.
 }
 ''');
 
