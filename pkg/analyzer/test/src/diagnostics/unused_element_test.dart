@@ -18,6 +18,300 @@ main() {
 
 @reflectiveTest
 class UnusedElementTest extends PubPackageResolutionTest {
+  test_augmentationInPart_class() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class _A {}
+//    ^^
+// [diag.unusedElement] The declaration '_A' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment class _A {}
+''',
+    });
+  }
+
+  test_augmentationInPart_constructor_class_named() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {
+  A();
+  A._named();
+//  ^^^^^^
+// [diag.unusedElement] The declaration 'A._named' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  augment A._named();
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_constructor_extension_named() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {}
+
+extension E on A {
+  factory _named();
+//        ^^^^^^
+// [diag.unusedElement] The declaration 'E._named' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment extension E {
+  augment factory _named() => A();
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_constructor_extension_unnamed() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {
+  A.own();
+}
+
+extension _E on A {
+  factory ();
+//^^^^^^^
+// [diag.unusedElement] The declaration '_E.new' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment extension _E {
+  augment factory () => A.own();
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_enum() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+enum _E {
+//   ^^
+// [diag.unusedElement] The declaration '_E' isn't referenced.
+  v
+//^
+// [diag.unusedField] The value of the field 'v' isn't used.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment enum _E {}
+''',
+    });
+  }
+
+  test_augmentationInPart_extensionType() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+extension type _A(int it) {}
+//             ^^
+// [diag.unusedElement] The declaration '_A' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment extension type _A {}
+''',
+    });
+  }
+
+  test_augmentationInPart_formalParameter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+void _foo([int? a]);
+//              ^
+// [diag.unusedElementParameter] A value for optional parameter 'a' isn't ever given.
+
+void f() {
+  _foo();
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment void _foo([int? a]) {}
+''',
+    });
+  }
+
+  test_augmentationInPart_getter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {
+  int get _foo;
+//        ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  augment int get _foo => 0;
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_method() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {
+  void _foo();
+//     ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  augment void _foo() {}
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_mixin() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+mixin _M {}
+//    ^^
+// [diag.unusedElement] The declaration '_M' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment mixin _M {}
+''',
+    });
+  }
+
+  test_augmentationInPart_setter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+class A {
+  set _foo(int _);
+//    ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment class A {
+  augment set _foo(int _) {}
+}
+''',
+    });
+  }
+
+  test_augmentationInPart_topLevelFunction() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+void _foo();
+//   ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment void _foo() {}
+''',
+    });
+  }
+
+  test_augmentationInPart_topLevelGetter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+int get _foo;
+//      ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment int get _foo => 0;
+''',
+    });
+  }
+
+  test_augmentationInPart_topLevelSetter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+set _foo(int _);
+//  ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment set _foo(int _) {}
+''',
+    });
+  }
+
+  test_augmentationInPart_topLevelVariable() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+int get _foo;
+//      ^^^^
+// [diag.unusedElement] The declaration '_foo' isn't referenced.
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment final int _foo = 0;
+''',
+    });
+  }
+
   test_class_field_isUsed_objectPattern() async {
     await resolveTestCodeWithDiagnostics(r'''
 void f(Object? x) {

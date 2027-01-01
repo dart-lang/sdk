@@ -735,8 +735,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitClassDeclaration2(ClassDeclaration2 node) {
-    var declaredElement = node.declaredFragment!.element;
-    _visitClassElement(declaredElement);
+    _visitClassFragment(node.declaredFragment!);
 
     super.visitClassDeclaration2(node);
   }
@@ -766,24 +765,21 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitEnumConstantDeclaration2(EnumConstantDeclaration2 node) {
-    var declaredElement = node.declaredFragment!.element;
-    _visitFieldElement(declaredElement);
+    _visitFieldFragment(node.declaredFragment!);
 
     super.visitEnumConstantDeclaration2(node);
   }
 
   @override
   void visitEnumDeclaration2(EnumDeclaration2 node) {
-    var declaredElement = node.declaredFragment!.element;
-    _visitClassElement(declaredElement);
+    _visitClassFragment(node.declaredFragment!);
 
     super.visitEnumDeclaration2(node);
   }
 
   @override
   void visitExtensionTypeDeclaration2(ExtensionTypeDeclaration2 node) {
-    var declaredElement = node.declaredFragment!.element;
-    _visitClassElement(declaredElement);
+    _visitClassFragment(node.declaredFragment!);
 
     super.visitExtensionTypeDeclaration2(node);
   }
@@ -791,7 +787,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   @override
   void visitFieldsDeclaration(FieldsDeclaration node) {
     for (var field in node.variables) {
-      _visitFieldElement(field.declaredFragment!.element);
+      _visitFieldFragment(field.declaredFragment!);
     }
 
     super.visitFieldsDeclaration(node);
@@ -802,9 +798,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     for (var fragment in node.parameterFragments) {
       var element = fragment!.element;
       if (!_isUsedElement(element)) {
-        _reportDiagnosticForElement(
+        _reportDiagnosticForFragment(
           diag.unusedElementParameter.withArguments(name: element.displayName),
-          element,
+          fragment,
         );
       }
     }
@@ -834,14 +830,16 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
-    var declaredElement = node.declaredFragment!.element;
+    var fragment = node.declaredFragment!;
+    var element = fragment.element;
     if (node.name != null) {
-      _visitConstructorElement(declaredElement);
-    } else if (declaredElement.enclosingElement2 is ExtensionElement &&
-        !_isUsedMember(declaredElement)) {
+      _visitConstructorFragment(fragment);
+    } else if (element.enclosingElement2 is ExtensionElement &&
+        fragment == element.firstFragment &&
+        !_isUsedMember(element)) {
       _diagnosticReporter.report(
         diag.unusedElement
-            .withArguments(name: declaredElement.displayName)
+            .withArguments(name: element.displayName)
             .atSourceRange(node.errorRange),
       );
     }
@@ -875,8 +873,7 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitMixinDeclaration2(MixinDeclaration2 node) {
-    var declaredElement = node.declaredFragment!.element;
-    _visitClassElement(declaredElement);
+    _visitClassFragment(node.declaredFragment!);
 
     super.visitMixinDeclaration2(node);
   }
@@ -907,9 +904,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
         }
       }
       for (var element in elementsToReport) {
-        _reportDiagnosticForElement(
+        _reportDiagnosticForFragment(
           diag.unusedLocalVariable.withArguments(name: element.displayName),
-          element,
+          element.firstFragment,
         );
       }
     } finally {
@@ -961,9 +958,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitTopLevelFunctionDeclaration(TopLevelFunctionDeclaration node) {
-    var declaredElement = node.declaredFragment?.element;
-    if (declaredElement != null) {
-      _visitTopLevelFunctionElement(declaredElement);
+    var fragment = node.declaredFragment;
+    if (fragment != null) {
+      _visitTopLevelFunctionFragment(fragment);
     }
 
     super.visitTopLevelFunctionDeclaration(node);
@@ -971,9 +968,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitTopLevelGetterDeclaration(TopLevelGetterDeclaration node) {
-    var declaredElement = node.declaredFragment?.element;
-    if (declaredElement != null) {
-      _visitPropertyAccessorElement(declaredElement);
+    var fragment = node.declaredFragment;
+    if (fragment != null) {
+      _visitPropertyAccessorFragment(fragment);
     }
 
     super.visitTopLevelGetterDeclaration(node);
@@ -981,9 +978,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
 
   @override
   void visitTopLevelSetterDeclaration(TopLevelSetterDeclaration node) {
-    var declaredElement = node.declaredFragment?.element;
-    if (declaredElement != null) {
-      _visitPropertyAccessorElement(declaredElement);
+    var fragment = node.declaredFragment;
+    if (fragment != null) {
+      _visitPropertyAccessorFragment(fragment);
     }
 
     super.visitTopLevelSetterDeclaration(node);
@@ -992,8 +989,8 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   @override
   void visitTopLevelVariablesDeclaration(TopLevelVariablesDeclaration node) {
     for (var variable in node.variables) {
-      _visitTopLevelVariableElement(
-        variable.declaredFragment?.element as TopLevelVariableElement,
+      _visitTopLevelVariableFragment(
+        variable.declaredFragment as TopLevelVariableFragment,
       );
     }
 
@@ -1286,34 +1283,40 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     return false;
   }
 
-  void _reportDiagnosticForElement(
+  /// Reports the element of the [fragment], where it is declared first.
+  ///
+  /// Reports nothing if the [fragment] is an augmentation, which can also be in
+  /// another file. The element is reported when its first fragment is visited.
+  void _reportDiagnosticForFragment(
     LocatableDiagnostic locatableDiagnostic,
-    Element? element,
+    Fragment fragment,
   ) {
-    if (element != null) {
-      var fragment = element.firstFragment;
-      _diagnosticReporter.report(
-        locatableDiagnostic.atOffset(
-          offset:
-              fragment.nameOffset ??
-              fragment.enclosingFragment?.nameOffset ??
-              0,
-          length: fragment.name?.length ?? 0,
-        ),
-      );
+    if (fragment != fragment.element.firstFragment) {
+      return;
     }
+
+    _diagnosticReporter.report(
+      locatableDiagnostic.atOffset(
+        offset:
+            fragment.nameOffset ?? fragment.enclosingFragment?.nameOffset ?? 0,
+        length: fragment.name?.length ?? 0,
+      ),
+    );
   }
 
-  void _visitClassElement(InterfaceElement element) {
+  void _visitClassFragment(InterfaceFragment fragment) {
+    var element = fragment.element;
     if (!_isUsedElement(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
-  void _visitConstructorElement(ConstructorElement element) {
+  void _visitConstructorFragment(ConstructorFragment fragment) {
+    var element = fragment.element;
+
     // Only complain about an unused constructor if it is not the only
     // constructor in the class. A single unused, private constructor may serve
     // the purpose of preventing the class from being extended. In serving this
@@ -1325,18 +1328,19 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     }
 
     if (!_isUsedMember(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
-  void _visitFieldElement(FieldElement element) {
+  void _visitFieldFragment(FieldFragment fragment) {
+    var element = fragment.element;
     if (!_isReadMember(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedField.withArguments(fieldName: element.displayName),
-        element,
+        fragment,
       );
     }
   }
@@ -1344,9 +1348,9 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
   void _visitLocalFunctionElement(LocalFunctionElement element) {
     if (!_isUsedElement(element)) {
       if (_wildCardVariablesEnabled && _isNamedWildcard(element)) return;
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        element.firstFragment,
       );
     }
   }
@@ -1357,19 +1361,19 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     if (_usedElements.isCatchException(element) &&
         // TODO(srawlins): Report a wildcard catch clause exception variable.
         !_isNamedWildcard(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedCatchClause.withArguments(name: element.displayName),
-        element,
+        element.firstFragment,
       );
     } else if (_usedElements.isCatchStackTrace(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedCatchStack.withArguments(name: element.displayName),
-        element,
+        element.firstFragment,
       );
     } else if (!_isNamedWildcard(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedLocalVariable.withArguments(name: element.displayName),
-        element,
+        element.firstFragment,
       );
     }
   }
@@ -1378,57 +1382,61 @@ class UnusedLocalElementsVerifier extends RecursiveAstVisitor2<void> {
     MethodDeclarationV1OriginImpl node,
     void Function() visitSuper,
   ) {
-    var declaredElement = node.declaredFragment?.element;
-    if (declaredElement is MethodElementImpl) {
-      _visitMethodElement(declaredElement);
-    } else if (declaredElement is PropertyAccessorElementImpl) {
-      _visitPropertyAccessorElement(declaredElement);
+    var fragment = node.declaredFragment;
+    if (fragment is MethodFragmentImpl) {
+      _visitMethodFragment(fragment);
+    } else if (fragment is PropertyAccessorFragmentImpl) {
+      _visitPropertyAccessorFragment(fragment);
     }
 
     visitSuper();
   }
 
-  void _visitMethodElement(MethodElement element) {
+  void _visitMethodFragment(MethodFragment fragment) {
+    var element = fragment.element;
     if (!_isUsedMember(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
-  void _visitPropertyAccessorElement(PropertyAccessorElement element) {
+  void _visitPropertyAccessorFragment(PropertyAccessorFragment fragment) {
+    var element = fragment.element;
     if (!_isUsedMember(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
-  void _visitTopLevelFunctionElement(TopLevelFunctionElement element) {
+  void _visitTopLevelFunctionFragment(TopLevelFunctionFragment fragment) {
+    var element = fragment.element;
     if (!_isUsedElement(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
-  void _visitTopLevelVariableElement(TopLevelVariableElement element) {
+  void _visitTopLevelVariableFragment(TopLevelVariableFragment fragment) {
+    var element = fragment.element;
     if (!_isUsedElement(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        fragment,
       );
     }
   }
 
   void _visitTypeAliasElement(TypeAliasElement element) {
     if (!_isUsedElement(element)) {
-      _reportDiagnosticForElement(
+      _reportDiagnosticForFragment(
         diag.unusedElement.withArguments(name: element.displayName),
-        element,
+        element.firstFragment,
       );
     }
   }

@@ -223,6 +223,55 @@ class A {
 ''');
   }
 
+  test_notUsed_augmentation_getter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+abstract class A {
+  abstract final int _foo;
+//                   ^^^^
+// [diag.unusedField] The value of the field '_foo' isn't used.
+}
+
+augment abstract class A {
+  augment int get _foo => 0;
+}
+''');
+  }
+
+  test_notUsed_augmentation_setter() async {
+    await resolveTestCodeWithDiagnostics(r'''
+abstract class A {
+  abstract int _foo;
+//             ^^^^
+// [diag.unusedField] The value of the field '_foo' isn't used.
+}
+
+augment abstract class A {
+  augment set _foo(int _) {}
+}
+''');
+  }
+
+  test_notUsed_augmentationInPart_getter() async {
+    await resolveFilesWithDiagnostics({
+      testFile: r'''
+part 'part.dart';
+
+abstract class A {
+  abstract final int _foo;
+//                   ^^^^
+// [diag.unusedField] The value of the field '_foo' isn't used.
+}
+''',
+      getFile('$testPackageLibPath/part.dart'): r'''
+part of 'test.dart';
+
+augment abstract class A {
+  augment int get _foo => 0;
+}
+''',
+    });
+  }
+
   test_notUsed_compoundAssign() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
