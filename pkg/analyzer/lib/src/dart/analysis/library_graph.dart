@@ -234,7 +234,7 @@ class _LibraryWalker extends graph.DependencyWalker<_LibraryNode> {
         for (var library in libraries) ?library.file.uriProperties.packageName,
       };
       var manifestBuilder = ApiSignature();
-      manifestBuilder.addBytes(computer.saltForElements);
+      manifestBuilder.addUint32List(computer.saltForElements);
       environment.addToSignature(manifestBuilder, transitivePackages);
       var apiSignatureBuilder = ApiSignature();
       var sortedFiles = libraries

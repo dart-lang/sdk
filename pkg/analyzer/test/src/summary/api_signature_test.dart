@@ -47,8 +47,8 @@ class ApiSignatureTest {
 
   void test_addBytes() {
     // Check that offset works correctly by adding bytes in 2 chunks.
-    sig.addBytes([1, 2, 3, 4, 5]);
-    sig.addBytes([0xff, 0xfe, 0xfd, 0xfc, 0xfb]);
+    sig.addBytes(Uint8List.fromList([1, 2, 3, 4, 5]));
+    sig.addBytes(Uint8List.fromList([0xff, 0xfe, 0xfd, 0xfc, 0xfb]));
     checkBytes([1, 2, 3, 4, 5, 0xff, 0xfe, 0xfd, 0xfc, 0xfb]);
   }
 
@@ -95,6 +95,11 @@ class ApiSignatureTest {
     sig.addString('abc');
     sig.addString('\u00f8');
     checkBytes([3, 0, 0, 0, 0x61, 0x62, 0x63, 2, 0, 0, 0, 0xc3, 0xb8]);
+  }
+
+  void test_addUint32List() {
+    sig.addUint32List(Uint32List.fromList([0x04030201, 0xfffefdfc]));
+    checkBytes([1, 2, 3, 4, 0xfc, 0xfd, 0xfe, 0xff]);
   }
 
   void test_manyInts() {
@@ -167,7 +172,7 @@ class Blake3ApiSignatureTest {
           ..addDouble(1 / 3)
           ..addBytes(bytes)
           ..addBool(true)
-          ..addBytes([]);
+          ..addBytes(Uint8List(0));
         checkSignature(signature, encoding);
       }
     }

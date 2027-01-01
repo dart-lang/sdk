@@ -59,9 +59,9 @@ class ApiSignature {
   }
 
   /// Collect a sequence of arbitrary bytes.  Note that the length is not
-  /// collected, so for example `addBytes([1, 2]);` will have the same effect as
-  /// `addBytes([1]); addBytes([2]);`.
-  void addBytes(List<int> bytes) {
+  /// collected, so for example collecting the bytes `[1, 2]` will have the same
+  /// effect as collecting `[1]` and then `[2]`.
+  void addBytes(Uint8List bytes) {
     int length = bytes.length;
     _makeRoom(length);
     for (int i = 0; i < length; i++) {
