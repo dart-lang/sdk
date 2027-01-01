@@ -855,8 +855,10 @@ abstract interface class Cookie {
   /// The domain that the cookie applies to.
   ///
   /// The allowed characters in a cookie domain are the ASCII letters, digits,
-  /// `-` and `.`. The domain must not end with `.`, and a leading `.` is
-  /// ignored.
+  /// `-` and `.`. The domain must not end with `.`. Although RFC 6265 section
+  /// 4.1.1 does not permit a leading `.`, [Cookie] allows and preserves it
+  /// as-is (per RFC 6265 section 5.2.3, user agents strip a single leading `.`
+  /// when parsing the `Domain` attribute).
   abstract String? domain;
 
   /// The path within the [domain] that the cookie applies to.

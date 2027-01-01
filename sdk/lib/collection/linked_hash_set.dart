@@ -91,7 +91,7 @@ part of "dart:collection";
 /// ```dart continued
 /// planets.retainWhere((element) => element.contains('Jupiter'));
 /// print(planets); // {Jupiter}
-/// ```dart continued
+/// ```
 /// To remove all elements and empty the set, use [clear].
 /// ```dart continued
 /// planets.clear();

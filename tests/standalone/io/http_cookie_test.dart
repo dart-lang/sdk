@@ -131,6 +131,14 @@ void testValidatePath() {
 void testValidateDomain() {
   Cookie cookie = Cookie.fromSetCookieValue(" cname = cval; domain= foo.com ");
   Expect.equals('foo.com', cookie.domain);
+  Expect.equals(
+    '.foo.com',
+    Cookie.fromSetCookieValue("cname=cval; Domain=.foo.com").domain,
+  );
+  Expect.equals(
+    'cname=cval; Domain=.foo.com; HttpOnly',
+    (Cookie('cname', 'cval')..domain = '.foo.com').toString(),
+  );
   for (var domain in ['Sub-1.foo.com', '.foo.com', '127.0.0.1', '', null]) {
     cookie.domain = domain;
     Expect.equals(domain, cookie.domain);
@@ -151,7 +159,7 @@ void testValidateDomain() {
     }, (e) => e.toString().contains('Invalid character'));
   }
 
-  // A leading '.' is ignored, but the domain must not end with one.
+  // A leading '.' is allowed, but the domain must not end with one.
   for (var domain in ['foo.com.', '.']) {
     Expect.throws<FormatException>(() {
       cookie.domain = domain;
@@ -159,9 +167,12 @@ void testValidateDomain() {
   }
 
   // The same check applies when parsing a Set-Cookie header.
-  Expect.throws<FormatException>(
-    () => Cookie.fromSetCookieValue("cname=cval; Domain=foo.com."),
-  );
+  for (var domain in ['foo.com.', '.']) {
+    Expect.throws<FormatException>(
+      () => Cookie.fromSetCookieValue("cname=cval; Domain=$domain"),
+      (e) => e.toString().contains("must not end with '.'"),
+    );
+  }
 }
 
 void testCookieSameSite() {
