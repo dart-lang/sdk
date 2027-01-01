@@ -17,6 +17,17 @@ main() {
 
 @reflectiveTest
 class UnnecessaryNullComparisonFalseTest extends PubPackageResolutionTest {
+  test_equal_extensionType_implementsNullableExtensionType() async {
+    await resolveTestCodeWithDiagnostics('''
+extension type A(Object? it) {}
+extension type B(Object? it) implements A {}
+
+f(B b) {
+  b == null;
+}
+''');
+  }
+
   test_equal_intLiteral() async {
     await resolveTestCodeWithDiagnostics('''
 f(int a, int? b) {
