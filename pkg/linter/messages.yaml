@@ -2392,26 +2392,23 @@ LinterLintCode:
     deprecatedDetails: |-
       From [Effective Dart](https://dart.dev/effective-dart/design#avoid-positional-boolean-parameters):
 
-      **AVOID** positional boolean parameters.
+      **AVOID** two or more positional boolean parameters.
 
-      Positional boolean parameters are a bad practice because they are very
+      A single positional boolean parameter is not
+      reported by this lint. Positional boolean parameters are a bad practice because they are very
       ambiguous.  Using named boolean parameters is much more readable because it
       inherently describes what the boolean value represents.
 
       **BAD:**
       ```dart
-      Task(true);
-      Task(false);
       ListBox(false, true, true);
-      Button(false);
+      void f(bool a, [bool? b]) {}
       ```
 
       **GOOD:**
       ```dart
-      Task.oneShot();
-      Task.repeating();
       ListBox(scroll: true, showScrollbars: true);
-      Button(ButtonState.enabled);
+      void f(bool a, {bool? b}) {}
       ```
   avoidPrint:
     type: lint
