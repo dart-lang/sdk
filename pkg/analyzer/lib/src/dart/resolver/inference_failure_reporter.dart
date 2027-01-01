@@ -14,6 +14,9 @@ import 'package:analyzer/src/error/listener.dart';
 /// tearing off the [constructor] can't be inferred, unless the declaration of
 /// the constructor has `@optionalTypeArgs`.
 ///
+/// Nothing is reported if the [qualifier] has the wrong number of type
+/// arguments, because this is already an error.
+///
 /// The [qualifier] and [selector] are the class or extension, and the name of
 /// the constructor, as they are written.
 void reportConstructorInferenceFailure(
@@ -24,6 +27,8 @@ void reportConstructorInferenceFailure(
   required ConstructorElement constructor,
 }) {
   if (_hasOptionalTypeArgs(constructor.enclosingElement2)) return;
+  if (qualifier.hasWrongNumberOfTypeArguments) return;
+
   var constructorName = [
     if (qualifier.importPrefix case var importPrefix?)
       '${importPrefix.name.lexeme}.',
@@ -44,10 +49,19 @@ void reportConstructorInferenceFailure(
 /// `g()`, or `h(g())` that instantiates the generic function returned by
 /// `g()`. A name, for example `m` in `m()` or `f` in `use(callback: f)`, is
 /// reported as the invocation of that name.
+///
+/// Nothing is reported for a constructor tear-off with the wrong number of type
+/// arguments, because this is already an error.
 void reportExpressionInferenceFailure(
   DiagnosticReporter diagnosticReporter,
   Expression expression,
 ) {
+  var unParenthesized = expression.unParenthesized2;
+  if (unParenthesized is ConstructorTearOff &&
+      unParenthesized.qualifier.hasWrongNumberOfTypeArguments) {
+    return;
+  }
+
   if (expression is NameExpression) {
     reportFunctionInvocationInferenceFailure(
       diagnosticReporter,
@@ -58,6 +72,7 @@ void reportExpressionInferenceFailure(
     );
     return;
   }
+
   diagnosticReporter.report(
     diag.inferenceFailureOnGenericInvocation
         .withArguments(function: expression.typeOrThrow.getDisplayString())

@@ -2157,6 +2157,9 @@ abstract class FlowAnalysis<
 
 /// Alternate implementation of [FlowAnalysis] that prints out inputs and output
 /// at the API boundary, for assistance in debugging.
+///
+/// Keep this class simple: always print every argument, even if it has its
+/// default value, rather than adding logic to omit it.
 class FlowAnalysisDebug<
   Node extends Object,
   Statement extends Node,
@@ -3262,7 +3265,7 @@ class FlowAnalysisDebug<
     int offset = 0,
   }) {
     _wrap(
-      'postIncDec(offset: $offset)',
+      'postIncDec($node, $variable, $writtenType, offset: $offset)',
       () => _wrapped.postIncDec(node, variable, writtenType, offset: offset),
     );
   }

@@ -2,7 +2,6 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
-import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/ast/ast.dart';
@@ -177,21 +176,10 @@ class ConstructorTearOffResolver {
     InternalConstructorElement constructor,
   ) {
     if (!_typeAnalyzer.analysisOptions.strictInference) return;
-
-    // For `B<int>.named`, where `B` is not generic, an error is already
-    // reported.
-    var qualifier = node.qualifier;
-    var qualifierElement = qualifier.element;
-    if (qualifier.typeArguments != null &&
-        qualifierElement is TypeParameterizedElement &&
-        qualifierElement.typeParameters.isEmpty) {
-      return;
-    }
-
     reportConstructorInferenceFailure(
       _typeAnalyzer.diagnosticReporter,
       entity: node,
-      qualifier: qualifier,
+      qualifier: node.qualifier,
       selector: node.selector,
       constructor: constructor,
     );

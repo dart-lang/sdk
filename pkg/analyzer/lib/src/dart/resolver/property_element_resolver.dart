@@ -1746,6 +1746,7 @@ class PropertyElementResolver with ScopeHelpers {
     ExecutableElement? readElementRecovery;
     DartType? getType;
     var isReadFailure = false;
+    var isConstructorWrite = false;
     if (hasRead) {
       var element =
           (extension.getGetter(memberName) ?? extension.getMethod(memberName))
@@ -1756,8 +1757,14 @@ class PropertyElementResolver with ScopeHelpers {
       } else {
         // An instance member is reported as found instead.
         isReadFailure = true;
-        readElementRecovery = element;
-        if (!hasWrite || !_reportWriteOfConstructor(extension, propertyName)) {
+        if (hasWrite) {
+          isConstructorWrite = _reportWriteOfConstructor(
+            extension,
+            propertyName,
+          );
+        }
+        if (!isConstructorWrite) {
+          readElementRecovery = element;
           _lookupFailureReporter.reportReadFailure(
             domain: StaticLookupDomain(extension),
             name: propertyName,
@@ -1781,22 +1788,29 @@ class PropertyElementResolver with ScopeHelpers {
       if (element != null && element.isStatic) {
         writeElement = element;
       } else {
-        // Recovery, use the instance setter, or try to use getter.
-        writeElementRecovery =
-            element ??
-            extension.getGetter(memberName)?.ifAccessibleIn(_definingLibrary);
         // The read is evaluated first, so a failed read takes precedence.
-        if (!isReadFailure &&
-            !_reportWriteOfConstructor(extension, propertyName)) {
-          _lookupFailureReporter.reportWriteFailure(
-            domain: StaticLookupDomain(extension),
-            name: propertyName,
-            foundInstead:
-                element ??
-                extension.getMemberForFailedLookup(
-                  Name(_definingLibrary.uri, memberName).forSetter,
-                ),
+        if (!isReadFailure) {
+          isConstructorWrite = _reportWriteOfConstructor(
+            extension,
+            propertyName,
           );
+        }
+        if (!isConstructorWrite) {
+          // Recovery, use the instance setter, or try to use getter.
+          writeElementRecovery =
+              element ??
+              extension.getGetter(memberName)?.ifAccessibleIn(_definingLibrary);
+          if (!isReadFailure) {
+            _lookupFailureReporter.reportWriteFailure(
+              domain: StaticLookupDomain(extension),
+              name: propertyName,
+              foundInstead:
+                  element ??
+                  extension.getMemberForFailedLookup(
+                    Name(_definingLibrary.uri, memberName).forSetter,
+                  ),
+            );
+          }
         }
       }
     }
@@ -1894,6 +1908,7 @@ class PropertyElementResolver with ScopeHelpers {
     ExecutableElement? readElementRecovery;
     DartType? getType;
     var isReadFailure = false;
+    var isConstructorWrite = false;
     if (hasRead) {
       ExecutableElement? element =
           typeReference
@@ -1929,13 +1944,15 @@ class PropertyElementResolver with ScopeHelpers {
         // An instance member is reported as found instead, also for a dot
         // shorthand, so that the diagnostic says why it can't be used.
         isReadFailure = true;
-        readElementRecovery = element;
-        if (!hasWrite ||
-            !_reportWriteOfConstructor(
-              typeReference,
-              propertyName,
-              onDeclaration: onDeclaration,
-            )) {
+        if (hasWrite) {
+          isConstructorWrite = _reportWriteOfConstructor(
+            typeReference,
+            propertyName,
+            onDeclaration: onDeclaration,
+          );
+        }
+        if (!isConstructorWrite) {
+          readElementRecovery = element;
           _lookupFailureReporter.reportReadFailure(
             domain: isDotShorthand
                 ? DotShorthandLookupDomain.declaration(typeReference)
@@ -1981,28 +1998,32 @@ class PropertyElementResolver with ScopeHelpers {
           );
         }
       } else {
-        // Recovery, use the instance setter, or try to use getter.
-        writeElementRecovery =
-            element ??
-            typeReference
-                .getGetter(memberName)
-                ?.ifAccessibleIn(_definingLibrary);
         // The read is evaluated first, so a failed read takes precedence.
-        if (!isReadFailure &&
-            !_reportWriteOfConstructor(
-              typeReference,
-              propertyName,
-              onDeclaration: onDeclaration,
-            )) {
-          _lookupFailureReporter.reportWriteFailure(
-            domain: StaticLookupDomain(typeReference),
-            name: propertyName,
-            foundInstead:
-                element ??
-                typeReference.getMemberForFailedLookup(
-                  Name(_definingLibrary.uri, memberName).forSetter,
-                ),
+        if (!isReadFailure) {
+          isConstructorWrite = _reportWriteOfConstructor(
+            typeReference,
+            propertyName,
+            onDeclaration: onDeclaration,
           );
+        }
+        if (!isConstructorWrite) {
+          // Recovery, use the instance setter, or try to use getter.
+          writeElementRecovery =
+              element ??
+              typeReference
+                  .getGetter(memberName)
+                  ?.ifAccessibleIn(_definingLibrary);
+          if (!isReadFailure) {
+            _lookupFailureReporter.reportWriteFailure(
+              domain: StaticLookupDomain(typeReference),
+              name: propertyName,
+              foundInstead:
+                  element ??
+                  typeReference.getMemberForFailedLookup(
+                    Name(_definingLibrary.uri, memberName).forSetter,
+                  ),
+            );
+          }
         }
       }
     }

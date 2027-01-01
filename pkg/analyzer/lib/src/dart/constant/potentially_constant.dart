@@ -262,6 +262,12 @@ class _Collector {
     }
 
     if (node is ConstructorTearOff) {
+      if (node.qualifier.importPrefix?.element case PrefixElementImpl(
+        isDeferred: true,
+      )) {
+        nodes.add(node);
+        return;
+      }
       _typeArgumentList(node.qualifier.typeArguments);
       return;
     }
@@ -279,6 +285,10 @@ class _Collector {
 
     if (node is TypeLiteral) {
       var type = node.type;
+      if (type.isDeferred) {
+        nodes.add(node);
+        return;
+      }
       var element = type.element;
       if (element is TypeParameterElement &&
           !featureSet.isEnabled(Feature.constructor_tearoffs)) {

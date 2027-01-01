@@ -252,7 +252,23 @@ void f() {
 ''');
   }
 
-  test_onDeclaration_constructorTearOff_notGeneric_withTypeArguments() async {
+  test_onDeclaration_constructorInvocation_wrongNumberOfTypeArguments_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object, Object>.named();
+//^^^^^^^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorInvocation_wrongNumberOfTypeArguments_class_notGeneric() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {}
 
@@ -261,9 +277,61 @@ extension E<V> on A {
 }
 
 void f() {
-  A<int>.named;
+  A<int>.named();
 //^^^^^^
 // [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorInvocation_wrongNumberOfTypeArguments_class_tooFew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<List<V>, int> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object>.named();
+//^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 2 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorInvocation_wrongNumberOfTypeArguments_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<T>;
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  X<Object, Object>.named();
+//^^^^^^^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorInvocation_wrongNumberOfTypeArguments_typeAlias_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X = A<Object>;
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  X<int>.named();
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 0 type parameters, but 1 type arguments were given.
 }
 ''');
   }
@@ -282,6 +350,22 @@ void f() {
 ''');
   }
 
+  test_onDeclaration_constructorTearOff_withoutTypeArguments_notGeneric_functionTypeContext() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f(A Function() x) {
+  x = A.named;
+//    ^^^^^^^
+// [diag.inferenceFailureOnGenericInvocation] The type argument(s) of the generic function type 'A Function<V>()' can't be inferred.
+}
+''');
+  }
+
   test_onDeclaration_constructorTearOff_withTypeArguments() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A<T> {}
@@ -294,6 +378,22 @@ void f() {
   A<Object>.named;
 //^^^^^^^^^^^^^^^
 // [diag.inferenceFailureOnInstanceCreation] The type argument(s) of the constructor 'A.named' can't be inferred.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withTypeArguments_couldNotInfer() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V, W> on A<V Function(V)> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<int Function(String)>.named;
+//^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+// [diag.couldNotInfer] Couldn't infer type parameter 'V'.\n\nTried to infer 'String' for 'V' which doesn't work:\n  Return type declared as 'A<V Function(V)>'\n              used where  'A<int Function(String)>' is required.\n\nConsider passing explicit type argument(s) to the generic.
 }
 ''');
   }
@@ -328,6 +428,158 @@ extension E<V> on A<List<V>> {
 
 void f() {
   A<Object>.named;
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_withTypeArguments_typeAlias_ofNotGeneric_functionTypeContext() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+typedef X<T> = A;
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f(A Function() x) {
+  x = X<int>.named;
+//    ^^^^^^^^^^^^
+// [diag.inferenceFailureOnGenericInvocation] The type argument(s) of the generic function type 'A Function<V>()' can't be inferred.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_class() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object, Object>.named;
+//^^^^^^^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_class_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<int>.named;
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_class_notGeneric_functionTypeContext() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f(A Function() x) {
+  x = A<int>.named;
+//    ^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_class_notGeneric_parenthesized_invocation() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f() {
+  (A<int>.named)();
+// ^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_class_tooFew() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T, U> {}
+
+extension E<V> on A<List<V>, int> {
+  factory named() => throw 0;
+}
+
+void f() {
+  A<Object>.named;
+//^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'A' is declared with 2 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_typeAlias() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X<T> = A<T>;
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  X<Object, Object>.named;
+//^^^^^^^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 1 type parameters, but 2 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_typeAlias_notGeneric() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A<T> {}
+
+typedef X = A<Object>;
+
+extension E<V> on A<List<V>> {
+  factory named() => throw 0;
+}
+
+void f() {
+  X<int>.named;
+//^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 0 type parameters, but 1 type arguments were given.
+}
+''');
+  }
+
+  test_onDeclaration_constructorTearOff_wrongNumberOfTypeArguments_typeAlias_ofNotGeneric_functionTypeContext() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {}
+
+typedef X<T> = A;
+
+extension E<V> on A {
+  factory named() => throw 0;
+}
+
+void f(A Function() x) {
+  x = X<int, int>.named;
+//    ^^^^^^^^^^^
+// [diag.wrongNumberOfTypeArguments] The type 'X' is declared with 1 type parameters, but 2 type arguments were given.
 }
 ''');
   }

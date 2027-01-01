@@ -16,6 +16,38 @@ main() {
 
 @reflectiveTest
 class NonConstantMapValueTest extends PubPackageResolutionTest {
+  test_const_ifFalse_thenDeferredPrefix_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = {if (false) 0: p.A.named};
+//                    ^^^^^^^^^^^^
+// [diag.deadCode] Dead code.
+//                       ^^^^^^^^^
+// [diag.nonConstantMapValue] The values in a const map literal must be constant.
+''');
+  }
+
+  test_const_ifFalse_thenDeferredPrefix_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+const a = {if (false) 0: p.A};
+//                    ^^^^^^
+// [diag.deadCode] Dead code.
+//                       ^^^
+// [diag.nonConstantMapValue] The values in a const map literal must be constant.
+''');
+  }
+
   test_const_ifTrue_elseFinal() async {
     await resolveTestCodeWithDiagnostics(r'''
 final dynamic a = 0;

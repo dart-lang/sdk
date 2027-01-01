@@ -2,6 +2,7 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -172,7 +173,8 @@ extension FormalParameterElementExtension on FormalParameterElement {
 }
 
 extension FragmentImplExtension on FragmentImpl {
-  /// Returns a context message pointing at the name of this fragment.
+  /// Returns a context message pointing at the name of this fragment, or at the
+  /// keyword of an unnamed `new ()` or `factory ()`.
   ///
   /// Returns `null` if the location is not known, e.g. for a fragment read
   /// from a summary without informative data.
@@ -190,6 +192,14 @@ extension FragmentImplExtension on FragmentImpl {
       ConstructorFragmentImpl(:var typeNameOffset?, :var typeName) => (
         offset: typeNameOffset,
         length: typeName?.length,
+      ),
+      ConstructorFragmentImpl(:var newKeywordOffset?) => (
+        offset: newKeywordOffset,
+        length: Keyword.NEW.lexeme.length,
+      ),
+      ConstructorFragmentImpl(:var factoryKeywordOffset?) => (
+        offset: factoryKeywordOffset,
+        length: Keyword.FACTORY.lexeme.length,
       ),
       // An implicit constructor, e.g. of a mixin application class, has no
       // declaration of its own, so point at the name of the enclosing class.

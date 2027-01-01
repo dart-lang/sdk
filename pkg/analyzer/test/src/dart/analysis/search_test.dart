@@ -78,9 +78,12 @@ class SearchTest extends PubPackageResolutionTest {
 
   String get testUriStr => 'package:test/test.dart';
 
+  /// Asserts the locations and properties of declarations in [symbols].
+  ///
+  /// Only declarations in [inFiles] are printed, to skip those from the SDK.
   void assertDeclarationsText(
     WorkspaceSymbols symbols,
-    Map<File, String> inFiles,
+    Set<File> inFiles,
     String expected,
   ) {
     var actual = _getDeclarationsText(symbols, inFiles);
@@ -306,46 +309,31 @@ class C {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS C
-    offset: 6 1:7
-    codeOffset: 0 + 91
-  FIELD f
-    offset: 16 2:7
-    codeOffset: 12 + 5
-    containerName: C
-    className: C
-  CONSTRUCTOR new
-    offset: 21 3:3
-    codeOffset: 21 + 4
-    containerName: C
-    className: C
-    parameters: ()
-  CONSTRUCTOR named
-    offset: 30 4:5
-    codeOffset: 28 + 10
-    containerName: C
-    className: C
-    parameters: ()
-  GETTER g
-    offset: 49 5:11
-    codeOffset: 41 + 15
-    containerName: C
-    className: C
-  SETTER s
-    offset: 68 6:12
-    codeOffset: 59 + 16
-    containerName: C
-    className: C
-    parameters: (dynamic _)
-  METHOD m
-    offset: 83 7:8
-    codeOffset: 78 + 11
-    containerName: C
-    className: C
-    parameters: ()
+class C {
+^ CLASS C code start
+      ^ CLASS C
+  int f;
+  ^^^^^ FIELD f code
+      ^ FIELD f, containerName: C, className: C
+  C();
+  ^ CONSTRUCTOR new, containerName: C, className: C, parameters: ()
+  ^^^^ CONSTRUCTOR new code
+  C.named();
+  ^^^^^^^^^^ CONSTRUCTOR named code
+    ^ CONSTRUCTOR named, containerName: C, className: C, parameters: ()
+  int get g => 0;
+  ^^^^^^^^^^^^^^^ GETTER g code
+          ^ GETTER g, containerName: C, className: C
+  void set s(_) {}
+  ^^^^^^^^^^^^^^^^ SETTER s code
+           ^ SETTER s, containerName: C, className: C, parameters: (dynamic _)
+  void m() {}
+  ^^^^^^^^^^^ METHOD m code
+       ^ METHOD m, containerName: C, className: C, parameters: ()
+}
+^ CLASS C code end
 ''',
     );
   }
@@ -367,7 +355,7 @@ class {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
 ''',
     );
@@ -388,7 +376,7 @@ class A {
       ownedFiles: analysisContextCollection.ownedFiles,
       performance: performance,
     ).compute();
-    assertDeclarationsText(results, {testFile: 'testFile'}, '');
+    assertDeclarationsText(results, {testFile}, '');
   }
 
   test_declarations_constructor_unnamed_factoryHead() async {
@@ -424,71 +412,57 @@ extension type X.own(int it) {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 49
-  CONSTRUCTOR own
-    offset: 16 2:7
-    codeOffset: 12 + 10
-    containerName: A
-    className: A
-    parameters: ()
-  CONSTRUCTOR new
-    offset: 25 3:3
-    codeOffset: 25 + 22
-    containerName: A
-    className: A
-    parameters: ()
-  CLASS B
-    offset: 57 6:7
-    codeOffset: 51 + 58
-  CONSTRUCTOR own
-    offset: 73 7:13
-    codeOffset: 63 + 16
-    containerName: B
-    className: B
-    parameters: ()
-  CONSTRUCTOR new
-    offset: 88 8:9
-    codeOffset: 82 + 25
-    containerName: B
-    className: B
-    parameters: ()
-  ENUM E
-    offset: 116 11:6
-    codeOffset: 111 + 59
-  ENUM_CONSTANT v
-    offset: 122 12:3
-    codeOffset: 122 + 7
-    containerName: E
-  CONSTRUCTOR own
-    offset: 143 13:13
-    codeOffset: 133 + 16
-    containerName: E
-    parameters: ()
-  CONSTRUCTOR new
-    offset: 152 14:3
-    codeOffset: 152 + 16
-    containerName: E
-    parameters: ()
-  EXTENSION_TYPE X
-    offset: 187 17:16
-    codeOffset: 172 + 58
-  CONSTRUCTOR own
-    offset: 189 17:18
-    codeOffset: 187 + 13
-    containerName: X
-    className: X
-    parameters: (int it)
-  CONSTRUCTOR new
-    offset: 205 18:3
-    codeOffset: 205 + 23
-    containerName: X
-    className: X
-    parameters: ()
+class A {
+^ CLASS A code start
+      ^ CLASS A
+  new own();
+  ^^^^^^^^^^ CONSTRUCTOR own code
+      ^ CONSTRUCTOR own, containerName: A, className: A, parameters: ()
+  factory () => A.own();
+  ^ CONSTRUCTOR new, containerName: A, className: A, parameters: ()
+  ^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+}
+^ CLASS A code end
+
+class B {
+^ CLASS B code start
+      ^ CLASS B
+  const new own();
+  ^^^^^^^^^^^^^^^^ CONSTRUCTOR own code
+            ^ CONSTRUCTOR own, containerName: B, className: B, parameters: ()
+  const factory () = B.own;
+  ^^^^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+        ^ CONSTRUCTOR new, containerName: B, className: B, parameters: ()
+}
+^ CLASS B code end
+
+enum E {
+^ ENUM E code start
+     ^ ENUM E
+  v.own();
+  ^ ENUM_CONSTANT v, containerName: E
+  ^^^^^^^ ENUM_CONSTANT v code
+  const new own();
+  ^^^^^^^^^^^^^^^^ CONSTRUCTOR own code
+            ^ CONSTRUCTOR own, containerName: E, parameters: ()
+  factory () => v;
+  ^ CONSTRUCTOR new, containerName: E, parameters: ()
+  ^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+}
+^ ENUM E code end
+
+extension type X.own(int it) {
+^ EXTENSION_TYPE X code start
+               ^ EXTENSION_TYPE X
+               ^^^^^^^^^^^^^ CONSTRUCTOR own code
+                 ^ CONSTRUCTOR own, containerName: X, className: X, parameters: (int it)
+  factory () => X.own(0);
+  ^ CONSTRUCTOR new, containerName: X, className: X, parameters: ()
+  ^^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+}
+^ EXTENSION_TYPE X code end
 ''',
     );
   }
@@ -523,54 +497,48 @@ extension type X.own(int it) {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 21
-  CONSTRUCTOR new
-    offset: 12 2:3
-    codeOffset: 12 + 7
-    containerName: A
-    className: A
-    parameters: ()
-  CLASS B
-    offset: 29 5:7
-    codeOffset: 23 + 27
-  CONSTRUCTOR new
-    offset: 41 6:9
-    codeOffset: 35 + 13
-    containerName: B
-    className: B
-    parameters: ()
-  ENUM E
-    offset: 57 9:6
-    codeOffset: 52 + 31
-  ENUM_CONSTANT v
-    offset: 63 10:3
-    codeOffset: 63 + 1
-    containerName: E
-  CONSTRUCTOR new
-    offset: 74 11:9
-    codeOffset: 68 + 13
-    containerName: E
-    parameters: ()
-  EXTENSION_TYPE X
-    offset: 100 14:16
-    codeOffset: 85 + 56
-  CONSTRUCTOR own
-    offset: 102 14:18
-    codeOffset: 100 + 13
-    containerName: X
-    className: X
-    parameters: (int it)
-  CONSTRUCTOR new
-    offset: 118 15:3
-    codeOffset: 118 + 21
-    containerName: X
-    className: X
-    parameters: ()
+class A {
+^ CLASS A code start
+      ^ CLASS A
+  new ();
+  ^ CONSTRUCTOR new, containerName: A, className: A, parameters: ()
+  ^^^^^^^ CONSTRUCTOR new code
+}
+^ CLASS A code end
+
+class B {
+^ CLASS B code start
+      ^ CLASS B
+  const new ();
+  ^^^^^^^^^^^^^ CONSTRUCTOR new code
+        ^ CONSTRUCTOR new, containerName: B, className: B, parameters: ()
+}
+^ CLASS B code end
+
+enum E {
+^ ENUM E code start
+     ^ ENUM E
+  v;
+  ^ ENUM_CONSTANT v, containerName: E
+  ^ ENUM_CONSTANT v code
+  const new ();
+  ^^^^^^^^^^^^^ CONSTRUCTOR new code
+        ^ CONSTRUCTOR new, containerName: E, parameters: ()
+}
+^ ENUM E code end
+
+extension type X.own(int it) {
+^ EXTENSION_TYPE X code start
+               ^ EXTENSION_TYPE X
+               ^^^^^^^^^^^^^ CONSTRUCTOR own code
+                 ^ CONSTRUCTOR own, containerName: X, className: X, parameters: (int it)
+  new () : this.own(0);
+  ^ CONSTRUCTOR new, containerName: X, className: X, parameters: ()
+  ^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+}
+^ EXTENSION_TYPE X code end
 ''',
     );
   }
@@ -607,25 +575,25 @@ testFile
 
     assertDeclarationsText(
       results,
-      {
-        testFile: 'testFile',
-        file_a: 'file_a',
-        file_b: 'file_b',
-        file_c: 'file_c',
-      },
+      {testFile, file_a, file_b, file_c},
       r'''
-testFile
-  CLASS T
-    offset: 6 1:7
-    codeOffset: 0 + 10
-file_a
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 10
-file_b
-  CLASS B
-    offset: 6 1:7
-    codeOffset: 0 + 10
+package:aaa/a.dart
+------------------
+class A {}
+^^^^^^^^^^ CLASS A code
+      ^ CLASS A
+
+package:bbb/b.dart
+------------------
+class B {}
+^^^^^^^^^^ CLASS B code
+      ^ CLASS B
+
+package:test/test.dart
+----------------------
+class T {}
+^^^^^^^^^^ CLASS T code
+      ^ CLASS T
 ''',
     );
   }
@@ -648,24 +616,20 @@ enum E {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  ENUM E
-    offset: 5 1:6
-    codeOffset: 0 + 23
-  ENUM_CONSTANT a
-    offset: 11 2:3
-    codeOffset: 11 + 1
-    containerName: E
-  ENUM_CONSTANT bb
-    offset: 14 2:6
-    codeOffset: 14 + 2
-    containerName: E
-  ENUM_CONSTANT ccc
-    offset: 18 2:10
-    codeOffset: 18 + 3
-    containerName: E
+enum E {
+^ ENUM E code start
+     ^ ENUM E
+  a, bb, ccc
+  ^ ENUM_CONSTANT a, containerName: E
+  ^ ENUM_CONSTANT a code
+     ^ ENUM_CONSTANT bb, containerName: E
+     ^^ ENUM_CONSTANT bb code
+         ^ ENUM_CONSTANT ccc, containerName: E
+         ^^^ ENUM_CONSTANT ccc code
+}
+^ ENUM E code end
 ''',
     );
   }
@@ -687,7 +651,7 @@ enum {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
 ''',
     );
@@ -713,30 +677,25 @@ extension E on int {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  EXTENSION E
-    offset: 10 1:11
-    codeOffset: 0 + 82
-  FIELD f
-    offset: 27 2:7
-    codeOffset: 23 + 5
-    containerName: E
-  GETTER g
-    offset: 40 3:11
-    codeOffset: 32 + 15
-    containerName: E
-  SETTER s
-    offset: 59 4:12
-    codeOffset: 50 + 16
-    containerName: E
-    parameters: (dynamic _)
-  METHOD m
-    offset: 74 5:8
-    codeOffset: 69 + 11
-    containerName: E
-    parameters: ()
+extension E on int {
+^ EXTENSION E code start
+          ^ EXTENSION E
+  int f;
+  ^^^^^ FIELD f code
+      ^ FIELD f, containerName: E
+  int get g => 0;
+  ^^^^^^^^^^^^^^^ GETTER g code
+          ^ GETTER g, containerName: E
+  void set s(_) {}
+  ^^^^^^^^^^^^^^^^ SETTER s code
+           ^ SETTER s, containerName: E, parameters: (dynamic _)
+  void m() {}
+  ^^^^^^^^^^^ METHOD m code
+       ^ METHOD m, containerName: E, parameters: ()
+}
+^ EXTENSION E code end
 ''',
     );
   }
@@ -764,36 +723,31 @@ extension E on A {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 28
-  CONSTRUCTOR own
-    offset: 20 2:11
-    codeOffset: 12 + 14
-    containerName: A
-    className: A
-    parameters: ()
-  EXTENSION E
-    offset: 40 5:11
-    codeOffset: 30 + 113
-  CONSTRUCTOR new
-    offset: 51 6:3
-    codeOffset: 51 + 22
-    containerName: E
-    parameters: ()
-  CONSTRUCTOR named
-    offset: 84 7:11
-    codeOffset: 76 + 27
-    containerName: E
-    parameters: ()
-  CONSTRUCTOR redirected
-    offset: 120 8:17
-    codeOffset: 106 + 35
-    containerName: E
-    parameters: ()
+class A {
+^ CLASS A code start
+      ^ CLASS A
+  const A.own();
+  ^^^^^^^^^^^^^^ CONSTRUCTOR own code
+          ^ CONSTRUCTOR own, containerName: A, className: A, parameters: ()
+}
+^ CLASS A code end
+
+extension E on A {
+^ EXTENSION E code start
+          ^ EXTENSION E
+  factory () => A.own();
+  ^ CONSTRUCTOR new, containerName: E, parameters: ()
+  ^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR new code
+  factory named() => A.own();
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR named code
+          ^ CONSTRUCTOR named, containerName: E, parameters: ()
+  const factory redirected() = A.own;
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ CONSTRUCTOR redirected code
+                ^ CONSTRUCTOR redirected, containerName: E, parameters: ()
+}
+^ EXTENSION E code end
 ''',
     );
   }
@@ -817,7 +771,7 @@ extension E on A {
       ownedFiles: analysisContextCollection.ownedFiles,
       performance: performance,
     ).compute();
-    assertDeclarationsText(results, {testFile: 'testFile'}, '');
+    assertDeclarationsText(results, {testFile}, '');
   }
 
   test_declarations_extension_constructor_unnamedExtension() async {
@@ -846,18 +800,21 @@ extension on A {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 22
-  CONSTRUCTOR own
-    offset: 14 2:5
-    codeOffset: 12 + 8
-    containerName: A
-    className: A
-    parameters: ()
+class A {
+^ CLASS A code start
+      ^ CLASS A
+  A.own();
+  ^^^^^^^^ CONSTRUCTOR own code
+    ^ CONSTRUCTOR own, containerName: A, className: A, parameters: ()
+}
+^ CLASS A code end
+
+extension on A {
+  factory () => A.own();
+  factory named() => A.own();
+}
 ''',
     );
   }
@@ -881,35 +838,24 @@ extension type E(int it) {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  EXTENSION_TYPE E
-    offset: 15 1:16
-    codeOffset: 0 + 79
-  CONSTRUCTOR new
-    offset: 15 1:16
-    codeOffset: 15 + 9
-    containerName: E
-    className: E
-    parameters: (int it)
-  GETTER g
-    offset: 37 2:11
-    codeOffset: 29 + 15
-    containerName: E
-    className: E
-  SETTER s
-    offset: 56 3:12
-    codeOffset: 47 + 16
-    containerName: E
-    className: E
-    parameters: (dynamic _)
-  METHOD m
-    offset: 71 4:8
-    codeOffset: 66 + 11
-    containerName: E
-    className: E
-    parameters: ()
+extension type E(int it) {
+^ EXTENSION_TYPE E code start
+               ^ CONSTRUCTOR new, containerName: E, className: E, parameters: (int it)
+               ^ EXTENSION_TYPE E
+               ^^^^^^^^^ CONSTRUCTOR new code
+  int get g => 0;
+  ^^^^^^^^^^^^^^^ GETTER g code
+          ^ GETTER g, containerName: E, className: E
+  void set s(_) {}
+  ^^^^^^^^^^^^^^^^ SETTER s code
+           ^ SETTER s, containerName: E, className: E, parameters: (dynamic _)
+  void m() {}
+  ^^^^^^^^^^^ METHOD m code
+       ^ METHOD m, containerName: E, className: E, parameters: ()
+}
+^ EXTENSION_TYPE E code end
 ''',
     );
   }
@@ -929,7 +875,7 @@ extension type (int foo) {}
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
 ''',
     );
@@ -953,12 +899,14 @@ class D {}
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 10
+class A {}
+^^^^^^^^^^ CLASS A code
+      ^ CLASS A
+class B {}
+class C {}
+class D {}
 ''',
     );
   }
@@ -1001,34 +949,25 @@ mixin M {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  MIXIN M
-    offset: 6 1:7
-    codeOffset: 0 + 71
-  FIELD f
-    offset: 16 2:7
-    codeOffset: 12 + 5
-    containerName: M
-    mixinName: M
-  GETTER g
-    offset: 29 3:11
-    codeOffset: 21 + 15
-    containerName: M
-    mixinName: M
-  SETTER s
-    offset: 48 4:12
-    codeOffset: 39 + 16
-    containerName: M
-    mixinName: M
-    parameters: (dynamic _)
-  METHOD m
-    offset: 63 5:8
-    codeOffset: 58 + 11
-    containerName: M
-    mixinName: M
-    parameters: ()
+mixin M {
+^ MIXIN M code start
+      ^ MIXIN M
+  int f;
+  ^^^^^ FIELD f code
+      ^ FIELD f, containerName: M, mixinName: M
+  int get g => 0;
+  ^^^^^^^^^^^^^^^ GETTER g code
+          ^ GETTER g, containerName: M, mixinName: M
+  void set s(_) {}
+  ^^^^^^^^^^^^^^^^ SETTER s code
+           ^ SETTER s, containerName: M, mixinName: M, parameters: (dynamic _)
+  void m() {}
+  ^^^^^^^^^^^ METHOD m code
+       ^ METHOD m, containerName: M, mixinName: M, parameters: ()
+}
+^ MIXIN M code end
 ''',
     );
   }
@@ -1050,7 +989,7 @@ mixin {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
 ''',
     );
@@ -1074,12 +1013,13 @@ mixin {
 
     assertDeclarationsText(
       results,
-      {testFile: 'testFile', b: 'file_b'},
+      {testFile, b},
       r'''
-file_b
-  CLASS B
-    offset: 6 1:7
-    codeOffset: 0 + 10
+package:test/b.dart
+-------------------
+class B {}
+^^^^^^^^^^ CLASS B code
+      ^ CLASS B
 ''',
     );
   }
@@ -1103,27 +1043,22 @@ void f(bool a, String b) {}
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS C
-    offset: 6 1:7
-    codeOffset: 0 + 58
-  GETTER g
-    offset: 20 2:11
-    codeOffset: 12 + 15
-    containerName: C
-    className: C
-  METHOD m
-    offset: 35 3:8
-    codeOffset: 30 + 26
-    containerName: C
-    className: C
-    parameters: (int a, double b)
-  FUNCTION f
-    offset: 64 5:6
-    codeOffset: 59 + 27
-    parameters: (bool a, String b)
+class C {
+^ CLASS C code start
+      ^ CLASS C
+  int get g => 0;
+  ^^^^^^^^^^^^^^^ GETTER g code
+          ^ GETTER g, containerName: C, className: C
+  void m(int a, double b) {}
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^ METHOD m code
+       ^ METHOD m, containerName: C, className: C, parameters: (int a, double b)
+}
+^ CLASS C code end
+void f(bool a, String b) {}
+^^^^^^^^^^^^^^^^^^^^^^^^^^^ FUNCTION f code
+     ^ FUNCTION f, parameters: (bool a, String b)
 ''',
     );
   }
@@ -1147,25 +1082,21 @@ void f4(bool Function(int, String) a) {}
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  FUNCTION f1
-    offset: 21 2:6
-    codeOffset: 16 + 35
-    parameters: (bool Function(int, String) a)
-  FUNCTION f2
-    offset: 57 3:6
-    codeOffset: 52 + 19
-    parameters: (dynamic Function(dynamic, dynamic) a)
-  FUNCTION f3
-    offset: 77 4:6
-    codeOffset: 72 + 44
-    parameters: (bool Function(int, String) c)
-  FUNCTION f4
-    offset: 122 5:6
-    codeOffset: 117 + 40
-    parameters: (bool Function(int, String) a)
+// @dart = 3.14
+void f1(bool a(int b, String c)) {}
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FUNCTION f1 code
+     ^ FUNCTION f1, parameters: (bool Function(int, String) a)
+void f2(a(b, c)) {}
+^^^^^^^^^^^^^^^^^^^ FUNCTION f2 code
+     ^ FUNCTION f2, parameters: (dynamic Function(dynamic, dynamic) a)
+void f3(bool Function(int a, String b) c) {}
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FUNCTION f3 code
+     ^ FUNCTION f3, parameters: (bool Function(int, String) c)
+void f4(bool Function(int, String) a) {}
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FUNCTION f4 code
+     ^ FUNCTION f4, parameters: (bool Function(int, String) a)
 ''',
     );
   }
@@ -1189,30 +1120,22 @@ class A<T, T2> {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS A
-    offset: 6 1:7
-    codeOffset: 0 + 133
-  METHOD m1
-    offset: 24 2:8
-    codeOffset: 19 + 30
-    containerName: A
-    className: A
-    parameters: (Map<int, String> a)
-  METHOD m2
-    offset: 57 3:8
-    codeOffset: 52 + 26
-    containerName: A
-    className: A
-    parameters: (Map<T, U> a)
-  METHOD m3
-    offset: 86 4:8
-    codeOffset: 81 + 50
-    containerName: A
-    className: A
-    parameters: (Map<Map<T2, U2>, Map<U1, T>> a)
+class A<T, T2> {
+^ CLASS A code start
+      ^ CLASS A
+  void m1(Map<int, String> a) {}
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ METHOD m1 code
+       ^ METHOD m1, containerName: A, className: A, parameters: (Map<int, String> a)
+  void m2<U>(Map<T, U> a) {}
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^ METHOD m2 code
+       ^ METHOD m2, containerName: A, className: A, parameters: (Map<T, U> a)
+  void m3<U1, U2>(Map<Map<T2, U2>, Map<U1, T>> a) {}
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ METHOD m3 code
+       ^ METHOD m3, containerName: A, className: A, parameters: (Map<Map<T2, U2>, Map<U1, T>> a)
+}
+^ CLASS A code end
 ''',
     );
   }
@@ -1238,29 +1161,27 @@ typedef tf2<T> = int Function<S>(T tp, S sp);
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  GETTER g
-    offset: 24 2:9
-    codeOffset: 16 + 15
-  SETTER s
-    offset: 41 3:10
-    codeOffset: 32 + 16
-    parameters: (dynamic _)
-  FUNCTION f
-    offset: 54 4:6
-    codeOffset: 49 + 16
-    parameters: (int p)
-  VARIABLE v
-    offset: 70 5:5
-    codeOffset: 66 + 5
-  TYPE_ALIAS tf1
-    offset: 86 6:14
-    codeOffset: 73 + 19
-  TYPE_ALIAS tf2
-    offset: 101 7:9
-    codeOffset: 93 + 45
+// @dart = 3.14
+int get g => 0;
+^^^^^^^^^^^^^^^ GETTER g code
+        ^ GETTER g
+void set s(_) {}
+^^^^^^^^^^^^^^^^ SETTER s code
+         ^ SETTER s, parameters: (dynamic _)
+void f(int p) {}
+^^^^^^^^^^^^^^^^ FUNCTION f code
+     ^ FUNCTION f, parameters: (int p)
+int v;
+^^^^^ VARIABLE v code
+    ^ VARIABLE v
+typedef void tf1();
+^^^^^^^^^^^^^^^^^^^ TYPE_ALIAS tf1 code
+             ^ TYPE_ALIAS tf1
+typedef tf2<T> = int Function<S>(T tp, S sp);
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ TYPE_ALIAS tf2 code
+        ^ TYPE_ALIAS tf2
 ''',
     );
   }
@@ -1288,13 +1209,19 @@ void foo() {}
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  FUNCTION foo
-    offset: 78 9:6
-    codeOffset: 73 + 13
-    parameters: ()
+var ;
+void () {}
+typedef = int;
+class A {
+  A.();
+  var ;
+  void () {}
+}
+void foo() {}
+^^^^^^^^^^^^^ FUNCTION foo code
+     ^ FUNCTION foo, parameters: ()
 ''',
     );
   }
@@ -1709,24 +1636,22 @@ class Foo {
     ).compute();
     assertDeclarationsText(
       results,
-      {testFile: 'testFile'},
+      {testFile},
       r'''
-testFile
-  CLASS Foo
-    offset: 6 1:7
-    codeOffset: 0 + 69
-  CONSTRUCTOR bar
-    offset: 18 2:7
-    codeOffset: 14 + 26
-    containerName: Foo
-    className: Foo
-    parameters: ()
-  METHOD bar
-    offset: 48 5:8
-    codeOffset: 43 + 24
-    containerName: Foo
-    className: Foo
-    parameters: ()
+class Foo {
+^ CLASS Foo code start
+      ^ CLASS Foo
+  Foo.bar() {
+  ^ CONSTRUCTOR bar code start
+      ^ CONSTRUCTOR bar, containerName: Foo, className: Foo, parameters: ()
+    bar();
+  }
+  ^ CONSTRUCTOR bar code end
+  void bar() => Foo.bar();
+  ^^^^^^^^^^^^^^^^^^^^^^^^ METHOD bar code
+       ^ METHOD bar, containerName: Foo, className: Foo, parameters: ()
+}
+^ CLASS Foo code end
 ''',
     );
     Element element = result.findElement.constructor('bar');
@@ -12803,60 +12728,82 @@ class NoMatchABCDEF {}
     return driver.search.classMembers(name);
   }
 
-  String _getDeclarationsText(
-    WorkspaceSymbols symbols,
-    Map<File, String> inFiles,
-  ) {
-    var groups = symbols.declarations
-        .map((declaration) {
-          var file = getFile(symbols.files[declaration.fileIndex]);
-          var fileStr = inFiles[file];
-          return fileStr != null ? MapEntry(fileStr, declaration) : null;
-        })
-        .nonNulls
-        .groupListsBy((entry) => entry.key);
+  String _getDeclarationsText(WorkspaceSymbols symbols, Set<File> inFiles) {
+    var annotationsByPath = <String, List<_SearchAnnotation>>{};
+    for (var declaration in symbols.declarations) {
+      var file = getFile(symbols.files[declaration.fileIndex]);
+      if (!inFiles.contains(file)) {
+        continue;
+      }
 
-    var buffer = StringBuffer();
-    for (var group in groups.entries) {
-      var fileStr = group.key;
-      buffer.writeln(fileStr);
-      var fileDeclarations = group.value.map((e) => e.value).toList();
-      var sorted = fileDeclarations.sortedBy<num>((e) => e.offset);
-      for (var declaration in sorted) {
-        var name = declaration.name;
-        buffer.write('  ${declaration.kind.name} ');
-        buffer.writeln(name.isNotEmpty ? name : '<unnamed>');
-        buffer.writeln(
-          '    offset: ${declaration.offset} '
-          '${declaration.line}:${declaration.column}',
+      var unitResult = driver.currentSession.getParsedUnit(file.path);
+      unitResult as ParsedUnitResult;
+      var lineInfo = unitResult.lineInfo;
+
+      // The annotation shows only the offset, so check the line and column.
+      var location = lineInfo.getLocation(declaration.offset);
+      expect(declaration.line, location.lineNumber);
+      expect(declaration.column, location.columnNumber);
+
+      var name = declaration.name.isNotEmpty ? declaration.name : '<unnamed>';
+      var label = '${declaration.kind.name} $name';
+      var annotations = annotationsByPath[file.path] ??= [];
+
+      var properties = [
+        if (declaration.containerName case var containerName?)
+          'containerName: $containerName',
+        if (declaration.className case var className?) 'className: $className',
+        if (declaration.mixinName case var mixinName?) 'mixinName: $mixinName',
+        if (declaration.parameters case var parameters?)
+          'parameters: $parameters',
+      ];
+      annotations.add(
+        _SearchAnnotation(
+          offset: declaration.offset,
+          length: 1,
+          text: [label, ...properties].join(', '),
+        ),
+      );
+
+      // Carets cannot span lines, so mark the first and last characters of
+      // multi-line code.
+      var codeOffset = declaration.codeOffset;
+      var codeLength = declaration.codeLength;
+      var codeEnd = codeOffset + codeLength;
+      if (lineInfo.getLocation(codeOffset).lineNumber ==
+          lineInfo.getLocation(codeEnd).lineNumber) {
+        annotations.add(
+          _SearchAnnotation(
+            offset: codeOffset,
+            length: codeLength,
+            order: 1,
+            text: '$label code',
+          ),
         );
-        buffer.writeln(
-          '    codeOffset: ${declaration.codeOffset} + '
-          '${declaration.codeLength}',
+      } else {
+        annotations.add(
+          _SearchAnnotation(
+            offset: codeOffset,
+            length: 1,
+            order: 1,
+            text: '$label code start',
+          ),
         );
-
-        var containerName = declaration.containerName;
-        if (containerName != null) {
-          buffer.writeln('    containerName: $containerName');
-        }
-
-        var className = declaration.className;
-        if (className != null) {
-          buffer.writeln('    className: $className');
-        }
-
-        var mixinName = declaration.mixinName;
-        if (mixinName != null) {
-          buffer.writeln('    mixinName: $mixinName');
-        }
-
-        var parameters = declaration.parameters;
-        if (parameters != null) {
-          buffer.writeln('    parameters: $parameters');
-        }
+        annotations.add(
+          _SearchAnnotation(
+            offset: codeEnd - 1,
+            length: 1,
+            order: 1,
+            text: '$label code end',
+          ),
+        );
       }
     }
-    return buffer.toString();
+
+    if (annotationsByPath.isEmpty) {
+      return '';
+    }
+    return _renderAnnotations(annotationsByPath);
   }
 
   String _getSearchResultsText(List<SearchResult> results) {

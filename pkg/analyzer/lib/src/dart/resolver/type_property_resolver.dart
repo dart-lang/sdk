@@ -321,6 +321,7 @@ class TypePropertyResolver {
       type,
       _nameErrorEntity,
       getterName,
+      isWriteOnly: _hasWrite && !_hasRead,
     );
     if (result == ExtensionResolutionError.ambiguous) {
       _reportedOutcome = LookupOutcome.ambiguousExtensions;

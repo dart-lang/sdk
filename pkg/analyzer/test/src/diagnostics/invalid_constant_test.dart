@@ -5,10 +5,12 @@
 import 'package:test_reflective_loader/test_reflective_loader.dart';
 
 import '../dart/resolution/context_collection_resolution.dart';
+import '../dart/resolution/node_text_expectations.dart';
 
 main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(InvalidConstantTest);
+    defineReflectiveTests(UpdateNodeTextExpectations);
   });
 }
 
@@ -55,6 +57,38 @@ class A {
 ''');
   }
 
+  test_in_initializer_assert_condition_deferredPrefix_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+class C {
+  const C(Object x) : assert(x == p.A.named);
+//                                ^^^^^^^^^
+// [diag.invalidConstant] Invalid constant value.
+}
+''');
+  }
+
+  test_in_initializer_assert_condition_deferredPrefix_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+class C {
+  const C(Object x) : assert(x == p.A);
+//                                ^^^
+// [diag.invalidConstant] Invalid constant value.
+}
+''');
+  }
+
   test_in_initializer_assert_message() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -82,6 +116,40 @@ class A {
 class C<T> {
   final l;
   const C.test(dynamic x) : l = x as List<T>;
+}
+''');
+  }
+
+  test_in_initializer_field_deferredPrefix_constructorTearOff() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {
+  A.named();
+}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+class C {
+  final Object f;
+  const C() : f = p.A.named;
+//                ^^^^^^^^^
+// [diag.invalidConstant] Invalid constant value.
+}
+''');
+  }
+
+  test_in_initializer_field_deferredPrefix_typeLiteral() async {
+    newFile('$testPackageLibPath/a.dart', r'''
+class A {}
+''');
+    await resolveTestCodeWithDiagnostics(r'''
+import 'a.dart' deferred as p;
+
+class C {
+  final Object f;
+  const C() : f = p.A;
+//                ^^^
+// [diag.invalidConstant] Invalid constant value.
 }
 ''');
   }
