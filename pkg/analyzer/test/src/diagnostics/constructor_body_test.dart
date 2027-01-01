@@ -329,6 +329,20 @@ class A {
 ''');
   }
 
+  test_class_inBodyConstructor_factory_factoryHead_unnamed_hasBody_augmentation_hasBody() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  A._();
+  factory () => A._();
+//^^^^^^^
+// [context 1] The complete declaration is here.
+  augment factory () => A._();
+//^^^^^^^
+// [diag.constructorAlreadyComplete][context 1] The augmentation can't provide a body, initializers, or initializing formal or super formal parameters because the constructor is already complete.
+}
+''');
+  }
+
   test_class_inBodyConstructor_factory_factoryHead_unnamed_noBody() async {
     await resolveTestCodeWithDiagnostics(r'''
 class A {
@@ -476,6 +490,19 @@ class C {
 // [diag.returnInGenerativeConstructor] Constructors can't return values.
 //                ^^^^
 // [diag.returnOfInvalidTypeFromConstructor] A value of type 'Null' can't be returned from the constructor 'C.new' because it has a return type of 'C'.
+}
+''');
+  }
+
+  test_class_inBodyConstructor_generative_newHead_unnamed_hasBody_augmentation_hasBody() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class A {
+  new () {}
+//^^^
+// [context 1] The complete declaration is here.
+  augment new () {}
+//^^^^^^^
+// [diag.constructorAlreadyComplete][context 1] The augmentation can't provide a body, initializers, or initializing formal or super formal parameters because the constructor is already complete.
 }
 ''');
   }

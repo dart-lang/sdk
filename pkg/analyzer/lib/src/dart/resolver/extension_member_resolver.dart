@@ -80,11 +80,16 @@ class ExtensionMemberResolver {
   ///
   /// If the match is ambiguous, reports an error on the [nameEntity], and
   /// returns [ExtensionResolutionError.ambiguous].
+  ///
+  /// The [name] is a base name, without `=`. So, [isWriteOnly] says that the
+  /// error should point at the setters, as in `c.foo = 0`. When there is also a
+  /// read, as in `c.foo += 1`, it is evaluated first.
   ExtensionResolutionResult findExtension(
     TypeImpl type,
     SyntacticEntity nameEntity,
-    Name name,
-  ) {
+    Name name, {
+    bool isWriteOnly = false,
+  }) {
     var extensions = _typeAnalyzer.libraryFragment.accessibleExtensions
         .havingMemberWithBaseName(name)
         .toList()
@@ -116,7 +121,7 @@ class ExtensionMemberResolver {
 
     // The most specific extension is ambiguous.
     var members = mostSpecific.map((extension) {
-      return name.isSetter
+      return isWriteOnly
           ? extension.setter ?? extension.getter!
           : extension.getter ?? extension.setter!;
     }).toList();

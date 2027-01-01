@@ -239,6 +239,58 @@ V1: PropertyAccess
 ''');
   }
 
+  test_getterAndSetter_compoundAssignment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  int get foo => 0;
+//        ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
+  set foo(int _) {}
+}
+
+extension E2 on C {
+  int get foo => 0;
+//        ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
+  set foo(int _) {}
+}
+
+void f(C c) {
+  c.foo += 1;
+//  ^^^
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
+}
+''');
+  }
+
+  test_getterAndSetter_directAssignment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  int get foo => 0;
+  set foo(int _) {}
+//    ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
+}
+
+extension E2 on C {
+  int get foo => 0;
+  set foo(int _) {}
+//    ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
+}
+
+void f(C c) {
+  c.foo = 0;
+//  ^^^
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
+}
+''');
+  }
+
   test_method_conflict_conflict_notSpecific() async {
     await resolveTestCodeWithDiagnostics(r'''
 extension E1 on int { void foo() {} }
@@ -595,6 +647,58 @@ f() {
   0[1] += 2;
 //^
 // [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '[]' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific.
+}
+''');
+  }
+
+  test_operator_indexAndIndexEq_compoundAssignment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  int operator [](int i) => 0;
+//             ^^
+// [context 1] The declaration in 'extension E1 on C' is here.
+  void operator []=(int i, int v) {}
+}
+
+extension E2 on C {
+  int operator [](int i) => 0;
+//             ^^
+// [context 2] The declaration in 'extension E2 on C' is here.
+  void operator []=(int i, int v) {}
+}
+
+void f(C c) {
+  c[0] += 1;
+//^
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '[]' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
+}
+''');
+  }
+
+  test_operator_indexAndIndexEq_directAssignment() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {}
+
+extension E1 on C {
+  int operator [](int i) => 0;
+  void operator []=(int i, int v) {}
+//              ^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
+}
+
+extension E2 on C {
+  int operator [](int i) => 0;
+  void operator []=(int i, int v) {}
+//              ^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
+}
+
+void f(C c) {
+  c[0] = 1;
+//^
+// [diag.ambiguousExtensionMemberAccessTwo][context 1][context 2] A member named '[]' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific.
 }
 ''');
   }

@@ -89,15 +89,15 @@ bool f(C c) => c == .foo;
 mixin C {}
 
 extension E1 on C {
-//        ^^
-// [context 1] The declaration in 'extension E1 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
 }
 
 extension E2 on C {
-//        ^^
-// [context 2] The declaration in 'extension E2 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
 }
 
 void f() {
@@ -358,21 +358,76 @@ class C {
 }
 
 extension E1 on C {
-//        ^^
-// [context 1] The declaration in 'extension E1 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
 }
 
 extension E2 on C {
-//        ^^
-// [context 2] The declaration in 'extension E2 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
 }
 
 void f() {
   C();
 //^
 // [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'new' is declared by more than one extension: 'extension E1 on C' and 'extension E2 on C'.
+}
+''');
+  }
+
+  test_constructor_unnamed_unnamedExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension on C {
+  factory () => throw 0;
+//^^^^^^^
+// [context 1] The declaration in 'extension on C' is here.
+// [diag.unusedElement] The declaration 'new' isn't referenced.
+}
+
+extension on C {
+  factory () => throw 0;
+//^^^^^^^
+// [context 2] The declaration in 'extension on C' is here.
+// [diag.unusedElement] The declaration 'new' isn't referenced.
+}
+
+void f() {
+  C();
+//^
+// [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'new' is declared by more than one extension: 'extension on C' and 'extension on C'.
+}
+''');
+  }
+
+  test_constructor_unnamed_unnamedExtension_namedExtension() async {
+    await resolveTestCodeWithDiagnostics(r'''
+class C {
+  C._();
+}
+
+extension E1 on C {
+  factory () => throw 0;
+//^^^^^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
+}
+
+extension on C {
+  factory () => throw 0;
+//^^^^^^^
+// [context 2] The declaration in 'extension on C' is here.
+// [diag.unusedElement] The declaration 'new' isn't referenced.
+}
+
+void f() {
+  C();
+//^
+// [diag.ambiguousStaticExtensionMember][context 1][context 2] The name 'new' is declared by more than one extension: 'extension E1 on C' and 'extension on C'.
 }
 ''');
   }
@@ -384,15 +439,15 @@ class C {
 }
 
 extension E1 on C {
-//        ^^
-// [context 1] The declaration in 'extension E1 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 1] The declaration in 'extension E1 on C' is here.
 }
 
 extension E2 on C {
-//        ^^
-// [context 2] The declaration in 'extension E2 on C' is here.
   factory () => throw 0;
+//^^^^^^^
+// [context 2] The declaration in 'extension E2 on C' is here.
 }
 
 void f() {
