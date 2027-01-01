@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Set up Dart"
-        uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
       - name: "Publish package to pub.dev"
         env:
           TAG: ${{ github.ref_name }}
